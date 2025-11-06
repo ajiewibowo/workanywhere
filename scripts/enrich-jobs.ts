@@ -1,0 +1,271 @@
+// Usage:
+// 1) Ensure env: OPENAI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// 2) Run: npx tsx scripts/enrich-jobs.ts
+//    or via package.json: "enrich:jobs": "tsx scripts/enrich-jobs.ts"
+//
+// Optimized for daily cron execution with cost optimization:
+// - Uses gpt-4o-mini (~80% cost reduction)
+// - Only enriches jobs with missing or short job_summary/job_perks
+// - Maximum 10 enrichments per run
+// - Idempotent: safe to run multiple times
+
+import * as dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+import { createClient } from "@supabase/supabase-js";
+import OpenAI from "openai";
+
+// Global usage tracking
+let totalInput = 0;
+let totalOutput = 0;
+let totalCost = 0;
+let enrichedCount = 0;
+const model = "gpt-4o-mini";
+
+type Job = {
+  id: string;
+  title: string;
+  company: string | null;
+  location: string | null;
+  description: string | null;
+  job_summary: string | null;
+  job_perks: string | null;
+};
+
+type EnrichedJob = {
+  job_summary: string | null;
+  job_perks: string | null;
+};
+
+async function main() {
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const openaiKey = process.env.OPENAI_API_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    console.error("❌ Missing required environment variables:");
+    if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
+    if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
+    process.exit(1);
+  }
+
+  if (!openaiKey) {
+    console.error("❌ Missing required environment variable: OPENAI_API_KEY");
+    process.exit(1);
+  }
+
+  // Initialize Supabase client with service role key
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  // Initialize OpenAI client
+  const openai = new OpenAI({
+    apiKey: openaiKey,
+  });
+
+  // Log configuration
+  console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
+
+  // Fetch jobs that need enrichment
+  const { data: jobs, error } = await supabase
+    .from("jobs")
+    .select("id, title, company, location, description, job_summary, job_perks")
+    .limit(100); // Fetch max 100 for filtering
+
+  if (error) {
+    console.error("❌ Error fetching jobs:", error.message);
+    process.exit(1);
+  }
+
+  if (!jobs || jobs.length === 0) {
+    console.log("✅ No jobs found.");
+    process.exit(0);
+  }
+
+  console.log(`📊 Found ${jobs.length} jobs fetched`);
+
+  // Filter jobs that need enrichment:
+  // - description is not null
+  // - AND (job_summary is null OR too short (< 180 chars))
+  // - OR (job_perks is null OR too short (< 180 chars))
+  const jobsToEnrich = (jobs ?? [])
+    .filter((job) => {
+      if (!job.description) return false;
+
+      const summary = job.job_summary?.trim() ?? "";
+      const perks = job.job_perks?.trim() ?? "";
+      const summaryTooShort = summary.length < 180;
+      const perksTooShort = perks.length < 180;
+
+      return summaryTooShort || perksTooShort;
+    })
+    .slice(0, 10); // Maximum 10 enrichments per run
+
+  const skippedCount = jobs.length - jobsToEnrich.length;
+
+  if (jobsToEnrich.length === 0) {
+    console.log(`✨ All jobs are already enriched. Skipping API calls.`);
+    if (skippedCount > 0) {
+      console.log(`💾 Skipped ${skippedCount} already-complete records`);
+    }
+    process.exit(0);
+  }
+
+  console.log(`📊 Found ${jobsToEnrich.length} jobs needing enrichment`);
+  if (skippedCount > 0) {
+    console.log(`💾 Skipped ${skippedCount} already-complete records`);
+  }
+  
+  // Estimate cost
+  console.log(`💰 Estimated cost this run ≈ $0.01–$0.03 (based on ${jobsToEnrich.length} enrichments)\n`);
+
+  // Enrich each job
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const job of jobsToEnrich) {
+    try {
+      console.log(
+        `🔍 Enriching job: ${job.title} @ ${job.company ?? "Unknown"}`
+      );
+
+      // Build prompt
+      const prompt = `You are helping enrich a database of remote jobs for a job board.
+
+Given the following job posting:
+
+- Title: ${job.title}
+- Company: ${job.company ?? "Unknown"}
+- Location: ${job.location ?? "Worldwide"}
+- Full description:
+
+${job.description}
+
+Infer and return two helpful fields for job seekers:
+
+1) "job_summary":
+   - 2–3 full sentences (roughly 200–400 characters).
+   - Explain what this role does day to day, the level (junior/mid/senior if obvious), the type of team, and the kind of impact the hire will have.
+   - Focus on responsibilities and scope, not generic company boilerplate.
+
+2) "job_perks":
+   - 2–4 full sentences (roughly 200–500 characters).
+   - Summarize the most relevant benefits, remote work setup, time zone expectations, career growth, and culture aspects mentioned or implied in the description.
+   - If some details are not explicitly stated, make reasonable assumptions based on typical remote/tech jobs, but keep it plausible.
+
+Return ONLY valid JSON with this exact shape:
+
+{
+  "job_summary": string | null,
+  "job_perks": string | null
+}`;
+
+      // Call OpenAI API with gpt-4o-mini for cost optimization
+      const response = await openai.chat.completions.create({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
+          },
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      });
+
+      // Track usage and cost
+      const usage = response.usage;
+      if (usage) {
+        const input = usage.prompt_tokens || 0;
+        const output = usage.completion_tokens || 0;
+        const total = input + output;
+
+        const priceIn = model.includes("mini") ? 0.00015 : 0.005;   // per 1K input
+        const priceOut = model.includes("mini") ? 0.0006 : 0.015;   // per 1K output
+
+        const cost = ((input * priceIn) + (output * priceOut)) / 1000;
+        totalInput += input;
+        totalOutput += output;
+        totalCost += cost;
+        enrichedCount++;
+
+        console.log(`📊 Tokens → in: ${input}, out: ${output}, total: ${total}`);
+        console.log(`💰 Est. cost: ~$${cost.toFixed(5)} USD`);
+        console.log("─────────────────────────────");
+      }
+
+      // Parse response
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error("No content in OpenAI response");
+      }
+
+      const enriched: EnrichedJob = JSON.parse(content);
+
+      // Update job in Supabase
+      const { error: updateError } = await supabase
+        .from("jobs")
+        .update({
+          job_summary: enriched.job_summary ?? job.job_summary,
+          job_perks: enriched.job_perks ?? job.job_perks,
+        })
+        .eq("id", job.id);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      console.log(`✅ Updated job: ${job.id}\n`);
+      successCount++;
+    } catch (error) {
+      console.error(
+        `❌ Failed to update job: ${job.title}`,
+        error instanceof Error ? error.message : error
+      );
+      console.error("");
+      errorCount++;
+      // Continue to next job instead of stopping
+    }
+  }
+
+  console.log(`\n✨ Enrichment complete!`);
+  console.log(`   ✅ Successfully enriched: ${successCount}`);
+  console.log(`   ❌ Errors: ${errorCount}`);
+
+  // Display summary
+  if (enrichedCount > 0) {
+    console.log("\n==============================================");
+    console.log(`🏁 Total enriched: ${enrichedCount}`);
+    console.log(`🏁 Input tokens: ${totalInput}`);
+    console.log(`🏁 Output tokens: ${totalOutput}`);
+    console.log(`💸 Total estimated cost: ~$${totalCost.toFixed(5)} USD`);
+    console.log("==============================================");
+
+    // Save summary to Supabase
+    try {
+      await supabase.from("openai_usage_logs").insert({
+        model,
+        total_input_tokens: totalInput,
+        total_output_tokens: totalOutput,
+        total_cost_usd: totalCost.toFixed(5),
+        enriched_count: enrichedCount,
+        script_name: "enrich-jobs",
+      });
+      console.log("🪣 Saved usage summary to Supabase ✅\n");
+    } catch (error) {
+      console.error("⚠️  Failed to save usage summary to Supabase:", error instanceof Error ? error.message : error);
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+

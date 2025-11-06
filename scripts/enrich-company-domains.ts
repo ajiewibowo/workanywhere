@@ -1,0 +1,261 @@
+// Usage:
+// 1. Set env: LOGODEV_SECRET_KEY, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// 2. Run: npx tsx scripts/enrich-company-domains.ts
+//    or via package.json: "enrich:company-domains": "tsx scripts/enrich-company-domains.ts"
+//
+// Optimized for quota management:
+// - Processes companies in small batches (default: 50)
+// - Only enriches companies where domain is null
+// - Skips companies marked as 'not_found' to avoid retrying
+// - Idempotent: safe to run multiple times
+
+import * as dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+const logoDevSecret = process.env.LOGODEV_SECRET_KEY;
+
+if (!supabaseUrl || !serviceKey) {
+  console.error("❌ Missing Supabase env vars");
+  process.exit(1);
+}
+
+if (!logoDevSecret) {
+  console.error("❌ Missing LOGODEV_SECRET_KEY for Logo.dev Search API");
+  process.exit(1);
+}
+
+const supabase = createClient(supabaseUrl, serviceKey, {
+  auth: { persistSession: false },
+});
+
+const BATCH_SIZE = 50;
+
+interface Company {
+  id: string;
+  name: string;
+  slug: string;
+  domain: string | null;
+  domain_enrichment_status: string | null;
+  domain_enriched_at: string | null;
+}
+
+/**
+ * Search for a company domain using Logo.dev Search API.
+ * Returns the best matching domain or null if not found.
+ * Throws an error for network/API failures (to distinguish from "not found").
+ */
+async function searchDomainForCompanyName(name: string): Promise<string | null> {
+  const trimmed = name?.trim();
+  if (!trimmed) return null;
+
+  const url = `https://api.logo.dev/search?q=${encodeURIComponent(trimmed)}`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${logoDevSecret}`,
+        Accept: "application/json",
+      },
+    });
+  } catch (err) {
+    console.error("⚠️ Network error calling Logo.dev for:", name, err);
+    throw new Error("NETWORK_ERROR");
+  }
+
+  if (!res.ok) {
+    const bodyText = await res.text().catch(() => "");
+    console.error(
+      `⚠️ Logo.dev search error: ${res.status} ${res.statusText} for "${name}"`,
+      bodyText ? `\n   Response: ${bodyText}` : ""
+    );
+    throw new Error("API_ERROR");
+  }
+
+  let json: any;
+  try {
+    json = await res.json();
+  } catch (err) {
+    console.error("⚠️ Failed to parse Logo.dev JSON for:", name, err);
+    throw new Error("PARSE_ERROR");
+  }
+
+  if (!Array.isArray(json) || json.length === 0) {
+    return null;
+  }
+
+  // According to docs, results look like:
+  // [{ "name": "sweetgreen", "domain": "sweetgreen.com" }, ...]
+  const candidates = json;
+
+  const pickDomain = (obj: any): string | null => {
+    const raw =
+      (obj && (obj.domain || obj.primary_domain || obj.website)) ?? "";
+    const lower = String(raw).toLowerCase().trim();
+    if (!lower || !lower.includes(".") || lower.includes(" ")) return null;
+    return lower;
+  };
+
+  for (const c of candidates) {
+    const domain = pickDomain(c);
+    if (domain) return domain;
+  }
+
+  return null;
+}
+
+async function main() {
+  const start = Date.now();
+
+  console.log(
+    `⏳ Enriching company domains using Logo.dev Search API...\n`
+  );
+  console.log(`📊 Batch size: ${BATCH_SIZE}\n`);
+
+  // Fetch companies that need domain enrichment
+  // Exclude companies already marked as 'not_found' to avoid retrying
+  const { data: companies, error } = await supabase
+    .from("companies")
+    .select("id, name, slug, domain, domain_enrichment_status, domain_enriched_at")
+    .is("domain", null)
+    .or("domain_enrichment_status.is.null,domain_enrichment_status.eq.error")
+    .order("id", { ascending: true })
+    .limit(BATCH_SIZE);
+
+  if (error) {
+    console.error("❌ Error fetching companies:", error.message);
+    process.exit(1);
+  }
+
+  if (!companies || companies.length === 0) {
+    console.log("✨ No companies needing domain enrichment. Exiting.");
+    process.exit(0);
+  }
+
+  console.log(`📊 Found ${companies.length} companies needing domain enrichment\n`);
+
+  // Track statistics
+  let enrichedCount = 0;
+  let noMatchCount = 0;
+  let updateErrorCount = 0;
+  let skippedCount = 0;
+  let errorCount = 0;
+
+  // Process each company
+  for (const company of companies) {
+    const name = company.name?.trim();
+    if (!name) {
+      console.log(
+        `⚠️ Skipping company with ID ${company.id} due to missing name.`
+      );
+      skippedCount++;
+      continue;
+    }
+
+    console.log(`🔍 Enriching domain for: ${name} (slug: ${company.slug})`);
+
+    let domain: string | null = null;
+
+    try {
+      domain = await searchDomainForCompanyName(company.name);
+    } catch (err) {
+      // Network/API error occurred
+      errorCount++;
+      console.error(`❌ Error calling Logo.dev for "${name}":`, err);
+      
+      // Mark as error so it can be retried later
+      const { error: errorUpdateError } = await supabase
+        .from("companies")
+        .update({
+          domain_enrichment_status: "error",
+          domain_enriched_at: new Date().toISOString(),
+        })
+        .eq("id", company.id);
+
+      if (errorUpdateError) {
+        console.error(
+          `❌ Error marking error status for "${name}":`,
+          errorUpdateError.message
+        );
+        updateErrorCount++;
+      } else {
+        console.log(`⚠️ Marked "${name}" as error (will retry later)\n`);
+      }
+      continue;
+    }
+
+    if (!domain) {
+      // No domain found (but API call succeeded)
+      console.warn(`⚠️ No domain found for "${name}"\n`);
+      noMatchCount++;
+
+      // Mark as not_found so we don't retry
+      const { error: nfError } = await supabase
+        .from("companies")
+        .update({
+          domain_enrichment_status: "not_found",
+          domain_enriched_at: new Date().toISOString(),
+        })
+        .eq("id", company.id);
+
+      if (nfError) {
+        console.error(
+          `❌ Error marking not_found for "${name}":`,
+          nfError.message
+        );
+        updateErrorCount++;
+      }
+      continue;
+    }
+
+    // Domain found - update with success status
+    const { error: updateError } = await supabase
+      .from("companies")
+      .update({
+        domain,
+        domain_enrichment_status: "success",
+        domain_enriched_at: new Date().toISOString(),
+      })
+      .eq("id", company.id);
+
+    if (updateError) {
+      console.error(
+        `❌ Error updating domain for "${name}":`,
+        updateError.message
+      );
+      console.error("");
+      updateErrorCount++;
+      continue;
+    }
+
+    console.log(`✅ Set domain for "${name}" → ${domain}\n`);
+    enrichedCount++;
+  }
+
+  const durationSec = (Date.now() - start) / 1000;
+
+  // Print summary
+  console.log("────────────────────────────────");
+  console.log("📊 Domain enrichment summary:");
+  console.log(`   • Companies processed: ${companies.length}`);
+  console.log(`   • Domains set: ${enrichedCount}`);
+  console.log(`   • No match (marked as not_found): ${noMatchCount}`);
+  if (errorCount > 0) {
+    console.log(`   • API/Network errors (marked as error): ${errorCount}`);
+  }
+  console.log(`   • Update errors: ${updateErrorCount}`);
+  if (skippedCount > 0) {
+    console.log(`   • Skipped (missing name): ${skippedCount}`);
+  }
+  console.log(`   • Duration: ${durationSec.toFixed(2)}s`);
+  console.log("────────────────────────────────");
+}
+
+main().catch((err) => {
+  console.error("❌ Unhandled error in enrich-company-domains:", err);
+  process.exit(1);
+});
+

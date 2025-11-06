@@ -1,7 +1,56 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "img.logo.dev",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "remotive.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "remoteok.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.remotive.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.remoteok.com",
+        pathname: "/**",
+      },
+      // Allow common logo hosting domains
+      {
+        protocol: "https",
+        hostname: "logo.clearbit.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.cloudfront.net",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.s3.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
+        pathname: "/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
