@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyLogo } from "../../components/company-logo";
@@ -8,10 +8,6 @@ import { Button } from "../../components/ui/button";
 import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export async function generateMetadata({
   params,
@@ -23,6 +19,7 @@ export async function generateMetadata({
   const canonicalUrl = `${baseUrl}/jobs/${slug}`;
 
   try {
+    const supabase = createServerClient();
     const { data: job, error } = await supabase
       .from("jobs")
       .select("title, company, location, employment_type, category, company_id, company_slug")
@@ -134,6 +131,7 @@ export default async function JobDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const supabase = createServerClient();
 
   const { data, error } = await supabase
     .from("jobs")
