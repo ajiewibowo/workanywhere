@@ -82,6 +82,7 @@ interface Company {
   benefits: string | null;
   tagline: string | null;
   enriched_at: string | null;
+  created_at?: string | null;
 }
 
 /**
