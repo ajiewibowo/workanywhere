@@ -7,6 +7,7 @@ interface Company {
   id: string;
   name: string;
   slug: string;
+  domain: string | null;
   website_url: string | null;
   careers_url: string | null;
   logo_url: string | null;
@@ -50,6 +51,7 @@ async function getCompanyBySlug(slug: string): Promise<Company | null> {
         name,
         slug,
         domain,
+        logo_url,
         description,
         website_url,
         careers_url,
@@ -61,7 +63,8 @@ async function getCompanyBySlug(slug: string): Promise<Company | null> {
         linkedin_url,
         culture,
         company_values,
-        benefits
+        benefits,
+        created_at
       `)
       .eq('slug', slug)
       .maybeSingle();
