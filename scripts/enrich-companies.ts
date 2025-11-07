@@ -82,7 +82,7 @@ interface Company {
   benefits: string | null;
   tagline: string | null;
   enriched_at: string | null;
-  created_at?: string | null;
+  created_at: string | null;
 }
 
 /**
@@ -172,7 +172,7 @@ export async function runEnrichCompanies(): Promise<void> {
 
   // Fetch companies that need enrichment
   // First, fetch only columns that definitely exist
-  let { data: companies, error } = await supabase
+  let { data: companiesData, error } = await supabase
     .from("companies")
     .select("id, name, slug, website_url, remote_policy, description, enriched_at, created_at")
     .or("description.is.null,enriched_at.is.null")
@@ -195,14 +195,16 @@ export async function runEnrichCompanies(): Promise<void> {
   // Check if enrichment columns exist
   const hasEnrichmentColumns = !enrichmentError && companiesWithEnrichment;
 
+  let companies: Company[];
+
   if (hasEnrichmentColumns) {
     // Enrichment columns exist, use the full data
     companies = companiesWithEnrichment as Company[];
   } else {
     console.warn("⚠️  Enrichment columns not found. Using basic columns only.");
     console.warn("💡 Run the migration: supabase-companies-enrichment-migration.sql");
-      // Add null values for enrichment columns that don't exist
-    companies = companies?.map(c => ({
+    // Add null values for enrichment columns that don't exist
+    companies = (companiesData || []).map(c => ({
       ...c,
       industry: null,
       headquarters: null,
@@ -214,7 +216,7 @@ export async function runEnrichCompanies(): Promise<void> {
       benefits: null,
       tagline: null,
       enriched_at: c.enriched_at || null,
-    } as Company)) || [];
+    } as Company));
   }
 
   if (!companies || companies.length === 0) {
