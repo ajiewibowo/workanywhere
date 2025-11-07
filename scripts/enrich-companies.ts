@@ -195,7 +195,7 @@ async function main() {
 
   if (hasEnrichmentColumns) {
     // Enrichment columns exist, use the full data
-    companies = companiesWithEnrichment;
+    companies = companiesWithEnrichment as Company[];
   } else {
     console.warn("⚠️  Enrichment columns not found. Using basic columns only.");
     console.warn("💡 Run the migration: supabase-companies-enrichment-migration.sql");
@@ -212,7 +212,7 @@ async function main() {
       benefits: null,
       tagline: null,
       enriched_at: c.enriched_at || null,
-    })) || [];
+    } as Company)) || [];
   }
 
   if (!companies || companies.length === 0) {
