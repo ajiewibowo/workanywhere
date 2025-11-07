@@ -15,7 +15,8 @@
     "enrich:company-domains": "tsx scripts/enrich-company-domains.ts",
     "sync:company-job-count": "tsx scripts/sync-company-job-count.ts",
     "sync:company-logos": "tsx scripts/sync-company-logos-from-jobs.ts",
-    "sync:remoteok-companies": "tsx scripts/sync-remoteok-companies-from-jobs.ts"
+    "sync:remoteok-companies": "tsx scripts/sync-remoteok-companies-from-jobs.ts",
+    "sync:remotive-companies": "tsx scripts/sync-remotive-companies-from-jobs.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.79.0",

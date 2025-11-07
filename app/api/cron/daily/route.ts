@@ -1,6 +1,7 @@
 import { runScrapeRemotive } from "@/scripts/scrape-remotive";
 import { runScrapeRemoteok } from "@/scripts/scrape-remoteok";
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
+import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
 import { runSyncCompanyJobCount } from "@/scripts/sync-company-job-count";
 import { runEnrichJobs } from "@/scripts/enrich-jobs";
 import { runEnrichCompanies } from "@/scripts/enrich-companies";
@@ -63,6 +64,7 @@ export async function GET(request: Request) {
     ["scrape-remotive", runScrapeRemotive],
     ["scrape-remoteok", runScrapeRemoteok],
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
+    ["sync-remotive-companies", runSyncRemotiveCompanies],
     ["sync-company-job-count", runSyncCompanyJobCount],
     ["enrich-jobs", runEnrichJobs],
     ["enrich-companies", runEnrichCompanies],

@@ -32,25 +32,30 @@
    - Buat row baru di `companies` kalau belum ada, atau reuse existing.
    - Link semua jobs ke company lewat `company_id`.
 
-4. **sync-company-job-count**
+4. **sync-remotive-companies**
+   - Cari jobs Remotive yang masih `company_id IS NULL`.
+   - Buat row baru di `companies` kalau belum ada, atau reuse existing.
+   - Link semua jobs ke company lewat `company_id`.
+
+5. **sync-company-job-count**
    - Hitung jumlah open jobs per company.
    - Update `companies.open_positions_count`.
 
-5. **enrich-jobs**
+6. **enrich-jobs**
    - Pakai OpenAI (gpt-4o-mini) untuk generate:
      - `job_summary`
      - `job_perks`
    - Hanya jalan untuk jobs yang belum punya summary/perks atau masih terlalu pendek.
 
-6. **enrich-companies**
+7. **enrich-companies**
    - Enrich company profile (description, industry, HQ, team_size, founded_year, dsb).
    - Juga pakai gpt-4o-mini, dibatasi batch size untuk kontrol biaya.
 
-7. **enrich-company-domains**
+8. **enrich-company-domains**
    - Cari `domain` company via Logo.dev API.
    - Dipakai untuk fetch logo.
 
-8. **sync-company-logos**
+9. **sync-company-logos**
    - Sync logo dari jobs → companies, berdasarkan domain/logo yang tersedia.
 
 **Error handling:**
@@ -241,6 +246,7 @@ Semua scripts bisa dijalankan secara individual via npm:
 npm run scrape:remotive
 npm run scrape:remoteok
 npm run sync:remoteok-companies
+npm run sync:remotive-companies
 npm run sync:company-job-count
 npm run enrich:jobs
 npm run enrich:companies
