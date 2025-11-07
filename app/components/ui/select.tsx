@@ -8,8 +8,8 @@ interface SelectContextValue {
   setOpen: (open: boolean) => void;
   value: string;
   onValueChange: (value: string) => void;
-  triggerRef: React.RefObject<HTMLButtonElement>;
-  contentRef: React.RefObject<HTMLDivElement>;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  contentRef: React.RefObject<HTMLDivElement | null>;
 }
 
 const SelectContext = React.createContext<SelectContextValue | undefined>(
