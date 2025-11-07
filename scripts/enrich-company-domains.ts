@@ -17,19 +17,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const logoDevSecret = process.env.LOGODEV_SECRET_KEY;
 
-if (!supabaseUrl || !serviceKey) {
-  console.error("❌ Missing Supabase env vars");
-  process.exit(1);
-}
-
-if (!logoDevSecret) {
-  console.error("❌ Missing LOGODEV_SECRET_KEY for Logo.dev Search API");
-  process.exit(1);
-}
-
-const supabase = createClient(supabaseUrl, serviceKey, {
-  auth: { persistSession: false },
-});
+// Supabase client will be initialized in runEnrichCompanyDomains()
 
 const BATCH_SIZE = 50;
 
@@ -47,7 +35,7 @@ interface Company {
  * Returns the best matching domain or null if not found.
  * Throws an error for network/API failures (to distinguish from "not found").
  */
-async function searchDomainForCompanyName(name: string): Promise<string | null> {
+async function searchDomainForCompanyName(name: string, logoDevSecret: string): Promise<string | null> {
   const trimmed = name?.trim();
   if (!trimmed) return null;
 
@@ -107,8 +95,28 @@ async function searchDomainForCompanyName(name: string): Promise<string | null> 
   return null;
 }
 
-async function main() {
+export async function runEnrichCompanyDomains(): Promise<void> {
   const start = Date.now();
+
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const logoDevSecret = process.env.LOGODEV_SECRET_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+
+  if (!logoDevSecret) {
+    throw new Error('Missing LOGODEV_SECRET_KEY for Logo.dev Search API');
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
 
   console.log(
     `⏳ Enriching company domains using Logo.dev Search API...\n`
@@ -127,12 +135,12 @@ async function main() {
 
   if (error) {
     console.error("❌ Error fetching companies:", error.message);
-    process.exit(1);
+    throw new Error(`Error fetching companies: ${error.message}`);
   }
 
   if (!companies || companies.length === 0) {
     console.log("✨ No companies needing domain enrichment. Exiting.");
-    process.exit(0);
+    return;
   }
 
   console.log(`📊 Found ${companies.length} companies needing domain enrichment\n`);
@@ -160,7 +168,7 @@ async function main() {
     let domain: string | null = null;
 
     try {
-      domain = await searchDomainForCompanyName(company.name);
+      domain = await searchDomainForCompanyName(company.name, logoDevSecret);
     } catch (err) {
       // Network/API error occurred
       errorCount++;
@@ -254,8 +262,10 @@ async function main() {
   console.log("────────────────────────────────");
 }
 
-main().catch((err) => {
-  console.error("❌ Unhandled error in enrich-company-domains:", err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runEnrichCompanyDomains().catch((err) => {
+    console.error("❌ Unhandled error in enrich-company-domains:", err);
+    process.exit(1);
+  });
+}
 

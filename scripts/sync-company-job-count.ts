@@ -31,7 +31,7 @@ function normalizeCompanyName(name: string): string {
   return name.trim().toLowerCase();
 }
 
-async function main() {
+export async function runSyncCompanyJobCount(): Promise<void> {
   const startTime = Date.now();
 
   // Validate environment variables
@@ -39,10 +39,10 @@ async function main() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceKey) {
-    console.error("❌ Missing required environment variables:");
-    if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
-    if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
-    process.exit(1);
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
 
   // Initialize Supabase client with service role key
@@ -62,13 +62,13 @@ async function main() {
 
   if (companiesError) {
     console.error("❌ Error fetching companies:", companiesError.message);
-    process.exit(1);
+    throw new Error(`Error fetching companies: ${companiesError.message}`);
   }
 
   if (!companies || companies.length === 0) {
     console.log("📊 Companies fetched: 0");
     console.log("\n✅ Sync complete. No companies found. Updated 0 companies.");
-    process.exit(0);
+    return;
   }
 
   console.log(`📊 Companies fetched: ${companies.length}`);
@@ -83,7 +83,7 @@ async function main() {
 
   if (jobsError) {
     console.error("❌ Error fetching jobs:", jobsError.message);
-    process.exit(1);
+    throw new Error(`Error fetching jobs: ${jobsError.message}`);
   }
 
   if (!jobs || jobs.length === 0) {
@@ -91,7 +91,7 @@ async function main() {
     console.log("📊 Matched jobs to companies: 0");
     console.log("📊 Companies with at least one job: 0");
     console.log("\n✅ Sync complete. No jobs found. Updated 0 companies.");
-    process.exit(0);
+    return;
   }
 
   console.log(`📊 Jobs fetched: ${jobs.length}`);
@@ -181,13 +181,11 @@ async function main() {
   console.log(`   • Duration: ${duration}s`);
   console.log("─".repeat(50));
   console.log(`✅ Sync complete. Updated ${updatedCount} companies.\n`);
-
-  // Ensure clean exit
-  process.exit(0);
 }
 
-// Run main function with error handling
-main().catch((error) => {
-  console.error("❌ Fatal error:", error);
-  process.exit(1);
-});
+if (require.main === module) {
+  runSyncCompanyJobCount().catch((error) => {
+    console.error("❌ Fatal error:", error);
+    process.exit(1);
+  });
+}

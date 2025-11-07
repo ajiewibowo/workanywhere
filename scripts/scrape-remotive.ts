@@ -48,7 +48,7 @@ interface JobData {
   company_logo: string | null;
 }
 
-async function scrapeRemotiveJobs(): Promise<void> {
+export async function runScrapeRemotive(): Promise<void> {
   console.log('🔍 Scraping Remotive remote jobs...');
 
   // Validate environment variables
@@ -56,10 +56,10 @@ async function scrapeRemotiveJobs(): Promise<void> {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceKey) {
-    console.error('❌ Missing required environment variables:');
-    if (!supabaseUrl) console.error('   - NEXT_PUBLIC_SUPABASE_URL');
-    if (!serviceKey) console.error('   - SUPABASE_SERVICE_ROLE_KEY');
-    process.exit(1);
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
 
   // Initialize Supabase client with service role key
@@ -261,26 +261,25 @@ async function scrapeRemotiveJobs(): Promise<void> {
     }
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.error(`❌ Network error: ${error.message}`);
-      if (error.response) {
-        console.error(`   Status: ${error.response.status}`);
-        console.error(`   Data: ${JSON.stringify(error.response.data)}`);
-      }
+      const errorMsg = `Network error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ''}`;
+      console.error(`❌ ${errorMsg}`);
+      throw new Error(errorMsg);
     } else {
       console.error('❌ Unexpected error:', error);
+      throw error instanceof Error ? error : new Error(String(error));
     }
-    process.exit(1);
   }
 }
 
-// Run the scraper
-scrapeRemotiveJobs()
-  .then(() => {
-    console.log('✨ Scraping completed');
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('💥 Fatal error:', error);
-    process.exit(1);
-  });
+if (require.main === module) {
+  runScrapeRemotive()
+    .then(() => {
+      console.log('✨ Scraping completed');
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('💥 Fatal error:', error);
+      process.exit(1);
+    });
+}
 

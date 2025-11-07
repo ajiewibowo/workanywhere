@@ -40,7 +40,7 @@ function normalizeName(value: string | null | undefined): string | null {
   return trimmed.toLowerCase();
 }
 
-async function main() {
+export async function runSyncCompanyLogos(): Promise<void> {
   const startTime = Date.now();
 
   // Validate environment variables
@@ -48,10 +48,10 @@ async function main() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceKey) {
-    console.error("❌ Missing required environment variables:");
-    if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
-    if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
-    process.exit(1);
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
 
   // Initialize Supabase client with service role key
@@ -71,13 +71,13 @@ async function main() {
 
   if (companiesError) {
     console.error("❌ Error fetching companies:", companiesError.message);
-    process.exit(1);
+    throw new Error(`Error fetching companies: ${companiesError.message}`);
   }
 
   if (!companies || companies.length === 0) {
     console.log("📊 Companies fetched: 0");
     console.log("\n✅ Sync complete. No companies found. Updated 0 companies.");
-    process.exit(0);
+    return;
   }
 
   console.log(`📊 Companies fetched: ${companies.length}`);
@@ -142,7 +142,7 @@ async function main() {
         console.error("   2. This will add the 'company_logo' column to your jobs table");
         console.error("   3. Then update your scrapers to populate company_logo when scraping jobs");
         console.error("   4. Finally, run this sync script again");
-        process.exit(1);
+        throw new Error(`Could not find a logo column in the jobs table. Attempted columns: ${attemptedColumns.join(", ")}`);
       }
     }
   }
@@ -150,7 +150,7 @@ async function main() {
   if (!jobs || jobs.length === 0) {
     console.log("📊 Jobs fetched: 0");
     console.log("\n✅ Sync complete. No jobs found. Updated 0 companies.");
-    process.exit(0);
+    return;
   }
 
   console.log(`📊 Jobs fetched: ${jobs.length}`);
@@ -252,14 +252,12 @@ async function main() {
   console.log(`   • Duration: ${duration}s`);
   console.log("─".repeat(50));
   console.log(`✅ Sync complete. Updated ${companiesUpdatedCount} companies.\n`);
-
-  // Ensure clean exit
-  process.exit(0);
 }
 
-// Run main function with error handling
-main().catch((error) => {
-  console.error("❌ Fatal error:", error);
-  process.exit(1);
-});
+if (require.main === module) {
+  runSyncCompanyLogos().catch((error) => {
+    console.error("❌ Fatal error:", error);
+    process.exit(1);
+  });
+}
 

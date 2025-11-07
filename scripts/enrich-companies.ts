@@ -139,22 +139,21 @@ function isCompanyIncomplete(company: Company): boolean {
   return isIncomplete;
 }
 
-async function main() {
+export async function runEnrichCompanies(): Promise<void> {
   // Validate environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
 
   if (!supabaseUrl || !serviceKey) {
-    console.error("❌ Missing required environment variables:");
-    if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
-    if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
-    process.exit(1);
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
 
   if (!openaiKey) {
-    console.error("❌ Missing required environment variable: OPENAI_API_KEY");
-    process.exit(1);
+    throw new Error('Missing required environment variable: OPENAI_API_KEY');
   }
 
   // Initialize Supabase client with service role key
@@ -174,19 +173,21 @@ async function main() {
   // First, fetch only columns that definitely exist
   let { data: companies, error } = await supabase
     .from("companies")
-    .select("id, name, slug, website_url, remote_policy, description, enriched_at")
+    .select("id, name, slug, website_url, remote_policy, description, enriched_at, created_at")
+    .or("description.is.null,enriched_at.is.null")
     .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
 
   if (error) {
     console.error("❌ Error fetching companies:", error.message);
-    process.exit(1);
+    throw new Error(`Error fetching companies: ${error.message}`);
   }
 
   // Now try to fetch with enrichment columns to see if they exist
   const { data: companiesWithEnrichment, error: enrichmentError } = await supabase
     .from("companies")
-    .select("id, name, slug, website_url, industry, headquarters, team_size, founded_year, remote_policy, linkedin_url, description, culture, company_values, benefits, tagline, enriched_at")
+    .select("id, name, slug, website_url, industry, headquarters, team_size, founded_year, remote_policy, linkedin_url, description, culture, company_values, benefits, tagline, enriched_at, created_at")
+    .or("description.is.null,industry.is.null,headquarters.is.null,team_size.is.null,founded_year.is.null,enriched_at.is.null")
     .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
 
@@ -216,29 +217,33 @@ async function main() {
   }
 
   if (!companies || companies.length === 0) {
-    console.log("✅ No companies found.");
-    process.exit(0);
+    console.log("✅ No unenriched companies found in the database. All done.");
+    return;
   }
 
-  console.log(`📊 Found ${companies?.length ?? 0} companies fetched`);
+  console.log(`📊 Raw unenriched companies fetched from DB: ${companies.length}`);
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
     .filter((c): c is Company => isCompanyIncomplete(c as Company))
     .slice(0, 10); // Maximum 10 enrichments per run
 
-  const skippedCount = (companies?.length ?? 0) - companiesToEnrich.length;
+  const skippedCount = companies.length - companiesToEnrich.length;
 
   if (companiesToEnrich.length === 0) {
-    console.log(`✨ All companies are already enriched. Skipping API calls.`);
+    console.log("✨ All fetched companies already have sufficiently complete data.");
     if (skippedCount > 0) {
-      console.log(`💾 Skipped ${skippedCount} already-complete records`);
+      console.log(`💾 Skipped ${skippedCount} records in this batch (no extra enrichment needed).`);
     }
-    process.exit(0);
+    return;
+  }
+
+  console.log(`📊 Companies to enrich in this run: ${companiesToEnrich.length}`);
+  if (skippedCount > 0) {
+    console.log(`💾 Skipped ${skippedCount} records in this batch (already decent).`);
   }
 
   // Log detailed reasons why companies need enrichment
-  console.log(`📊 Found ${companiesToEnrich.length} companies needing enrichment:`);
   if (companiesToEnrich.length > 0) {
     console.log("📊 Companies needing enrichment:");
     companiesToEnrich.forEach((c) => {
@@ -254,10 +259,6 @@ async function main() {
         `   - ${c.name} (${reasons.length > 0 ? reasons.join("; ") : "unknown reason"})`
       );
     });
-  }
-  
-  if (skippedCount > 0) {
-    console.log(`💾 Skipped ${skippedCount} already-complete records`);
   }
   
   // Estimate cost
@@ -450,8 +451,10 @@ Return ONLY valid JSON with this exact shape:
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runEnrichCompanies().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
 

@@ -6,19 +6,7 @@ import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-if (!supabaseUrl || !serviceKey) {
-  console.error("❌ Missing required environment variables for Supabase:");
-  if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
-  if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
-  process.exit(1);
-}
-
-const supabase = createClient(supabaseUrl, serviceKey, {
-  auth: { persistSession: false },
-});
+// Supabase client will be initialized in runScrapeRemoteok()
 
 // RemoteOK API endpoint
 const REMOTEOK_API = "https://remoteok.com/api";
@@ -109,16 +97,32 @@ async function fetchRemoteOkJobsWithRetry(maxRetries = 2): Promise<RemoteOKJob[]
   throw new Error("RemoteOK: retry logic failed unexpectedly");
 }
 
-async function main() {
-  try {
-    console.log("🔍 Scraping RemoteOK remote jobs...");
+export async function runScrapeRemoteok(): Promise<void> {
+  console.log("🔍 Scraping RemoteOK remote jobs...");
 
-    // Fetch jobs with retry and timeout
-    const jobsRaw = await withTimeout(fetchRemoteOkJobsWithRetry(), 30000);
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    console.error("⚠️ RemoteOK scraper failed: Missing required environment variables:", missing.join(', '));
+    return; // Jangan throw — biar cron pipeline tetap lanjut
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  try {
+    // Timeout dinaikkan dari 30s ke 90s
+    const jobsRaw = await withTimeout(fetchRemoteOkJobsWithRetry(), 90000);
 
     if (!jobsRaw.length) {
       console.warn("⚠️ RemoteOK: no valid jobs found after filtering, skipping upsert");
-      process.exit(0);
+      return;
     }
 
     console.log(`📊 Fetched ${jobsRaw.length} potential jobs from RemoteOK API`);
@@ -214,7 +218,7 @@ async function main() {
 
     if (!normalized.length) {
       console.warn("⚠️ RemoteOK: no valid jobs found after normalization, exiting gracefully");
-      process.exit(0);
+      return;
     }
 
     console.log(`📝 Normalized ${normalized.length} RemoteOK jobs`);
@@ -264,13 +268,21 @@ async function main() {
       }
     }
 
-    process.exit(0);
-  } catch (err: any) {
-    const errorMessage = err?.message || String(err);
-    console.error("❌ RemoteOK scraper failed:", errorMessage);
-    process.exit(1);
+    console.log(`✅ Finished. ${normalized.length} jobs processed.`);
+  } catch (err) {
+    console.error("⚠️ RemoteOK scraper failed:", err instanceof Error ? err.message : err);
+    // Jangan throw — biar cron pipeline tetap lanjut
   }
 }
 
-main();
+if (require.main === module) {
+  runScrapeRemoteok()
+    .then(() => {
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("💥 Fatal error:", err);
+      process.exit(1);
+    });
+}
 

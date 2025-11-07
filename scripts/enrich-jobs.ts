@@ -29,6 +29,8 @@ type Job = {
   description: string | null;
   job_summary: string | null;
   job_perks: string | null;
+  source?: string;
+  created_at?: string | null;
 };
 
 type EnrichedJob = {
@@ -36,22 +38,21 @@ type EnrichedJob = {
   job_perks: string | null;
 };
 
-async function main() {
+export async function runEnrichJobs(): Promise<void> {
   // Validate environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
 
   if (!supabaseUrl || !serviceKey) {
-    console.error("❌ Missing required environment variables:");
-    if (!supabaseUrl) console.error("   - NEXT_PUBLIC_SUPABASE_URL");
-    if (!serviceKey) console.error("   - SUPABASE_SERVICE_ROLE_KEY");
-    process.exit(1);
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
 
   if (!openaiKey) {
-    console.error("❌ Missing required environment variable: OPENAI_API_KEY");
-    process.exit(1);
+    throw new Error('Missing required environment variable: OPENAI_API_KEY');
   }
 
   // Initialize Supabase client with service role key
@@ -70,20 +71,22 @@ async function main() {
   // Fetch jobs that need enrichment
   const { data: jobs, error } = await supabase
     .from("jobs")
-    .select("id, title, company, location, description, job_summary, job_perks")
+    .select("id, title, company, location, description, job_summary, job_perks, source, created_at")
+    .or("job_summary.is.null,job_perks.is.null")
+    .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
 
   if (error) {
     console.error("❌ Error fetching jobs:", error.message);
-    process.exit(1);
+    throw new Error(`Error fetching jobs: ${error.message}`);
   }
 
   if (!jobs || jobs.length === 0) {
-    console.log("✅ No jobs found.");
-    process.exit(0);
+    console.log("✅ No unenriched jobs found in the database. All done.");
+    return;
   }
 
-  console.log(`📊 Found ${jobs.length} jobs fetched`);
+  console.log(`📊 Raw unenriched jobs fetched from DB: ${jobs.length}`);
 
   // Filter jobs that need enrichment:
   // - description is not null
@@ -105,16 +108,14 @@ async function main() {
   const skippedCount = jobs.length - jobsToEnrich.length;
 
   if (jobsToEnrich.length === 0) {
-    console.log(`✨ All jobs are already enriched. Skipping API calls.`);
-    if (skippedCount > 0) {
-      console.log(`💾 Skipped ${skippedCount} already-complete records`);
-    }
-    process.exit(0);
+    console.log("✨ All fetched jobs already have sufficiently long summary/perks.");
+    console.log(`💾 Skipped ${skippedCount} records in this batch (no extra enrichment needed).`);
+    return;
   }
 
-  console.log(`📊 Found ${jobsToEnrich.length} jobs needing enrichment`);
+  console.log(`📊 Jobs to enrich in this run: ${jobsToEnrich.length}`);
   if (skippedCount > 0) {
-    console.log(`💾 Skipped ${skippedCount} already-complete records`);
+    console.log(`💾 Skipped ${skippedCount} records in this batch (already decent length).`);
   }
   
   // Estimate cost
@@ -280,8 +281,10 @@ Return ONLY valid JSON with this exact shape:
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runEnrichJobs().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
 
