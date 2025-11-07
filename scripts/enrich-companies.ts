@@ -224,7 +224,7 @@ async function main() {
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
-    .filter((c) => isCompanyIncomplete(c))
+    .filter((c): c is Company => isCompanyIncomplete(c as Company))
     .slice(0, 10); // Maximum 10 enrichments per run
 
   const skippedCount = (companies?.length ?? 0) - companiesToEnrich.length;
