@@ -3,10 +3,10 @@ import { NextResponse } from "next/server";
 
 function runCommand(cmd: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const process = exec(cmd, { cwd: process.cwd() });
-    process.stdout?.on("data", (d) => console.log(d));
-    process.stderr?.on("data", (d) => console.error(d));
-    process.on("exit", (code) =>
+    const childProcess = exec(cmd, { cwd: process.cwd() });
+    childProcess.stdout?.on("data", (d) => console.log(d));
+    childProcess.stderr?.on("data", (d) => console.error(d));
+    childProcess.on("exit", (code) =>
       code === 0 ? resolve() : reject(new Error(`${cmd} exited with code ${code}`))
     );
   });
