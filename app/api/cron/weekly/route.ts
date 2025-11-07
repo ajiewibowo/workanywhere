@@ -1,48 +1,81 @@
-import { exec } from "child_process";
-import { NextResponse } from "next/server";
+import { runEnrichCompanyDomains } from "@/scripts/enrich-company-domains";
+import { runSyncCompanyLogos } from "@/scripts/sync-company-logos-from-jobs";
 
-function runCommand(cmd: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const childProcess = exec(cmd, { cwd: process.cwd() });
-    childProcess.stdout?.on("data", (d) => console.log(d));
-    childProcess.stderr?.on("data", (d) => console.error(d));
-    childProcess.on("exit", (code) =>
-      code === 0 ? resolve() : reject(new Error(`${cmd} exited with code ${code}`))
+export const runtime = "nodejs";
+
+async function runStepSafe(name: string, fn: () => Promise<void>) {
+  const started = Date.now();
+  console.log(`[cron-weekly] ▶ ${name} START`);
+  try {
+    await fn();
+    const ms = Date.now() - started;
+    console.log(`[cron-weekly] ✅ ${name} DONE in ${ms}ms`);
+    return { name, ok: true, duration: ms };
+  } catch (err) {
+    const ms = Date.now() - started;
+    console.error(
+      `[cron-weekly] ❌ ${name} FAILED after ${ms}ms`,
+      err
     );
-  });
+    return {
+      name,
+      ok: false,
+      duration: ms,
+      error: (err as Error).message,
+    };
+  }
 }
 
-export async function GET() {
-  const commands = [
-    "npm run enrich:company-domains",
-    "npm run sync:company-logos",
-  ];
+function verifyToken(request: Request): boolean {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    console.error("[cron-weekly] ❌ CRON_SECRET environment variable not set");
+    return false;
+  }
 
-  const results: Array<{ command: string; success: boolean; error?: string }> = [];
+  // Check query string
+  const url = new URL(request.url);
+  const tokenFromQuery = url.searchParams.get("token");
+  if (tokenFromQuery === cronSecret) {
+    return true;
+  }
 
-  for (const cmd of commands) {
-    console.log(`[WEEKLY CRON] Starting: ${cmd}`);
-    try {
-      await runCommand(cmd);
-      console.log(`[WEEKLY CRON] Completed: ${cmd}`);
-      results.push({ command: cmd, success: true });
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`[WEEKLY CRON] Failed: ${cmd} - ${errorMessage}`);
-      results.push({ command: cmd, success: false, error: errorMessage });
+  // Check Authorization header
+  const authHeader = request.headers.get("Authorization");
+  if (authHeader) {
+    const match = authHeader.match(/^Bearer (.+)$/);
+    if (match && match[1] === cronSecret) {
+      return true;
     }
   }
 
-  const allSuccess = results.every((r) => r.success);
-  const status = allSuccess ? 200 : 207; // 207 Multi-Status if some failed
-
-  return NextResponse.json(
-    {
-      ok: true,
-      message: "Weekly cron finished",
-      results,
-    },
-    { status }
-  );
+  return false;
 }
 
+export async function GET(request: Request) {
+  // Auth check
+  if (!verifyToken(request)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const steps = [
+    ["enrich-company-domains", runEnrichCompanyDomains],
+    ["sync-company-logos", runSyncCompanyLogos],
+  ] as const;
+
+  const results = [];
+  for (const [name, fn] of steps) {
+    const result = await runStepSafe(name, fn);
+    results.push(result);
+  }
+
+  const allOk = results.every((r) => r.ok);
+
+  return new Response(
+    JSON.stringify({ ok: allOk, results }),
+    {
+      status: allOk ? 200 : 207, // 207 Multi-Status: sebagian gagal
+      headers: { "content-type": "application/json" },
+    }
+  );
+}
