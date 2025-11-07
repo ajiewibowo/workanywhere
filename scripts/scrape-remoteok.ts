@@ -41,28 +41,41 @@ interface RemoteOKJob {
   logo?: string;
 }
 
-async function scrapeRemoteOK() {
-  console.log("🔍 Scraping RemoteOK remote jobs...");
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-  let res;
-  try {
-    res = await axios.get(REMOTEOK_API, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; WorkAnywhereScraper/1.0; +https://workanywhere.pro)",
-        Accept: "application/json",
-      },
-    });
-  } catch (err: any) {
-    console.error("❌ Network error fetching RemoteOK API:", err.message);
-    process.exit(1);
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race<T>([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Timeout after ${ms}ms`)), ms)
+    ),
+  ]);
+}
+
+async function fetchRemoteOkJobsOnce(): Promise<RemoteOKJob[]> {
+  const res = await axios.get(REMOTEOK_API, {
+    headers: {
+      "User-Agent": "WorkAnywhereBot/1.0 (https://www.workanywhere.pro)",
+      Accept: "application/json",
+      "Cache-Control": "no-cache",
+    },
+    timeout: 25000, // 25 second timeout
+    validateStatus: (status) => status < 500, // Don't throw on 4xx, only 5xx
+  });
+
+  // Handle 4xx responses gracefully
+  if (res.status >= 400 && res.status < 500) {
+    throw new Error(
+      `RemoteOK API returned ${res.status}: ${res.statusText || "Client error"}`
+    );
   }
 
   const data = res.data;
 
   if (!Array.isArray(data)) {
-    console.error("❌ Unexpected RemoteOK API response format (expected array).");
-    process.exit(1);
+    throw new Error("RemoteOK: invalid response, expected array");
   }
 
   // RemoteOK API typically returns an array where the first element
@@ -71,143 +84,193 @@ async function scrapeRemoteOK() {
     (job: any) => job && job.slug && job.position
   ) as RemoteOKJob[];
 
-  console.log(`📊 Fetched ${jobsRaw.length} potential jobs from RemoteOK API`);
+  return jobsRaw;
+}
 
-  const normalized: any[] = [];
-
-  for (const job of jobsRaw) {
-    const title: string = job.position!;
-    const company: string | null = job.company ?? null;
-    const location: string | null = job.location ?? null;
-    const employmentType: string | null = job.job_type ?? job.type ?? null;
-    const salary: string | null = job.salary ?? null;
-    const category: string | null = job.category ?? null;
-    const tags: string[] = Array.isArray(job.tags) ? job.tags : [];
-
-    const applyUrl: string | null = job.url ?? null;
-
-    if (!title || !applyUrl) {
-      continue;
-    }
-
-    const slug = buildJobSlug({ title, company, location });
-    if (!slug) continue;
-
-    // Generate company slug
-    const companySlug = makeSlug(company || "Unknown Company");
-
-    // RemoteOK may have date fields like "date", "posted", or "created_at"
-    let posted_at: string | null = null;
-    const rawDate: string | undefined =
-      job.date ?? job.posted ?? job.created_at;
-
-    if (rawDate) {
-      const d = new Date(rawDate);
-      if (!isNaN(d.getTime())) {
-        posted_at = d.toISOString();
-      }
-    }
-
-    const remote_type =
-      location && /anywhere|worldwide|global/i.test(location)
-        ? "global"
-        : null;
-
-    // description may be in "description", which can contain HTML
-    const rawDescription: string = job.description ?? "";
-    const description = cleanDescription(
-      rawDescription ? rawDescription.replace(/<[^>]+>/g, "").trim() : ""
-    );
-
-    const checksum = makeJobChecksum({
-      title,
-      company: company || "Unknown Company",
-      applyUrl,
-    });
-
-    // Extract and validate company logo URL
-    let companyLogo: string | null = null;
-    const rawLogoUrl = job.logo;
-    if (rawLogoUrl && typeof rawLogoUrl === 'string') {
-      const trimmedLogo = rawLogoUrl.trim();
-      if (trimmedLogo && (trimmedLogo.startsWith('http://') || trimmedLogo.startsWith('https://'))) {
-        companyLogo = trimmedLogo;
-      }
-    }
-
-    normalized.push({
-      slug,
-      title,
-      company: company || "Unknown Company",
-      location,
-      remote_type,
-      employment_type: employmentType,
-      salary,
-      category,
-      tags,
-      source: "remoteok",
-      source_url: "https://remoteok.com",
-      apply_url: applyUrl,
-      posted_at: posted_at || new Date().toISOString(),
-      scraped_at: new Date().toISOString(),
-      checksum,
-      description,
-      updated_at: new Date().toISOString(),
-      company_slug: companySlug,
-      company_logo: companyLogo,
-    });
-  }
-
-  console.log(`📝 Normalized ${normalized.length} RemoteOK jobs`);
-
-  let successCount = 0;
-  let errorCount = 0;
-
-  for (const job of normalized) {
-    const { error } = await supabase.from("jobs").upsert(
-      {
-        ...job,
-        created_at: new Date().toISOString(),
-      },
-      { onConflict: "checksum" }
-    );
-
-    if (error) {
-      console.error(
-        `❌ Error upserting RemoteOK job: ${job.title} - ${error.message}`
-      );
-      errorCount++;
-    } else {
-      successCount++;
-    }
-  }
-
-  console.log(
-    `✅ Finished RemoteOK scraping. ${normalized.length} processed, ${successCount} upserted.`
-  );
-  if (errorCount > 0) {
-    console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
-  }
-
-  // Ping Google sitemap (production only, once per run)
-  if (process.env.NODE_ENV === "production") {
+async function fetchRemoteOkJobsWithRetry(maxRetries = 2): Promise<RemoteOKJob[]> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const res = await fetch(
-        "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
-      );
-      if (!res.ok) {
-        console.error("Failed to ping Google sitemap:", res.status);
-      } else {
-        console.log("✅ Pinged Google sitemap after job sync");
+      console.log(`⏳ RemoteOK attempt ${attempt}/${maxRetries}`);
+      const jobs = await fetchRemoteOkJobsOnce();
+      return jobs;
+    } catch (err: any) {
+      const errorMessage = err?.message || String(err);
+      console.error(`❌ RemoteOK attempt ${attempt} failed:`, errorMessage);
+
+      if (attempt === maxRetries) {
+        throw err;
       }
-    } catch (err) {
-      console.error("Error pinging Google sitemap:", err);
+
+      // Wait 3 seconds before retry
+      await sleep(3000);
     }
+  }
+
+  throw new Error("RemoteOK: retry logic failed unexpectedly");
+}
+
+async function main() {
+  try {
+    console.log("🔍 Scraping RemoteOK remote jobs...");
+
+    // Fetch jobs with retry and timeout
+    const jobsRaw = await withTimeout(fetchRemoteOkJobsWithRetry(), 30000);
+
+    if (!jobsRaw.length) {
+      console.warn("⚠️ RemoteOK: no valid jobs found after filtering, skipping upsert");
+      process.exit(0);
+    }
+
+    console.log(`📊 Fetched ${jobsRaw.length} potential jobs from RemoteOK API`);
+
+    const normalized: any[] = [];
+
+    for (const job of jobsRaw) {
+      const title: string = job.position!;
+      const company: string | null = job.company ?? null;
+      const location: string | null = job.location ?? null;
+      const employmentType: string | null = job.job_type ?? job.type ?? null;
+      const salary: string | null = job.salary ?? null;
+      const category: string | null = job.category ?? null;
+      const tags: string[] = Array.isArray(job.tags) ? job.tags : [];
+
+      const applyUrl: string | null = job.url ?? null;
+
+      if (!title || !applyUrl) {
+        continue;
+      }
+
+      const slug = buildJobSlug({ title, company, location });
+      if (!slug) continue;
+
+      // Generate company slug
+      const companySlug = makeSlug(company || "Unknown Company");
+
+      // RemoteOK may have date fields like "date", "posted", or "created_at"
+      let posted_at: string | null = null;
+      const rawDate: string | undefined =
+        job.date ?? job.posted ?? job.created_at;
+
+      if (rawDate) {
+        const d = new Date(rawDate);
+        if (!isNaN(d.getTime())) {
+          posted_at = d.toISOString();
+        }
+      }
+
+      const remote_type =
+        location && /anywhere|worldwide|global/i.test(location)
+          ? "global"
+          : null;
+
+      // description may be in "description", which can contain HTML
+      const rawDescription: string = job.description ?? "";
+      const description = cleanDescription(
+        rawDescription ? rawDescription.replace(/<[^>]+>/g, "").trim() : ""
+      );
+
+      const checksum = makeJobChecksum({
+        title,
+        company: company || "Unknown Company",
+        applyUrl,
+      });
+
+      // Extract and validate company logo URL
+      let companyLogo: string | null = null;
+      const rawLogoUrl = job.logo;
+      if (rawLogoUrl && typeof rawLogoUrl === "string") {
+        const trimmedLogo = rawLogoUrl.trim();
+        if (
+          trimmedLogo &&
+          (trimmedLogo.startsWith("http://") ||
+            trimmedLogo.startsWith("https://"))
+        ) {
+          companyLogo = trimmedLogo;
+        }
+      }
+
+      normalized.push({
+        slug,
+        title,
+        company: company || "Unknown Company",
+        location,
+        remote_type,
+        employment_type: employmentType,
+        salary,
+        category,
+        tags,
+        source: "remoteok",
+        source_url: "https://remoteok.com",
+        apply_url: applyUrl,
+        posted_at: posted_at || new Date().toISOString(),
+        scraped_at: new Date().toISOString(),
+        checksum,
+        description,
+        updated_at: new Date().toISOString(),
+        company_slug: companySlug,
+        company_logo: companyLogo,
+      });
+    }
+
+    if (!normalized.length) {
+      console.warn("⚠️ RemoteOK: no valid jobs found after normalization, exiting gracefully");
+      process.exit(0);
+    }
+
+    console.log(`📝 Normalized ${normalized.length} RemoteOK jobs`);
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (const job of normalized) {
+      const { error } = await supabase.from("jobs").upsert(
+        {
+          ...job,
+          created_at: new Date().toISOString(),
+        },
+        { onConflict: "checksum" }
+      );
+
+      if (error) {
+        console.error(
+          `❌ Error upserting RemoteOK job: ${job.title} - ${error.message}`
+        );
+        errorCount++;
+      } else {
+        successCount++;
+      }
+    }
+
+    console.log(
+      `✅ RemoteOK: processed ${normalized.length} jobs, ${successCount} upserted`
+    );
+    if (errorCount > 0) {
+      console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
+    }
+
+    // Ping Google sitemap (production only, once per run)
+    if (process.env.NODE_ENV === "production") {
+      try {
+        const res = await fetch(
+          "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
+        );
+        if (!res.ok) {
+          console.error("Failed to ping Google sitemap:", res.status);
+        } else {
+          console.log("✅ Pinged Google sitemap after job sync");
+        }
+      } catch (err) {
+        console.error("Error pinging Google sitemap:", err);
+      }
+    }
+
+    process.exit(0);
+  } catch (err: any) {
+    const errorMessage = err?.message || String(err);
+    console.error("❌ RemoteOK scraper failed:", errorMessage);
+    process.exit(1);
   }
 }
 
-scrapeRemoteOK().catch((err) => {
-  console.error("❌ Unexpected error in RemoteOK scraper:", err);
-  process.exit(1);
-});
+main();
 
