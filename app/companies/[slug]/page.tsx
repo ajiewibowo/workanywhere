@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CompanyLogo } from '../../components/company-logo';
 
@@ -108,6 +109,91 @@ async function getJobsByCompanySlug(companySlug: string): Promise<Job[]> {
   }
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
+  const canonicalUrl = `${baseUrl}/companies/${slug}`;
+
+  try {
+    const company = await getCompanyBySlug(slug);
+
+    if (!company) {
+      return {
+        title: "Company not found – WorkAnywhere.pro",
+        description: "The company you're looking for may not exist or has been removed.",
+        alternates: {
+          canonical: canonicalUrl,
+        },
+        openGraph: {
+          title: "Company not found – WorkAnywhere.pro",
+          description: "The company you're looking for may not exist or has been removed.",
+          url: canonicalUrl,
+        },
+        twitter: {
+          card: "summary",
+          title: "Company not found – WorkAnywhere.pro",
+          description: "The company you're looking for may not exist or has been removed.",
+        },
+      };
+    }
+
+    const title = `${company.name} – Remote jobs & company profile | WorkAnywhere.pro`;
+    
+    // Build description: use company.description trimmed to ~155 chars, or fallback
+    let description: string;
+    if (company.description) {
+      const trimmed = company.description.trim();
+      description = trimmed.length > 155 ? trimmed.substring(0, 152) + "..." : trimmed;
+    } else {
+      const industry = company.industry?.toLowerCase() || "remote-friendly";
+      const headquarters = company.headquarters || "various locations";
+      description = `${company.name} is a ${industry} company based in ${headquarters}. Discover remote jobs and culture details on WorkAnywhere.pro.`;
+    }
+
+    return {
+      title,
+      description,
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        title,
+        description,
+        url: canonicalUrl,
+        type: "website",
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
+    };
+  } catch (error) {
+    console.error("Error generating metadata:", error);
+    return {
+      title: "Company not found – WorkAnywhere.pro",
+      description: "The company you're looking for may not exist or has been removed.",
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        title: "Company not found – WorkAnywhere.pro",
+        description: "The company you're looking for may not exist or has been removed.",
+        url: canonicalUrl,
+      },
+      twitter: {
+        card: "summary",
+        title: "Company not found – WorkAnywhere.pro",
+        description: "The company you're looking for may not exist or has been removed.",
+      },
+    };
+  }
+}
+
 export default async function CompanyDetailPage({
   params,
 }: {
@@ -118,22 +204,22 @@ export default async function CompanyDetailPage({
 
   if (!company) {
     return (
-      <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center">
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="max-w-md px-4 text-center">
           <h1 className="text-2xl font-semibold mb-2">Company not found</h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             The company you're looking for may not exist or has been removed.
           </p>
           <div className="mt-6 flex gap-4 justify-center">
             <Link
               href="/companies"
-              className="text-xs text-emerald-400 hover:text-emerald-300"
+              className="text-xs text-primary hover:text-primary/80"
             >
               ← Back to companies
             </Link>
             <Link
               href="/"
-              className="text-xs text-emerald-400 hover:text-emerald-300"
+              className="text-xs text-primary hover:text-primary/80"
             >
               ← Back to jobs
             </Link>
@@ -146,13 +232,13 @@ export default async function CompanyDetailPage({
   const jobs = await getJobsByCompanySlug(company.slug);
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 py-10">
         {/* Back Navigation */}
         <div className="mb-6">
           <Link
             href="/companies"
-            className="text-xs text-slate-400 hover:text-slate-200"
+            className="text-xs text-muted-foreground hover:text-foreground"
           >
             ← Back to companies
           </Link>
@@ -166,12 +252,12 @@ export default async function CompanyDetailPage({
 
             {/* Company Info */}
             <div className="flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-50 mb-2">
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
                 {company.name}
               </h1>
               
               {company.remote_policy && (
-                <span className="inline-block px-3 py-1 text-xs rounded-full bg-slate-800 text-slate-200 uppercase tracking-wide mb-3">
+                <span className="inline-block px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground uppercase tracking-wide mb-3">
                   {company.remote_policy}
                 </span>
               )}
@@ -183,20 +269,20 @@ export default async function CompanyDetailPage({
                     href={company.website_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs text-emerald-400 hover:text-emerald-300"
+                    className="text-xs text-primary hover:text-primary/80"
                   >
                     Website
                   </a>
                 )}
                 {company.website_url && company.linkedin_url && (
-                  <span className="text-xs text-slate-500">·</span>
+                  <span className="text-xs text-muted-foreground">·</span>
                 )}
                 {company.linkedin_url && (
                   <a
                     href={company.linkedin_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs text-emerald-400 hover:text-emerald-300"
+                    className="text-xs text-primary hover:text-primary/80"
                   >
                     LinkedIn
                   </a>
@@ -204,13 +290,13 @@ export default async function CompanyDetailPage({
                 {company.careers_url && (
                   <>
                     {(company.website_url || company.linkedin_url) && (
-                      <span className="text-xs text-slate-500">·</span>
+                      <span className="text-xs text-muted-foreground">·</span>
                     )}
                     <a
                       href={company.careers_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-emerald-400 hover:text-emerald-300"
+                      className="text-xs text-primary hover:text-primary/80"
                     >
                       Careers →
                     </a>
@@ -222,33 +308,33 @@ export default async function CompanyDetailPage({
 
           {/* Meta Grid */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-              <p className="text-xs text-slate-400 mb-1">Industry</p>
-              <p className="text-sm text-slate-200">
+            <div className="p-3 rounded-lg bg-card border border-border">
+              <p className="text-xs text-muted-foreground mb-1">Industry</p>
+              <p className="text-sm text-card-foreground">
                 {company.industry || '-'}
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-              <p className="text-xs text-slate-400 mb-1">Headquarters</p>
-              <p className="text-sm text-slate-200">
+            <div className="p-3 rounded-lg bg-card border border-border">
+              <p className="text-xs text-muted-foreground mb-1">Headquarters</p>
+              <p className="text-sm text-card-foreground">
                 {company.headquarters || '-'}
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-              <p className="text-xs text-slate-400 mb-1">Team Size</p>
-              <p className="text-sm text-slate-200">
+            <div className="p-3 rounded-lg bg-card border border-border">
+              <p className="text-xs text-muted-foreground mb-1">Team Size</p>
+              <p className="text-sm text-card-foreground">
                 {company.team_size || '-'}
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-              <p className="text-xs text-slate-400 mb-1">Founded</p>
-              <p className="text-sm text-slate-200">
+            <div className="p-3 rounded-lg bg-card border border-border">
+              <p className="text-xs text-muted-foreground mb-1">Founded</p>
+              <p className="text-sm text-card-foreground">
                 {company.founded_year || '-'}
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-              <p className="text-xs text-slate-400 mb-1">Remote</p>
-              <p className="text-sm text-slate-200">
+            <div className="p-3 rounded-lg bg-card border border-border">
+              <p className="text-xs text-muted-foreground mb-1">Remote</p>
+              <p className="text-sm text-card-foreground">
                 {company.remote_policy || '-'}
               </p>
             </div>
@@ -257,11 +343,11 @@ export default async function CompanyDetailPage({
 
         {/* Company Description */}
         {company.description && (
-          <section className="mt-6 pt-6 border-t border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-50 mb-2">
+          <section className="mt-6 pt-6 border-t border-border">
+            <h2 className="text-lg font-semibold text-foreground mb-2">
               About {company.name}
             </h2>
-            <p className="text-sm text-slate-300 whitespace-pre-line">
+            <p className="text-sm text-muted-foreground whitespace-pre-line">
               {company.description}
             </p>
           </section>
@@ -269,9 +355,9 @@ export default async function CompanyDetailPage({
 
         {/* Company Culture */}
         {company.culture && (
-          <section className="mt-6 pt-6 border-t border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-50 mb-2">Company Culture</h2>
-            <p className="text-sm text-slate-300 whitespace-pre-line">
+          <section className="mt-6 pt-6 border-t border-border">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Company Culture</h2>
+            <p className="text-sm text-muted-foreground whitespace-pre-line">
               {company.culture}
             </p>
           </section>
@@ -279,9 +365,9 @@ export default async function CompanyDetailPage({
 
         {/* Our Values */}
         {company.company_values && (
-          <section className="mt-6 pt-6 border-t border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-50 mb-2">Our Values</h2>
-            <p className="text-sm text-slate-300 whitespace-pre-line">
+          <section className="mt-6 pt-6 border-t border-border">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Our Values</h2>
+            <p className="text-sm text-muted-foreground whitespace-pre-line">
               {company.company_values}
             </p>
           </section>
@@ -289,17 +375,17 @@ export default async function CompanyDetailPage({
 
         {/* Benefits & Perks */}
         {company.benefits && (
-          <section className="mt-6 pt-6 border-t border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-50 mb-2">Benefits & Perks</h2>
-            <p className="text-sm text-slate-300 whitespace-pre-line">
+          <section className="mt-6 pt-6 border-t border-border">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Benefits & Perks</h2>
+            <p className="text-sm text-muted-foreground whitespace-pre-line">
               {company.benefits}
             </p>
           </section>
         )}
 
         {/* Jobs Section */}
-        <section className="mt-8 pt-8 border-t border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-50 mb-4">
+        <section className="mt-8 pt-8 border-t border-border">
+          <h2 className="text-lg font-semibold text-foreground mb-4">
             Open Positions ({jobs.length})
           </h2>
 
@@ -308,20 +394,20 @@ export default async function CompanyDetailPage({
               {jobs.map((job) => (
                 <div
                   key={job.id}
-                  className="p-4 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors"
+                  className="p-4 rounded-lg bg-card border border-border hover:border-primary/50 transition-colors"
                 >
                   {job.slug ? (
                     <Link href={`/jobs/${job.slug}`}>
-                      <h3 className="text-base font-semibold text-slate-50 mb-1 hover:text-emerald-400 transition-colors">
+                      <h3 className="text-base font-semibold text-card-foreground mb-1 hover:text-primary transition-colors">
                         {job.title}
                       </h3>
                     </Link>
                   ) : (
-                    <h3 className="text-base font-semibold text-slate-50 mb-1">
+                    <h3 className="text-base font-semibold text-card-foreground mb-1">
                       {job.title}
                     </h3>
                   )}
-                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{job.location || 'Anywhere'}</span>
                     {job.posted_at && (
                       <>
@@ -336,12 +422,30 @@ export default async function CompanyDetailPage({
               ))}
             </div>
           ) : (
-            <p className="text-slate-400 italic">
+            <p className="text-muted-foreground italic">
               No open positions currently listed for this company.
             </p>
           )}
         </section>
       </div>
+      
+      {/* JSON-LD Schema */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: company.name,
+            url: company.domain ? `https://${company.domain}` : company.website_url || undefined,
+            description: company.description || undefined,
+            address: company.headquarters ? {
+              "@type": "PostalAddress",
+              addressLocality: company.headquarters,
+            } : undefined,
+          }),
+        }}
+      />
     </main>
   );
 }

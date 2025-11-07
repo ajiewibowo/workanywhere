@@ -243,6 +243,22 @@ async function scrapeRemotiveJobs(): Promise<void> {
     if (errorCount > 0) {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
+
+    // Ping Google sitemap (production only, once per run)
+    if (process.env.NODE_ENV === "production") {
+      try {
+        const res = await fetch(
+          "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
+        );
+        if (!res.ok) {
+          console.error("Failed to ping Google sitemap:", res.status);
+        } else {
+          console.log("✅ Pinged Google sitemap after job sync");
+        }
+      } catch (err) {
+        console.error("Error pinging Google sitemap:", err);
+      }
+    }
   } catch (error) {
     if (axios.isAxiosError(error)) {
       console.error(`❌ Network error: ${error.message}`);

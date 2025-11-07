@@ -1,11 +1,35 @@
 @import "tailwindcss";
 
 :root {
+  /* Light mode colors */
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #f8fafc;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --border: rgb(226 232 240);
+  --muted: rgb(241 245 249);
+  --muted-foreground: rgb(100 116 139);
+  --primary: rgb(16 185 129);
+  --primary-foreground: #ffffff;
+  --secondary: rgb(241 245 249);
+  --secondary-foreground: #09090b;
+  --accent: rgb(241 245 249);
+  --accent-foreground: #09090b;
+  --ring: rgb(16 185 129);
+}
+
+.dark {
+  /* Dark mode colors */
   --background: #09090b;
   --foreground: #fafafa;
   --card: #0f172a;
   --card-foreground: #fafafa;
+  --popover: #1e293b;
+  --popover-foreground: #fafafa;
   --border: rgb(39 39 42);
+  --muted: rgb(30 41 59);
   --muted-foreground: rgb(148 163 184);
   --primary: rgb(16 185 129);
   --primary-foreground: #09090b;
@@ -13,6 +37,7 @@
   --secondary-foreground: #fafafa;
   --accent: rgb(30 41 59);
   --accent-foreground: #fafafa;
+  --ring: rgb(16 185 129);
 }
 
 @theme inline {
@@ -20,7 +45,10 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-border: var(--border);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -28,6 +56,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
   --font-sans: var(--font-inter);
 }
 

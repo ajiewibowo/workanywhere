@@ -1,0 +1,150 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { CompanyLogo } from "../components/company-logo";
+import { Card } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+
+interface Company {
+  id: string;
+  name: string;
+  slug: string;
+  domain: string | null;
+  remote_policy: string | null;
+  open_positions_count: number | null;
+  industry: string | null;
+  team_size: string | null;
+}
+
+interface CompaniesListProps {
+  companies: Company[];
+}
+
+function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info" | "warning" {
+  if (!remotePolicy) return "info";
+  const policy = remotePolicy.toUpperCase();
+  if (policy === "FULLY REMOTE") return "success";
+  if (policy === "REMOTE-FRIENDLY") return "info";
+  if (policy === "HYBRID") return "warning";
+  return "info";
+}
+
+export function CompaniesList({ companies }: CompaniesListProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredCompanies = companies.filter((company) => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      company.name.toLowerCase().includes(query) ||
+      (company.domain && company.domain.toLowerCase().includes(query))
+    );
+  });
+
+  return (
+    <>
+      {/* Search Bar */}
+      <div className="mb-8">
+        <Input
+          type="text"
+          placeholder="Search companies…"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="max-w-md"
+        />
+      </div>
+
+      {/* Companies Grid */}
+      {filteredCompanies.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">
+            {searchQuery ? "No companies found matching your search." : "No companies found."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {filteredCompanies.map((company, index) => {
+            const openPositions = company.open_positions_count ?? 0;
+            return (
+              <motion.div
+                key={company.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.15, delay: index * 0.01 }}
+              >
+                <Card className="p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-150 hover:scale-[1.02] border-border bg-card/60 h-full">
+                  <div className="flex flex-col h-full">
+                    {/* Logo and Name */}
+                    <div className="flex items-start gap-4 mb-4">
+                      <Link
+                        href={`/companies/${company.slug}`}
+                        className="shrink-0 cursor-pointer"
+                      >
+                        <CompanyLogo name={company.name} domain={company.domain} size="small" />
+                      </Link>
+                      <div className="flex-1 min-w-0">
+                        <Link href={`/companies/${company.slug}`}>
+                          <h2 className="text-lg font-semibold text-foreground mb-1 truncate hover:underline">
+                            {company.name}
+                          </h2>
+                        </Link>
+                        {company.domain && (
+                          <p className="text-sm text-muted-foreground truncate">
+                            {company.domain}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Badges */}
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {company.remote_policy && (
+                        <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
+                          {company.remote_policy}
+                        </Badge>
+                      )}
+                      {company.industry && (
+                        <Badge variant="outline">{company.industry}</Badge>
+                      )}
+                      {company.team_size && (
+                        <Badge variant="outline">{company.team_size}</Badge>
+                      )}
+                    </div>
+
+                    {/* Open Positions */}
+                    <div className="mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        {openPositions === 0
+                          ? "No open positions"
+                          : `${openPositions} open position${openPositions === 1 ? "" : "s"}`}
+                      </p>
+                    </div>
+
+                    {/* View Roles Button */}
+                    {openPositions > 0 && (
+                      <div className="mt-auto">
+                        <Link href={`/companies/${company.slug}`}>
+                          <Button
+                            variant="outline"
+                            className="w-full mt-2 text-xs cursor-pointer"
+                          >
+                            View roles →
+                          </Button>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+

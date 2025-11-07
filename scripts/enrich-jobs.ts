@@ -262,6 +262,22 @@ Return ONLY valid JSON with this exact shape:
       console.error("⚠️  Failed to save usage summary to Supabase:", error instanceof Error ? error.message : error);
     }
   }
+
+  // Ping Google sitemap (production only, once per run)
+  if (process.env.NODE_ENV === "production") {
+    try {
+      const res = await fetch(
+        "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
+      );
+      if (!res.ok) {
+        console.error("Failed to ping Google sitemap:", res.status);
+      } else {
+        console.log("✅ Pinged Google sitemap after job sync");
+      }
+    } catch (err) {
+      console.error("Error pinging Google sitemap:", err);
+    }
+  }
 }
 
 main().catch((err) => {

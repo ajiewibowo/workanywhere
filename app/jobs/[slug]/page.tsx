@@ -1,12 +1,132 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyLogo } from "../../components/company-logo";
 import { Card } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { NewsletterCard } from "../../components/newsletter-card";
+import { ShareJobButtons } from "../../components/share-job-buttons";
+import { Tooltip } from "../../components/ui/tooltip";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
+  const canonicalUrl = `${baseUrl}/jobs/${slug}`;
+
+  try {
+    const { data: job, error } = await supabase
+      .from("jobs")
+      .select("title, company, location, employment_type, category, company_id, company_slug")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (error || !job) {
+      return {
+        title: "Job not found – WorkAnywhere.pro",
+        description: "The job you're looking for may have expired or been removed.",
+        alternates: {
+          canonical: canonicalUrl,
+        },
+        openGraph: {
+          title: "Job not found – WorkAnywhere.pro",
+          description: "The job you're looking for may have expired or been removed.",
+          url: canonicalUrl,
+        },
+        twitter: {
+          card: "summary",
+          title: "Job not found – WorkAnywhere.pro",
+          description: "The job you're looking for may have expired or been removed.",
+        },
+      };
+    }
+
+    // Fetch company name
+    let companyName = job.company || "Remote company";
+    if (job.company_id) {
+      const { data: companyData } = await supabase
+        .from("companies")
+        .select("name")
+        .eq("id", job.company_id)
+        .maybeSingle();
+      if (companyData?.name) {
+        companyName = companyData.name;
+      }
+    } else if (job.company_slug) {
+      const { data: companyData } = await supabase
+        .from("companies")
+        .select("name")
+        .eq("slug", job.company_slug)
+        .maybeSingle();
+      if (companyData?.name) {
+        companyName = companyData.name;
+      }
+    }
+
+    const location = job.location || "Remote";
+    const employmentType = job.employment_type || "";
+    const category = job.category || "";
+    
+    const title = `${job.title} at ${companyName} – ${location} | WorkAnywhere.pro`;
+    
+    // Build description: "Apply for {title} at {company} ({location}). {employment_type} in {category}. Discover more..."
+    let description = `Apply for ${job.title} at ${companyName} (${location}).`;
+    if (employmentType && category) {
+      description += ` ${employmentType} in ${category}.`;
+    } else if (employmentType) {
+      description += ` ${employmentType}.`;
+    } else if (category) {
+      description += ` in ${category}.`;
+    }
+    description += " Discover more curated remote jobs on WorkAnywhere.pro.";
+
+    return {
+      title,
+      description,
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        title,
+        description,
+        url: canonicalUrl,
+        type: "website",
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
+    };
+  } catch (error) {
+    console.error("Error generating metadata:", error);
+    return {
+      title: "Job not found – WorkAnywhere.pro",
+      description: "The job you're looking for may have expired or been removed.",
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        title: "Job not found – WorkAnywhere.pro",
+        description: "The job you're looking for may have expired or been removed.",
+        url: canonicalUrl,
+      },
+      twitter: {
+        card: "summary",
+        title: "Job not found – WorkAnywhere.pro",
+        description: "The job you're looking for may have expired or been removed.",
+      },
+    };
+  }
+}
 
 export default async function JobDetailPage({
   params,
@@ -68,6 +188,161 @@ export default async function JobDetailPage({
     }
   }
 
+  // Fetch similar jobs
+  let similarJobs: Array<{
+    id: string;
+    title: string;
+    company: string;
+    slug: string;
+    location: string | null;
+    employment_type: string | null;
+    posted_at: string;
+    company_id: string | null;
+    companies: {
+      id: string;
+      name: string;
+      slug: string | null;
+      domain: string | null;
+    } | null;
+  }> = [];
+
+  try {
+    // Fetch similar jobs without embedded relation
+    let similarJobRows: Array<{
+      id: string;
+      title: string;
+      company: string;
+      slug: string;
+      location: string | null;
+      employment_type: string | null;
+      posted_at: string;
+      company_id: string | null;
+    }> = [];
+
+    // First try to fetch by company_id (highest priority)
+    if (job.company_id) {
+      const { data: companyJobs } = await supabase
+        .from("jobs")
+        .select("id, title, company, slug, location, employment_type, posted_at, company_id")
+        .eq("company_id", job.company_id)
+        .neq("id", job.id)
+        .order("posted_at", { ascending: false })
+        .limit(6);
+
+      if (companyJobs && companyJobs.length > 0) {
+        similarJobRows = companyJobs;
+      }
+    }
+
+    // If not enough results, try to fetch by category, location, or employment_type
+    if (similarJobRows.length < 6) {
+      const conditions: string[] = [];
+      
+      if (job.category) {
+        conditions.push(`category.eq.${job.category}`);
+      }
+      if (job.location) {
+        conditions.push(`location.eq.${job.location}`);
+      }
+      if (job.employment_type) {
+        conditions.push(`employment_type.eq.${job.employment_type}`);
+      }
+
+      if (conditions.length > 0) {
+        const excludeIds = new Set([job.id, ...similarJobRows.map(j => j.id)]);
+        
+        const { data: fallbackJobs } = await supabase
+          .from("jobs")
+          .select("id, title, company, slug, location, employment_type, posted_at, company_id")
+          .neq("id", job.id)
+          .or(conditions.join(","))
+          .order("posted_at", { ascending: false })
+          .limit(12); // Fetch more to account for filtering
+
+        if (fallbackJobs) {
+          // Filter out any duplicates and the current job
+          const newJobs = fallbackJobs
+            .filter(j => !excludeIds.has(j.id))
+            .slice(0, 6 - similarJobRows.length);
+          similarJobRows = [...similarJobRows, ...newJobs].slice(0, 6);
+        }
+      }
+    }
+
+    // If we have similar jobs, fetch companies separately
+    if (similarJobRows.length > 0) {
+      const companyIds = [
+        ...new Set(
+          similarJobRows
+            .map((j) => j.company_id)
+            .filter((id): id is string => !!id)
+        ),
+      ];
+
+      // Fetch companies by ID (like homepage pattern)
+      let companiesById: Record<string, { id: string; name: string; slug: string | null; domain: string | null }> = {};
+
+      if (companyIds.length > 0) {
+        const { data: companies } = await supabase
+          .from("companies")
+          .select("id, name, slug, domain")
+          .in("id", companyIds);
+
+        if (companies) {
+          companiesById = companies.reduce((acc, c) => {
+            acc[c.id] = c;
+            return acc;
+          }, {} as typeof companiesById);
+        }
+      }
+
+      // Also fetch all companies for name-based matching (like homepage)
+      const { data: allCompanies } = await supabase
+        .from("companies")
+        .select("id, name, slug, domain");
+
+      // Build name-based lookup map with normalized company names (like homepage)
+      function normalizeCompanyName(name: string): string {
+        return name
+          .toLowerCase()
+          .replace(/\s+(inc|llc|ltd|limited|co|corporation|corp)\.?$/gi, '')
+          .trim();
+      }
+
+      const companiesByName: Record<string, { id: string; name: string; slug: string | null; domain: string | null }> = {};
+      if (allCompanies?.length) {
+        allCompanies.forEach((company) => {
+          if (company.name) {
+            const normalizedName = normalizeCompanyName(company.name);
+            companiesByName[normalizedName] = company;
+          }
+        });
+      }
+
+      // Build similarJobs array by injecting companies field (matching homepage pattern)
+      // Priority: company_id match, then name-based match
+      similarJobs = similarJobRows.map((row) => {
+        let matchedCompany: { id: string; name: string; slug: string | null; domain: string | null } | null = null;
+        
+        // First try company_id match
+        if (row.company_id && companiesById[row.company_id]) {
+          matchedCompany = companiesById[row.company_id];
+        } else if (row.company) {
+          // Fallback to name-based matching (like homepage)
+          const normalizedJobCompany = normalizeCompanyName(row.company);
+          matchedCompany = normalizedJobCompany ? companiesByName[normalizedJobCompany] ?? null : null;
+        }
+
+        return {
+          ...row,
+          companies: matchedCompany, // Use 'companies' plural to match homepage pattern
+        };
+      });
+    }
+  } catch (error) {
+    console.error("Error fetching similar jobs:", error);
+  }
+
   function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info" | "warning" {
     if (!remotePolicy) return "info";
     const policy = remotePolicy.toUpperCase();
@@ -87,22 +362,35 @@ export default async function JobDetailPage({
       })
     : null;
 
+  // Format apply before date if exists
+  const applyBeforeDate = job.apply_before || job.expires_at ? new Date(job.apply_before || job.expires_at) : null;
+  const formattedApplyBefore = applyBeforeDate
+    ? applyBeforeDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : null;
+
   // Share URLs
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
   const jobUrl = `${baseUrl}/jobs/${job.slug}`;
   const shareText = `${job.title} at ${company?.name || job.company || "Remote company"}`;
 
-  const twitterShare = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-    jobUrl
-  )}&text=${encodeURIComponent(shareText)}`;
-
-  const linkedinShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-    jobUrl
-  )}`;
+  // MetaRow helper component
+  function MetaRow({ label, value }: { label: string; value: string | null | undefined }) {
+    if (!value) return null;
+    return (
+      <div className="flex justify-between items-start gap-4">
+        <span className="text-muted-foreground text-sm">{label}</span>
+        <span className="text-sm font-medium text-right">{value}</span>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         <Link
           href="/"
           className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -110,40 +398,36 @@ export default async function JobDetailPage({
           ← Back to jobs
         </Link>
 
-        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:gap-8">
-          {/* Main column */}
-          <div>
-            {/* Header */}
-            <div className="mb-4">
-              <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-                {job.title}
-              </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                {company ? (
-                  <Link
-                    href={`/companies/${company.slug}`}
-                    className="font-medium hover:underline text-foreground"
-                  >
-                    {company.name}
-                  </Link>
-                ) : (
-                  <span className="font-medium text-foreground">
-                    {job.company || "Unknown company"}
-                  </span>
-                )}
-                {job.location && <span>• {job.location}</span>}
-                {job.employment_type && <span>• {job.employment_type}</span>}
-                {job.category && <span>• {job.category}</span>}
-              </div>
-            </div>
+        {/* Job Title + Meta */}
+        <div className="space-y-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground">
+            {job.title}
+          </h1>
+          <div className="flex flex-wrap gap-2">
+            {job.remote_type && (
+              <Badge variant="success">{job.remote_type}</Badge>
+            )}
+            {job.employment_type && (
+              <Badge variant="outline">{job.employment_type}</Badge>
+            )}
+            {job.location && (
+              <Badge variant="outline">{job.location}</Badge>
+            )}
+            {job.salary && (
+              <Badge variant="info">{job.salary}</Badge>
+            )}
+          </div>
+        </div>
 
+        {/* 2-column layout: main content + sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-8 items-start">
+          {/* Left: Main Content */}
+          <div className="space-y-8">
             {/* Role Summary */}
             {job.job_summary && (
-              <section className="mt-6 border-t border-border pt-4">
-                <h2 className="text-lg font-semibold mb-2 text-foreground">
-                  Role Summary
-                </h2>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+              <section className="space-y-2">
+                <h2 className="text-xl font-semibold">Role Summary</h2>
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
                   {job.job_summary}
                 </p>
               </section>
@@ -151,220 +435,226 @@ export default async function JobDetailPage({
 
             {/* Benefits & Culture */}
             {job.job_perks && (
-              <section className="mt-4 border-t border-border pt-4">
-                <h2 className="text-lg font-semibold mb-2 text-foreground">
-                  Benefits &amp; Culture for this Role
-                </h2>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+              <section className="space-y-2">
+                <h2 className="text-xl font-semibold">Benefits &amp; Culture</h2>
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
                   {job.job_perks}
                 </p>
               </section>
             )}
 
-            {/* Company */}
-            {company && (
-              <section className="mt-6 border-t border-border pt-6">
-                <h2 className="text-lg font-semibold mb-3 text-foreground">
-                  Company
-                </h2>
-                <Card className="p-6 rounded-2xl border border-border bg-card/60 hover:shadow-md transition-all">
-                  <div className="flex items-start gap-4 mb-4">
-                    <CompanyLogo name={company.name} domain={company.domain} size="small" />
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-medium text-foreground mb-2">
-                        {company.name}
-                      </h3>
-                      {company.description && (
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {company.description}
-                        </p>
-                      )}
-                    </div>
+            {/* Full Job Description */}
+            {job.description && (
+              <section className="space-y-4">
+                <h2 className="text-xl font-semibold">Full Job Description</h2>
+                <article className="prose prose-invert max-w-none text-sm md:text-base">
+                  <div className="text-muted-foreground leading-relaxed whitespace-pre-line">
+                    {job.description}
                   </div>
-
-                  {/* Badges */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {company.industry && (
-                      <Badge variant="outline">{company.industry}</Badge>
-                    )}
-                    {company.team_size && (
-                      <Badge variant="outline">{company.team_size}</Badge>
-                    )}
-                    {company.headquarters && (
-                      <Badge variant="outline">{company.headquarters}</Badge>
-                    )}
-                    {company.remote_policy && (
-                      <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
-                        {company.remote_policy}
-                      </Badge>
-                    )}
-                  </div>
-
-                  <Link
-                    href={`/companies/${company.slug}`}
-                    className="inline-flex text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors"
-                  >
-                    View company profile →
-                  </Link>
-                </Card>
+                </article>
               </section>
             )}
 
-            {/* Full Description */}
-            {job.description && (
-              <section className="mt-6 border-t border-border pt-4">
-                <h2 className="text-lg font-semibold mb-2 text-foreground">
-                  Full Job Description
-                </h2>
-                <div className="prose prose-invert max-w-none text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                  {job.description}
+            {/* Apply Button */}
+            {job.apply_url && (
+              <div className="mt-8">
+                <Link
+                  href={job.apply_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 h-10 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-full md:w-auto"
+                >
+                  Apply on original site
+                </Link>
+              </div>
+            )}
+
+            {/* Similar Jobs Section */}
+            {similarJobs && similarJobs.length > 0 && (
+              <section className="mt-12 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xl font-semibold">Similar jobs</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Found {similarJobs.length} similar job{similarJobs.length > 1 ? "s" : ""}
+                  </p>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  {similarJobs.map((item) => {
+                    // Match homepage pattern: use companies object for logo, fallback to company string
+                    const company = item.companies;
+                    const companyName = company?.name ?? item.company ?? "Unknown company";
+                    const domain = company?.domain ?? null;
+                    const logoToken = process.env.NEXT_PUBLIC_LOGODEV_TOKEN;
+
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`/jobs/${item.slug}`}
+                        className="rounded-2xl border border-border bg-card/60 p-4 hover:shadow-md hover:scale-[1.01] transition-transform space-y-1"
+                      >
+                        <div className="flex items-center gap-3 mb-2">
+                          {domain && logoToken ? (
+                            <img
+                              src={`https://img.logo.dev/${domain}?token=${logoToken}`}
+                              alt={companyName}
+                              className="w-8 h-8 rounded-lg object-cover"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-semibold">
+                              {companyName.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div>
+                            <div className="text-sm font-semibold line-clamp-1">{item.title}</div>
+                            <div className="text-xs text-muted-foreground line-clamp-1">
+                              {companyName}
+                              {item.location ? ` • ${item.location}` : ""}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Employment Type Badge */}
+                        {item.employment_type && (
+                          <div className="mt-2 inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+                            {item.employment_type}
+                          </div>
+                        )}
+                      </Link>
+                    );
+                  })}
                 </div>
               </section>
             )}
           </div>
 
-          {/* Sidebar */}
-          <aside className="mt-8 lg:mt-0">
-            <div className="border border-border rounded-xl p-4 bg-card/60 backdrop-blur">
-              {/* Company block */}
-              {company && (
-                <Card className="p-6 rounded-2xl border border-border bg-card/60 mb-4">
-                  <div className="flex items-start gap-3 mb-3">
-                    <CompanyLogo 
-                      name={company.name} 
-                      domain={company.domain ?? null}
-                      size="small" 
-                    />
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-medium text-foreground mb-1">
-                        {company.name}
-                      </h3>
-                      {company.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                          {company.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  
-                  {/* Badges */}
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {company.industry && (
-                      <Badge variant="outline" className="text-xs">{company.industry}</Badge>
-                    )}
-                    {company.team_size && (
-                      <Badge variant="outline" className="text-xs">{company.team_size}</Badge>
-                    )}
-                    {company.headquarters && (
-                      <Badge variant="outline" className="text-xs">{company.headquarters}</Badge>
-                    )}
-                    {company.remote_policy && (
-                      <Badge variant={getRemotePolicyVariant(company.remote_policy)} className="text-xs">
-                        {company.remote_policy}
-                      </Badge>
-                    )}
-                  </div>
-
-                  <Link
-                    href={`/companies/${company.slug}`}
-                    className="inline-flex text-xs font-medium text-primary hover:text-primary/80 hover:underline transition-colors"
-                  >
-                    View company profile →
+          {/* Right: Sidebar */}
+          <aside className="space-y-4 lg:sticky lg:top-[96px]">
+            {/* Company Card */}
+            {company && (
+              <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
+                <div className="flex items-center gap-3">
+                  <CompanyLogo name={company.name} domain={company.domain} size="small" />
+                  <Link href={`/companies/${company.slug}`}>
+                    <h3 className="text-lg font-semibold text-foreground hover:underline">
+                      {company.name}
+                    </h3>
                   </Link>
-                </Card>
-              )}
-              
-              {!company && (
-                <div className="mb-4">
-                  <div className="font-medium text-foreground">
-                    {job.company || "Unknown company"}
-                  </div>
                 </div>
-              )}
-
-              {/* Job meta block */}
-              <div className="border-t border-border pt-3 mt-3 space-y-2 text-xs text-muted-foreground">
-                <div className="font-semibold text-foreground text-sm mb-1">
-                  About the job
-                </div>
-                {formattedPostedAt && (
-                  <div className="flex justify-between">
-                    <span>Posted on</span>
-                    <span>{formattedPostedAt}</span>
-                  </div>
-                )}
-                {job.employment_type && (
-                  <div className="flex justify-between">
-                    <span>Job type</span>
-                    <span className="capitalize">{job.employment_type}</span>
-                  </div>
-                )}
-                {job.category && (
-                  <div className="flex justify-between">
-                    <span>Category</span>
-                    <span>{job.category}</span>
-                  </div>
-                )}
-                {job.location && (
-                  <div className="flex justify-between">
-                    <span>Location</span>
-                    <span>{job.location}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Benefits snippet */}
-              {job.job_perks && (
-                <div className="border-t border-border pt-3 mt-3 text-xs text-muted-foreground">
-                  <div className="font-semibold text-foreground text-sm mb-1">
-                    Benefits
-                  </div>
-                  <p className="leading-relaxed line-clamp-4">
-                    {job.job_perks}
+                {company.description && (
+                  <p className="text-sm text-muted-foreground line-clamp-2">
+                    {company.description}
                   </p>
+                )}
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {company.industry && (
+                    <Badge variant="outline">{company.industry}</Badge>
+                  )}
+                  {company.headquarters && (
+                    <Badge variant="outline">HQ: {company.headquarters}</Badge>
+                  )}
+                  {company.team_size && (
+                    <Badge variant="outline">{company.team_size}</Badge>
+                  )}
+                  {company.remote_policy && (
+                    <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
+                      {company.remote_policy}
+                    </Badge>
+                  )}
                 </div>
-              )}
-
-              {/* Apply button */}
-              {job.apply_url && (
-                <a
-                  href={job.apply_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition shadow-sm hover:shadow-md"
+                <Link
+                  href={`/companies/${company.slug}`}
+                  className="text-sm font-medium text-primary hover:underline transition-colors"
                 >
-                  Apply on original site
-                </a>
-              )}
+                  View company profile →
+                </Link>
+              </Card>
+            )}
 
-              {/* Share this job */}
-              <div className="mt-4 border-t border-border pt-3">
-                <div className="text-xs font-semibold text-foreground mb-2">
-                  Share this job
-                </div>
-                <div className="flex gap-3 text-xs">
-                  <a
-                    href={linkedinShare}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href={twitterShare}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    X / Twitter
-                  </a>
-                </div>
+            {/* About the job Card */}
+            <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-4">
+              <h3 className="text-lg font-semibold">About the job</h3>
+              <div className="space-y-2 text-sm">
+                <MetaRow label="Posted on" value={formattedPostedAt || null} />
+                {formattedApplyBefore && (
+                  <MetaRow label="Apply before" value={formattedApplyBefore} />
+                )}
+                <MetaRow label="Job type" value={job.employment_type || job.job_type || null} />
+                {job.category && (
+                  <MetaRow label="Category" value={job.category} />
+                )}
+                <MetaRow 
+                  label="Location" 
+                  value={
+                    job.remote_type && job.location
+                      ? `${job.remote_type} • ${job.location}`
+                      : job.location || job.remote_type || null
+                  } 
+                />
+                {(() => {
+                  // Use only tags column (skills and keywords columns don't exist)
+                  let skillsList: string[] = [];
+                  if (job.tags && Array.isArray(job.tags) && job.tags.length > 0) {
+                    skillsList = job.tags;
+                  }
+                  
+                  return skillsList.length > 0 ? (
+                    <div className="flex flex-col gap-2 pt-2">
+                      <span className="text-muted-foreground text-sm">Skills</span>
+                      <div className="flex flex-wrap gap-2">
+                        {skillsList.map((skill: string, idx: number) => (
+                          <Tooltip key={idx} content={`Filter by ${skill}`} side="top">
+                            <Link
+                              href={`/?skill=${encodeURIComponent(skill)}`}
+                            >
+                              <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent">
+                                {skill}
+                              </Badge>
+                            </Link>
+                          </Tooltip>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null;
+                })()}
               </div>
-            </div>
+              
+              {/* Share this job */}
+              <div className="pt-4 border-t border-border">
+                <p className="text-xs text-muted-foreground mb-3">Share this job</p>
+                <ShareJobButtons url={jobUrl} title={shareText} />
+              </div>
+            </Card>
+
+            {/* Newsletter Card */}
+            <NewsletterCard />
           </aside>
         </div>
       </div>
+      
+      {/* JSON-LD Schema */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "JobPosting",
+            title: job.title,
+            description: job.description_plain || job.description || job.job_summary || "",
+            datePosted: job.posted_at || undefined,
+            validThrough: job.apply_before || job.expires_at || undefined,
+            employmentType: job.employment_type || "FULL_TIME",
+            hiringOrganization: {
+              "@type": "Organization",
+              name: company?.name || job.company || "Unknown company",
+              sameAs: job.company_website || (company?.domain ? `https://${company.domain}` : undefined),
+            },
+            jobLocationType: "TELECOMMUTE",
+            applicantLocationRequirements: job.location || "Worldwide",
+          }),
+        }}
+      />
     </main>
   );
 }
