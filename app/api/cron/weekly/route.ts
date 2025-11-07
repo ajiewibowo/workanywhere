@@ -1,5 +1,6 @@
 import { runEnrichCompanyDomains } from "@/scripts/enrich-company-domains";
 import { runSyncCompanyLogos } from "@/scripts/sync-company-logos-from-jobs";
+import { sendDiscordAlert } from "@/lib/discord-alert";
 
 export const runtime = "nodejs";
 
@@ -13,15 +14,17 @@ async function runStepSafe(name: string, fn: () => Promise<void>) {
     return { name, ok: true, duration: ms };
   } catch (err) {
     const ms = Date.now() - started;
+    const errorMessage = (err as Error).message || String(err);
     console.error(
       `[cron-weekly] ❌ ${name} FAILED after ${ms}ms`,
       err
     );
+    await sendDiscordAlert(name, errorMessage, ms);
     return {
       name,
       ok: false,
       duration: ms,
-      error: (err as Error).message,
+      error: errorMessage,
     };
   }
 }
