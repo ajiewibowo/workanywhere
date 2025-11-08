@@ -5,7 +5,7 @@ import { scrapeWWR } from "@/scripts/scrape-wwr";
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
 import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
 import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
-import { runSyncCompanyJobCount } from "@/scripts/sync-company-job-count";
+import { runRecalcOpenPositions } from "@/scripts/recalc-open-positions";
 import { runEnrichJobs } from "@/scripts/enrich-jobs";
 import { runEnrichCompanies } from "@/scripts/enrich-companies";
 import { runEnrichCompanyDomains } from "@/scripts/enrich-company-domains";
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
     ["sync-remotive-companies", runSyncRemotiveCompanies],
     ["sync-wwr-companies", syncWwrCompanies],
-    ["sync-company-job-count", runSyncCompanyJobCount],
+    ["recalc-open-positions", runRecalcOpenPositions],
     ["enrich-jobs", runEnrichJobs],
     ["enrich-companies", runEnrichCompanies],
     ["enrich-company-domains", runEnrichCompanyDomains],

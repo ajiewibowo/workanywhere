@@ -8,6 +8,25 @@ import { Button } from "../../components/ui/button";
 import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
+import { buildMetaDescription } from "@/lib/seo";
+
+function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
+  const brand = "WorkAnywhere.pro";
+  
+  const base = companyName
+    ? `${jobTitle} at ${companyName} – Remote${location ? ` (${location})` : ""} | ${brand}`
+    : `${jobTitle} – Remote${location ? ` (${location})` : ""} | ${brand}`;
+
+  // If it's already short enough, use it.
+  if (base.length <= 60) return base;
+
+  const shorter = `${jobTitle} – Remote | ${brand}`;
+  if (shorter.length <= 60) return shorter;
+
+  const minimal = `${jobTitle} | ${brand}`;
+  // As a final fallback, just hard-truncate to 60 chars.
+  return minimal.length <= 60 ? minimal : minimal.slice(0, 60);
+}
 
 export async function generateMetadata({
   params,
@@ -22,7 +41,7 @@ export async function generateMetadata({
     const supabase = createServerClient();
     const { data: job, error } = await supabase
       .from("jobs")
-      .select("title, company, location, employment_type, category, company_id, company_slug")
+      .select("id, slug, title, location, job_summary, company_id, company_slug")
       .eq("slug", slug)
       .maybeSingle();
 
@@ -39,7 +58,7 @@ export async function generateMetadata({
           url: canonicalUrl,
         },
         twitter: {
-          card: "summary",
+          card: "summary_large_image",
           title: "Job not found – WorkAnywhere.pro",
           description: "The job you're looking for may have expired or been removed.",
         },
@@ -47,11 +66,11 @@ export async function generateMetadata({
     }
 
     // Fetch company name
-    let companyName = job.company || "Remote company";
+    let companyName = "Remote company";
     if (job.company_id) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name")
+        .select("name, slug")
         .eq("id", job.company_id)
         .maybeSingle();
       if (companyData?.name) {
@@ -60,7 +79,7 @@ export async function generateMetadata({
     } else if (job.company_slug) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name")
+        .select("name, slug")
         .eq("slug", job.company_slug)
         .maybeSingle();
       if (companyData?.name) {
@@ -69,21 +88,13 @@ export async function generateMetadata({
     }
 
     const location = job.location || "Remote";
-    const employmentType = job.employment_type || "";
-    const category = job.category || "";
     
-    const title = `${job.title} at ${companyName} – ${location} | WorkAnywhere.pro`;
+    // Build title using helper function for length-safe titles
+    const title = buildJobTitle(job.title, companyName !== "Remote company" ? companyName : null, location !== "Remote" ? location : null);
     
-    // Build description: "Apply for {title} at {company} ({location}). {employment_type} in {category}. Discover more..."
-    let description = `Apply for ${job.title} at ${companyName} (${location}).`;
-    if (employmentType && category) {
-      description += ` ${employmentType} in ${category}.`;
-    } else if (employmentType) {
-      description += ` ${employmentType}.`;
-    } else if (category) {
-      description += ` in ${category}.`;
-    }
-    description += " Discover more curated remote jobs on WorkAnywhere.pro.";
+    // Build description: prefer cleaned/truncated job_summary, fallback to default
+    const fallback = `View remote job ${job.title} at ${companyName} on WorkAnywhere.pro.`;
+    const description = buildMetaDescription(job.job_summary, fallback);
 
     return {
       title,
@@ -95,10 +106,11 @@ export async function generateMetadata({
         title,
         description,
         url: canonicalUrl,
-        type: "website",
+        type: "article",
+        siteName: "WorkAnywhere.pro",
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title,
         description,
       },
@@ -169,7 +181,7 @@ export default async function JobDetailPage({
   if (job.company_id) {
     const { data: companyData } = await supabase
       .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters")
+      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count")
       .eq("id", job.company_id)
       .maybeSingle();
     
@@ -177,7 +189,7 @@ export default async function JobDetailPage({
   } else if (job.company_slug) {
     const { data: companyData, error: companyError } = await supabase
       .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters")
+      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count")
       .eq("slug", job.company_slug)
       .maybeSingle();
     
@@ -348,6 +360,19 @@ export default async function JobDetailPage({
     if (policy === "REMOTE-FRIENDLY") return "info";
     if (policy === "HYBRID") return "warning";
     return "info";
+  }
+
+  function displayOrDash(value?: string | number | null): string {
+    if (value === null || value === undefined) return "—";
+    const str = String(value).trim();
+    return str.length ? str : "—";
+  }
+
+  function formatOpenPositions(count: number | null | undefined): string {
+    const n = count ?? 0;
+    if (n === 0) return "No open positions";
+    if (n === 1) return "1 open position";
+    return `${n} open positions`;
   }
 
   // Format posted date
@@ -530,45 +555,65 @@ export default async function JobDetailPage({
           {/* Right: Sidebar */}
           <aside className="space-y-4 lg:sticky lg:top-[96px]">
             {/* Company Card */}
-            {company && (
-              <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
-                <div className="flex items-center gap-3">
-                  <CompanyLogo name={company.name} domain={company.domain} size="small" />
-                  <Link href={`/companies/${company.slug}`}>
-                    <h3 className="text-lg font-semibold text-foreground hover:underline">
-                      {company.name}
-                    </h3>
-                  </Link>
-                </div>
-                {company.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {company.description}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {company.industry && (
-                    <Badge variant="outline">{company.industry}</Badge>
+            {company && (() => {
+              const companyUrl = company.website_url || (company.domain ? `https://${company.domain}` : null);
+              
+              return (
+                <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <CompanyLogo name={company.name} domain={company.domain} logoUrl={company.logo_url} size="small" />
+                    <Link href={`/companies/${company.slug}`}>
+                      <h3 className="text-lg font-semibold text-foreground hover:underline">
+                        {company.name}
+                      </h3>
+                    </Link>
+                  </div>
+                  {company.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {company.description}
+                    </p>
                   )}
-                  {company.headquarters && (
-                    <Badge variant="outline">HQ: {company.headquarters}</Badge>
-                  )}
-                  {company.team_size && (
-                    <Badge variant="outline">{company.team_size}</Badge>
-                  )}
-                  {company.remote_policy && (
-                    <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
-                      {company.remote_policy}
-                    </Badge>
-                  )}
-                </div>
-                <Link
-                  href={`/companies/${company.slug}`}
-                  className="text-sm font-medium text-primary hover:underline transition-colors"
-                >
-                  View company profile →
-                </Link>
-              </Card>
-            )}
+                  <div className="space-y-2 text-xs">
+                    {company.industry && (
+                      <div className="flex justify-between items-start gap-4">
+                        <span className="text-muted-foreground">Industry</span>
+                        <span className="text-right font-medium">{displayOrDash(company.industry)}</span>
+                      </div>
+                    )}
+                    {company.remote_policy && (
+                      <div className="flex justify-between items-start gap-4">
+                        <span className="text-muted-foreground">Remote Policy</span>
+                        <span className="text-right font-medium">{displayOrDash(company.remote_policy)}</span>
+                      </div>
+                    )}
+                    {company.open_positions_count !== null && company.open_positions_count !== undefined && (
+                      <div className="flex justify-between items-start gap-4">
+                        <span className="text-muted-foreground">Open Positions</span>
+                        <span className="text-right font-medium">{formatOpenPositions(company.open_positions_count)}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-4 space-y-1 text-xs font-medium">
+                    {companyUrl && (
+                      <a
+                        href={companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary underline underline-offset-2 hover:text-primary/80 block"
+                      >
+                        Visit website
+                      </a>
+                    )}
+                    <Link
+                      href={`/companies/${company.slug}`}
+                      className="text-primary underline underline-offset-2 hover:text-primary/80 block"
+                    >
+                      View company profile →
+                    </Link>
+                  </div>
+                </Card>
+              );
+            })()}
 
             {/* About the job Card */}
             <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-4">
@@ -639,17 +684,30 @@ export default async function JobDetailPage({
             "@context": "https://schema.org",
             "@type": "JobPosting",
             title: job.title,
-            description: job.description_plain || job.description || job.job_summary || "",
-            datePosted: job.posted_at || undefined,
+            description: job.job_summary || job.description || "",
+            datePosted: job.posted_at || job.created_at || undefined,
             validThrough: job.apply_before || job.expires_at || undefined,
-            employmentType: job.employment_type || "FULL_TIME",
+            employmentType: job.employment_type || undefined,
+            jobLocationType: "TELECOMMUTE",
             hiringOrganization: {
               "@type": "Organization",
               name: company?.name || job.company || "Unknown company",
-              sameAs: job.company_website || (company?.domain ? `https://${company.domain}` : undefined),
+              sameAs: company?.website_url || (company?.domain ? `https://${company.domain}` : undefined),
+              logo: company?.logo_url || undefined,
             },
-            jobLocationType: "TELECOMMUTE",
-            applicantLocationRequirements: job.location || "Worldwide",
+            jobLocation: {
+              "@type": "Place",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: job.location || "Remote",
+              },
+            },
+            applicantLocationRequirements: job.location
+              ? {
+                  "@type": "Country",
+                  name: job.location,
+                }
+              : undefined,
           }),
         }}
       />

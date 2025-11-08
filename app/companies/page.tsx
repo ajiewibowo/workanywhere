@@ -23,7 +23,7 @@ interface Company {
 
 const PAGE_SIZE = 50;
 
-async function getCompanies(page: number = 1): Promise<{ companies: Company[]; count: number }> {
+async function getCompanies(page: number = 1, search?: string): Promise<{ companies: Company[]; count: number }> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -38,8 +38,11 @@ async function getCompanies(page: number = 1): Promise<{ companies: Company[]; c
     const from = (page - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
     
-    // Fetch companies with pagination
-    const { data: companies, error: companiesError, count } = await supabase
+    // Normalize search term: trim and prepare for case-insensitive search
+    const searchTerm = search?.trim() || "";
+    
+    // Build query
+    let query = supabase
       .from('companies')
       .select(`
         id,
@@ -49,7 +52,15 @@ async function getCompanies(page: number = 1): Promise<{ companies: Company[]; c
         remote_policy,
         industry,
         team_size
-      `, { count: 'exact' })
+      `, { count: 'exact' });
+    
+    // Apply search filter if search term exists (case-insensitive)
+    if (searchTerm) {
+      query = query.ilike('name', `%${searchTerm}%`);
+    }
+    
+    // Apply pagination and ordering
+    const { data: companies, error: companiesError, count } = await query
       .order('name', { ascending: true })
       .range(from, to);
 
@@ -107,12 +118,13 @@ async function getCompanies(page: number = 1): Promise<{ companies: Company[]; c
 export default async function CompaniesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page || '1', 10));
+  const search = params.q;
   
-  const { companies, count } = await getCompanies(page);
+  const { companies, count } = await getCompanies(page, search);
   const totalPages = Math.ceil(count / PAGE_SIZE);
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, count);
@@ -149,6 +161,7 @@ export default async function CompaniesPage({
               {(() => {
                 const buildPaginationUrl = (pageNum: number) => {
                   const params = new URLSearchParams();
+                  if (search) params.set("q", search);
                   params.set("page", pageNum.toString());
                   return `/companies?${params.toString()}`;
                 };

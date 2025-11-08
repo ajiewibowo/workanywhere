@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CompanyLogo } from '../../components/company-logo';
+import { buildMetaDescription } from '@/lib/seo';
 
 interface Company {
   id: string;
@@ -21,6 +22,7 @@ interface Company {
   culture: string | null;
   company_values: string | null;
   benefits: string | null;
+  open_positions_count: number | null;
   created_at: string;
 }
 
@@ -64,6 +66,7 @@ async function getCompanyBySlug(slug: string): Promise<Company | null> {
         culture,
         company_values,
         benefits,
+        open_positions_count,
         created_at
       `)
       .eq('slug', slug)
@@ -114,6 +117,19 @@ async function getJobsByCompanyId(companyId: string, companySlug: string): Promi
   }
 }
 
+function displayOrDash(value?: string | number | null): string {
+  if (value === null || value === undefined) return "—";
+  const str = String(value).trim();
+  return str.length ? str : "—";
+}
+
+function formatOpenPositions(count: number | null | undefined): string {
+  const n = count ?? 0;
+  if (n === 0) return "No open positions";
+  if (n === 1) return "1 open position";
+  return `${n} open positions`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -139,25 +155,46 @@ export async function generateMetadata({
           url: canonicalUrl,
         },
         twitter: {
-          card: "summary",
+          card: "summary_large_image",
           title: "Company not found – WorkAnywhere.pro",
           description: "The company you're looking for may not exist or has been removed.",
         },
       };
     }
 
-    const title = `${company.name} – Remote jobs & company profile | WorkAnywhere.pro`;
-    
-    // Build description: use company.description trimmed to ~155 chars, or fallback
-    let description: string;
-    if (company.description) {
-      const trimmed = company.description.trim();
-      description = trimmed.length > 155 ? trimmed.substring(0, 152) + "..." : trimmed;
-    } else {
-      const industry = company.industry?.toLowerCase() || "remote-friendly";
-      const headquarters = company.headquarters || "various locations";
-      description = `${company.name} is a ${industry} company based in ${headquarters}. Discover remote jobs and culture details on WorkAnywhere.pro.`;
+    // Noindex for Unknown Company placeholder
+    if (company.slug === "unknown-company" || company.name === "Unknown Company") {
+      return {
+        title: "Unknown company | WorkAnywhere.pro",
+        description: "Placeholder company used for jobs without a specific employer.",
+        robots: {
+          index: false,
+          follow: false,
+        },
+        alternates: {
+          canonical: canonicalUrl,
+        },
+        openGraph: {
+          title: "Unknown company | WorkAnywhere.pro",
+          description: "Placeholder company used for jobs without a specific employer.",
+          url: canonicalUrl,
+        },
+        twitter: {
+          card: "summary",
+          title: "Unknown company | WorkAnywhere.pro",
+          description: "Placeholder company used for jobs without a specific employer.",
+        },
+      };
     }
+
+    const title = `Remote jobs at ${company.name} | WorkAnywhere.pro`;
+    
+    // Build description: use company.description cleaned/truncated, or fallback
+    const descSource =
+      company.description ||
+      `${company.name} offers remote work opportunities${company.industry ? ` in ${company.industry}` : ""}.`;
+    
+    const description = buildMetaDescription(descSource, descSource);
 
     return {
       title,
@@ -170,9 +207,10 @@ export async function generateMetadata({
         description,
         url: canonicalUrl,
         type: "website",
+        siteName: "WorkAnywhere.pro",
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title,
         description,
       },
@@ -236,6 +274,17 @@ export default async function CompanyDetailPage({
 
   const jobs = await getJobsByCompanyId(company.id, company.slug);
 
+  // Compute company URL and display domain (same logic as job sidebar)
+  const companyUrl =
+    company.website_url ||
+    (company.domain ? `https://${company.domain}` : null);
+
+  const displayDomain =
+    company.domain ||
+    (company.website_url
+      ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+      : null);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 py-10">
@@ -253,7 +302,7 @@ export default async function CompanyDetailPage({
         <header className="mb-8">
           <div className="flex items-start gap-4 mb-6">
             {/* Company Logo */}
-            <CompanyLogo name={company.name} domain={company.domain} size="large" />
+            <CompanyLogo name={company.name} domain={company.domain} logoUrl={company.logo_url} size="large" />
 
             {/* Company Info */}
             <div className="flex-1">
@@ -261,51 +310,38 @@ export default async function CompanyDetailPage({
                 {company.name}
               </h1>
               
-              {company.remote_policy && (
-                <span className="inline-block px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground uppercase tracking-wide mb-3">
-                  {company.remote_policy}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-3 mb-3">
+                {company.remote_policy && (
+                  <span className="inline-block px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground uppercase tracking-wide">
+                    {company.remote_policy}
+                  </span>
+                )}
+                <div className="text-sm font-medium">
+                  {formatOpenPositions(company.open_positions_count)}
+                </div>
+              </div>
 
               {/* Website Links */}
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                {company.website_url && (
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                {companyUrl && (
                   <a
-                    href={company.website_url}
+                    href={companyUrl}
                     target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-primary hover:text-primary/80"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
                   >
-                    Website
-                  </a>
-                )}
-                {company.website_url && company.linkedin_url && (
-                  <span className="text-xs text-muted-foreground">·</span>
-                )}
-                {company.linkedin_url && (
-                  <a
-                    href={company.linkedin_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-primary hover:text-primary/80"
-                  >
-                    LinkedIn
+                    {displayDomain ?? "Visit website"}
                   </a>
                 )}
                 {company.careers_url && (
-                  <>
-                    {(company.website_url || company.linkedin_url) && (
-                      <span className="text-xs text-muted-foreground">·</span>
-                    )}
-                    <a
-                      href={company.careers_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-primary hover:text-primary/80"
-                    >
-                      Careers →
-                    </a>
-                  </>
+                  <a
+                    href={company.careers_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    Careers
+                  </a>
                 )}
               </div>
             </div>
@@ -316,54 +352,52 @@ export default async function CompanyDetailPage({
             <div className="p-3 rounded-lg bg-card border border-border">
               <p className="text-xs text-muted-foreground mb-1">Industry</p>
               <p className="text-sm text-card-foreground">
-                {company.industry || '-'}
+                {displayOrDash(company.industry)}
               </p>
             </div>
             <div className="p-3 rounded-lg bg-card border border-border">
               <p className="text-xs text-muted-foreground mb-1">Headquarters</p>
               <p className="text-sm text-card-foreground">
-                {company.headquarters || '-'}
+                {displayOrDash(company.headquarters)}
               </p>
             </div>
             <div className="p-3 rounded-lg bg-card border border-border">
               <p className="text-xs text-muted-foreground mb-1">Team Size</p>
               <p className="text-sm text-card-foreground">
-                {company.team_size || '-'}
+                {displayOrDash(company.team_size)}
               </p>
             </div>
             <div className="p-3 rounded-lg bg-card border border-border">
               <p className="text-xs text-muted-foreground mb-1">Founded</p>
               <p className="text-sm text-card-foreground">
-                {company.founded_year || '-'}
+                {displayOrDash(company.founded_year)}
               </p>
             </div>
             <div className="p-3 rounded-lg bg-card border border-border">
               <p className="text-xs text-muted-foreground mb-1">Remote</p>
               <p className="text-sm text-card-foreground">
-                {company.remote_policy || '-'}
+                {displayOrDash(company.remote_policy)}
               </p>
             </div>
           </div>
         </header>
 
         {/* Company Description */}
-        {company.description && (
-          <section className="mt-6 pt-6 border-t border-border">
-            <h2 className="text-lg font-semibold text-foreground mb-2">
-              About {company.name}
-            </h2>
-            <p className="text-sm text-muted-foreground whitespace-pre-line">
-              {company.description}
-            </p>
-          </section>
-        )}
+        <section className="mt-6 pt-6 border-t border-border">
+          <h2 className="text-lg font-semibold text-foreground mb-2">
+            About {company.name}
+          </h2>
+          <p className="text-sm text-muted-foreground whitespace-pre-line">
+            {company.description || "No description available yet."}
+          </p>
+        </section>
 
         {/* Company Culture */}
         {company.culture && (
           <section className="mt-6 pt-6 border-t border-border">
             <h2 className="text-lg font-semibold text-foreground mb-2">Company Culture</h2>
             <p className="text-sm text-muted-foreground whitespace-pre-line">
-              {company.culture}
+              {displayOrDash(company.culture)}
             </p>
           </section>
         )}
@@ -373,7 +407,7 @@ export default async function CompanyDetailPage({
           <section className="mt-6 pt-6 border-t border-border">
             <h2 className="text-lg font-semibold text-foreground mb-2">Our Values</h2>
             <p className="text-sm text-muted-foreground whitespace-pre-line">
-              {company.company_values}
+              {displayOrDash(company.company_values)}
             </p>
           </section>
         )}
@@ -383,7 +417,7 @@ export default async function CompanyDetailPage({
           <section className="mt-6 pt-6 border-t border-border">
             <h2 className="text-lg font-semibold text-foreground mb-2">Benefits & Perks</h2>
             <p className="text-sm text-muted-foreground whitespace-pre-line">
-              {company.benefits}
+              {displayOrDash(company.benefits)}
             </p>
           </section>
         )}

@@ -129,7 +129,17 @@ export async function getJobs({
       console.error("Error fetching companies:", companiesError);
     }
 
-    // Build name-based lookup map with normalized company names
+    // Build ID-based lookup map (priority)
+    const companiesById: Record<string, Company> = {};
+    if (companies?.length) {
+      companies.forEach((company) => {
+        if (company.id) {
+          companiesById[company.id] = company;
+        }
+      });
+    }
+
+    // Build name-based lookup map with normalized company names (fallback)
     const companiesByName: Record<string, Company> = {};
     if (companies?.length) {
       companies.forEach((company) => {
@@ -140,14 +150,21 @@ export async function getJobs({
       });
     }
 
-    // Match each job with its company by normalizing job.company and looking it up
+    // Match each job with its company
+    // Priority: company_id match, then name-based match
     const jobs: Job[] = jobRows.map((job) => {
-      const normalizedJobCompany = job.company
-        ? normalizeCompanyName(job.company)
-        : "";
-      const matchedCompany = normalizedJobCompany
-        ? companiesByName[normalizedJobCompany]
-        : null;
+      let matchedCompany: Company | null = null;
+      
+      // First try company_id match (highest priority)
+      if (job.company_id && companiesById[job.company_id]) {
+        matchedCompany = companiesById[job.company_id];
+      } else if (job.company) {
+        // Fallback to name-based matching
+        const normalizedJobCompany = normalizeCompanyName(job.company);
+        matchedCompany = normalizedJobCompany
+          ? companiesByName[normalizedJobCompany] ?? null
+          : null;
+      }
 
       return {
         ...job,

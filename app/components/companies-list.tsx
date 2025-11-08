@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CompanyLogo } from "../components/company-logo";
@@ -34,32 +35,43 @@ function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info"
 }
 
 export function CompaniesList({ companies }: CompaniesListProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || "");
 
-  const filteredCompanies = companies.filter((company) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      company.name.toLowerCase().includes(query) ||
-      (company.domain && company.domain.toLowerCase().includes(query))
-    );
-  });
+  // Update URL when search query changes (with debounce-like behavior on form submit)
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) {
+      params.set('q', searchQuery.trim());
+    }
+    // Reset to page 1 when searching
+    params.set('page', '1');
+    router.push(`/companies?${params.toString()}`);
+  };
 
   return (
     <>
       {/* Search Bar */}
       <div className="mb-8">
-        <Input
-          type="text"
-          placeholder="Search companies…"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="max-w-md"
-        />
+        <form onSubmit={handleSearchSubmit}>
+          <Input
+            type="text"
+            placeholder="Search companies…"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            className="max-w-md"
+          />
+        </form>
       </div>
 
       {/* Companies Grid */}
-      {filteredCompanies.length === 0 ? (
+      {companies.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground">
             {searchQuery ? "No companies found matching your search." : "No companies found."}
@@ -67,7 +79,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {filteredCompanies.map((company, index) => {
+          {companies.map((company, index) => {
             const openPositions = company.open_positions_count ?? 0;
             return (
               <motion.div
