@@ -20,6 +20,8 @@ interface Job {
   employment_type: string | null;
   salary: string | null;
   description: string | null;
+  job_summary: string | null;
+  skills: string[] | null;
   slug: string | null;
   source: string;
   source_url: string;
@@ -33,16 +35,30 @@ interface JobListProps {
   jobs: Job[];
 }
 
+function buildJobCardSummary(job: Job): string {
+  const raw =
+    job.job_summary?.trim() ||
+    job.description?.trim() ||
+    "";
+
+  if (!raw) {
+    return "View details for this remote job.";
+  }
+
+  // Remove basic HTML tags if they might be present
+  const text = raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+  if (text.length <= 220) return text;
+  return text.slice(0, 220).trimEnd() + "…";
+}
+
 export function JobList({ jobs }: JobListProps) {
   const filteredJobs = jobs.filter((job) => job.slug);
 
   return (
     <ul className="mt-6 space-y-4">
       {filteredJobs.map((job, index) => {
-        const snippet =
-          job.description && job.description.length > 180
-            ? job.description.slice(0, 180) + "…"
-            : job.description;
+        const snippet = buildJobCardSummary(job);
 
         const company = job.companies;
         const companyName = company?.name ?? job.company ?? "Unknown company";

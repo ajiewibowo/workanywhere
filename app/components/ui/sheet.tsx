@@ -50,10 +50,26 @@ export function SheetTrigger({
   )
 }
 
+export function SheetHeader({
+  children,
+  className = ""
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`flex items-center justify-between px-6 py-4 border-b border-border ${className}`}>
+      {children}
+    </div>
+  )
+}
+
+SheetHeader.displayName = "SheetHeader"
+
 export function SheetContent({
   children,
   side = "right",
-  className = ""
+  className = "",
 }: {
   children: React.ReactNode
   side?: "left" | "right" | "top" | "bottom"
@@ -72,42 +88,48 @@ export function SheetContent({
 
   if (!open) return null
 
-  const sideClasses = {
-    right: "right-0 top-0 h-full w-3/4 sm:w-96",
-    left: "left-0 top-0 h-full w-3/4 sm:w-96",
-    top: "top-0 left-0 w-full h-3/4 sm:h-96",
-    bottom: "bottom-0 left-0 w-full h-3/4 sm:h-96",
-  }
+  // Extract header if exists
+  const childrenArray = React.Children.toArray(children)
+  const headerIndex = childrenArray.findIndex(
+    (child) =>
+      React.isValidElement(child) &&
+      (child.type === SheetHeader ||
+        (typeof child.type === "function" &&
+          (child.type as any).displayName === "SheetHeader"))
+  )
+
+  const header = headerIndex >= 0 ? childrenArray[headerIndex] : null
+  const content =
+    headerIndex >= 0
+      ? childrenArray.filter((_, i) => i !== headerIndex)
+      : childrenArray
 
   return (
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
+        className="fixed inset-0 z-[59] bg-black/70 backdrop-blur-sm"
         onClick={() => setOpen(false)}
+        aria-hidden="true"
       />
 
-      {/* Sheet */}
+      {/* Fullscreen container */}
       <div
-        className={`fixed ${sideClasses[side]} bg-background z-50 shadow-lg border-l border-border ${className}`}
+        className="fixed inset-0 z-[60] flex"
+        role="dialog"
+        aria-modal="true"
       >
-        {children}
+        {/* Panel */}
+        <div
+          className={`ml-auto flex h-full w-[80vw] max-w-xs flex-col bg-background shadow-xl ${className}`}
+        >
+          {header}
+          <div className="flex-1 overflow-y-auto px-6 py-4">
+            {content}
+          </div>
+        </div>
       </div>
     </>
-  )
-}
-
-export function SheetHeader({
-  children,
-  className = ""
-}: {
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <div className={`px-6 py-4 border-b border-border ${className}`}>
-      {children}
-    </div>
   )
 }
 

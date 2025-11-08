@@ -147,7 +147,7 @@ export default async function JobDetailPage({
 
   const { data, error } = await supabase
     .from("jobs")
-    .select("*, company_id, company_slug, job_summary, job_perks")
+    .select("*, company_id, company_slug, job_summary, job_perks, skills")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -636,17 +636,22 @@ export default async function JobDetailPage({
                   } 
                 />
                 {(() => {
-                  // Use only tags column (skills and keywords columns don't exist)
+                  // Use skills column as primary source, fallback to tags if skills is empty/null
                   let skillsList: string[] = [];
-                  if (job.tags && Array.isArray(job.tags) && job.tags.length > 0) {
+                  if (job.skills && Array.isArray(job.skills) && job.skills.length > 0) {
+                    skillsList = job.skills;
+                  } else if (job.tags && Array.isArray(job.tags) && job.tags.length > 0) {
                     skillsList = job.tags;
                   }
                   
-                  return skillsList.length > 0 ? (
+                  // Limit to 10 skills max
+                  const displaySkills = skillsList.slice(0, 10);
+                  
+                  return displaySkills.length > 0 ? (
                     <div className="flex flex-col gap-2 pt-2">
                       <span className="text-muted-foreground text-sm">Skills</span>
                       <div className="flex flex-wrap gap-2">
-                        {skillsList.map((skill: string, idx: number) => (
+                        {displaySkills.map((skill: string, idx: number) => (
                           <Tooltip key={idx} content={`Filter by ${skill}`} side="top">
                             <Link
                               href={`/?skill=${encodeURIComponent(skill)}`}

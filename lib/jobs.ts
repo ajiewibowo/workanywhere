@@ -1,5 +1,8 @@
 import { createServerClient } from "@/lib/supabase/server";
 
+// NOTE: For fast ILIKE search on title/company/location,
+// run the pg_trgm + GIN index SQL in Supabase (see scripts/enrich-jobs.ts comments).
+
 // Type definitions
 export interface Company {
   id: string;
@@ -18,6 +21,8 @@ interface JobRow {
   employment_type: string | null;
   salary: string | null;
   description: string | null;
+  job_summary: string | null;
+  skills: string[] | null;
   slug: string | null;
   source: string;
   source_url: string;
@@ -79,6 +84,8 @@ export async function getJobs({
         employment_type,
         salary,
         description,
+        job_summary,
+        skills,
         slug,
         source,
         source_url,
@@ -103,10 +110,11 @@ export async function getJobs({
     }
 
     if (skill) {
-      // Filter by skill - normalize to lowercase to match database tags
-      const normalizedSkill = skill.toLowerCase().trim();
-      const escapedSkill = normalizedSkill.replace(/"/g, '\\"');
-      query = query.filter("tags", "cs", `{${escapedSkill}}`);
+      // Filter by skill - use skills column (text[]) with contains
+      const trimmed = skill.trim();
+      if (trimmed) {
+        query = query.contains("skills", [trimmed]);
+      }
     }
 
     const { data: jobRows, error, count } = await query;

@@ -87,10 +87,16 @@ export default async function HomePage({
         ) : (
           <>
             {skill && (
-              <div className="mt-4 mb-4">
-                <p className="text-sm text-muted-foreground">
-                  Filtering by skill: <span className="font-medium">{skill}</span>
-                </p>
+              <div className="mt-4 mb-4 flex items-center gap-2 text-sm">
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+                  Filtering by skill: <span className="font-semibold">{skill}</span>
+                </span>
+                <Link
+                  href="/"
+                  className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                >
+                  Clear
+                </Link>
               </div>
             )}
             <JobList jobs={jobs} />

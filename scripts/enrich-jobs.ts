@@ -8,6 +8,33 @@
 // - Only enriches jobs with missing or short job_summary/job_perks
 // - Maximum 10 enrichments per run
 // - Idempotent: safe to run multiple times
+//
+// ============================================================================
+// DATABASE MIGRATION SQL - Run this in Supabase SQL editor once:
+// ============================================================================
+//
+// -- Enable trigram extension (if not already enabled)
+// create extension if not exists pg_trgm;
+//
+// -- Add skills column to jobs (array of text)
+// alter table jobs
+//   add column if not exists skills text[];
+//
+// -- Optional: index for skills search / filtering
+// create index if not exists jobs_skills_gin_idx
+//   on jobs using gin (skills);
+//
+// -- Trigram indexes to speed up text search on jobs
+// create index if not exists jobs_title_trgm_idx
+//   on jobs using gin (title gin_trgm_ops);
+//
+// create index if not exists jobs_company_trgm_idx
+//   on jobs using gin (company gin_trgm_ops);
+//
+// create index if not exists jobs_location_trgm_idx
+//   on jobs using gin (location gin_trgm_ops);
+//
+// ============================================================================
 
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
@@ -29,6 +56,7 @@ type Job = {
   description: string | null;
   job_summary: string | null;
   job_perks: string | null;
+  skills: string[] | null;
   source?: string;
   created_at?: string | null;
 };
@@ -36,6 +64,7 @@ type Job = {
 type EnrichedJob = {
   job_summary: string | null;
   job_perks: string | null;
+  skills?: string[] | null;
 };
 
 export async function runEnrichJobs(): Promise<void> {
@@ -69,11 +98,11 @@ export async function runEnrichJobs(): Promise<void> {
   console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
 
   // Fetch jobs that need enrichment
-  // Include WWR, RemoteOK, and Remotive jobs that are missing summary or perks
+  // Include WWR, RemoteOK, and Remotive jobs that are missing summary, perks, or skills
   const { data: jobs, error } = await supabase
     .from("jobs")
-    .select("id, title, company, location, description, job_summary, job_perks, source, created_at")
-    .or("job_summary.is.null,job_perks.is.null")
+    .select("id, title, company, location, description, job_summary, job_perks, skills, source, created_at")
+    .or("job_summary.is.null,job_perks.is.null,skills.is.null")
     .in("source", ["remoteok", "remotive", "wwr"])
     .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
@@ -94,16 +123,19 @@ export async function runEnrichJobs(): Promise<void> {
   // - description is not null
   // - AND (job_summary is null OR too short (< 180 chars))
   // - OR (job_perks is null OR too short (< 180 chars))
+  // - OR (skills is null OR empty array)
   const jobsToEnrich = (jobs ?? [])
     .filter((job) => {
       if (!job.description) return false;
 
       const summary = job.job_summary?.trim() ?? "";
       const perks = job.job_perks?.trim() ?? "";
+      const skills = job.skills ?? [];
       const summaryTooShort = summary.length < 180;
       const perksTooShort = perks.length < 180;
+      const skillsMissing = !skills || skills.length === 0;
 
-      return summaryTooShort || perksTooShort;
+      return summaryTooShort || perksTooShort || skillsMissing;
     })
     .slice(0, 10); // Maximum 10 enrichments per run
 
@@ -145,7 +177,7 @@ Given the following job posting:
 
 ${job.description}
 
-Infer and return two helpful fields for job seekers:
+Infer and return three helpful fields for job seekers:
 
 1) "job_summary":
    - 2–3 full sentences (roughly 200–400 characters).
@@ -157,11 +189,19 @@ Infer and return two helpful fields for job seekers:
    - Summarize the most relevant benefits, remote work setup, time zone expectations, career growth, and culture aspects mentioned or implied in the description.
    - If some details are not explicitly stated, make reasonable assumptions based on typical remote/tech jobs, but keep it plausible.
 
+3) "skills":
+   - An array of 3–10 skills (strings).
+   - Each skill should be short and human-readable (e.g., "TypeScript", "React", "PostgreSQL", "AWS").
+   - Focus on hard skills (tech stack, tools, frameworks) primarily.
+   - Include soft skills only when explicitly relevant to the role.
+   - No duplicates, no long sentences, just concise skill names.
+
 Return ONLY valid JSON with this exact shape:
 
 {
   "job_summary": string | null,
-  "job_perks": string | null
+  "job_perks": string | null,
+  "skills": string[]
 }`;
 
       // Call OpenAI API with gpt-4o-mini for cost optimization
@@ -211,13 +251,30 @@ Return ONLY valid JSON with this exact shape:
 
       const enriched: EnrichedJob = JSON.parse(content);
 
+      // Clean and validate skills array
+      let cleanedSkills: string[] = [];
+      if (Array.isArray(enriched.skills)) {
+        cleanedSkills = enriched.skills
+          .map((s) => (typeof s === "string" ? s.trim() : ""))
+          .filter((s) => s.length > 0)
+          .filter((s, idx, arr) => arr.indexOf(s) === idx) // de-duplicate
+          .slice(0, 10); // cap at 10 items
+      }
+
       // Update job in Supabase
+      const updatePayload: any = {
+        job_summary: enriched.job_summary ?? job.job_summary,
+        job_perks: enriched.job_perks ?? job.job_perks,
+      };
+
+      // Only include skills if we have a non-empty array
+      if (cleanedSkills.length > 0) {
+        updatePayload.skills = cleanedSkills;
+      }
+
       const { error: updateError } = await supabase
         .from("jobs")
-        .update({
-          job_summary: enriched.job_summary ?? job.job_summary,
-          job_perks: enriched.job_perks ?? job.job_perks,
-        })
+        .update(updatePayload)
         .eq("id", job.id);
 
       if (updateError) {
