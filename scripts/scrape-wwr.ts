@@ -1,0 +1,284 @@
+import * as dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+import Parser from "rss-parser";
+import { createClient } from "@supabase/supabase-js";
+import { makeJobChecksum } from "../lib/hash";
+import { buildJobSlug, makeSlug } from "../lib/slug";
+import { cleanDescription } from "../lib/text";
+
+type WwrRSSItem = {
+  title?: string;
+  link?: string;
+  pubDate?: string;
+  description?: string;
+  content?: string;
+  ["content:encoded"]?: string;
+  category?: string | string[];
+};
+
+/**
+ * Parse WWR title format: "Company: Job Title" (primary) or "Company – Job Title" (fallback)
+ * Returns { company, jobTitle }
+ */
+function parseWwrTitle(rawTitle: string): { company: string | null; jobTitle: string } {
+  const title = (rawTitle || "").trim();
+
+  if (!title) {
+    return { company: null, jobTitle: "" };
+  }
+
+  // 1. Try split by ":" first (WWR default)
+  const colonIndex = title.indexOf(":");
+  if (colonIndex > 0 && colonIndex < title.length - 1) {
+    const left = title.slice(0, colonIndex).trim();
+    const right = title.slice(colonIndex + 1).trim();
+    if (left && right) {
+      return { company: left, jobTitle: right };
+    }
+  }
+
+  // 2. Fallback: split by dash variants (" - ", " – ", " — ")
+  const dashMatch = title.match(/\s[-–—]\s/);
+  if (dashMatch) {
+    const parts = title.split(dashMatch[0]);
+    if (parts.length >= 2) {
+      const left = parts[0].trim();
+      const right = parts.slice(1).join(dashMatch[0]).trim();
+      if (left && right) {
+        return { company: left, jobTitle: right };
+      }
+    }
+  }
+
+  // 3. Last resort: unknown company, keep full string as job title
+  return { company: null, jobTitle: title };
+}
+
+export async function scrapeWWR(): Promise<void> {
+  console.log("🔍 Scraping We Work Remotely (WWR) remote jobs...");
+
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+    if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
+  }
+
+  // Initialize Supabase client with service role key
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  try {
+    // Initialize RSS parser
+    const parser = new Parser<WwrRSSItem>({
+      customFields: {
+        item: ["content:encoded"],
+      },
+    });
+
+    // Fetch RSS feed
+    const feedUrl = "https://weworkremotely.com/remote-jobs.rss";
+    console.log(`📡 Fetching RSS feed from ${feedUrl}`);
+    const feed = await parser.parseURL(feedUrl);
+
+    if (!feed.items || !Array.isArray(feed.items)) {
+      throw new Error("Invalid RSS feed: expected items array");
+    }
+
+    console.log(`📊 Fetched ${feed.items.length} items from WWR RSS feed`);
+
+    if (feed.items.length === 0) {
+      console.log("⚠️  No jobs found in RSS feed");
+      return;
+    }
+
+    // Normalize and map jobs
+    const jobsToUpsert: any[] = [];
+    const scrapedAt = new Date().toISOString();
+
+    for (const item of feed.items) {
+      // Skip items without required fields
+      if (!item.title || !item.link) {
+        console.warn(`⚠️  Skipping item (missing title or link): ${JSON.stringify(item)}`);
+        continue;
+      }
+
+      // Parse title to extract company and job title
+      const { company: parsedCompany, jobTitle } = parseWwrTitle(item.title || "");
+
+      const company =
+        (parsedCompany && parsedCompany.trim()) ||
+        null; // do NOT default to "Unknown Company" here
+
+      const title =
+        (jobTitle && jobTitle.trim()) ||
+        (item.title || "").trim();
+
+      // Extract description (prioritize content:encoded, then content, then description)
+      const rawDescription =
+        item["content:encoded"] || item.content || item.description || "";
+
+      // Clean description
+      const description = cleanDescription(
+        rawDescription ? rawDescription.replace(/<[^>]+>/g, "").trim() : ""
+      );
+
+      // Extract link
+      const link = item.link;
+
+      // Parse published date
+      let postedAt: string;
+      if (item.pubDate) {
+        const pubDate = new Date(item.pubDate);
+        if (isNaN(pubDate.getTime())) {
+          // Invalid date, use current date
+          postedAt = new Date().toISOString();
+        } else {
+          postedAt = pubDate.toISOString();
+        }
+      } else {
+        postedAt = new Date().toISOString();
+      }
+
+      // Normalize category
+      const categories = Array.isArray(item.category)
+        ? item.category
+        : item.category
+        ? [item.category]
+        : [];
+
+      const primaryCategory = categories[0] ?? null;
+
+      // Try to infer location from categories (WWR often encodes location as one of the categories)
+      const rawLocationFromCategory =
+        categories.find((cat) =>
+          /anywhere|world|europe|america|canada|usa|united states|uk|united kingdom|australia|remote|timezone|time zone/i.test(
+            cat
+          )
+        ) ?? null;
+
+      // Fallback: if we still don't have a location, default to "Worldwide"
+      const location = (rawLocationFromCategory ?? "Worldwide").trim();
+
+      // Generate slug
+      const slug = buildJobSlug({
+        title,
+        company,
+        location,
+      });
+
+      // Skip if slug is empty
+      if (!slug) {
+        console.warn(`⚠️  Skipping job (empty slug): ${title}`);
+        continue;
+      }
+
+      // Generate company slug (use "Unknown Company" only for slug generation, not DB storage)
+      const companySlug = makeSlug(company || "Unknown Company");
+
+      // Generate checksum (use "Unknown Company" only for checksum generation)
+      const checksum = makeJobChecksum({
+        title,
+        company: company || "Unknown Company",
+        applyUrl: link,
+      });
+
+      // Remote type: WWR jobs are all remote, but we'll set to null for now
+      // (can be enhanced later if needed)
+      const remoteType: string | null = null;
+
+      jobsToUpsert.push({
+        slug,
+        title,
+        company,
+        location,
+        remote_type: remoteType,
+        employment_type: null,
+        salary: null,
+        source: "wwr",
+        source_url: link,
+        apply_url: link,
+        posted_at: postedAt,
+        scraped_at: scrapedAt,
+        checksum,
+        updated_at: new Date().toISOString(),
+        description,
+        category: primaryCategory,
+        tags: [],
+        company_slug: companySlug,
+        company_logo: null,
+      });
+    }
+
+    console.log(`📝 Normalized ${jobsToUpsert.length} jobs`);
+
+    // Upsert jobs to Supabase
+    let upsertedCount = 0;
+    let errorCount = 0;
+
+    for (const job of jobsToUpsert) {
+      const { error } = await supabase
+        .from("jobs")
+        .upsert(
+          {
+            ...job,
+            created_at: new Date().toISOString(),
+          },
+          {
+            onConflict: "checksum",
+          }
+        );
+
+      if (error) {
+        console.error(`❌ Error upserting job: ${job.title} - ${error.message}`);
+        errorCount++;
+      } else {
+        upsertedCount++;
+      }
+    }
+
+    console.log(
+      `✅ Finished. ${jobsToUpsert.length} jobs processed, ${upsertedCount} jobs upserted.`
+    );
+    if (errorCount > 0) {
+      console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
+    }
+
+    // Ping Google sitemap (production only, once per run)
+    if (process.env.NODE_ENV === "production") {
+      try {
+        const res = await fetch(
+          "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
+        );
+        if (!res.ok) {
+          console.error("Failed to ping Google sitemap:", res.status);
+        } else {
+          console.log("✅ Pinged Google sitemap after job sync");
+        }
+      } catch (err) {
+        console.error("Error pinging Google sitemap:", err);
+      }
+    }
+  } catch (error) {
+    console.error("❌ Unexpected error:", error);
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+}
+
+if (require.main === module) {
+  scrapeWWR()
+    .then(() => {
+      console.log("✨ Scraping completed");
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error("💥 Fatal error:", error);
+      process.exit(1);
+    });
+}
+

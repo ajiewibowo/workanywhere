@@ -69,10 +69,12 @@ export async function runEnrichJobs(): Promise<void> {
   console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
 
   // Fetch jobs that need enrichment
+  // Include WWR, RemoteOK, and Remotive jobs that are missing summary or perks
   const { data: jobs, error } = await supabase
     .from("jobs")
     .select("id, title, company, location, description, job_summary, job_perks, source, created_at")
     .or("job_summary.is.null,job_perks.is.null")
+    .in("source", ["remoteok", "remotive", "wwr"])
     .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
 

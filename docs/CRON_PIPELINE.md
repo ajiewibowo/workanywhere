@@ -27,35 +27,41 @@
    - Normalize dan upsert ke `jobs` (dengan dedupe by slug).
    - Error ringan seperti duplicate slug hanya di-log.
 
-3. **sync-remoteok-companies**
+3. **sync-himalayas**
+   - Fetch jobs dari Himalayas RSS feed (`https://himalayas.app/jobs/rss`).
+   - Parse menggunakan `rss-parser` dan normalize ke bentuk yang konsisten dengan Remotive/RemoteOK.
+   - Upsert ke tabel `jobs` dengan `source = 'himalayas'`.
+   - Hindari duplikat menggunakan `checksum` (sama seperti Remotive/RemoteOK).
+
+4. **sync-remoteok-companies**
    - Cari jobs RemoteOK yang masih `company_id IS NULL`.
    - Buat row baru di `companies` kalau belum ada, atau reuse existing.
    - Link semua jobs ke company lewat `company_id`.
 
-4. **sync-remotive-companies**
+5. **sync-remotive-companies**
    - Cari jobs Remotive yang masih `company_id IS NULL`.
    - Buat row baru di `companies` kalau belum ada, atau reuse existing.
    - Link semua jobs ke company lewat `company_id`.
 
-5. **sync-company-job-count**
+6. **sync-company-job-count**
    - Hitung jumlah open jobs per company.
    - Update `companies.open_positions_count`.
 
-6. **enrich-jobs**
+7. **enrich-jobs**
    - Pakai OpenAI (gpt-4o-mini) untuk generate:
      - `job_summary`
      - `job_perks`
    - Hanya jalan untuk jobs yang belum punya summary/perks atau masih terlalu pendek.
 
-7. **enrich-companies**
+8. **enrich-companies**
    - Enrich company profile (description, industry, HQ, team_size, founded_year, dsb).
    - Juga pakai gpt-4o-mini, dibatasi batch size untuk kontrol biaya.
 
-8. **enrich-company-domains**
+9. **enrich-company-domains**
    - Cari `domain` company via Logo.dev API.
    - Dipakai untuk fetch logo.
 
-9. **sync-company-logos**
+10. **sync-company-logos**
    - Sync logo dari jobs → companies, berdasarkan domain/logo yang tersedia.
 
 **Error handling:**
@@ -245,6 +251,7 @@ Semua scripts bisa dijalankan secara individual via npm:
 ```bash
 npm run scrape:remotive
 npm run scrape:remoteok
+npm run sync:himalayas
 npm run sync:remoteok-companies
 npm run sync:remotive-companies
 npm run sync:company-job-count
@@ -255,4 +262,17 @@ npm run sync:company-logos
 ```
 
 Scripts ini menggunakan fungsi export yang sama (`runXxx()`) yang dipanggil oleh cron endpoint, memastikan konsistensi behavior.
+
+**Individual Script Details:**
+
+- `scripts/scrape-remotive.ts` – Scrape Remotive API jobs
+- `scripts/scrape-remoteok.ts` – Scrape RemoteOK API jobs
+- `scripts/sync-himalayas.ts` – Sync Himalayas RSS jobs
+- `scripts/sync-remoteok-companies-from-jobs.ts` – Sync RemoteOK companies from jobs
+- `scripts/sync-remotive-companies-from-jobs.ts` – Sync Remotive companies from jobs
+- `scripts/sync-company-job-count.ts` – Sync company job counts
+- `scripts/enrich-jobs.ts` – Enrich jobs with AI summaries
+- `scripts/enrich-companies.ts` – Enrich companies with AI profiles
+- `scripts/enrich-company-domains.ts` – Enrich company domains via Logo.dev
+- `scripts/sync-company-logos-from-jobs.ts` – Sync company logos from jobs
 

@@ -1,7 +1,10 @@
 import { runScrapeRemotive } from "@/scripts/scrape-remotive";
 import { runScrapeRemoteok } from "@/scripts/scrape-remoteok";
+import { scrapeWWR } from "@/scripts/scrape-wwr";
+// import { syncHimalayas } from "@/scripts/sync-himalayas"; // Disabled
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
 import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
+import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
 import { runSyncCompanyJobCount } from "@/scripts/sync-company-job-count";
 import { runEnrichJobs } from "@/scripts/enrich-jobs";
 import { runEnrichCompanies } from "@/scripts/enrich-companies";
@@ -63,8 +66,11 @@ export async function GET(request: Request) {
   const steps = [
     ["scrape-remotive", runScrapeRemotive],
     ["scrape-remoteok", runScrapeRemoteok],
+    ["scrape-wwr", scrapeWWR],
+    // ["sync-himalayas", syncHimalayas], // Disabled
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
     ["sync-remotive-companies", runSyncRemotiveCompanies],
+    ["sync-wwr-companies", syncWwrCompanies],
     ["sync-company-job-count", runSyncCompanyJobCount],
     ["enrich-jobs", runEnrichJobs],
     ["enrich-companies", runEnrichCompanies],

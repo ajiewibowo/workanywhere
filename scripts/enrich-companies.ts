@@ -14,7 +14,6 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
-import { makeSlug } from "../lib/slug";
 
 /**
  * Clean a value from OpenAI response, filtering out uninformative values.
@@ -50,6 +49,28 @@ let totalCost = 0;
 let enrichedCount = 0;
 const model = "gpt-4o-mini";
 
+type CompanyRow = {
+  id: string;
+  name: string | null;
+  slug: string | null;
+  website_url: string | null;
+  careers_url: string | null;
+  logo_url: string | null;
+  description: string | null;
+  remote_policy: string | null;
+  industry: string | null;
+  headquarters: string | null;
+  team_size: string | null;
+  founded_year: number | null;
+  linkedin_url: string | null;
+  culture: string | null;
+  company_values: string | null;
+  benefits: string | null;
+  tagline: string | null;
+  enriched_at: string | null;
+  domain: string | null;
+};
+
 type EnrichedCompany = {
   industry: string | null;
   headquarters: string | null;
@@ -65,79 +86,23 @@ type EnrichedCompany = {
   tagline: string | null;
 };
 
-interface Company {
-  id: string;
-  name: string;
-  slug: string;
-  website_url: string | null;
-  industry: string | null;
-  headquarters: string | null;
-  team_size: string | null;
-  founded_year: number | null;
-  remote_policy: string | null;
-  linkedin_url: string | null;
-  description: string | null;
-  culture: string | null;
-  company_values: string | null;
-  benefits: string | null;
-  tagline: string | null;
-  enriched_at: string | null;
-  created_at: string | null;
+const MIN_LEN = 60;
+
+function isBlank(text: string | null | undefined): boolean {
+  if (!text) return true;
+  return text.replace(/\s+/g, " ").trim().length < MIN_LEN;
 }
 
-/**
- * Check if a company's data is incomplete and needs enrichment.
- * Company is considered incomplete if:
- * - It hasn't been enriched recently (< 3 days ago)
- * - AND (Description is missing or too short (< 250 chars)
- * -     OR any core field is missing (industry, headquarters, founded_year, team_size))
- */
-function isCompanyIncomplete(company: Company): boolean {
-  // 1) Kalau sudah pernah di-enrich baru-baru ini, skip dulu
-  if (company.enriched_at) {
-    const enrichedTime = new Date(company.enriched_at).getTime();
-    const daysAgo = (Date.now() - enrichedTime) / (1000 * 60 * 60 * 24);
-    if (daysAgo < 3) {
-      // Kurang dari 3 hari yang lalu → anggap cukup untuk sekarang
-      return false;
-    }
-  }
+function needsEnrichment(company: CompanyRow): boolean {
+  // If already enriched, never enrich again
+  if (company.enriched_at) return false;
 
-  // 2) Cek kelengkapan field
-  const desc = (company.description || "").trim();
-  const descriptionTooShort = desc.length < 250; // terserah threshold, bisa 200–300
-
-  const missingFields: string[] = [];
-
-  const industry = (company.industry || "").trim();
-  if (!industry || industry === "-" || industry.toLowerCase() === "unknown") {
-    missingFields.push("industry");
-  }
-
-  const headquarters = (company.headquarters || "").trim();
-  if (!headquarters || headquarters === "-" || headquarters.toLowerCase() === "unknown") {
-    missingFields.push("headquarters");
-  }
-
-  const teamSize = (company.team_size || "").trim();
-  if (!teamSize || teamSize === "-" || teamSize.toLowerCase() === "unknown") {
-    missingFields.push("team_size");
-  }
-
-  const foundedYear = company.founded_year;
-  if (!foundedYear) {
-    missingFields.push("founded_year");
-  }
-
-  // Perusahaan dianggap incomplete kalau deskripsi terlalu pendek
-  // ATAU ada field inti yang kosong
-  const isIncomplete = descriptionTooShort || missingFields.length > 0;
-
-  // Optional: simpan alasan di property sementara, buat logging
-  (company as any).__missingFields = missingFields;
-  (company as any).__descriptionTooShort = descriptionTooShort;
-
-  return isIncomplete;
+  // Only check important fields for enrichment
+  return (
+    isBlank(company.description) ||
+    !company.industry ||
+    !company.remote_policy
+  );
 }
 
 export async function runEnrichCompanies(): Promise<void> {
@@ -171,52 +136,39 @@ export async function runEnrichCompanies(): Promise<void> {
   console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
 
   // Fetch companies that need enrichment
-  // First, fetch only columns that definitely exist
-  let { data: companiesData, error } = await supabase
+  // First filter: only companies that haven't been enriched yet (enriched_at IS NULL)
+  // Second filter: among unenriched companies, only those missing important fields
+  const { data: companies, error } = await supabase
     .from("companies")
-    .select("id, name, slug, website_url, remote_policy, description, enriched_at, created_at")
-    .or("description.is.null,enriched_at.is.null")
-    .order("created_at", { ascending: true })
-    .limit(100); // Fetch max 100 for filtering
+    .select(`
+      id,
+      name,
+      slug,
+      website_url,
+      careers_url,
+      logo_url,
+      description,
+      remote_policy,
+      industry,
+      headquarters,
+      team_size,
+      founded_year,
+      linkedin_url,
+      culture,
+      company_values,
+      benefits,
+      tagline,
+      domain,
+      enriched_at
+    `)
+    .is("enriched_at", null)
+    .or("industry.is.null,remote_policy.is.null,description.is.null")
+    .order("name", { ascending: true })
+    .limit(100);
 
   if (error) {
     console.error("❌ Error fetching companies:", error.message);
     throw new Error(`Error fetching companies: ${error.message}`);
-  }
-
-  // Now try to fetch with enrichment columns to see if they exist
-  const { data: companiesWithEnrichment, error: enrichmentError } = await supabase
-    .from("companies")
-    .select("id, name, slug, website_url, industry, headquarters, team_size, founded_year, remote_policy, linkedin_url, description, culture, company_values, benefits, tagline, enriched_at, created_at")
-    .or("description.is.null,industry.is.null,headquarters.is.null,team_size.is.null,founded_year.is.null,enriched_at.is.null")
-    .order("created_at", { ascending: true })
-    .limit(100); // Fetch max 100 for filtering
-
-  // Check if enrichment columns exist
-  const hasEnrichmentColumns = !enrichmentError && companiesWithEnrichment;
-
-  let companies: Company[];
-
-  if (hasEnrichmentColumns) {
-    // Enrichment columns exist, use the full data
-    companies = companiesWithEnrichment as Company[];
-  } else {
-    console.warn("⚠️  Enrichment columns not found. Using basic columns only.");
-    console.warn("💡 Run the migration: supabase-companies-enrichment-migration.sql");
-    // Add null values for enrichment columns that don't exist
-    companies = (companiesData || []).map(c => ({
-      ...c,
-      industry: null,
-      headquarters: null,
-      team_size: null,
-      founded_year: null,
-      linkedin_url: null,
-      culture: null,
-      company_values: null,
-      benefits: null,
-      tagline: null,
-      enriched_at: c.enriched_at || null,
-    } as Company));
   }
 
   if (!companies || companies.length === 0) {
@@ -228,7 +180,7 @@ export async function runEnrichCompanies(): Promise<void> {
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
-    .filter((c): c is Company => isCompanyIncomplete(c as Company))
+    .filter((c): c is CompanyRow => needsEnrichment(c as CompanyRow))
     .slice(0, 10); // Maximum 10 enrichments per run
 
   const skippedCount = companies.length - companiesToEnrich.length;
@@ -244,24 +196,6 @@ export async function runEnrichCompanies(): Promise<void> {
   console.log(`📊 Companies to enrich in this run: ${companiesToEnrich.length}`);
   if (skippedCount > 0) {
     console.log(`💾 Skipped ${skippedCount} records in this batch (already decent).`);
-  }
-
-  // Log detailed reasons why companies need enrichment
-  if (companiesToEnrich.length > 0) {
-    console.log("📊 Companies needing enrichment:");
-    companiesToEnrich.forEach((c) => {
-      const missing = (c as any).__missingFields as string[] | undefined;
-      const short = (c as any).__descriptionTooShort;
-      const reasons = [];
-      if (short) reasons.push("short description");
-      if (missing && missing.length > 0) {
-        reasons.push(`missing ${missing.join(", ")}`);
-      }
-
-      console.log(
-        `   - ${c.name} (${reasons.length > 0 ? reasons.join("; ") : "unknown reason"})`
-      );
-    });
   }
   
   // Estimate cost
@@ -365,44 +299,38 @@ Return ONLY valid JSON with this exact shape:
 
       const enriched: EnrichedCompany = JSON.parse(content);
 
-      // Generate slug from company name
-      const companySlug = makeSlug(company.name);
-
-      // Build update object using cleanValue to avoid overwriting with "Unknown" or "-"
-      const updatedCompany: Record<string, any> = {
-        slug: companySlug,
+      // Map AI response to database columns
+      // IMPORTANT: Do NOT modify slug or name - they are managed by other pipelines
+      const updatePayload: Partial<CompanyRow> = {
+        // Only update content fields, never id, slug, or name
+        industry: cleanValue(enriched.industry) ?? company.industry,
+        headquarters: cleanValue(enriched.headquarters) ?? company.headquarters,
+        team_size: cleanValue(enriched.team_size) ?? company.team_size,
+        founded_year: enriched.founded_year ?? company.founded_year,
         remote_policy: cleanValue(enriched.remote_policy) ?? company.remote_policy,
-        website_url: cleanValue(enriched.website_url) ?? company.website_url,
         description: cleanValue(enriched.description) ?? company.description,
+        culture: cleanValue(enriched.culture) ?? company.culture,
+        company_values: cleanValue(enriched.company_values) ?? company.company_values,
+        benefits: cleanValue(enriched.benefits) ?? company.benefits,
+        tagline: cleanValue(enriched.tagline) ?? company.tagline,
+        enriched_at: new Date().toISOString(),
       };
 
-      // Only add enrichment columns if they exist
-      if (hasEnrichmentColumns) {
-        // Enrichment columns exist, safe to update
-        // Use cleanValue to prevent overwriting with uninformative values
-        updatedCompany.industry = cleanValue(enriched.industry) ?? company.industry;
-        updatedCompany.headquarters = cleanValue(enriched.headquarters) ?? company.headquarters;
-        updatedCompany.team_size = cleanValue(enriched.team_size) ?? company.team_size;
-        updatedCompany.founded_year = enriched.founded_year ?? company.founded_year;
-        updatedCompany.linkedin_url = cleanValue(enriched.linkedin_url) ?? company.linkedin_url;
-        updatedCompany.culture = cleanValue(enriched.culture) ?? company.culture;
-        updatedCompany.company_values = cleanValue(enriched.company_values) ?? company.company_values;
-        updatedCompany.benefits = cleanValue(enriched.benefits) ?? company.benefits;
-        updatedCompany.tagline = cleanValue(enriched.tagline) ?? company.tagline;
-      }
-
-      // Update company in Supabase with enriched_at timestamp
+      // Update company in Supabase using id (primary key)
+      // Never use upsert with conflict on slug - only update by id
       const { error: updateError, data: updateData_response } = await supabase
         .from("companies")
-        .update({
-          ...updatedCompany,
-          enriched_at: new Date().toISOString(),
-        })
+        .update(updatePayload)
         .eq("id", company.id)
         .select(); // Select to verify update
 
       if (updateError) {
-        console.error(`❌ Failed to update ${company.name}:`, updateError.message);
+        console.error(`❌ Failed to update company:`, {
+          id: company.id,
+          slug: company.slug,
+          name: company.name,
+          error: updateError.message,
+        });
         errorCount++;
         continue; // Skip to next company instead of throwing
       }

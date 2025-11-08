@@ -10,13 +10,17 @@
     "lint": "eslint",
     "scrape:remotive": "tsx scripts/scrape-remotive.ts",
     "scrape:remoteok": "tsx scripts/scrape-remoteok.ts",
+    "scrape:wwr": "tsx scripts/scrape-wwr.ts",
     "enrich:jobs": "tsx scripts/enrich-jobs.ts",
     "enrich:companies": "tsx scripts/enrich-companies.ts",
     "enrich:company-domains": "tsx scripts/enrich-company-domains.ts",
     "sync:company-job-count": "tsx scripts/sync-company-job-count.ts",
     "sync:company-logos": "tsx scripts/sync-company-logos-from-jobs.ts",
+    "sync:himalayas": "tsx scripts/sync-himalayas.ts",
+    "cleanup:himalayas": "tsx scripts/cleanup-himalayas.ts",
     "sync:remoteok-companies": "tsx scripts/sync-remoteok-companies-from-jobs.ts",
-    "sync:remotive-companies": "tsx scripts/sync-remotive-companies-from-jobs.ts"
+    "sync:remotive-companies": "tsx scripts/sync-remotive-companies-from-jobs.ts",
+    "sync:wwr-companies": "tsx scripts/sync-wwr-companies-from-jobs.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.79.0",
@@ -32,6 +36,7 @@
     "react": "19.2.0",
     "react-countup": "^6.5.3",
     "react-dom": "19.2.0",
+    "rss-parser": "^3.13.0",
     "slugify": "^1.6.6",
     "sonner": "^2.0.7"
   },

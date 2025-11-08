@@ -81,7 +81,7 @@ async function getCompanyBySlug(slug: string): Promise<Company | null> {
   }
 }
 
-async function getJobsByCompanySlug(companySlug: string): Promise<Job[]> {
+async function getJobsByCompanyId(companyId: string, companySlug: string): Promise<Job[]> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -93,10 +93,12 @@ async function getJobsByCompanySlug(companySlug: string): Promise<Job[]> {
   try {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
     
+    // Query jobs by company_id (includes WWR jobs) OR company_slug (for backward compatibility)
+    // This ensures all jobs show up regardless of how they're linked
     const { data, error } = await supabase
       .from('jobs')
       .select('id, title, location, slug, posted_at')
-      .eq('company_slug', companySlug)
+      .or(`company_id.eq.${companyId},company_slug.eq.${companySlug}`)
       .order('posted_at', { ascending: false })
       .limit(50);
 
@@ -232,7 +234,7 @@ export default async function CompanyDetailPage({
     );
   }
 
-  const jobs = await getJobsByCompanySlug(company.slug);
+  const jobs = await getJobsByCompanyId(company.id, company.slug);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
