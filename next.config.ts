@@ -59,6 +59,21 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "workanywhere.pro",
+          },
+        ],
+        destination: "https://www.workanywhere.pro/:path*",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

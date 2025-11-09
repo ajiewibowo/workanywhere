@@ -6,6 +6,7 @@ import { ThemeProvider } from "./components/theme-provider";
 import { Navbar } from "./components/navbar";
 import { SiteFooter } from "./components/site-footer";
 import { Toaster } from "sonner";
+import { getSiteUrl } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://workanywhere.pro"),
+  metadataBase: new URL(getSiteUrl()),
   title: "WorkAnywhere.pro – Remote Jobs Without Borders",
   description:
     "Discover legit remote jobs from real companies worldwide. Built for makers, freelancers, and digital nomads who work anywhere.",

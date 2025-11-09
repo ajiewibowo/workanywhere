@@ -1,13 +1,19 @@
 import { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getSiteUrl();
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
       disallow: ["/api/"],
     },
-    sitemap: "https://workanywhere.pro/sitemap.xml",
+    sitemap: [
+      `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/sitemap-remote-jobs.xml`,
+      `${baseUrl}/sitemap-jobs.xml`,
+    ],
   };
 }
-

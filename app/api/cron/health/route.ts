@@ -5,6 +5,7 @@ import {
   sendCronSummaryToDiscord,
   type StepResult,
 } from "../_helpers";
+import { getSiteUrl } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -37,10 +38,7 @@ async function checkSupabase(): Promise<void> {
 }
 
 async function checkSitemap(): Promise<void> {
-  const siteUrl =
-    process.env.SITE_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://workanywhere.pro";
+  const siteUrl = getSiteUrl();
   const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap.xml`;
 
   const res = await fetch(sitemapUrl);

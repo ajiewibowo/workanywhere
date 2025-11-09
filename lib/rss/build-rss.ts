@@ -14,12 +14,10 @@ export interface RssChannelConfig {
   buildDate: Date;
 }
 
+import { getSiteUrl as getSiteUrlHelper } from "@/lib/site";
+
 export function getSiteUrl(): string {
-  return (
-    process.env.SITE_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://workanywhere.pro"
-  );
+  return getSiteUrlHelper();
 }
 
 export function formatRssDate(date: Date): string {

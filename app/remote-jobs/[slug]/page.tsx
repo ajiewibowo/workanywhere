@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { JobList } from "@/app/components/job-list";
 import {
   getRemoteJobsConfigOrFallback,
   remoteJobsConfig,
 } from "@/lib/remoteJobsConfig";
 import { createServerClient } from "@/lib/supabase/server";
+import {
+  getRelatedSlugs,
+  getRemoteJobsConfigBySlug,
+} from "@/lib/remoteJobsInternalLinks";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -171,6 +176,35 @@ export default async function RemoteJobsBySlugPage({
           <section>
             <JobList jobs={validJobs} />
           </section>
+
+          {/* Internal links for SEO */}
+          {(() => {
+            const relatedSlugs = getRelatedSlugs(slug);
+            const relatedConfigs = relatedSlugs
+              .map((rSlug) => getRemoteJobsConfigBySlug(rSlug))
+              .filter((c): c is NonNullable<typeof c> => c !== null);
+
+            if (relatedConfigs.length === 0) return null;
+
+            return (
+              <p className="mt-6 text-xs text-muted-foreground">
+                Looking for something else? Try{" "}
+                {relatedConfigs.map((rConfig, index) => (
+                  <Fragment key={rConfig.slug}>
+                    {index > 0 &&
+                      (index === relatedConfigs.length - 1 ? " or " : ", ")}
+                    <Link
+                      href={`/remote-jobs/${rConfig.slug}`}
+                      className="hover:underline"
+                    >
+                      {rConfig.label}
+                    </Link>
+                  </Fragment>
+                ))}{" "}
+                remote jobs.
+              </p>
+            );
+          })()}
 
           {/* SEO-friendly content */}
           <div className="pt-8 border-t border-border">

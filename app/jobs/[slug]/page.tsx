@@ -14,6 +14,7 @@ import { normalizeEmploymentType } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
+import { getSiteUrl } from "@/lib/site";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -39,7 +40,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
+  const baseUrl = getSiteUrl();
   const canonicalUrl = `${baseUrl}/jobs/${slug}`;
 
   try {
@@ -405,7 +406,7 @@ export default async function JobDetailPage({
     : null;
 
   // Share URLs
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
+  const baseUrl = getSiteUrl();
   const jobUrl = `${baseUrl}/jobs/${job.slug}`;
   const shareText = `${job.title} at ${company?.name || job.company || "Remote company"}`;
 
@@ -746,6 +747,7 @@ export default async function JobDetailPage({
             "@type": "JobPosting",
             title: job.title,
             description: job.job_summary || job.description || "",
+            url: jobUrl,
             datePosted: job.posted_at || job.created_at || undefined,
             validThrough: job.apply_before || job.expires_at || undefined,
             employmentType: job.employment_type || undefined,
