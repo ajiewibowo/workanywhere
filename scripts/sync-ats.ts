@@ -539,24 +539,22 @@ async function resolveCompanyId(
 ): Promise<string | null> {
   // If supabase_company_id is provided, use it directly
   if (supabaseCompanyId) {
-    const { data } = await supabase
-      .from("companies")
+    const { data } = await (supabase.from("companies") as any)
       .select("id")
       .eq("id", supabaseCompanyId)
       .single();
 
-    if (data) return data.id;
+    if (data) return (data as { id: string }).id;
   }
 
   // Otherwise, try to match by exact name
-  const { data } = await supabase
-    .from("companies")
+  const { data } = await (supabase.from("companies") as any)
     .select("id")
     .eq("name", companyName)
     .limit(1)
     .single();
 
-  return data?.id || null;
+  return (data as { id: string } | null)?.id || null;
 }
 
 // Mark aggregator jobs as duplicates when there's a matching ATS job
