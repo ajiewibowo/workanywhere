@@ -475,11 +475,10 @@ async function ensureSupabaseCompanyForAtsCompany(
     }
 
     // If it doesn't exist, clear the FK and continue
-    // @ts-ignore - Supabase type inference issue with null updates on ats_companies table
-    await supabase
+    await (supabase
       .from("ats_companies")
-      .update({ supabase_company_id: null })
-      .eq("id", atsCompany.id);
+      .update({ supabase_company_id: null } as any)
+      .eq("id", atsCompany.id) as any);
   }
 
   // Try to find a company by case-insensitive name match
