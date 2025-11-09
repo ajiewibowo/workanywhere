@@ -381,6 +381,19 @@ export default async function JobDetailPage({
     return `${n} open positions`;
   }
 
+  function getShortDescription(company: any): string {
+    // Check if short_description field exists (for future use)
+    if (company.short_description) return company.short_description;
+    
+    // If no description, return empty string
+    if (!company.description) return "";
+    
+    // Extract first paragraph by splitting on double newlines or single newline
+    const firstParagraph = company.description.split("\n\n")[0] || company.description.split("\n")[0] || company.description;
+    
+    return firstParagraph.trim();
+  }
+
   // Format posted date
   const postedDate = job.posted_at ? new Date(job.posted_at) : null;
   const formattedPostedAt = postedDate
@@ -602,6 +615,7 @@ export default async function JobDetailPage({
             {/* Company Card */}
             {company && (() => {
               const companyUrl = company.website_url || (company.domain ? `https://${company.domain}` : null);
+              const shortDescription = getShortDescription(company);
               
               return (
                 <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
@@ -613,20 +627,10 @@ export default async function JobDetailPage({
                       </h3>
                     </Link>
                   </div>
-                  {company.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {company.description}
+                  {shortDescription && (
+                    <p className="text-sm text-muted-foreground whitespace-pre-line">
+                      {shortDescription}
                     </p>
-                  )}
-                  {company.culture && (
-                    <div className="text-xs text-muted-foreground">
-                      <span className="font-medium">Culture:</span> {company.culture}
-                    </div>
-                  )}
-                  {company.benefits && (
-                    <div className="text-xs text-muted-foreground">
-                      <span className="font-medium">Benefits:</span> {company.benefits}
-                    </div>
                   )}
                   <div className="space-y-2 text-xs">
                     {company.industry && (
@@ -648,20 +652,20 @@ export default async function JobDetailPage({
                       </div>
                     )}
                   </div>
-                  <div className="mt-4 space-y-1 text-xs font-medium">
+                  <div className="mt-3 space-y-1 text-xs">
                     {companyUrl && (
                       <a
                         href={companyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary underline underline-offset-2 hover:text-primary/80 block"
+                        className="text-primary hover:underline block"
                       >
                         Visit website
                       </a>
                     )}
                     <Link
                       href={`/companies/${company.slug}`}
-                      className="text-primary underline underline-offset-2 hover:text-primary/80 block"
+                      className="text-primary hover:underline block"
                     >
                       View company profile →
                     </Link>
