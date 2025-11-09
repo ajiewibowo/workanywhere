@@ -477,7 +477,7 @@ async function ensureSupabaseCompanyForAtsCompany(
     // If it doesn't exist, clear the FK and continue
     await supabase
       .from("ats_companies")
-      .update({ supabase_company_id: null })
+      .update({ supabase_company_id: null } as Record<string, unknown>)
       .eq("id", atsCompany.id);
   }
 
