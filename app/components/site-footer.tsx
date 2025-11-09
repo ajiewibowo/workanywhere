@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Rss } from "lucide-react";
 import { SKILL_PAGES } from "@/lib/config/skill-pages";
 
 const categoryPages = SKILL_PAGES.filter((p) => p.kind === "category");
@@ -134,6 +135,18 @@ export function SiteFooter() {
             >
               Subscribe to the newsletter
             </Link>
+            <div className="mt-4 space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Prefer using an RSS reader?
+              </p>
+              <Link
+                href="/rss"
+                className="group inline-flex items-center text-sm font-medium text-primary hover:underline cursor-pointer transition-colors duration-150"
+              >
+                <Rss className="w-4 h-4 mr-2 text-primary group-hover:scale-110 transition-transform duration-150" />
+                Explore our RSS Feeds
+              </Link>
+            </div>
           </div>
         </div>
 
