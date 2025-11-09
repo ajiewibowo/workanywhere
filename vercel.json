@@ -9,12 +9,33 @@
       "schedule": "0 9 * * 0"
     },
 
-    { "path": "/api/cron/sync-remotive?secret=my-super-secret-cron-token-93dkf02", "schedule": "0 5 * * *" },
-    { "path": "/api/cron/sync-remoteok?secret=my-super-secret-cron-token-93dkf02", "schedule": "10 5 * * *" },
-    { "path": "/api/cron/sync-wwr?secret=my-super-secret-cron-token-93dkf02", "schedule": "20 5 * * *" },
-    { "path": "/api/cron/sync?secret=my-super-secret-cron-token-93dkf02", "schedule": "30 5 * * *" },
-    { "path": "/api/cron/dedup?secret=my-super-secret-cron-token-93dkf02", "schedule": "40 5 * * *" },
-    { "path": "/api/cron/enrich-jobs?secret=my-super-secret-cron-token-93dkf02", "schedule": "50 5 * * *" },
-    { "path": "/api/cron/enrich?secret=my-super-secret-cron-token-93dkf02", "schedule": "0 6 * * *" }
+    {
+      "path": "/api/cron/sync-remotive?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/cron/sync-remoteok?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "10 23 * * *"
+    },
+    {
+      "path": "/api/cron/sync-wwr?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "20 23 * * *"
+    },
+    {
+      "path": "/api/cron/sync?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "30 23 * * *"
+    },
+    {
+      "path": "/api/cron/dedup?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "40 23 * * *"
+    },
+    {
+      "path": "/api/cron/enrich-jobs?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "50 23 * * *"
+    },
+    {
+      "path": "/api/cron/enrich?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "0 0 * * *"
+    }
   ]
 }
