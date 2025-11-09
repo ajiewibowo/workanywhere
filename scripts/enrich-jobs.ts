@@ -5,9 +5,14 @@
 //
 // Optimized for daily cron execution with cost optimization:
 // - Uses gpt-4o-mini (~80% cost reduction)
+// - Processes jobs in batches with configurable concurrency
 // - Only enriches jobs with missing or short job_summary/job_perks
-// - Maximum 10 enrichments per run
 // - Idempotent: safe to run multiple times
+//
+// Environment Variables:
+// - ENRICH_JOBS_BATCH_SIZE: Number of jobs to fetch per batch (default: 25)
+// - ENRICH_JOBS_MAX_PER_RUN: Maximum jobs to process per run (default: 200)
+// - ENRICH_JOBS_CONCURRENCY: Number of concurrent enrichments per batch (default: 3)
 //
 // ============================================================================
 // DATABASE MIGRATION SQL - Run this in Supabase SQL editor once:
@@ -42,6 +47,11 @@ import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
 import { stripHtml } from "../lib/html";
 
+// Configuration from environment variables
+const BATCH_SIZE = parseInt(process.env.ENRICH_JOBS_BATCH_SIZE || "25", 10);
+const MAX_JOBS_PER_RUN = parseInt(process.env.ENRICH_JOBS_MAX_PER_RUN || "200", 10);
+const CONCURRENCY = parseInt(process.env.ENRICH_JOBS_CONCURRENCY || "3", 10);
+
 // Global usage tracking
 let totalInput = 0;
 let totalOutput = 0;
@@ -69,118 +79,50 @@ type EnrichedJob = {
   skills?: string[] | null;
 };
 
-export async function runEnrichJobs(): Promise<void> {
-  // Validate environment variables
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const openaiKey = process.env.OPENAI_API_KEY;
+/**
+ * Concurrency limiter: processes items with a maximum concurrency limit
+ */
+async function processWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  processor: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = [];
+  let index = 0;
 
-  if (!supabaseUrl || !serviceKey) {
-    const missing = [];
-    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
-    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  async function processNext(): Promise<void> {
+    while (index < items.length) {
+      const currentIndex = index++;
+      const item = items[currentIndex];
+      const result = await processor(item);
+      results.push(result);
+    }
   }
 
-  if (!openaiKey) {
-    throw new Error('Missing required environment variable: OPENAI_API_KEY');
+  // Start concurrent workers
+  const workers = Array(Math.min(concurrency, items.length))
+    .fill(null)
+    .map(() => processNext());
+
+  await Promise.all(workers);
+  return results;
+}
+
+/**
+ * Enriches a single job with AI
+ */
+async function enrichJobWithAI(
+  job: Job,
+  openai: OpenAI
+): Promise<{ job: Job; enriched: EnrichedJob } | null> {
+  // Build source text from description or description_html
+  const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
+
+  if (!sourceText || sourceText.length === 0) {
+    return null;
   }
 
-  // Initialize Supabase client with service role key
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false },
-  });
-
-  // Initialize OpenAI client
-  const openai = new OpenAI({
-    apiKey: openaiKey,
-  });
-
-  // Log configuration
-  console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
-
-  // Fetch jobs that need enrichment
-  // Include all jobs (ATS and aggregator) that are missing summary, perks, or skills
-  // Treat empty strings as unenriched
-  const { data: jobs, error } = await supabase
-    .from("jobs")
-    .select("id, title, company, location, description, description_html, job_summary, job_perks, skills, source, created_at")
-    .or("job_summary.is.null,job_summary.eq.\"\",job_perks.is.null,job_perks.eq.\"\",skills.is.null")
-    .order("created_at", { ascending: true })
-    .limit(100); // Fetch max 100 for filtering
-
-  if (error) {
-    console.error("❌ Error fetching jobs:", error.message);
-    throw new Error(`Error fetching jobs: ${error.message}`);
-  }
-
-  if (!jobs || jobs.length === 0) {
-    console.log("✅ No unenriched jobs found in the database. All done.");
-    return;
-  }
-
-  console.log(`📊 Raw unenriched jobs fetched from DB: ${jobs.length}`);
-
-  // Filter jobs that need enrichment:
-  // - description or description_html is not null/empty
-  // - AND (job_summary is null OR empty OR too short (< 180 chars))
-  // - OR (job_perks is null OR empty OR too short (< 180 chars))
-  // - OR (skills is null OR empty array)
-  const jobsToEnrich = (jobs ?? [])
-    .filter((job) => {
-      // Build source text from description or description_html
-      const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
-      
-      // Skip if no source text available
-      if (!sourceText || sourceText.length === 0) return false;
-
-      const summary = job.job_summary?.trim() ?? "";
-      const perks = job.job_perks?.trim() ?? "";
-      const skills = job.skills ?? [];
-      const summaryTooShort = summary.length < 180;
-      const perksTooShort = perks.length < 180;
-      const skillsMissing = !skills || skills.length === 0;
-
-      return summaryTooShort || perksTooShort || skillsMissing;
-    })
-    .slice(0, 10); // Maximum 10 enrichments per run
-
-  const skippedCount = jobs.length - jobsToEnrich.length;
-
-  if (jobsToEnrich.length === 0) {
-    console.log("✨ All fetched jobs already have sufficiently long summary/perks.");
-    console.log(`💾 Skipped ${skippedCount} records in this batch (no extra enrichment needed).`);
-    return;
-  }
-
-  console.log(`📊 Jobs to enrich in this run: ${jobsToEnrich.length}`);
-  if (skippedCount > 0) {
-    console.log(`💾 Skipped ${skippedCount} records in this batch (already decent length).`);
-  }
-  
-  // Estimate cost
-  console.log(`💰 Estimated cost this run ≈ $0.01–$0.03 (based on ${jobsToEnrich.length} enrichments)\n`);
-
-  // Enrich each job
-  let successCount = 0;
-  let errorCount = 0;
-
-  for (const job of jobsToEnrich) {
-    try {
-      console.log(
-        `🔍 Enriching job: ${job.title} @ ${job.company ?? "Unknown"}`
-      );
-
-      // Build prompt
-      // Use description_html if available, otherwise use description
-      const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
-      
-      if (!sourceText || sourceText.length === 0) {
-        console.warn(`  ⚠️  Skipping job (no description available): ${job.title}`);
-        continue;
-      }
-
-      const prompt = `You are helping enrich a database of remote jobs for a job board.
+  const prompt = `You are helping enrich a database of remote jobs for a job board.
 
 Given the following job posting:
 
@@ -218,101 +160,247 @@ Return ONLY valid JSON with this exact shape:
   "skills": string[]
 }`;
 
-      // Call OpenAI API with gpt-4o-mini for cost optimization
-      const response = await openai.chat.completions.create({
-        model: model,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.7,
-      });
+  // Call OpenAI API with gpt-4o-mini for cost optimization
+  const response = await openai.chat.completions.create({
+    model: model,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
+      },
+      {
+        role: "user",
+        content: prompt,
+      },
+    ],
+    response_format: { type: "json_object" },
+    temperature: 0.7,
+  });
 
-      // Track usage and cost
-      const usage = response.usage;
-      if (usage) {
-        const input = usage.prompt_tokens || 0;
-        const output = usage.completion_tokens || 0;
-        const total = input + output;
+  // Track usage and cost
+  const usage = response.usage;
+  if (usage) {
+    const input = usage.prompt_tokens || 0;
+    const output = usage.completion_tokens || 0;
 
-        const priceIn = model.includes("mini") ? 0.00015 : 0.005;   // per 1K input
-        const priceOut = model.includes("mini") ? 0.0006 : 0.015;   // per 1K output
+    const priceIn = model.includes("mini") ? 0.00015 : 0.005; // per 1K input
+    const priceOut = model.includes("mini") ? 0.0006 : 0.015; // per 1K output
 
-        const cost = ((input * priceIn) + (output * priceOut)) / 1000;
-        totalInput += input;
-        totalOutput += output;
-        totalCost += cost;
-        enrichedCount++;
+    const cost = ((input * priceIn) + (output * priceOut)) / 1000;
+    totalInput += input;
+    totalOutput += output;
+    totalCost += cost;
+    enrichedCount++;
+  }
 
-        console.log(`📊 Tokens → in: ${input}, out: ${output}, total: ${total}`);
-        console.log(`💰 Est. cost: ~$${cost.toFixed(5)} USD`);
-        console.log("─────────────────────────────");
+  // Parse response
+  const content = response.choices[0]?.message?.content;
+  if (!content) {
+    throw new Error("No content in OpenAI response");
+  }
+
+  const enriched: EnrichedJob = JSON.parse(content);
+
+  return { job, enriched };
+}
+
+/**
+ * Main function to run job enrichment in batches
+ */
+export async function runEnrichJobs(): Promise<void> {
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const openaiKey = process.env.OPENAI_API_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+    if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
+  }
+
+  if (!openaiKey) {
+    throw new Error("Missing required environment variable: OPENAI_API_KEY");
+  }
+
+  // Initialize Supabase client with service role key
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  // Initialize OpenAI client
+  const openai = new OpenAI({
+    apiKey: openaiKey,
+  });
+
+  // Log configuration
+  console.log(
+    `⏳ Model: ${model} | Batch size: ${BATCH_SIZE} | Max per run: ${MAX_JOBS_PER_RUN} | Concurrency: ${CONCURRENCY}\n`
+  );
+
+  // Initialize counters
+  let processed = 0;
+  let batchNumber = 0;
+  let totalSuccess = 0;
+  let totalErrors = 0;
+
+  // Main loop: process batches until limit reached or no more jobs
+  while (processed < MAX_JOBS_PER_RUN) {
+    batchNumber++;
+    const remaining = MAX_JOBS_PER_RUN - processed;
+    const fetchLimit = Math.min(BATCH_SIZE, remaining);
+
+    console.log(`\n📦 Batch ${batchNumber}: Fetching up to ${fetchLimit} unenriched jobs...`);
+
+    // Fetch jobs that need enrichment
+    // Include all jobs (ATS and aggregator) that are missing summary, perks, or skills
+    // Treat empty strings as unenriched
+    const { data: jobs, error } = await supabase
+      .from("jobs")
+      .select(
+        "id, title, company, location, description, description_html, job_summary, job_perks, skills, source, created_at"
+      )
+      .or("job_summary.is.null,job_summary.eq.\"\",job_perks.is.null,job_perks.eq.\"\",skills.is.null")
+      .order("created_at", { ascending: true })
+      .limit(fetchLimit);
+
+    if (error) {
+      console.error("❌ Error fetching jobs:", error.message);
+      throw new Error(`Error fetching jobs: ${error.message}`);
+    }
+
+    if (!jobs || jobs.length === 0) {
+      console.log("✅ No more unenriched jobs found. All done.");
+      break;
+    }
+
+    console.log(`📊 Found ${jobs.length} unenriched jobs in this batch`);
+
+    // Filter jobs that need enrichment:
+    // - description or description_html is not null/empty
+    // - AND (job_summary is null OR empty OR too short (< 180 chars))
+    // - OR (job_perks is null OR empty OR too short (< 180 chars))
+    // - OR (skills is null OR empty array)
+    const jobsToEnrich = jobs.filter((job) => {
+      const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
+
+      // Skip if no source text available
+      if (!sourceText || sourceText.length === 0) return false;
+
+      const summary = job.job_summary?.trim() ?? "";
+      const perks = job.job_perks?.trim() ?? "";
+      const skills = job.skills ?? [];
+      const summaryTooShort = summary.length < 180;
+      const perksTooShort = perks.length < 180;
+      const skillsMissing = !skills || skills.length === 0;
+
+      return summaryTooShort || perksTooShort || skillsMissing;
+    });
+
+    if (jobsToEnrich.length === 0) {
+      console.log("✨ All fetched jobs already have sufficiently long summary/perks.");
+      // If we got fewer jobs than requested, we've reached the end
+      if (jobs.length < fetchLimit) {
+        console.log("✅ Reached end of unenriched jobs queue.");
+        break;
       }
+      // Otherwise, continue to next batch
+      continue;
+    }
 
-      // Parse response
-      const content = response.choices[0]?.message?.content;
-      if (!content) {
-        throw new Error("No content in OpenAI response");
+    console.log(`🔍 Enriching ${jobsToEnrich.length} jobs in batch ${batchNumber}...`);
+
+    // Enrich jobs with concurrency control
+    const enrichmentResults = await processWithConcurrency(
+      jobsToEnrich,
+      CONCURRENCY,
+      async (job) => {
+        try {
+          console.log(`  🔍 Enriching: ${job.title} @ ${job.company ?? "Unknown"}`);
+          const result = await enrichJobWithAI(job, openai);
+          if (!result) {
+            console.warn(`  ⚠️  Skipped (no description): ${job.title}`);
+            return { success: false, job, error: "No description available" };
+          }
+
+          const { job: enrichedJob, enriched } = result;
+
+          // Clean and validate skills array
+          let cleanedSkills: string[] = [];
+          if (Array.isArray(enriched.skills)) {
+            cleanedSkills = enriched.skills
+              .map((s) => (typeof s === "string" ? s.trim() : ""))
+              .filter((s) => s.length > 0)
+              .filter((s, idx, arr) => arr.indexOf(s) === idx) // de-duplicate
+              .slice(0, 10); // cap at 10 items
+          }
+
+          // Prepare update payload
+          const updatePayload: any = {
+            job_summary: enriched.job_summary ?? enrichedJob.job_summary,
+            job_perks: enriched.job_perks ?? enrichedJob.job_perks,
+            enriched_at: new Date().toISOString(),
+          };
+
+          // Only include skills if we have a non-empty array
+          if (cleanedSkills.length > 0) {
+            updatePayload.skills = cleanedSkills;
+          }
+
+          // Update job in Supabase
+          const { error: updateError } = await supabase
+            .from("jobs")
+            .update(updatePayload)
+            .eq("id", enrichedJob.id);
+
+          if (updateError) {
+            throw updateError;
+          }
+
+          console.log(`  ✅ Updated: ${enrichedJob.id}`);
+          return { success: true, job: enrichedJob };
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          console.error(`  ❌ Failed: ${job.title} - ${errorMessage}`);
+          return { success: false, job, error: errorMessage };
+        }
       }
+    );
 
-      const enriched: EnrichedJob = JSON.parse(content);
+    // Count successes and errors
+    const batchSuccess = enrichmentResults.filter((r) => r.success).length;
+    const batchErrors = enrichmentResults.filter((r) => !r.success).length;
+    totalSuccess += batchSuccess;
+    totalErrors += batchErrors;
+    processed += jobsToEnrich.length;
 
-      // Clean and validate skills array
-      let cleanedSkills: string[] = [];
-      if (Array.isArray(enriched.skills)) {
-        cleanedSkills = enriched.skills
-          .map((s) => (typeof s === "string" ? s.trim() : ""))
-          .filter((s) => s.length > 0)
-          .filter((s, idx, arr) => arr.indexOf(s) === idx) // de-duplicate
-          .slice(0, 10); // cap at 10 items
-      }
+    console.log(
+      `\n📊 Batch ${batchNumber} complete: ${batchSuccess} succeeded, ${batchErrors} failed`
+    );
+    console.log(`📈 Total processed: ${processed}/${MAX_JOBS_PER_RUN}`);
 
-      // Update job in Supabase
-      const updatePayload: any = {
-        job_summary: enriched.job_summary ?? job.job_summary,
-        job_perks: enriched.job_perks ?? job.job_perks,
-      };
+    // If we got fewer jobs than requested, we've reached the end
+    if (jobs.length < fetchLimit) {
+      console.log("✅ Reached end of unenriched jobs queue.");
+      break;
+    }
 
-      // Only include skills if we have a non-empty array
-      if (cleanedSkills.length > 0) {
-        updatePayload.skills = cleanedSkills;
-      }
-
-      const { error: updateError } = await supabase
-        .from("jobs")
-        .update(updatePayload)
-        .eq("id", job.id);
-
-      if (updateError) {
-        throw updateError;
-      }
-
-      console.log(`✅ Updated job: ${job.id}\n`);
-      successCount++;
-    } catch (error) {
-      console.error(
-        `❌ Failed to update job: ${job.title}`,
-        error instanceof Error ? error.message : error
-      );
-      console.error("");
-      errorCount++;
-      // Continue to next job instead of stopping
+    // If we've hit the max, stop
+    if (processed >= MAX_JOBS_PER_RUN) {
+      console.log(`\n⏸️  Reached maximum jobs per run limit (${MAX_JOBS_PER_RUN})`);
+      break;
     }
   }
 
-  console.log(`\n✨ Enrichment complete!`);
-  console.log(`   ✅ Successfully enriched: ${successCount}`);
-  console.log(`   ❌ Errors: ${errorCount}`);
+  // Final summary
+  console.log(`\n✨ Enrichment run complete!`);
+  console.log(`   ✅ Successfully enriched: ${totalSuccess}`);
+  console.log(`   ❌ Errors: ${totalErrors}`);
+  console.log(`   📊 Total processed: ${processed}`);
 
-  // Display summary
+  // Display cost summary
   if (enrichedCount > 0) {
     console.log("\n==============================================");
     console.log(`🏁 Total enriched: ${enrichedCount}`);
@@ -333,7 +421,10 @@ Return ONLY valid JSON with this exact shape:
       });
       console.log("🪣 Saved usage summary to Supabase ✅\n");
     } catch (error) {
-      console.error("⚠️  Failed to save usage summary to Supabase:", error instanceof Error ? error.message : error);
+      console.error(
+        "⚠️  Failed to save usage summary to Supabase:",
+        error instanceof Error ? error.message : error
+      );
     }
   }
 
@@ -354,10 +445,15 @@ Return ONLY valid JSON with this exact shape:
   }
 }
 
+// CLI entrypoint
 if (require.main === module) {
-  runEnrichJobs().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+  runEnrichJobs()
+    .then(() => {
+      console.log("✅ enrich:jobs finished.");
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("❌ enrich:jobs failed:", err);
+      process.exit(1);
+    });
 }
-
