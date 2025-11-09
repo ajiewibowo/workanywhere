@@ -502,8 +502,7 @@ async function ensureSupabaseCompanyForAtsCompany(
 
   // No match found, create a new company
   const companySlug = makeSlug(atsCompany.company_name);
-  const { data: newCompany, error: insertError } = await supabase
-    .from("companies")
+  const { data: newCompany, error: insertError } = await (supabase.from("companies") as any)
     .insert({
       name: atsCompany.company_name,
       slug: companySlug,
