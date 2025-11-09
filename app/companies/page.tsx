@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CompaniesList } from '../components/companies-list';
 import { NewsletterSection } from '../components/newsletter-section';
+import { buildPagination } from '@/lib/pagination';
 
 export const metadata: Metadata = {
   title: "WorkAnywhere.pro – Companies That Hire Without Borders",
@@ -156,7 +157,7 @@ export default async function CompaniesPage({
           <div className="mt-8 flex items-center justify-between pt-4 border-t border-border">
             <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
             
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap">
               {/* Helper function to build pagination URL */}
               {(() => {
                 const buildPaginationUrl = (pageNum: number) => {
@@ -166,7 +167,7 @@ export default async function CompaniesPage({
                   return `/companies?${params.toString()}`;
                 };
 
-                const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+                const pageItems = buildPagination(page, totalPages);
                 
                 return (
                   <>
@@ -183,21 +184,34 @@ export default async function CompaniesPage({
                       Prev
                     </Link>
                     
-                    {/* Page Numbers */}
-                    {pages.map((pageNum) => (
-                      <Link
-                        key={pageNum}
-                        href={buildPaginationUrl(pageNum)}
-                        className={[
-                          "px-3 py-1 rounded-md text-sm border border-border",
-                          pageNum === page
-                            ? "bg-primary text-primary-foreground pointer-events-none"
-                            : "hover:bg-accent cursor-pointer",
-                        ].join(" ")}
-                      >
-                        {pageNum}
-                      </Link>
-                    ))}
+                    {/* Page Numbers with Ellipsis */}
+                    {pageItems.map((item, idx) => {
+                      if (item === "ellipsis") {
+                        return (
+                          <span
+                            key={`ellipsis-${idx}`}
+                            className="px-2 py-1 text-sm text-muted-foreground"
+                          >
+                            …
+                          </span>
+                        );
+                      }
+                      
+                      return (
+                        <Link
+                          key={item}
+                          href={buildPaginationUrl(item)}
+                          className={[
+                            "px-3 py-1 rounded-md text-sm border border-border",
+                            item === page
+                              ? "bg-primary text-primary-foreground pointer-events-none"
+                              : "hover:bg-accent cursor-pointer",
+                          ].join(" ")}
+                        >
+                          {item}
+                        </Link>
+                      );
+                    })}
                     
                     {/* Next Button */}
                     <Link

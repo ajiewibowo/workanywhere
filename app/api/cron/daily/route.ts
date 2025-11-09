@@ -2,6 +2,7 @@ import { runScrapeRemotive } from "@/scripts/scrape-remotive";
 import { runScrapeRemoteok } from "@/scripts/scrape-remoteok";
 import { scrapeWWR } from "@/scripts/scrape-wwr";
 // import { syncHimalayas } from "@/scripts/sync-himalayas"; // Disabled
+import { runSyncAts } from "@/scripts/sync-ats";
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
 import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
 import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
@@ -68,12 +69,13 @@ export async function GET(request: Request) {
     ["scrape-remoteok", runScrapeRemoteok],
     ["scrape-wwr", scrapeWWR],
     // ["sync-himalayas", syncHimalayas], // Disabled
+    ["sync-ats", runSyncAts],
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
     ["sync-remotive-companies", runSyncRemotiveCompanies],
     ["sync-wwr-companies", syncWwrCompanies],
     ["recalc-open-positions", runRecalcOpenPositions],
-    ["enrich-jobs", runEnrichJobs],
     ["enrich-companies", runEnrichCompanies],
+    ["enrich-jobs", runEnrichJobs],
     ["enrich-company-domains", runEnrichCompanyDomains],
     ["sync-company-logos", runSyncCompanyLogos],
     // ["ping-sitemap", runPingSitemap] kalau sudah ada

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { format } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
 import { buildMetaDescription } from '@/lib/seo';
 
@@ -31,7 +32,9 @@ interface Job {
   title: string;
   location: string;
   slug: string | null;
-  posted_at: string;
+  posted_at: string | null;
+  source_posted_at: string | null;
+  created_at: string | null;
 }
 
 async function getCompanyBySlug(slug: string): Promise<Company | null> {
@@ -100,7 +103,7 @@ async function getJobsByCompanyId(companyId: string, companySlug: string): Promi
     // This ensures all jobs show up regardless of how they're linked
     const { data, error } = await supabase
       .from('jobs')
-      .select('id, title, location, slug, posted_at')
+      .select('id, title, location, slug, posted_at, source_posted_at, created_at')
       .or(`company_id.eq.${companyId},company_slug.eq.${companySlug}`)
       .order('posted_at', { ascending: false })
       .limit(50);
@@ -128,6 +131,13 @@ function formatOpenPositions(count: number | null | undefined): string {
   if (n === 0) return "No open positions";
   if (n === 1) return "1 open position";
   return `${n} open positions`;
+}
+
+function formatJobDate(input?: string | null): string | null {
+  if (!input) return null;
+  const d = new Date(input);
+  if (Number.isNaN(d.getTime())) return null;
+  return format(d, "MMM d, yyyy"); // e.g. Nov 9, 2025
 }
 
 export async function generateMetadata({
@@ -448,14 +458,18 @@ export default async function CompanyDetailPage({
                   )}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{job.location || 'Anywhere'}</span>
-                    {job.posted_at && (
-                      <>
-                        <span>•</span>
-                        <span>
-                          {new Date(job.posted_at).toLocaleDateString()}
-                        </span>
-                      </>
-                    )}
+                    {(() => {
+                      const displayDate =
+                        formatJobDate(job.source_posted_at) ??
+                        formatJobDate(job.posted_at) ??
+                        formatJobDate(job.created_at);
+                      return displayDate ? (
+                        <>
+                          <span>•</span>
+                          <span>{displayDate}</span>
+                        </>
+                      ) : null;
+                    })()}
                   </div>
                 </div>
               ))}

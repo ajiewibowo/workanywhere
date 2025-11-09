@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { ShieldCheck } from 'lucide-react';
+import { normalizeEmploymentType } from '@/lib/formatters';
 
 interface Company {
   id: string;
@@ -28,6 +30,8 @@ interface Job {
   apply_url: string;
   posted_at: string;
   created_at: string;
+  is_ats: boolean;
+  is_duplicate_of_ats: boolean;
   companies: Company | null;
 }
 
@@ -117,17 +121,25 @@ export function JobList({ jobs }: JobListProps) {
               <div className="flex-1 min-w-0">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                   <div className="flex-1">
-                    {job.slug ? (
-                      <h2 className="text-lg font-semibold">
-                        <Link href={`/jobs/${job.slug}`} className="hover:underline">
+                    <div className="flex items-start gap-2 flex-wrap">
+                      {job.slug ? (
+                        <h2 className="text-lg font-semibold">
+                          <Link href={`/jobs/${job.slug}`} className="hover:underline">
+                            {job.title}
+                          </Link>
+                        </h2>
+                      ) : (
+                        <h2 className="text-lg font-semibold">
                           {job.title}
-                        </Link>
-                      </h2>
-                    ) : (
-                      <h2 className="text-lg font-semibold">
-                        {job.title}
-                      </h2>
-                    )}
+                        </h2>
+                      )}
+                      {job.is_ats && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                          <ShieldCheck className="h-3 w-3" />
+                          Verified via ATS
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground mt-1">
                       {company ? (
                         <>
@@ -162,9 +174,9 @@ export function JobList({ jobs }: JobListProps) {
                           {job.remote_type}
                         </span>
                       )}
-                      {job.employment_type && (
+                      {normalizeEmploymentType(job.employment_type) && (
                         <span className="px-2 py-1 rounded-full bg-muted text-foreground">
-                          {job.employment_type}
+                          {normalizeEmploymentType(job.employment_type)}
                         </span>
                       )}
                       {job.salary && (

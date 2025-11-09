@@ -3,23 +3,26 @@ import { Suspense } from 'react';
 import { JobFilters } from './components/job-filters';
 import { JobList } from './components/job-list';
 import { getJobs, PAGE_SIZE, type Job } from '@/lib/jobs';
+import { buildPagination } from '@/lib/pagination';
 
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; employment_type?: string; skill?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; employment_type?: string; skill?: string; atsOnly?: string }>;
 }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
   const employmentType = sp.employment_type || undefined;
   const skill = typeof sp.skill === "string" ? sp.skill : undefined;
+  const atsOnly = sp.atsOnly === 'true';
   const { jobs, count } = await getJobs({
     searchQuery: q || undefined,
     page,
     employmentType,
     skill,
+    atsOnly,
   });
   
   const totalPages = Math.ceil(count / PAGE_SIZE);
@@ -56,6 +59,7 @@ export default async function HomePage({
               />
               {employmentType && <input type="hidden" name="employment_type" value={employmentType} />}
               {skill && <input type="hidden" name="skill" value={skill} />}
+              {atsOnly && <input type="hidden" name="atsOnly" value="true" />}
               {page > 1 && <input type="hidden" name="page" value="1" />}
               <button
                 type="submit"
@@ -106,7 +110,7 @@ export default async function HomePage({
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
                 <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
                 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   {/* Helper function to build pagination URL */}
                   {(() => {
                     const buildPaginationUrl = (pageNum: number) => {
@@ -114,11 +118,12 @@ export default async function HomePage({
                       if (q) params.set("q", q);
                       if (employmentType) params.set("employment_type", employmentType);
                       if (skill) params.set("skill", skill);
+                      if (atsOnly) params.set("atsOnly", "true");
                       params.set("page", pageNum.toString());
                       return `/?${params.toString()}`;
                     };
 
-                    const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+                    const pageItems = buildPagination(page, totalPages);
                     
                     return (
                       <>
@@ -135,21 +140,34 @@ export default async function HomePage({
                           Prev
                         </Link>
                         
-                        {/* Page Numbers */}
-                        {pages.map((pageNum) => (
-                          <Link
-                            key={pageNum}
-                            href={buildPaginationUrl(pageNum)}
-                            className={[
-                              "px-3 py-1 rounded-md text-sm border border-border",
-                              pageNum === page
-                                ? "bg-primary text-primary-foreground pointer-events-none"
-                                : "hover:bg-accent cursor-pointer",
-                            ].join(" ")}
-                          >
-                            {pageNum}
-                          </Link>
-                        ))}
+                        {/* Page Numbers with Ellipsis */}
+                        {pageItems.map((item, idx) => {
+                          if (item === "ellipsis") {
+                            return (
+                              <span
+                                key={`ellipsis-${idx}`}
+                                className="px-2 py-1 text-sm text-muted-foreground"
+                              >
+                                …
+                              </span>
+                            );
+                          }
+                          
+                          return (
+                            <Link
+                              key={item}
+                              href={buildPaginationUrl(item)}
+                              className={[
+                                "px-3 py-1 rounded-md text-sm border border-border",
+                                item === page
+                                  ? "bg-primary text-primary-foreground pointer-events-none"
+                                  : "hover:bg-accent cursor-pointer",
+                              ].join(" ")}
+                            >
+                              {item}
+                            </Link>
+                          );
+                        })}
                         
                         {/* Next Button */}
                         <Link

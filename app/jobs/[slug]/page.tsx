@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { CompanyLogo } from "../../components/company-logo";
 import { Card } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
@@ -9,6 +10,9 @@ import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
 import { buildMetaDescription } from "@/lib/seo";
+import { normalizeEmploymentType } from "@/lib/formatters";
+import { stripHtml } from "@/lib/html";
+import { differenceInDays } from "date-fns";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -147,7 +151,7 @@ export default async function JobDetailPage({
 
   const { data, error } = await supabase
     .from("jobs")
-    .select("*, company_id, company_slug, job_summary, job_perks, skills")
+    .select("*, company_id, company_slug, job_summary, job_perks, skills, description_html, source_posted_at")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -181,7 +185,7 @@ export default async function JobDetailPage({
   if (job.company_id) {
     const { data: companyData } = await supabase
       .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count")
+      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count, culture, benefits, company_values")
       .eq("id", job.company_id)
       .maybeSingle();
     
@@ -189,7 +193,7 @@ export default async function JobDetailPage({
   } else if (job.company_slug) {
     const { data: companyData, error: companyError } = await supabase
       .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count")
+      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count, culture, benefits, company_values")
       .eq("slug", job.company_slug)
       .maybeSingle();
     
@@ -385,6 +389,10 @@ export default async function JobDetailPage({
       })
     : null;
 
+  // Calculate job age for warning banner
+  const postedAt = job.source_posted_at ?? job.posted_at ?? job.created_at;
+  const ageDays = postedAt ? differenceInDays(new Date(), new Date(postedAt)) : null;
+
   // Format apply before date if exists
   const applyBeforeDate = job.apply_before || job.expires_at ? new Date(job.apply_before || job.expires_at) : null;
   const formattedApplyBefore = applyBeforeDate
@@ -423,15 +431,23 @@ export default async function JobDetailPage({
 
         {/* Job Title + Meta */}
         <div className="space-y-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-            {job.title}
-          </h1>
+          <div className="flex items-start gap-3 flex-wrap">
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground">
+              {job.title}
+            </h1>
+            {job.is_ats && (
+              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
+                <ShieldCheck className="h-3 w-3" />
+                This listing is synced directly from the company ATS.
+              </div>
+            )}
+          </div>
           <div className="flex flex-wrap gap-2">
             {job.remote_type && (
               <Badge variant="success">{job.remote_type}</Badge>
             )}
-            {job.employment_type && (
-              <Badge variant="outline">{job.employment_type}</Badge>
+            {normalizeEmploymentType(job.employment_type) && (
+              <Badge variant="outline">{normalizeEmploymentType(job.employment_type)}</Badge>
             )}
             {job.location && (
               <Badge variant="outline">{job.location}</Badge>
@@ -467,16 +483,43 @@ export default async function JobDetailPage({
             )}
 
             {/* Full Job Description */}
-            {job.description && (
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold">Full Job Description</h2>
-                <article className="prose prose-invert max-w-none text-sm md:text-base">
-                  <div className="text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {job.description}
-                  </div>
-                </article>
-              </section>
-            )}
+            {(() => {
+              const rawHtml = job.description_html;
+              const plainText = job.description || (rawHtml ? stripHtml(rawHtml) : "");
+
+              return (
+                <>
+                  {/* Warning banner for old jobs */}
+                  {ageDays !== null && ageDays > 90 && (
+                    <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-xs text-amber-200 md:text-sm">
+                      ⚠️ This job was posted over {Math.floor(ageDays / 30)} months ago and may no longer be open.
+                      We recommend checking the company&apos;s site for the latest status.
+                    </div>
+                  )}
+
+                  {rawHtml ? (
+                    <section className="space-y-4">
+                      <h2 className="text-xl font-semibold">Full Job Description</h2>
+                      <article className="prose prose-invert max-w-none text-sm md:text-base">
+                        <div
+                          className="prose-sm prose-invert max-w-none text-muted-foreground leading-relaxed"
+                          dangerouslySetInnerHTML={{ __html: rawHtml }}
+                        />
+                      </article>
+                    </section>
+                  ) : plainText ? (
+                    <section className="space-y-4">
+                      <h2 className="text-xl font-semibold">Full Job Description</h2>
+                      <article className="prose prose-invert max-w-none text-sm md:text-base">
+                        <div className="whitespace-pre-line text-muted-foreground leading-relaxed">
+                          {plainText}
+                        </div>
+                      </article>
+                    </section>
+                  ) : null}
+                </>
+              );
+            })()}
 
             {/* Apply Button */}
             {job.apply_url && (
@@ -539,9 +582,9 @@ export default async function JobDetailPage({
                         </div>
 
                         {/* Employment Type Badge */}
-                        {item.employment_type && (
+                        {normalizeEmploymentType(item.employment_type) && (
                           <div className="mt-2 inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-                            {item.employment_type}
+                            {normalizeEmploymentType(item.employment_type)}
                           </div>
                         )}
                       </Link>
@@ -572,6 +615,16 @@ export default async function JobDetailPage({
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {company.description}
                     </p>
+                  )}
+                  {company.culture && (
+                    <div className="text-xs text-muted-foreground">
+                      <span className="font-medium">Culture:</span> {company.culture}
+                    </div>
+                  )}
+                  {company.benefits && (
+                    <div className="text-xs text-muted-foreground">
+                      <span className="font-medium">Benefits:</span> {company.benefits}
+                    </div>
                   )}
                   <div className="space-y-2 text-xs">
                     {company.industry && (
@@ -623,7 +676,7 @@ export default async function JobDetailPage({
                 {formattedApplyBefore && (
                   <MetaRow label="Apply before" value={formattedApplyBefore} />
                 )}
-                <MetaRow label="Job type" value={job.employment_type || job.job_type || null} />
+                <MetaRow label="Job type" value={normalizeEmploymentType(job.employment_type || job.job_type) || null} />
                 {job.category && (
                   <MetaRow label="Category" value={job.category} />
                 )}

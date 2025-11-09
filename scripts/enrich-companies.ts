@@ -98,11 +98,12 @@ function needsEnrichment(company: CompanyRow): boolean {
   if (company.enriched_at) return false;
 
   // Only check important fields for enrichment
-  return (
-    isBlank(company.description) ||
-    !company.industry ||
-    !company.remote_policy
-  );
+  // Treat empty strings as unenriched
+  const hasDescription = company.description && company.description.trim().length >= MIN_LEN;
+  const hasIndustry = company.industry && company.industry.trim().length > 0;
+  const hasRemotePolicy = company.remote_policy && company.remote_policy.trim().length > 0;
+
+  return !hasDescription || !hasIndustry || !hasRemotePolicy;
 }
 
 export async function runEnrichCompanies(): Promise<void> {
@@ -138,6 +139,7 @@ export async function runEnrichCompanies(): Promise<void> {
   // Fetch companies that need enrichment
   // First filter: only companies that haven't been enriched yet (enriched_at IS NULL)
   // Second filter: among unenriched companies, only those missing important fields
+  // Treat empty strings as unenriched
   const { data: companies, error } = await supabase
     .from("companies")
     .select(`
@@ -162,7 +164,7 @@ export async function runEnrichCompanies(): Promise<void> {
       enriched_at
     `)
     .is("enriched_at", null)
-    .or("industry.is.null,remote_policy.is.null,description.is.null")
+    .or("industry.is.null,industry.eq.\"\",remote_policy.is.null,remote_policy.eq.\"\",description.is.null,description.eq.\"\"")
     .order("name", { ascending: true })
     .limit(100);
 

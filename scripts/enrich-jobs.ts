@@ -40,6 +40,7 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
+import { stripHtml } from "../lib/html";
 
 // Global usage tracking
 let totalInput = 0;
@@ -54,6 +55,7 @@ type Job = {
   company: string | null;
   location: string | null;
   description: string | null;
+  description_html: string | null;
   job_summary: string | null;
   job_perks: string | null;
   skills: string[] | null;
@@ -98,12 +100,12 @@ export async function runEnrichJobs(): Promise<void> {
   console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
 
   // Fetch jobs that need enrichment
-  // Include WWR, RemoteOK, and Remotive jobs that are missing summary, perks, or skills
+  // Include all jobs (ATS and aggregator) that are missing summary, perks, or skills
+  // Treat empty strings as unenriched
   const { data: jobs, error } = await supabase
     .from("jobs")
-    .select("id, title, company, location, description, job_summary, job_perks, skills, source, created_at")
-    .or("job_summary.is.null,job_perks.is.null,skills.is.null")
-    .in("source", ["remoteok", "remotive", "wwr"])
+    .select("id, title, company, location, description, description_html, job_summary, job_perks, skills, source, created_at")
+    .or("job_summary.is.null,job_summary.eq.\"\",job_perks.is.null,job_perks.eq.\"\",skills.is.null")
     .order("created_at", { ascending: true })
     .limit(100); // Fetch max 100 for filtering
 
@@ -120,13 +122,17 @@ export async function runEnrichJobs(): Promise<void> {
   console.log(`📊 Raw unenriched jobs fetched from DB: ${jobs.length}`);
 
   // Filter jobs that need enrichment:
-  // - description is not null
-  // - AND (job_summary is null OR too short (< 180 chars))
-  // - OR (job_perks is null OR too short (< 180 chars))
+  // - description or description_html is not null/empty
+  // - AND (job_summary is null OR empty OR too short (< 180 chars))
+  // - OR (job_perks is null OR empty OR too short (< 180 chars))
   // - OR (skills is null OR empty array)
   const jobsToEnrich = (jobs ?? [])
     .filter((job) => {
-      if (!job.description) return false;
+      // Build source text from description or description_html
+      const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
+      
+      // Skip if no source text available
+      if (!sourceText || sourceText.length === 0) return false;
 
       const summary = job.job_summary?.trim() ?? "";
       const perks = job.job_perks?.trim() ?? "";
@@ -166,6 +172,14 @@ export async function runEnrichJobs(): Promise<void> {
       );
 
       // Build prompt
+      // Use description_html if available, otherwise use description
+      const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
+      
+      if (!sourceText || sourceText.length === 0) {
+        console.warn(`  ⚠️  Skipping job (no description available): ${job.title}`);
+        continue;
+      }
+
       const prompt = `You are helping enrich a database of remote jobs for a job board.
 
 Given the following job posting:
@@ -175,7 +189,7 @@ Given the following job posting:
 - Location: ${job.location ?? "Worldwide"}
 - Full description:
 
-${job.description}
+${sourceText}
 
 Infer and return three helpful fields for job seekers:
 

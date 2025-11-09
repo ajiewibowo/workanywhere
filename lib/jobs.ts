@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase/server";
+import { subDays } from "date-fns";
 
 // NOTE: For fast ILIKE search on title/company/location,
 // run the pg_trgm + GIN index SQL in Supabase (see scripts/enrich-jobs.ts comments).
@@ -29,6 +30,8 @@ interface JobRow {
   apply_url: string;
   posted_at: string;
   created_at: string;
+  is_ats: boolean;
+  is_duplicate_of_ats: boolean;
 }
 
 export interface Job extends JobRow {
@@ -51,6 +54,8 @@ export interface GetJobsParams {
   page?: number;
   employmentType?: string;
   skill?: string;
+  atsOnly?: boolean;
+  includeOlder?: boolean;
 }
 
 export interface GetJobsResult {
@@ -63,12 +68,19 @@ export async function getJobs({
   page = 1,
   employmentType,
   skill,
+  atsOnly = false,
+  includeOlder = false,
 }: GetJobsParams = {}): Promise<GetJobsResult> {
   try {
     const supabase = createServerClient();
 
     const from = (page - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
+
+    // Calculate cutoff dates for filtering old jobs
+    const now = new Date();
+    const cutoffAggregator = subDays(now, 90); // 3 months for aggregator jobs
+    const cutoffAts = subDays(now, 180); // 6 months for ATS jobs
 
     // Fetch jobs with pagination
     let query = supabase
@@ -91,10 +103,29 @@ export async function getJobs({
         source_url,
         apply_url,
         posted_at,
-        created_at
+        created_at,
+        is_ats,
+        is_duplicate_of_ats,
+        source_posted_at
       `,
         { count: "exact" }
       )
+      // Always exclude duplicates by default (handle nulls as false)
+      .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false");
+
+    // Filter out old jobs unless includeOlder is true
+    if (!includeOlder) {
+      query = query.or(
+        [
+          `is_ats.eq.true,source_posted_at.gte.${cutoffAts.toISOString()}`,
+          `is_ats.eq.true,posted_at.gte.${cutoffAts.toISOString()}`,
+          `is_ats.eq.false,source_posted_at.gte.${cutoffAggregator.toISOString()}`,
+          `is_ats.eq.false,posted_at.gte.${cutoffAggregator.toISOString()}`,
+        ].join(",")
+      );
+    }
+
+    query = query
       .order("posted_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .range(from, to);
@@ -115,6 +146,11 @@ export async function getJobs({
       if (trimmed) {
         query = query.contains("skills", [trimmed]);
       }
+    }
+
+    if (atsOnly) {
+      // Filter to only ATS jobs
+      query = query.eq("is_ats", true);
     }
 
     const { data: jobRows, error, count } = await query;
