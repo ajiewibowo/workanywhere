@@ -39,9 +39,11 @@ export function Accordion({
   const value = controlledValue ?? uncontrolledValue;
   const onValueChange = controlledOnValueChange ?? setUncontrolledValue;
 
-  const handleValueChange = (itemValue: string) => {
+  const handleValueChange = (itemValue: string | null) => {
     if (type === "single") {
-      if (collapsible && value === itemValue) {
+      if (itemValue === null) {
+        onValueChange(null);
+      } else if (collapsible && value === itemValue) {
         onValueChange(null);
       } else {
         onValueChange(itemValue);
