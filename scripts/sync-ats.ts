@@ -661,6 +661,37 @@ async function markAggregatorDuplicatesForAtsJobs(
   return { marked, cleaned };
 }
 
+// Exported function to run deduplication as a standalone cron job
+export async function runDeduplicateJobs(): Promise<void> {
+  console.log("🧹 Running deduplication...");
+
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+    if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
+  }
+
+  // Initialize Supabase client
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  try {
+    const dedupResult = await markAggregatorDuplicatesForAtsJobs(supabase);
+    console.log(`   ✅ Marked ${dedupResult.marked} aggregator jobs as duplicates`);
+    console.log(`   🧹 Cleaned up ${dedupResult.cleaned} stale duplicate flags`);
+    console.log("✅ Deduplication finished.");
+  } catch (error) {
+    console.error("❌ Error during deduplication:", error instanceof Error ? error.message : error);
+    throw error;
+  }
+}
+
 // Main sync function
 export async function runSyncAts(): Promise<void> {
   console.log("🚀 Starting ATS sync pipeline...\n");
@@ -1120,18 +1151,7 @@ export async function runSyncAts(): Promise<void> {
       console.error(`❌ Error processing Jobicy:`, error instanceof Error ? error.message : error);
       totalErrors++;
     }
-  }
-}
-
-  // Run deduplication: mark aggregator jobs as duplicates of ATS jobs
-  try {
-    console.log("\n🧹 Running deduplication...");
-    const dedupResult = await markAggregatorDuplicatesForAtsJobs(supabase);
-    console.log(`   ✅ Marked ${dedupResult.marked} aggregator jobs as duplicates`);
-    console.log(`   🧹 Cleaned up ${dedupResult.cleaned} stale duplicate flags`);
-  } catch (error) {
-    console.error("❌ Error during deduplication:", error instanceof Error ? error.message : error);
-    // Don't fail the entire sync if dedup fails
+    }
   }
 
   // Summary
