@@ -970,145 +970,145 @@ export async function runSyncAts(): Promise<void> {
           let skipped = 0;
 
           for (const job of jobicyJobsToProcess) {
-          try {
-            const slug = buildJobSlug({
-              title: job.title,
-              company: job.company_name,
-              location: job.location,
-            });
+            try {
+              const slug = buildJobSlug({
+                title: job.title,
+                company: job.company_name,
+                location: job.location,
+              });
 
-            if (!slug) {
-              skipped++;
-              continue;
-            }
-
-            const checksum = makeJobChecksum({
-              title: job.title,
-              company: job.company_name,
-              applyUrl: job.source_url,
-            });
-
-            const companySlug = makeSlug(job.company_name);
-
-            // For Jobicy, we need to find or create company by name
-            // First try to find existing company
-            const { data: existingCompany } = await supabase
-              .from("companies")
-              .select("id, name")
-              .ilike("name", job.company_name)
-              .limit(1)
-              .maybeSingle();
-
-            let companyId: string | null = null;
-            if (existingCompany) {
-              companyId = existingCompany.id;
-            } else {
-              // Create new company if not found
-              const { data: newCompany, error: insertError } = await supabase
-                .from("companies")
-                .insert({
-                  name: job.company_name,
-                  slug: companySlug,
-                  created_at: new Date().toISOString(),
-                  updated_at: new Date().toISOString(),
-                })
-                .select("id, name")
-                .single();
-
-              if (!insertError && newCompany) {
-                companyId = newCompany.id;
+              if (!slug) {
+                skipped++;
+                continue;
               }
-            }
 
-            const jobPayload: any = {
-              title: job.title,
-              company: job.company_name,
-              company_id: companyId,
-              location: job.location || "Remote",
-              remote_type: job.remote_policy || null,
-              employment_type: job.employment_type || null,
-              salary: null,
-              source: "jobicy",
-              source_url: jobicyConfig.base_url,
-              apply_url: job.source_url,
-              posted_at: job.posted_at?.toISOString() || new Date().toISOString(),
-              source_posted_at: job.posted_at?.toISOString() || null,
-              scraped_at: new Date().toISOString(),
-              checksum,
-              updated_at: new Date().toISOString(),
-              slug,
-              description: job.description_text,
-              description_html: job.description_html || null,
-              company_slug: companySlug,
-              is_ats: true,
-              source_job_id: job.source_job_id,
-            };
+              const checksum = makeJobChecksum({
+                title: job.title,
+                company: job.company_name,
+                applyUrl: job.source_url,
+              });
 
-            // Check for existing job by (source, source_job_id)
-            let existingJobId: string | null = null;
-            const { data: existing } = await supabase
-              .from("jobs")
-              .select("id")
-              .eq("source", "jobicy")
-              .eq("source_job_id", job.source_job_id)
-              .maybeSingle();
+              const companySlug = makeSlug(job.company_name);
 
-            if (existing) {
-              existingJobId = existing.id;
-            }
-
-            // If not found by source_job_id, check by checksum
-            if (!existingJobId) {
-              const { data: existingByChecksum } = await supabase
-                .from("jobs")
-                .select("id")
-                .eq("checksum", checksum)
+              // For Jobicy, we need to find or create company by name
+              // First try to find existing company
+              const { data: existingCompany } = await supabase
+                .from("companies")
+                .select("id, name")
+                .ilike("name", job.company_name)
+                .limit(1)
                 .maybeSingle();
 
-              if (existingByChecksum) {
-                existingJobId = existingByChecksum.id;
-              }
-            }
-
-            if (existingJobId) {
-              const { error: updateError } = await supabase
-                .from("jobs")
-                .update({
-                  ...jobPayload,
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("id", existingJobId);
-
-              if (updateError) throw updateError;
-              updated++;
-            } else {
-              const { error: insertError } = await supabase
-                .from("jobs")
-                .insert({
-                  ...jobPayload,
-                  created_at: new Date().toISOString(),
-                });
-
-              if (insertError) {
-                if (insertError.code === "23505") {
-                  skipped++;
-                } else {
-                  throw insertError;
-                }
+              let companyId: string | null = null;
+              if (existingCompany) {
+                companyId = existingCompany.id;
               } else {
-                inserted++;
-              }
-            }
+                // Create new company if not found
+                const { data: newCompany, error: insertError } = await supabase
+                  .from("companies")
+                  .insert({
+                    name: job.company_name,
+                    slug: companySlug,
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString(),
+                  })
+                  .select("id, name")
+                  .single();
 
-            await sleep(200);
-          } catch (error) {
-            console.error(
-              `  ❌ Error processing Jobicy job "${job.title}":`,
-              error instanceof Error ? error.message : error
-            );
-            totalErrors++;
+                if (!insertError && newCompany) {
+                  companyId = newCompany.id;
+                }
+              }
+
+              const jobPayload: any = {
+                title: job.title,
+                company: job.company_name,
+                company_id: companyId,
+                location: job.location || "Remote",
+                remote_type: job.remote_policy || null,
+                employment_type: job.employment_type || null,
+                salary: null,
+                source: "jobicy",
+                source_url: jobicyConfig.base_url,
+                apply_url: job.source_url,
+                posted_at: job.posted_at?.toISOString() || new Date().toISOString(),
+                source_posted_at: job.posted_at?.toISOString() || null,
+                scraped_at: new Date().toISOString(),
+                checksum,
+                updated_at: new Date().toISOString(),
+                slug,
+                description: job.description_text,
+                description_html: job.description_html || null,
+                company_slug: companySlug,
+                is_ats: true,
+                source_job_id: job.source_job_id,
+              };
+
+              // Check for existing job by (source, source_job_id)
+              let existingJobId: string | null = null;
+              const { data: existing } = await supabase
+                .from("jobs")
+                .select("id")
+                .eq("source", "jobicy")
+                .eq("source_job_id", job.source_job_id)
+                .maybeSingle();
+
+              if (existing) {
+                existingJobId = existing.id;
+              }
+
+              // If not found by source_job_id, check by checksum
+              if (!existingJobId) {
+                const { data: existingByChecksum } = await supabase
+                  .from("jobs")
+                  .select("id")
+                  .eq("checksum", checksum)
+                  .maybeSingle();
+
+                if (existingByChecksum) {
+                  existingJobId = existingByChecksum.id;
+                }
+              }
+
+              if (existingJobId) {
+                const { error: updateError } = await supabase
+                  .from("jobs")
+                  .update({
+                    ...jobPayload,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq("id", existingJobId);
+
+                if (updateError) throw updateError;
+                updated++;
+              } else {
+                const { error: insertError } = await supabase
+                  .from("jobs")
+                  .insert({
+                    ...jobPayload,
+                    created_at: new Date().toISOString(),
+                  });
+
+                if (insertError) {
+                  if (insertError.code === "23505") {
+                    skipped++;
+                  } else {
+                    throw insertError;
+                  }
+                } else {
+                  inserted++;
+                }
+              }
+
+              await sleep(200);
+            } catch (error) {
+              console.error(
+                `  ❌ Error processing Jobicy job "${job.title}":`,
+                error instanceof Error ? error.message : error
+              );
+              totalErrors++;
+            }
           }
-        }
 
         console.log(`  ✅ Processed: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
         totalInserted += inserted;
@@ -1121,6 +1121,7 @@ export async function runSyncAts(): Promise<void> {
       totalErrors++;
     }
   }
+}
 
   // Run deduplication: mark aggregator jobs as duplicates of ATS jobs
   try {
