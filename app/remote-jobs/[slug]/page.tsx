@@ -87,9 +87,17 @@ export default async function RemoteJobsBySlugPage({
     .from("companies")
     .select("id, name, slug, domain");
 
+  // Define company type explicitly
+  type Company = {
+    id: string;
+    name: string;
+    slug: string;
+    domain: string | null;
+  };
+
   // Build company lookup maps
-  const companiesById: Record<string, typeof companies[0]> = {};
-  const companiesByName: Record<string, typeof companies[0]> = {};
+  const companiesById: Record<string, Company> = {};
+  const companiesByName: Record<string, Company> = {};
   
   // Helper to normalize company name (remove common suffixes)
   const normalizeCompanyName = (name: string): string => {
