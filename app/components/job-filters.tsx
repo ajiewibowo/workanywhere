@@ -59,7 +59,7 @@ export function JobFilters() {
         );
       })}
       
-      <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer transition-colors">
+      <label className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer transition-colors">
         <input
           type="checkbox"
           className="h-3 w-3 rounded border-border bg-background text-primary accent-emerald-500"
