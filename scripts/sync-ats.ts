@@ -460,7 +460,7 @@ async function fetchJobicyJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
 // Ensure a Supabase company exists for an ATS company, creating or linking as needed
 async function ensureSupabaseCompanyForAtsCompany(
   atsCompany: AtsCompany,
-  supabase: ReturnType<typeof createClient>
+  supabase: any
 ): Promise<{ id: string; name: string } | null> {
   // If supabase_company_id is already set, verify it exists
   if (atsCompany.supabase_company_id) {
