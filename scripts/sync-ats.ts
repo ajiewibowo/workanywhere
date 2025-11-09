@@ -560,7 +560,7 @@ async function resolveCompanyId(
 // Mark aggregator jobs as duplicates when there's a matching ATS job
 // Matching logic: same company_id + same title (case-insensitive) + same location (case-insensitive)
 async function markAggregatorDuplicatesForAtsJobs(
-  supabase: ReturnType<typeof createClient>
+  supabase: any
 ): Promise<{ marked: number; cleaned: number }> {
   // Fetch all ATS jobs
   const { data: atsJobs, error: atsError } = await (supabase.from("jobs") as any)
