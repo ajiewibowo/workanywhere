@@ -51,6 +51,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/rss/:category.xml",
+        destination: "/rss/:category",
+      },
+    ];
+  },
 };
 
 export default nextConfig;
