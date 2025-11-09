@@ -1,5 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-
 export interface CategoryConfig {
   readableName: string;
   titlePatterns: string[];
@@ -198,10 +196,10 @@ export function getCategoryFilter(category: string): CategoryConfig | null {
  * Apply category filter to a Supabase query
  * Combines title ILIKE filters with skills array contains filters
  */
-export function applyCategoryFilter(
-  query: ReturnType<SupabaseClient["from"]>,
+export function applyCategoryFilter<T extends { or: (filter: string) => T }>(
+  query: T,
   config: CategoryConfig
-): ReturnType<SupabaseClient["from"]> {
+): T {
   // Build title filter patterns
   const titleFilters = config.titlePatterns.map((pattern) => `title.ilike.${pattern}`);
 
