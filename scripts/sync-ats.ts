@@ -44,7 +44,7 @@ interface NormalizedAtsJob {
   company_name: string;
   location: string | null;
   remote_policy: string | null;
-  description_html: string;
+  description_html: string | null;
   description_text: string;
   posted_at: Date | null;
   employment_type: string | null;
