@@ -1,5 +1,5 @@
 import { runEnrichJobs } from "@/scripts/enrich-jobs";
-import { isAuthorized, runStepSafe, type StepResult } from "../_helpers";
+import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
 
 export const runtime = "nodejs";
 
@@ -15,6 +15,9 @@ export async function GET(req: Request) {
   results.push(enrichResult);
 
   const ok = results.every((r) => r.ok);
+
+  // Send Discord summary regardless of success or partial failure
+  await sendCronSummaryToDiscord("cron/enrich-jobs", results);
 
   return new Response(JSON.stringify({ ok, results }), {
     status: ok ? 200 : 207,

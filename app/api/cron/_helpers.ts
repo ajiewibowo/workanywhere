@@ -61,22 +61,73 @@ export async function runStepSafe(
 }
 
 export async function runPingSitemap(): Promise<void> {
-  if (process.env.NODE_ENV === "production") {
-    try {
-      const res = await fetch(
-        "https://www.google.com/ping?sitemap=https://workanywhere.pro/sitemap.xml"
-      );
-      if (!res.ok) {
-        throw new Error(`Failed to ping Google sitemap: ${res.status}`);
-      }
-      console.log("✅ Pinged Google sitemap");
-    } catch (err) {
-      throw new Error(
-        `Error pinging Google sitemap: ${err instanceof Error ? err.message : String(err)}`
-      );
+  const siteUrl =
+    process.env.SITE_URL ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://workanywhere.pro";
+
+  const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap.xml`;
+
+  console.log(`[cron] 🔍 Checking sitemap health at: ${sitemapUrl}`);
+
+  const res = await fetch(sitemapUrl);
+
+  if (res.ok) {
+    console.log("[cron] ✅ Sitemap is reachable and returned a 2xx status.");
+    return;
+  }
+
+  const body = await res.text().catch(() => "");
+  const msg = `Sitemap health check failed: ${res.status} ${res.statusText} ${body.slice(
+    0,
+    200
+  )}`;
+  console.error("[cron] ❌ " + msg);
+  throw new Error(msg);
+}
+
+export async function sendCronSummaryToDiscord(
+  cronName: string,
+  results: StepResult[]
+) {
+  try {
+    const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+    if (!webhookUrl) {
+      console.warn("[cron] DISCORD_WEBHOOK_URL not set, skipping Discord summary");
+      return;
     }
-  } else {
-    console.log("[cron] ⏭️  Skipping sitemap ping (not in production)");
+
+    const total = results.length;
+    const successCount = results.filter((r) => r.ok).length;
+    const failedCount = total - successCount;
+
+    const allOk = failedCount === 0;
+    const someFailed = failedCount > 0 && successCount > 0;
+    const allFailed = failedCount === total && total > 0;
+
+    const statusEmoji = allOk ? "✅" : someFailed ? "⚠️" : "❌";
+    const title = `${statusEmoji} [${cronName}] ${allOk ? "OK" : someFailed ? "PARTIAL" : "FAILED"} (${successCount}/${total} steps OK)`;
+
+    // Build a short list of step lines like:
+    // • enrich-jobs: ✅ 111.7s
+    // • ping-sitemap: ✅ 0.5s
+    const lines = results.map((r) => {
+      const stepStatus = r.ok ? "✅" : "❌";
+      const durationSeconds =
+        r.duration != null ? (r.duration / 1000).toFixed(1) + "s" : "n/a";
+      const errorMsg = r.error ? ` — ${r.error}` : "";
+      return `• ${r.name}: ${stepStatus} (${durationSeconds})${errorMsg}`;
+    });
+
+    const content = [title, ...lines].join("\n");
+
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+  } catch (err) {
+    console.error("[cron] Failed to send Discord summary", err);
   }
 }
 

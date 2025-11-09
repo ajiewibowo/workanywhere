@@ -1,5 +1,5 @@
 import { runDeduplicateJobs } from "@/scripts/sync-ats";
-import { isAuthorized, runStepSafe, type StepResult } from "../_helpers";
+import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
 
 export const runtime = "nodejs";
 
@@ -14,6 +14,9 @@ export async function GET(req: Request) {
   results.push(dedupResult);
 
   const ok = results.every(r => r.ok);
+
+  // Send Discord summary regardless of success or partial failure
+  await sendCronSummaryToDiscord("cron/dedup", results);
 
   return new Response(
     JSON.stringify({ ok, results }),

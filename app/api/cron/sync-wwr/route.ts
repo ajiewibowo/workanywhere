@@ -1,6 +1,6 @@
 import { scrapeWWR } from "@/scripts/scrape-wwr";
 import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
-import { isAuthorized, runStepSafe, type StepResult } from "../_helpers";
+import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
 
 export const runtime = "nodejs";
 
@@ -27,6 +27,9 @@ export async function GET(request: Request) {
 
   const results = await runWwrPipeline();
   const allOk = results.every((r) => r.ok);
+
+  // Send Discord summary regardless of success or partial failure
+  await sendCronSummaryToDiscord("cron/sync-wwr", results);
 
   return new Response(JSON.stringify({ ok: allOk, results }), {
     status: allOk ? 200 : 207, // 207 Multi-Status: sebagian gagal
