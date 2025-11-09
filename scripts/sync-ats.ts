@@ -563,8 +563,7 @@ async function markAggregatorDuplicatesForAtsJobs(
   supabase: ReturnType<typeof createClient>
 ): Promise<{ marked: number; cleaned: number }> {
   // Fetch all ATS jobs
-  const { data: atsJobs, error: atsError } = await supabase
-    .from("jobs")
+  const { data: atsJobs, error: atsError } = await (supabase.from("jobs") as any)
     .select("id, company_id, company, title, location")
     .eq("is_ats", true);
 
@@ -575,10 +574,9 @@ async function markAggregatorDuplicatesForAtsJobs(
   let marked = 0;
 
   // Step 1: Mark aggregator jobs as duplicates when matching ATS job exists
-  for (const atsJob of atsJobs) {
+  for (const atsJob of atsJobs as Array<{ id: string; company_id: string | null; company: string; title: string; location: string | null }>) {
     // Build query to find matching aggregator jobs
-    let matchQuery = supabase
-      .from("jobs")
+    let matchQuery = (supabase.from("jobs") as any)
       .select("id")
       .eq("is_ats", false)
       .eq("is_duplicate_of_ats", false)
@@ -601,9 +599,8 @@ async function markAggregatorDuplicatesForAtsJobs(
     const { data: matches, error: matchError } = await matchQuery;
     
     if (!matchError && matches && matches.length > 0) {
-      const ids = matches.map(m => m.id);
-      const { error: updateError } = await supabase
-        .from("jobs")
+      const ids = (matches as Array<{ id: string }>).map(m => m.id);
+      const { error: updateError } = await (supabase.from("jobs") as any)
         .update({ is_duplicate_of_ats: true })
         .in("id", ids);
       
@@ -614,8 +611,7 @@ async function markAggregatorDuplicatesForAtsJobs(
   }
 
   // Step 2: Cleanup: reset duplicate flags for jobs that no longer have matching ATS jobs
-  const { data: duplicateJobs, error: dupError } = await supabase
-    .from("jobs")
+  const { data: duplicateJobs, error: dupError } = await (supabase.from("jobs") as any)
     .select("id, company_id, company, title, location")
     .eq("is_duplicate_of_ats", true)
     .eq("is_ats", false);
@@ -625,10 +621,9 @@ async function markAggregatorDuplicatesForAtsJobs(
   }
 
   let cleaned = 0;
-  for (const dupJob of duplicateJobs) {
+  for (const dupJob of duplicateJobs as Array<{ id: string; company_id: string | null; company: string; title: string; location: string | null }>) {
     // Check if matching ATS job still exists
-    let checkQuery = supabase
-      .from("jobs")
+    let checkQuery = (supabase.from("jobs") as any)
       .select("id")
       .eq("is_ats", true)
       .ilike("title", dupJob.title.trim());
@@ -649,8 +644,7 @@ async function markAggregatorDuplicatesForAtsJobs(
     
     // If no matching ATS job found, reset the flag
     if (!matches || matches.length === 0) {
-      const { error: updateError } = await supabase
-        .from("jobs")
+      const { error: updateError } = await (supabase.from("jobs") as any)
         .update({ is_duplicate_of_ats: false })
         .eq("id", dupJob.id);
       
