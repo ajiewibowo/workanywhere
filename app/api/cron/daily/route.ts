@@ -32,22 +32,22 @@ async function runStepSafe(name: string, fn: () => Promise<void>) {
   }
 }
 
-function verifyToken(request: Request): boolean {
+function isAuthorized(req: Request): boolean {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret) {
     console.error("[cron] ❌ CRON_SECRET environment variable not set");
     return false;
   }
 
-  // Check query string
-  const url = new URL(request.url);
-  const tokenFromQuery = url.searchParams.get("token");
-  if (tokenFromQuery === cronSecret) {
+  // Check query param: ?secret=<CRON_SECRET>
+  const url = new URL(req.url);
+  const secretFromQuery = url.searchParams.get("secret");
+  if (secretFromQuery === cronSecret) {
     return true;
   }
 
-  // Check Authorization header
-  const authHeader = request.headers.get("Authorization");
+  // Check Authorization header: Authorization: Bearer <CRON_SECRET>
+  const authHeader = req.headers.get("Authorization");
   if (authHeader) {
     const match = authHeader.match(/^Bearer (.+)$/);
     if (match && match[1] === cronSecret) {
@@ -55,12 +55,19 @@ function verifyToken(request: Request): boolean {
     }
   }
 
+  // Log unauthorized attempt
+  console.warn("[cron] ⚠️ Unauthorized access attempt", {
+    hasQuerySecret: !!secretFromQuery,
+    hasAuthHeader: !!authHeader,
+    url: req.url,
+  });
+
   return false;
 }
 
 export async function GET(request: Request) {
   // Auth check
-  if (!verifyToken(request)) {
+  if (!isAuthorized(request)) {
     return new Response("Unauthorized", { status: 401 });
   }
 
