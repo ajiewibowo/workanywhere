@@ -62,6 +62,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -94,6 +95,17 @@ export default function RootLayout({
                 });
               `}
             </Script>
+          </>
+        )}
+
+        {process.env.NODE_ENV === "production" && CF_ANALYTICS_TOKEN && (
+          <>
+            {/* Cloudflare Web Analytics */}
+            <script
+              defer
+              src="https://static.cloudflareinsights.com/beacon.min.js"
+              data-cf-beacon={`{"token": "${CF_ANALYTICS_TOKEN}"}`}
+            />
           </>
         )}
       </body>
