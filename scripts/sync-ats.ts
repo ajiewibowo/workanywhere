@@ -131,6 +131,7 @@ function extractJobId(url: string, fallbackId?: string | number): string | null 
 
 // Configuration from environment variables
 const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "200");
+const MAX_TOTAL_JOBS_PER_RUN = Number(process.env.ATS_MAX_TOTAL_JOBS_PER_RUN ?? "200");
 
 // Helper: Build Greenhouse jobs URL with content parameter
 function buildGreenhouseJobsUrl(baseUrl: string): string {
@@ -705,9 +706,18 @@ export async function runSyncAts(): Promise<void> {
   let totalUpdated = 0;
   let totalSkipped = 0;
   let totalErrors = 0;
+  let totalProcessedThisRun = 0;
 
   // Process each ATS company
   for (const atsCompany of atsCompanies) {
+    // Check global limit before processing company
+    const remaining = MAX_TOTAL_JOBS_PER_RUN - totalProcessedThisRun;
+    if (remaining <= 0) {
+      console.log(
+        `⏹️ Reached global ATS limit (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN}), skipping remaining companies in this run.`
+      );
+      break;
+    }
     try {
       console.log(
         `\n🏢 Processing: ${atsCompany.company_name} (${atsCompany.ats_type})`
@@ -750,10 +760,16 @@ export async function runSyncAts(): Promise<void> {
         continue;
       }
 
-      // Throttle: only process up to MAX_JOBS_PER_COMPANY jobs per run
-      const jobsToProcess = normalizedJobs.slice(0, MAX_JOBS_PER_COMPANY);
+      // Apply both per-company and global limit
+      const allowedForCompany = Math.min(
+        MAX_JOBS_PER_COMPANY,
+        remaining,
+        normalizedJobs.length
+      );
+
+      const jobsToProcess = normalizedJobs.slice(0, allowedForCompany);
       console.log(
-        `📊 ${atsCompany.company_name}: fetched ${normalizedJobs.length} jobs, processing ${jobsToProcess.length} this run (MAX_JOBS=${MAX_JOBS_PER_COMPANY})`
+        `📊 ${atsCompany.company_name}: fetched ${normalizedJobs.length} jobs, processing ${jobsToProcess.length} this run (MAX_PER_COMPANY=${MAX_JOBS_PER_COMPANY}, MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN}, remaining=${remaining})`
       );
 
       totalFetched += normalizedJobs.length;
@@ -909,6 +925,7 @@ export async function runSyncAts(): Promise<void> {
       totalInserted += inserted;
       totalUpdated += updated;
       totalSkipped += skipped;
+      totalProcessedThisRun += jobsToProcess.length;
 
       // Rate limiting: delay between companies
       await sleep(500);
@@ -925,19 +942,34 @@ export async function runSyncAts(): Promise<void> {
   // Handle Jobicy globally (if configured)
   const jobicyConfig = atsCompanies.find((c) => c.ats_type === "jobicy");
   if (jobicyConfig) {
-    try {
-      console.log(`\n🌐 Processing Jobicy (global source)...`);
-      const jobicyJobs = await fetchJobicyJobs(jobicyConfig.base_url);
-      console.log(`  📊 Fetched ${jobicyJobs.length} jobs`);
+    // Check global limit before processing Jobicy
+    const remaining = MAX_TOTAL_JOBS_PER_RUN - totalProcessedThisRun;
+    if (remaining <= 0) {
+      console.log(
+        `⏹️ Reached global ATS limit (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN}), skipping Jobicy in this run.`
+      );
+    } else {
+      try {
+        console.log(`\n🌐 Processing Jobicy (global source)...`);
+        const jobicyJobs = await fetchJobicyJobs(jobicyConfig.base_url);
+        console.log(`  📊 Fetched ${jobicyJobs.length} jobs`);
 
-      if (jobicyJobs.length > 0) {
-        totalFetched += jobicyJobs.length;
+        if (jobicyJobs.length > 0) {
+          totalFetched += jobicyJobs.length;
 
-        let inserted = 0;
-        let updated = 0;
-        let skipped = 0;
+          // Apply global limit to Jobicy jobs
+          const allowedForJobicy = Math.min(remaining, jobicyJobs.length);
+          const jobicyJobsToProcess = jobicyJobs.slice(0, allowedForJobicy);
+          
+          console.log(
+            `📊 Jobicy: fetched ${jobicyJobs.length} jobs, processing ${jobicyJobsToProcess.length} this run (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN}, remaining=${remaining})`
+          );
 
-        for (const job of jobicyJobs) {
+          let inserted = 0;
+          let updated = 0;
+          let skipped = 0;
+
+          for (const job of jobicyJobsToProcess) {
           try {
             const slug = buildJobSlug({
               title: job.title,
@@ -1082,6 +1114,7 @@ export async function runSyncAts(): Promise<void> {
         totalInserted += inserted;
         totalUpdated += updated;
         totalSkipped += skipped;
+        totalProcessedThisRun += jobicyJobsToProcess.length;
       }
     } catch (error) {
       console.error(`❌ Error processing Jobicy:`, error instanceof Error ? error.message : error);
@@ -1107,6 +1140,7 @@ export async function runSyncAts(): Promise<void> {
   console.log(`   ✅ Inserted: ${totalInserted}`);
   console.log(`   🔄 Updated: ${totalUpdated}`);
   console.log(`   ⏭️  Skipped: ${totalSkipped}`);
+  console.log(`   📈 Total ATS jobs processed this run: ${totalProcessedThisRun} (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN})`);
   if (totalErrors > 0) {
     console.log(`   ❌ Errors: ${totalErrors}`);
   }

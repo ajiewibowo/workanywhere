@@ -1,7 +1,4 @@
 import { runSyncAts } from "@/scripts/sync-ats";
-import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
-import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
-import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
 import { isAuthorized, runStepSafe, type StepResult } from "../_helpers";
 
 export const runtime = "nodejs";
@@ -9,9 +6,6 @@ export const runtime = "nodejs";
 async function runSyncPipeline(): Promise<StepResult[]> {
   const steps = [
     ["sync-ats", runSyncAts],
-    ["sync-remoteok-companies", runSyncRemoteokCompanies],
-    ["sync-remotive-companies", runSyncRemotiveCompanies],
-    ["sync-wwr-companies", syncWwrCompanies],
   ] as const;
 
   const results: StepResult[] = [];
