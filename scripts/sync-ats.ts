@@ -129,6 +129,9 @@ function extractJobId(url: string, fallbackId?: string | number): string | null 
   return match ? match[1] : null;
 }
 
+// Configuration from environment variables
+const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "200");
+
 // Helper: Build Greenhouse jobs URL with content parameter
 function buildGreenhouseJobsUrl(baseUrl: string): string {
   const normalizedBase = baseUrl.replace(/\/$/, ""); // remove trailing slash
@@ -747,6 +750,12 @@ export async function runSyncAts(): Promise<void> {
         continue;
       }
 
+      // Throttle: only process up to MAX_JOBS_PER_COMPANY jobs per run
+      const jobsToProcess = normalizedJobs.slice(0, MAX_JOBS_PER_COMPANY);
+      console.log(
+        `📊 ${atsCompany.company_name}: fetched ${normalizedJobs.length} jobs, processing ${jobsToProcess.length} this run (MAX_JOBS=${MAX_JOBS_PER_COMPANY})`
+      );
+
       totalFetched += normalizedJobs.length;
 
       // Ensure company exists and get company record
@@ -769,7 +778,7 @@ export async function runSyncAts(): Promise<void> {
       let updated = 0;
       let skipped = 0;
 
-      for (const job of normalizedJobs) {
+      for (const job of jobsToProcess) {
         try {
           // Generate slug and checksum
           const slug = buildJobSlug({
