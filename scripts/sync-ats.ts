@@ -475,9 +475,10 @@ async function ensureSupabaseCompanyForAtsCompany(
     }
 
     // If it doesn't exist, clear the FK and continue
+    // @ts-expect-error - Supabase type inference issue with null updates
     await supabase
       .from("ats_companies")
-      .update({ supabase_company_id: null } as Record<string, unknown>)
+      .update({ supabase_company_id: null })
       .eq("id", atsCompany.id);
   }
 
