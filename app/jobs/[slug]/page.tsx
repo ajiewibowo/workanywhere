@@ -13,6 +13,7 @@ import { buildMetaDescription } from "@/lib/seo";
 import { normalizeEmploymentType } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
+import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -704,17 +705,19 @@ export default async function JobDetailPage({
                     <div className="flex flex-col gap-2 pt-2">
                       <span className="text-muted-foreground text-sm">Skills</span>
                       <div className="flex flex-wrap gap-2">
-                        {displaySkills.map((skill: string, idx: number) => (
-                          <Tooltip key={idx} content={`Filter by ${skill}`} side="top">
-                            <Link
-                              href={`/?skill=${encodeURIComponent(skill)}`}
-                            >
-                              <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent">
+                        {displaySkills.map((skill: string, idx: number) => {
+                          const skillSlug = getSlugForSkillLabel(skill);
+                          return (
+                            <Tooltip key={idx} content={`Browse ${skill} jobs`} side="top">
+                              <Link
+                                href={`/remote-jobs/${skillSlug}`}
+                                className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
+                              >
                                 {skill}
-                              </Badge>
-                            </Link>
-                          </Tooltip>
-                        ))}
+                              </Link>
+                            </Tooltip>
+                          );
+                        })}
                       </div>
                     </div>
                   ) : null;

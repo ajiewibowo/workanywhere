@@ -1,17 +1,18 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JobList } from "@/app/components/job-list";
 import {
-  getSkillPageBySlug,
-  getAllSkillPageSlugs,
-  type SkillPageConfig,
-} from "@/lib/config/skill-pages";
-import { getJobs, PAGE_SIZE } from "@/lib/jobs";
+  getRemoteJobsConfigOrFallback,
+  remoteJobsConfig,
+} from "@/lib/remoteJobsConfig";
+import { createServerClient } from "@/lib/supabase/server";
+
+export const revalidate = 3600; // ISR: revalidate every hour
 
 export async function generateStaticParams() {
-  const slugs = getAllSkillPageSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Only prebuild canonical slugs from config
+  // Fallback slugs will be generated on-demand via ISR
+  return remoteJobsConfig.map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({
@@ -20,17 +21,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const config = getSkillPageBySlug(slug);
+  const config = getRemoteJobsConfigOrFallback(slug);
 
-  if (!config) {
-    return {
-      title: "Page Not Found",
-    };
-  }
+  const title = `${config.label} Remote Jobs | WorkAnywhere.pro`;
+  const description =
+    config.description ||
+    `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
 
   return {
-    title: config.title,
-    description: config.description,
+    title,
+    description,
   };
 }
 
@@ -40,49 +40,116 @@ export default async function RemoteJobsBySlugPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const config = getSkillPageBySlug(slug);
+  const config = getRemoteJobsConfigOrFallback(slug);
 
-  if (!config) {
-    notFound();
+  const supabase = createServerClient();
+
+  // Build filters based on config keywords
+  // For skills: primarily filter by skills array
+  // For categories: combine title patterns and skills array
+  const titleFilters = config.keywords.map(
+    (keyword) => `title.ilike.%${keyword}%`
+  );
+  const skillsFilters = config.keywords.map(
+    (keyword) => `skills.cs.{${keyword}}`
+  );
+
+  // Combine all filters
+  const allFilters = [...titleFilters, ...skillsFilters];
+
+  // Build base query - select all fields needed for JobList
+  let query = supabase
+    .from("jobs")
+    .select(
+      "id, slug, title, company, company_id, location, remote_type, employment_type, salary, description, job_summary, skills, source, source_url, apply_url, posted_at, created_at, is_ats, is_duplicate_of_ats"
+    )
+    .not("slug", "is", null)
+    .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false");
+
+  // Apply keyword filters
+  if (allFilters.length > 0) {
+    query = query.or(allFilters.join(","));
   }
 
-  // Fetch jobs based on the config filter
-  const searchQuery =
-    config.filter.type === "q" ? config.filter.value : undefined;
-  const skill = config.filter.type === "skill" ? config.filter.value : undefined;
+  // Order and limit
+  query = query
+    .order("posted_at", { ascending: false, nullsFirst: false })
+    .limit(50);
 
-  const { jobs, count } = await getJobs({
-    searchQuery,
-    skill,
-    page: 1,
-  });
+  const { data: jobRows, error } = await query;
+
+  if (error) {
+    console.error(`[remote-jobs] Error fetching jobs for ${slug}:`, error);
+  }
+
+  // Fetch companies for matching
+  const { data: companies } = await supabase
+    .from("companies")
+    .select("id, name, slug, domain");
+
+  // Build company lookup maps
+  const companiesById: Record<string, typeof companies[0]> = {};
+  const companiesByName: Record<string, typeof companies[0]> = {};
+  
+  // Helper to normalize company name (remove common suffixes)
+  const normalizeCompanyName = (name: string): string => {
+    return name
+      .toLowerCase()
+      .replace(/\s+(inc|llc|ltd|limited|co|corporation|corp)\.?$/gi, "")
+      .trim();
+  };
+  
+  if (companies) {
+    companies.forEach((company) => {
+      if (company.id) {
+        companiesById[company.id] = company;
+      }
+      if (company.name) {
+        const normalizedName = normalizeCompanyName(company.name);
+        companiesByName[normalizedName] = company;
+      }
+    });
+  }
+
+  // Match jobs with companies
+  const validJobs = (jobRows || [])
+    .filter((job) => job.slug !== null && job.slug !== undefined)
+    .map((job) => {
+      let matchedCompany = null;
+      
+      // Try company_id match first
+      if (job.company_id && companiesById[job.company_id]) {
+        matchedCompany = companiesById[job.company_id];
+      } else if (job.company) {
+        // Fallback to name-based matching
+        const normalizedJobCompany = normalizeCompanyName(job.company);
+        matchedCompany = companiesByName[normalizedJobCompany] ?? null;
+      }
+
+      return {
+        ...job,
+        companies: matchedCompany,
+      };
+    });
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 space-y-6">
+    <main className="mx-auto max-w-6xl px-4 py-10 space-y-6">
       <header className="space-y-3">
         <h1 className="text-2xl font-semibold tracking-tight">
-          {config.title}
+          {config.label} Remote Jobs
         </h1>
-        <p className="text-sm text-muted-foreground">{config.intro}</p>
+        <p className="text-sm text-muted-foreground">
+          {config.description ||
+            `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`}
+        </p>
       </header>
 
-      {/* Filter indicator */}
-      {config.filter.type === "skill" && (
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Filtering by skill:</span>
-          <span className="px-2 py-1 text-xs rounded-full bg-muted text-foreground font-medium">
-            {config.filter.value}
-          </span>
-        </div>
-      )}
-
       {/* Jobs List */}
-      {jobs.length === 0 ? (
+      {validJobs.length === 0 ? (
         <div className="mt-8 rounded-lg border border-border bg-muted/60 p-12 text-center">
           <p className="text-lg text-muted-foreground">
-            {config.filter.type === "q"
-              ? `No jobs found for "${config.filter.value}". Try browsing other categories.`
-              : `No jobs found for skill "${config.filter.value}".`}
+            No remote {config.label.toLowerCase()} jobs found yet. Check back
+            soon — the feed updates daily.
           </p>
           <Link
             href="/"
@@ -94,20 +161,20 @@ export default async function RemoteJobsBySlugPage({
       ) : (
         <>
           <section>
-            <JobList jobs={jobs} />
+            <JobList jobs={validJobs} />
           </section>
 
-          {/* Show count if there are more jobs */}
-          {count > PAGE_SIZE && (
-            <div className="pt-4 border-t border-border">
-              <p className="text-sm text-muted-foreground text-center">
-                Showing {PAGE_SIZE} of {count} jobs.{" "}
-                <Link href="/" className="text-emerald-500 hover:underline">
-                  View all remote jobs
-                </Link>
+          {/* SEO-friendly content */}
+          <div className="pt-8 border-t border-border">
+            <div className="prose prose-sm max-w-none text-muted-foreground">
+              <p className="text-sm">
+                These remote {config.label.toLowerCase()} jobs are updated daily
+                from verified companies worldwide. Work from anywhere, on your
+                own schedule, with teams that value remote-first culture and
+                global collaboration.
               </p>
             </div>
-          )}
+          </div>
         </>
       )}
     </main>
