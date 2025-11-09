@@ -1,6 +1,3 @@
-import { runScrapeRemotive } from "@/scripts/scrape-remotive";
-import { runScrapeRemoteok } from "@/scripts/scrape-remoteok";
-import { scrapeWWR } from "@/scripts/scrape-wwr";
 import { runSyncAts } from "@/scripts/sync-ats";
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
 import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
@@ -11,9 +8,6 @@ export const runtime = "nodejs";
 
 async function runSyncPipeline(): Promise<StepResult[]> {
   const steps = [
-    ["scrape-remotive", runScrapeRemotive],
-    ["scrape-remoteok", runScrapeRemoteok],
-    ["scrape-wwr", scrapeWWR],
     ["sync-ats", runSyncAts],
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
     ["sync-remotive-companies", runSyncRemotiveCompanies],
