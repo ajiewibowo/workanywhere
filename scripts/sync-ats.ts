@@ -474,11 +474,11 @@ async function ensureSupabaseCompanyForAtsCompany(
       return existingCompany;
     }
 
-    // If it doesn't exist, clear the FK and continue
-    await (supabase
-      .from("ats_companies")
-      .update({ supabase_company_id: null } as any)
-      .eq("id", atsCompany.id) as any);
+    // If it doesn't exist, log a warning and continue without updating
+    // (The FK will be cleared on next successful match or can be cleaned up manually)
+    console.warn(
+      `⚠️  ATS company ${atsCompany.id} references non-existent company ${atsCompany.supabase_company_id}, skipping FK cleanup`
+    );
   }
 
   // Try to find a company by case-insensitive name match
