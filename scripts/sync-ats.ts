@@ -491,9 +491,10 @@ async function ensureSupabaseCompanyForAtsCompany(
 
   if (matchedCompany) {
     // Update ats_companies with the matched company ID
+    const updatePayload: any = { supabase_company_id: matchedCompany.id };
     await supabase
       .from("ats_companies")
-      .update({ supabase_company_id: matchedCompany.id })
+      .update(updatePayload)
       .eq("id", atsCompany.id);
 
     return matchedCompany;
@@ -521,9 +522,10 @@ async function ensureSupabaseCompanyForAtsCompany(
   }
 
   // Update ats_companies with the new company ID
+  const updatePayload: any = { supabase_company_id: newCompany.id };
   await supabase
     .from("ats_companies")
-    .update({ supabase_company_id: newCompany.id })
+    .update(updatePayload)
     .eq("id", atsCompany.id);
 
   return newCompany;
