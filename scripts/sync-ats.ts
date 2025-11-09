@@ -471,7 +471,7 @@ async function ensureSupabaseCompanyForAtsCompany(
       .single();
 
     if (existingCompany) {
-      return existingCompany;
+      return existingCompany as { id: string; name: string };
     }
 
     // If it doesn't exist, log a warning and continue without updating
@@ -491,13 +491,14 @@ async function ensureSupabaseCompanyForAtsCompany(
 
   if (matchedCompany) {
     // Update ats_companies with the matched company ID
-    const updatePayload: any = { supabase_company_id: matchedCompany.id };
+    const companyId = (matchedCompany as { id: string; name: string }).id;
+    const updatePayload: any = { supabase_company_id: companyId };
     await supabase
       .from("ats_companies")
       .update(updatePayload)
       .eq("id", atsCompany.id);
 
-    return matchedCompany;
+    return matchedCompany as { id: string; name: string };
   }
 
   // No match found, create a new company
@@ -522,13 +523,14 @@ async function ensureSupabaseCompanyForAtsCompany(
   }
 
   // Update ats_companies with the new company ID
-  const updatePayload: any = { supabase_company_id: newCompany.id };
+  const companyId = (newCompany as { id: string; name: string }).id;
+  const updatePayload: any = { supabase_company_id: companyId };
   await supabase
     .from("ats_companies")
     .update(updatePayload)
     .eq("id", atsCompany.id);
 
-  return newCompany;
+  return newCompany as { id: string; name: string };
 }
 
 // Resolve company_id from company name or use provided supabase_company_id
