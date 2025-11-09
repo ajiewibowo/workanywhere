@@ -1,4 +1,3 @@
-import { runEnrichJobs } from "@/scripts/enrich-jobs";
 import { runEnrichCompanies } from "@/scripts/enrich-companies";
 import { runEnrichCompanyDomains } from "@/scripts/enrich-company-domains";
 import { runSyncCompanyLogos } from "@/scripts/sync-company-logos-from-jobs";
@@ -7,9 +6,9 @@ import { isAuthorized, runStepSafe, runPingSitemap, type StepResult } from "../_
 
 export const runtime = "nodejs";
 
+// /api/cron/enrich → company enrichment + logos + recalc + sitemap (no job enrichment)
 async function runEnrichPipeline(): Promise<StepResult[]> {
   const steps = [
-    ["enrich-jobs", runEnrichJobs],
     ["enrich-companies", runEnrichCompanies],
     ["enrich-company-domains", runEnrichCompanyDomains],
     ["sync-company-logos", runSyncCompanyLogos],
