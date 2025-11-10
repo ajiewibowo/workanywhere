@@ -1,6 +1,8 @@
 import { getSupabaseAdmin } from "@/lib/supabase-client"
 import { JobPostsTable } from "./job-posts-table"
 
+export const dynamic = "force-dynamic"
+
 interface PendingJobPost {
   id: string
   stripe_session_id: string | null
