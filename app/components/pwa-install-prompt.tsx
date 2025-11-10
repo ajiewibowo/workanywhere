@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * Debug mode (?pwaDebug=1) allows developers to test the PWA install prompt UI
- * without relying on Chrome's beforeinstallprompt event.
- * Logs detailed state info to console in development only.
- */
-
 import { useEffect, useState, useRef } from "react";
 import { event } from "@/lib/gtag";
 
@@ -38,12 +32,12 @@ export function PwaInstallPrompt() {
   useEffect(() => {
     setIsMounted(true);
 
+    if (typeof window === "undefined") return;
+
     // Check for debug mode query param
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("pwaDebug")) {
-        setIsDebug(true);
-      }
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("pwaDebug")) {
+      setIsDebug(true);
     }
 
     if (process.env.NODE_ENV === "development") {
@@ -51,14 +45,10 @@ export function PwaInstallPrompt() {
     }
 
     // Check if already installed (standalone mode)
-    const checkStandalone = () => {
-      const standalone =
-        window.matchMedia?.("(display-mode: standalone)").matches ||
-        (window.navigator as any).standalone === true;
-      setIsStandalone(standalone);
-    };
-
-    checkStandalone();
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+    setIsStandalone(standalone);
 
     // Increment and read visit count
     const currentVisitCount =
@@ -73,9 +63,9 @@ export function PwaInstallPrompt() {
     setHasInstalled(installed);
 
     // Listen for beforeinstallprompt event
-    const handleBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
       if (process.env.NODE_ENV === "development") {
         console.log("[PWA] beforeinstallprompt fired");
       }
@@ -96,7 +86,6 @@ export function PwaInstallPrompt() {
       }
     };
 
-    // Check initial scroll position
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
 
@@ -127,12 +116,13 @@ export function PwaInstallPrompt() {
       if (choice.outcome === "accepted") {
         localStorage.setItem(STORAGE_KEYS.INSTALLED, "true");
         setHasInstalled(true);
+        event('pwa_accepted');
       } else {
         localStorage.setItem(STORAGE_KEYS.DISMISSED, "true");
         setHasDismissed(true);
+        event('pwa_dismissed');
       }
     } catch (error) {
-      // Silently handle errors (e.g., user closes prompt without choosing)
       console.error("PWA install prompt error:", error);
     } finally {
       setDeferredPrompt(null);
@@ -142,14 +132,13 @@ export function PwaInstallPrompt() {
   const handleDismissClick = () => {
     localStorage.setItem(STORAGE_KEYS.DISMISSED, "true");
     setHasDismissed(true);
+    event('pwa_dismissed');
   };
 
-  // Don't render anything until mounted (avoid hydration issues)
   if (!isMounted) {
     return null;
   }
 
-  // Determine if we should show the prompt
   const shouldShow =
     (isDebug && !isStandalone) ||
     (!isStandalone &&
@@ -159,7 +148,6 @@ export function PwaInstallPrompt() {
       !hasDismissed &&
       !hasInstalled);
 
-  // Development-only debug logging
   if (process.env.NODE_ENV === "development") {
     console.log("[PWA] Debug state", {
       isDebug,
@@ -173,16 +161,14 @@ export function PwaInstallPrompt() {
     });
   }
 
-  // Track when prompt is shown (only once)
-  useEffect(() => {
-    if (shouldShow && !hasTrackedPromptShown.current) {
-      event('pwa_prompt_shown');
-      hasTrackedPromptShown.current = true;
-    }
-  }, [shouldShow]);
-
   if (!shouldShow) {
-    return null; // ✅ FIXED: Simplified return to avoid hydration issues
+    return null;
+  }
+
+  // Track when shown (moved inside render)
+  if (shouldShow && !hasTrackedPromptShown.current) {
+    event('pwa_prompt_shown');
+    hasTrackedPromptShown.current = true;
   }
 
   return (
