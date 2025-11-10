@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Terms of Use – WorkAnywhere.pro",
   description: "Read the terms of use for WorkAnywhere.pro, a remote job aggregator and job board.",
+  alternates: {
+    canonical: buildCanonical("/terms"),
+  },
 };
 
 export default function TermsPage() {

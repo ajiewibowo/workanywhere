@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TimeZoneOverlapCalculator } from "@/app/components/tools/time-zone-overlap-calculator";
+import { buildCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Time Zone Overlap Calculator – WorkAnywhere.pro",
   description:
     "Find friendly meeting hours across time zones. Calculate your daily overlap window so remote teams can work together without 2 AM calls.",
+  alternates: {
+    canonical: buildCanonical("/tools/time-zone-overlap"),
+  },
 };
 
 export default function TimeZoneOverlapPage() {

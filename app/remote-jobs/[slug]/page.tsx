@@ -11,6 +11,7 @@ import {
   getRelatedSlugs,
   getRemoteJobsConfigBySlug,
 } from "@/lib/remoteJobsInternalLinks";
+import { buildCanonical } from "@/lib/seo";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -36,6 +37,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: buildCanonical(`/remote-jobs/${slug}`),
+    },
   };
 }
 

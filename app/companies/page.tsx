@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { CompaniesList } from '../components/companies-list';
 import { NewsletterSection } from '../components/newsletter-section';
 import { buildPagination } from '@/lib/pagination';
+import { buildCanonical } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: "WorkAnywhere.pro – Companies That Hire Without Borders",
   description:
     "Discover remote-first companies hiring globally. Explore teams, cultures, and roles from employers who truly work anywhere.",
+  alternates: {
+    canonical: buildCanonical("/companies"),
+  },
 };
 
 interface Company {

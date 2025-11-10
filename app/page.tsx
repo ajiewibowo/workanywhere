@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { JobFilters } from './components/job-filters';
 import { JobList } from './components/job-list';
 import { getJobs, PAGE_SIZE, type Job } from '@/lib/jobs';
 import { buildPagination } from '@/lib/pagination';
+import { buildCanonical } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: buildCanonical("/"),
+  },
+};
 
 
 export default async function HomePage({

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Globe2, Sparkles, Clock } from "lucide-react";
 import { RemoteSavingsCalculator } from "@/app/components/tools/remote-savings-calculator";
+import { buildCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Remote Savings Calculator – WorkAnywhere.pro",
   description:
     "See how much time, money, and CO₂ you save every year by working remotely. A simple tool for remote workers from WorkAnywhere.pro.",
+  alternates: {
+    canonical: buildCanonical("/tools/remote-savings-calculator"),
+  },
 };
 
 export default function RemoteSavingsCalculatorPage() {

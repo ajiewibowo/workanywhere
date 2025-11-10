@@ -6,6 +6,32 @@ import { stripHtml } from "@/lib/html";
 import { getSiteUrl } from "@/lib/site";
 
 /**
+ * Builds a canonical URL from a pathname, ensuring it uses the correct base URL.
+ * Always uses https://www.workanywhere.pro as the base (via getSiteUrl()).
+ *
+ * @param pathname - The pathname (e.g., "/", "/jobs/123", "/companies/acme")
+ * @returns A full canonical URL (e.g., "https://www.workanywhere.pro/jobs/123")
+ */
+export function buildCanonical(pathname: string): string {
+  const base = getSiteUrl(); // Already ensures https://www.workanywhere.pro
+
+  // Handle empty or root pathname
+  if (!pathname || pathname === "/") {
+    return base;
+  }
+
+  // If pathname is already a full URL, return as-is (shouldn't happen, but handle gracefully)
+  if (pathname.startsWith("http://") || pathname.startsWith("https://")) {
+    return pathname;
+  }
+
+  // Ensure pathname starts with leading slash
+  const normalized = pathname.startsWith("/") ? pathname : `/${pathname}`;
+
+  return `${base}${normalized}`;
+}
+
+/**
  * Builds a meta description from raw text, ensuring it doesn't exceed 155 characters
  * and doesn't cut words in the middle.
  *

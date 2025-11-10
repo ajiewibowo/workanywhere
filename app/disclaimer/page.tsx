@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Disclaimer – WorkAnywhere.pro",
   description: "Important information and limitations of liability for using WorkAnywhere.pro.",
+  alternates: {
+    canonical: buildCanonical("/disclaimer"),
+  },
 };
 
 export default function DisclaimerPage() {

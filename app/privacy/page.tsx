@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy – WorkAnywhere.pro",
   description: "Learn how WorkAnywhere.pro collects, uses, and protects your data when you browse remote job listings.",
+  alternates: {
+    canonical: buildCanonical("/privacy"),
+  },
 };
 
 export default function PrivacyPage() {
