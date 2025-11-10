@@ -23,7 +23,8 @@ interface JobToUpsert {
  */
 export async function upsertJobsToSupabase(
   jobs: JobToUpsert[],
-  supabase: ReturnType<typeof createClient>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any
 ): Promise<{ inserted: number; updated: number; skipped: number }> {
   let inserted = 0;
   let updated = 0;
@@ -53,14 +54,14 @@ export async function upsertJobsToSupabase(
       const companySlug = makeSlug(job.company_name);
 
       // Build job payload
-      const jobPayload: any = {
+      const jobPayload = {
         title: job.title,
         company: job.company_name,
         company_id: job.company_id,
         location: job.location || "Remote",
         remote_type: job.remote_policy || null,
         employment_type: job.employment_type || null,
-        salary: null,
+        salary: null as string | null,
         source: job.source,
         source_url: job.source_url,
         apply_url: job.apply_url,
@@ -74,12 +75,8 @@ export async function upsertJobsToSupabase(
         description_html: job.description_html || null,
         company_slug: companySlug,
         is_ats: true,
+        source_job_id: job.source_job_id || null,
       };
-
-      // Add source_job_id if available
-      if (job.source_job_id) {
-        jobPayload.source_job_id = job.source_job_id;
-      }
 
       // Check for existing job by (source, source_job_id) if available
       let existingJobId: string | null = null;
