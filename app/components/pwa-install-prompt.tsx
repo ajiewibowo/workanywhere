@@ -18,6 +18,10 @@ const STORAGE_KEYS = {
 } as const;
 
 export function PwaInstallPrompt() {
+  // PWA temporarily disabled to fix hydration errors and Chrome beforeinstallprompt banner logs
+  return null;
+
+  /* DISABLED PWA CODE - Keep for future re-enablement
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [visitCount, setVisitCount] = useState(0);
@@ -202,4 +206,5 @@ export function PwaInstallPrompt() {
       </div>
     </div>
   );
+  */
 }

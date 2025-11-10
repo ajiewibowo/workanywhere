@@ -5,7 +5,8 @@ import "./globals.css";
 import { ThemeProvider } from "./components/theme-provider";
 import { Navbar } from "./components/navbar";
 import { SiteFooter } from "./components/site-footer";
-import { PwaInstallPrompt } from "./components/pwa-install-prompt";
+// PWA temporarily disabled
+// import { PwaInstallPrompt } from "./components/pwa-install-prompt";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
 
@@ -37,14 +38,15 @@ export const metadata: Metadata = {
       { url: "/favicon/apple-icon-152x152.png", sizes: "152x152", type: "image/png" },
       { url: "/favicon/apple-icon-180x180.png", sizes: "180x180", type: "image/png" },
     ],
-    other: [
-      {
-        rel: "manifest",
-        url: "/manifest.json",
-      },
-    ],
+    // PWA temporarily disabled
+    // other: [
+    //   {
+    //     rel: "manifest",
+    //     url: "/manifest.json",
+    //   },
+    //   ],
   },
-  manifest: "/manifest.json",
+  // manifest: "/manifest.json", // PWA temporarily disabled
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -78,7 +80,8 @@ export default function RootLayout({
             <SiteFooter />
           </div>
           <Toaster position="top-center" theme="dark" />
-          <PwaInstallPrompt />
+          {/* PWA temporarily disabled */}
+          {/* <PwaInstallPrompt /> */}
         </ThemeProvider>
 
         {GA_MEASUREMENT_ID && process.env.NODE_ENV === "production" && (
