@@ -92,7 +92,7 @@ export async function upsertJobsToSupabase(
           .maybeSingle();
 
         if (existing) {
-          existingJobId = existing.id;
+          existingJobId = (existing as { id: string }).id;
         }
       }
 
@@ -105,7 +105,7 @@ export async function upsertJobsToSupabase(
           .maybeSingle();
 
         if (existingByChecksum) {
-          existingJobId = existingByChecksum.id;
+          existingJobId = (existingByChecksum as { id: string }).id;
         }
       }
 
