@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "./components/theme-provider";
 import { Navbar } from "./components/navbar";
 import { SiteFooter } from "./components/site-footer";
+import { PwaInstallPrompt } from "./components/pwa-install-prompt";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
 
@@ -76,6 +77,7 @@ export default function RootLayout({
             <SiteFooter />
           </div>
           <Toaster position="top-center" theme="dark" />
+          <PwaInstallPrompt />
         </ThemeProvider>
 
         {GA_MEASUREMENT_ID && process.env.NODE_ENV === "production" && (
