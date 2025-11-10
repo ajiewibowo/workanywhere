@@ -54,6 +54,7 @@ export const metadata: Metadata = {
     "msapplication-TileColor": "#ffffff",
     "msapplication-TileImage": "/favicon/ms-icon-144x144.png",
     "msapplication-config": "/favicon/browserconfig.xml",
+    "google-adsense-account": "ca-pub-2240868693928364",
   },
 };
 
