@@ -121,7 +121,7 @@ export function SheetContent({
       >
         {/* Panel */}
         <div
-          className={`ml-auto flex h-full w-[80vw] max-w-xs flex-col bg-background shadow-xl ${className}`}
+          className={`ml-auto flex h-full w-[80vw] flex-col bg-background shadow-xl ${className || "max-w-xs"}`}
         >
           {header}
           <div className="flex-1 overflow-y-auto px-6 py-4">
