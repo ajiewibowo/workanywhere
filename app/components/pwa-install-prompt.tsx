@@ -38,13 +38,12 @@ export function PwaInstallPrompt() {
   useEffect(() => {
     setIsMounted(true);
 
-    // Guard against SSR - all window/localStorage access must be after this check
-    if (typeof window === "undefined") return;
-
     // Check for debug mode query param
-    const params = new URLSearchParams(window.location.search);
-    if (params.has("pwaDebug")) {
-      setIsDebug(true);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("pwaDebug")) {
+        setIsDebug(true);
+      }
     }
 
     if (process.env.NODE_ENV === "development") {
@@ -174,18 +173,6 @@ export function PwaInstallPrompt() {
     });
   }
 
-  if (!shouldShow) {
-    return (
-      <>
-        {isDebug && (
-          <div className="fixed bottom-2 right-2 text-[10px] text-muted-foreground opacity-60">
-            [PWA Debug] Prompt hidden (conditions not met)
-          </div>
-        )}
-      </>
-    );
-  }
-
   // Track when prompt is shown (only once)
   useEffect(() => {
     if (shouldShow && !hasTrackedPromptShown.current) {
@@ -193,6 +180,10 @@ export function PwaInstallPrompt() {
       hasTrackedPromptShown.current = true;
     }
   }, [shouldShow]);
+
+  if (!shouldShow) {
+    return null; // ✅ FIXED: Simplified return to avoid hydration issues
+  }
 
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:justify-end">
@@ -226,4 +217,3 @@ export function PwaInstallPrompt() {
     </div>
   );
 }
-
