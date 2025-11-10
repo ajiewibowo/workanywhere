@@ -108,9 +108,9 @@ function computeValidThrough(datePosted: string | undefined): string | undefined
 
 /**
  * Infers applicantLocationRequirements from job location data.
- * Returns undefined if location cannot be reliably inferred.
+ * Always returns a Country object, defaulting to Worldwide if location cannot be reliably inferred.
  */
-function inferApplicantLocationRequirements(job: any): any | undefined {
+function inferApplicantLocationRequirements(job: any): any {
   // Get location from various possible fields
   const rawLocation =
     job.region ||
@@ -121,9 +121,12 @@ function inferApplicantLocationRequirements(job: any): any | undefined {
 
   const location = typeof rawLocation === "string" ? rawLocation.toLowerCase().trim() : "";
 
-  // If no location info, return undefined
+  // If no location info, return Worldwide as fallback
   if (!location) {
-    return undefined;
+    return {
+      "@type": "Country",
+      name: "Worldwide",
+    };
   }
 
   // Handle worldwide/global cases
@@ -183,8 +186,11 @@ function inferApplicantLocationRequirements(job: any): any | undefined {
     };
   }
 
-  // If we can't reliably map it, return undefined (safer to omit)
-  return undefined;
+  // If we can't reliably map it, return Worldwide as fallback
+  return {
+    "@type": "Country",
+    name: "Worldwide",
+  };
 }
 
 /**
