@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { format } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
 import { buildMetaDescription } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/site';
 
 interface Company {
   id: string;
@@ -295,8 +296,86 @@ export default async function CompanyDetailPage({
       ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
       : null);
 
+  // Build Organization JSON-LD structured data
+  const buildOrganizationSchema = () => {
+    const baseUrl = getSiteUrl();
+    const orgUrl = company.website_url || (company.domain ? `https://${company.domain}` : `${baseUrl}/companies/${company.slug}`);
+    
+    // Build sameAs array from available social URLs
+    const sameAs: string[] = [];
+    if (company.linkedin_url) {
+      sameAs.push(company.linkedin_url);
+    }
+    // Add other social URLs if available in the future
+    
+    const schema: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: company.name,
+      url: orgUrl,
+    };
+
+    // Add optional fields only if they exist
+    if (company.logo_url) {
+      schema.logo = company.logo_url;
+    }
+
+    if (company.description) {
+      schema.description = company.description;
+    }
+
+    if (company.founded_year) {
+      schema.foundingDate = company.founded_year.toString();
+    }
+
+    if (company.team_size) {
+      schema.numberOfEmployees = company.team_size;
+    }
+
+    // Address - use headquarters if available, otherwise use Remote/Global fallback
+    if (company.headquarters) {
+      schema.address = {
+        "@type": "PostalAddress",
+        addressLocality: company.headquarters,
+        addressCountry: "Global",
+      };
+    } else {
+      schema.address = {
+        "@type": "PostalAddress",
+        addressLocality: "Remote",
+        addressCountry: "Global",
+      };
+    }
+
+    // Add sameAs if we have social URLs
+    if (sameAs.length > 0) {
+      schema.sameAs = sameAs;
+    }
+
+    // Optional: Add department if there are open positions
+    if (company.open_positions_count && company.open_positions_count > 0) {
+      schema.department = {
+        "@type": "Organization",
+        name: "Remote Jobs Department",
+        numberOfEmployees: company.open_positions_count,
+      };
+    }
+
+    return schema;
+  };
+
+  const orgSchema = buildOrganizationSchema();
+
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <>
+      {/* JSON-LD Organization Schema */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(orgSchema, null, 2),
+        }}
+      />
+      <main className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 py-10">
         {/* Back Navigation */}
         <div className="mb-6">
@@ -481,25 +560,8 @@ export default async function CompanyDetailPage({
           )}
         </section>
       </div>
-      
-      {/* JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: company.name,
-            url: company.domain ? `https://${company.domain}` : company.website_url || undefined,
-            description: company.description || undefined,
-            address: company.headquarters ? {
-              "@type": "PostalAddress",
-              addressLocality: company.headquarters,
-            } : undefined,
-          }),
-        }}
-      />
-    </main>
+      </main>
+    </>
   );
 }
 
