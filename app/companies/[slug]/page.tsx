@@ -369,7 +369,7 @@ export default async function CompanyDetailPage({
 
   return (
     <>
-      <CompanyAnalytics companySlug={company.slug} openPositions={company.open_positions_count} />
+      <CompanyAnalytics companySlug={company.slug} openPositions={company.open_positions_count ?? undefined} />
       {/* JSON-LD Organization Schema */}
       <script
         type="application/ld+json"
