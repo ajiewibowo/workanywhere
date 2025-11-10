@@ -39,11 +39,11 @@ export const metadata: Metadata = {
     other: [
       {
         rel: "manifest",
-        url: "/favicon/manifest.json",
+        url: "/manifest.json",
       },
     ],
   },
-  manifest: "/favicon/manifest.json",
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
