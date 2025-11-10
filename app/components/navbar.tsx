@@ -38,6 +38,12 @@ export function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href="/hire"
+                className="ml-3 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 px-4 py-2 text-sm font-medium transition dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-amber-900"
+              >
+                Post a Job
+              </Link>
               <ThemeToggle />
             </div>
 
@@ -94,6 +100,13 @@ export function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href="/hire"
+                onClick={() => setOpen(false)}
+                className="block rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 px-4 py-3 text-base font-medium transition text-center dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-amber-900"
+              >
+                Post a Job
+              </Link>
             </div>
           </div>
         </div>
