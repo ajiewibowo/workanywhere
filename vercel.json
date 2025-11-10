@@ -1,11 +1,11 @@
 {
   "crons": [
     {
-      "path": "/api/cron/daily",
+      "path": "/api/cron/daily?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cron/weekly",
+      "path": "/api/cron/weekly?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 9 * * 0"
     },
 
