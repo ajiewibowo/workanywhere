@@ -38,12 +38,13 @@ export function PwaInstallPrompt() {
   useEffect(() => {
     setIsMounted(true);
 
+    // Guard against SSR - all window/localStorage access must be after this check
+    if (typeof window === "undefined") return;
+
     // Check for debug mode query param
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("pwaDebug")) {
-        setIsDebug(true);
-      }
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("pwaDebug")) {
+      setIsDebug(true);
     }
 
     if (process.env.NODE_ENV === "development") {
