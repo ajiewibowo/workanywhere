@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
       `${baseUrl}/sitemap.xml`,
       `${baseUrl}/sitemap-remote-jobs.xml`,
       `${baseUrl}/sitemap-jobs.xml`,
+      `${baseUrl}/sitemap-companies.xml`,
     ],
   };
 }
