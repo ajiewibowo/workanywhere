@@ -3,6 +3,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-client";
+import Stripe from "stripe";
 
 // Force Node.js runtime for Stripe SDK compatibility
 export const runtime = "nodejs";
@@ -26,7 +27,6 @@ export async function POST(request: NextRequest) {
     // ============================================================
     // INITIALIZE STRIPE
     // ============================================================
-    const Stripe = (await import("stripe")).default;
     const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
     const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
