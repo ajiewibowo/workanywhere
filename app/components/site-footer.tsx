@@ -153,7 +153,18 @@ export function SiteFooter() {
         {/* Bottom Row - Copyright + Social */}
         <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>
-            © {currentYear} WorkAnywhere.pro
+            © {currentYear} WorkAnywhere.pro ·{" "}
+            <Link href="/privacy" className="hover:text-foreground hover:underline transition-colors duration-150">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/terms" className="hover:text-foreground hover:underline transition-colors duration-150">
+              Terms
+            </Link>{" "}
+            ·{" "}
+            <Link href="/disclaimer" className="hover:text-foreground hover:underline transition-colors duration-150">
+              Disclaimer
+            </Link>
           </p>
           <p>
             🌍 Remote-first • Indie-built • Made with ❤️ in Indonesia.
