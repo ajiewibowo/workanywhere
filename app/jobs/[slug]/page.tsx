@@ -9,7 +9,7 @@ import { Button } from "../../components/ui/button";
 import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
-import { buildMetaDescription } from "@/lib/seo";
+import { buildMetaDescription, generateJobPostingJsonLd } from "@/lib/seo";
 import { normalizeEmploymentType } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
@@ -424,6 +424,11 @@ export default async function JobDetailPage({
   const jobUrl = `${baseUrl}/jobs/${job.slug}`;
   const shareText = `${job.title} at ${company?.name || job.company || "Remote company"}`;
 
+  // Generate JobPosting JSON-LD structured data
+  const jobPostingJsonLd = job
+    ? generateJobPostingJsonLd(job, company)
+    : null;
+
   // MetaRow helper component
   function MetaRow({ label, value }: { label: string; value: string | null | undefined }) {
     if (!value) return null;
@@ -745,41 +750,14 @@ export default async function JobDetailPage({
       </div>
       
       {/* JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "JobPosting",
-            title: job.title,
-            description: job.job_summary || job.description || "",
-            url: jobUrl,
-            datePosted: job.posted_at || job.created_at || undefined,
-            validThrough: job.apply_before || job.expires_at || undefined,
-            employmentType: job.employment_type || undefined,
-            jobLocationType: "TELECOMMUTE",
-            hiringOrganization: {
-              "@type": "Organization",
-              name: company?.name || job.company || "Unknown company",
-              sameAs: company?.website_url || (company?.domain ? `https://${company.domain}` : undefined),
-              logo: company?.logo_url || undefined,
-            },
-            jobLocation: {
-              "@type": "Place",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: job.location || "Remote",
-              },
-            },
-            applicantLocationRequirements: job.location
-              ? {
-                  "@type": "Country",
-                  name: job.location,
-                }
-              : undefined,
-          }),
-        }}
-      />
+      {jobPostingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jobPostingJsonLd),
+          }}
+        />
+      )}
     </main>
   );
 }
