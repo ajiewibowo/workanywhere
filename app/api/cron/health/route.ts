@@ -6,6 +6,7 @@ import {
   type StepResult,
 } from "../_helpers";
 import { getSiteUrl } from "@/lib/site";
+import { logCronToDiscord } from "@/lib/discord-logger";
 
 export const runtime = "nodejs";
 
@@ -80,28 +81,50 @@ export async function GET(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const results: StepResult[] = [];
+  const route = "/api/cron/health";
+  const startedAt = Date.now();
 
-  // Run Supabase check
-  const supabaseResult = await runStepSafe("supabase", checkSupabase);
-  results.push(supabaseResult);
+  await logCronToDiscord({ route, status: "START" });
 
-  // Run sitemap check
-  const sitemapResult = await runStepSafe("sitemap", checkSitemap);
-  results.push(sitemapResult);
+  try {
+    const results: StepResult[] = [];
 
-  // Run environment check
-  const envResult = await runStepSafe("env", checkEnvironment);
-  results.push(envResult);
+    // Run Supabase check
+    const supabaseResult = await runStepSafe("supabase", checkSupabase);
+    results.push(supabaseResult);
 
-  const ok = results.every((r) => r.ok);
+    // Run sitemap check
+    const sitemapResult = await runStepSafe("sitemap", checkSitemap);
+    results.push(sitemapResult);
 
-  // Send Discord summary regardless of success or partial failure
-  await sendCronSummaryToDiscord("cron/health", results);
+    // Run environment check
+    const envResult = await runStepSafe("env", checkEnvironment);
+    results.push(envResult);
 
-  return new Response(JSON.stringify({ ok, results }), {
-    status: ok ? 200 : 207,
-    headers: { "Content-Type": "application/json" },
-  });
+    const ok = results.every((r) => r.ok);
+    const durationMs = Date.now() - startedAt;
+
+    // Send Discord summary regardless of success or partial failure
+    await sendCronSummaryToDiscord("cron/health", results);
+    await logCronToDiscord({
+      route,
+      status: "DONE",
+      meta: { durationMs, ok },
+    });
+
+    return new Response(JSON.stringify({ ok, results }), {
+      status: ok ? 200 : 207,
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (error: any) {
+    const durationMs = Date.now() - startedAt;
+    await logCronToDiscord({
+      route,
+      status: "ERROR",
+      errorMessage: error?.message || "Unknown error",
+      meta: { durationMs },
+    });
+    throw error;
+  }
 }
 

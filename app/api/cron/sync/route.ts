@@ -1,5 +1,6 @@
 import { runSyncAts } from "@/scripts/sync-ats";
 import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
+import { logCronToDiscord } from "@/lib/discord-logger";
 
 export const runtime = "nodejs";
 
@@ -23,15 +24,37 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const results = await runSyncPipeline();
-  const allOk = results.every((r) => r.ok);
+  const route = "/api/cron/sync";
+  const startedAt = Date.now();
 
-  // Send Discord summary regardless of success or partial failure
-  await sendCronSummaryToDiscord("cron/sync", results);
+  await logCronToDiscord({ route, status: "START" });
 
-  return new Response(JSON.stringify({ ok: allOk, results }), {
-    status: allOk ? 200 : 207, // 207 Multi-Status: sebagian gagal
-    headers: { "content-type": "application/json" },
-  });
+  try {
+    const results = await runSyncPipeline();
+    const allOk = results.every((r) => r.ok);
+    const durationMs = Date.now() - startedAt;
+
+    // Send Discord summary regardless of success or partial failure
+    await sendCronSummaryToDiscord("cron/sync", results);
+    await logCronToDiscord({
+      route,
+      status: "DONE",
+      meta: { durationMs, allOk },
+    });
+
+    return new Response(JSON.stringify({ ok: allOk, results }), {
+      status: allOk ? 200 : 207, // 207 Multi-Status: sebagian gagal
+      headers: { "content-type": "application/json" },
+    });
+  } catch (error: any) {
+    const durationMs = Date.now() - startedAt;
+    await logCronToDiscord({
+      route,
+      status: "ERROR",
+      errorMessage: error?.message || "Unknown error",
+      meta: { durationMs },
+    });
+    throw error;
+  }
 }
 
