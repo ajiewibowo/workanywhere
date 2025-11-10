@@ -143,3 +143,8 @@ All nightly cron tasks executed flawlessly and logged to Discord:
 
 **Generated:** November 10, 2025
 **Author:** Ajie Wibowo
+
+Cloudflare Web Analytics (manual snippet mode) aktif sejak 10 Nov 2025.
+Token disimpan di .env.local → NEXT_PUBLIC_CF_ANALYTICS_TOKEN.
+Script otomatis dimuat hanya di production (Next.js layout).
+Data bisa dilihat di Cloudflare → Web Analytics dashboard.

@@ -3,6 +3,9 @@ import { runScrapeRemoteok } from "@/scripts/scrape-remoteok";
 import { scrapeWWR } from "@/scripts/scrape-wwr";
 // import { syncHimalayas } from "@/scripts/sync-himalayas"; // Disabled
 import { runSyncAts } from "@/scripts/sync-ats";
+import { runSyncAshby } from "@/scripts/sync-ashby";
+import { runSyncRecruitee } from "@/scripts/sync-recruitee";
+import { runSyncGreenhouse } from "@/scripts/sync-greenhouse";
 import { runSyncRemoteokCompanies } from "@/scripts/sync-remoteok-companies-from-jobs";
 import { runSyncRemotiveCompanies } from "@/scripts/sync-remotive-companies-from-jobs";
 import { syncWwrCompanies } from "@/scripts/sync-wwr-companies-from-jobs";
@@ -22,6 +25,9 @@ async function runSyncPipeline(): Promise<StepResult[]> {
     ["scrape-wwr", scrapeWWR],
     // ["sync-himalayas", syncHimalayas], // Disabled
     ["sync-ats", runSyncAts],
+    ["sync-ashby", runSyncAshby],
+    ["sync-recruitee", runSyncRecruitee],
+    ["sync-greenhouse", runSyncGreenhouse],
     ["sync-remoteok-companies", runSyncRemoteokCompanies],
     ["sync-remotive-companies", runSyncRemotiveCompanies],
     ["sync-wwr-companies", syncWwrCompanies],
