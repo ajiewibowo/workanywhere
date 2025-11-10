@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
 import { buildMetaDescription } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
+import CompanyAnalytics from './client';
 
 interface Company {
   id: string;
@@ -368,6 +369,7 @@ export default async function CompanyDetailPage({
 
   return (
     <>
+      <CompanyAnalytics companySlug={company.slug} openPositions={company.open_positions_count} />
       {/* JSON-LD Organization Schema */}
       <script
         type="application/ld+json"

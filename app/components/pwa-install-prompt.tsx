@@ -6,7 +6,8 @@
  * Logs detailed state info to console in development only.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { event } from "@/lib/gtag";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -32,6 +33,7 @@ export function PwaInstallPrompt() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isDebug, setIsDebug] = useState(false);
+  const hasTrackedPromptShown = useRef(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -103,6 +105,7 @@ export function PwaInstallPrompt() {
       localStorage.setItem(STORAGE_KEYS.INSTALLED, "true");
       setHasInstalled(true);
       setDeferredPrompt(null);
+      event('pwa_installed');
     };
 
     window.addEventListener("appinstalled", handleAppInstalled);
@@ -181,6 +184,14 @@ export function PwaInstallPrompt() {
       </>
     );
   }
+
+  // Track when prompt is shown (only once)
+  useEffect(() => {
+    if (shouldShow && !hasTrackedPromptShown.current) {
+      event('pwa_prompt_shown');
+      hasTrackedPromptShown.current = true;
+    }
+  }, [shouldShow]);
 
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:justify-end">

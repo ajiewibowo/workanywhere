@@ -15,6 +15,7 @@ import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 import { getSiteUrl } from "@/lib/site";
+import JobAnalytics from "./client";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -436,6 +437,7 @@ export default async function JobDetailPage({
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JobAnalytics jobSlug={job.slug} companySlug={job.company_slug || company?.slug} source={job.source} />
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         <Link
           href="/"

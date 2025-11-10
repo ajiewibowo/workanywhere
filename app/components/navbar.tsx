@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Menu, X } from "lucide-react"
 import { ThemeToggle } from "./theme-toggle"
+import { event } from "@/lib/gtag"
 
 const navLinks = [
   { href: "/", label: "Jobs" },
@@ -13,6 +15,12 @@ const navLinks = [
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false)
+  const router = useRouter()
+
+  const handleHireClick = (location: 'header' | 'mobile') => {
+    event('hire_cta_click', { location })
+    router.push('/hire')
+  }
 
   return (
     <>
@@ -40,6 +48,10 @@ export function Navbar() {
               ))}
               <Link
                 href="/hire"
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleHireClick('header')
+                }}
                 className="ml-3 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 px-4 py-2 text-sm font-medium transition dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-amber-900"
               >
                 Post a Job
@@ -102,7 +114,11 @@ export function Navbar() {
               ))}
               <Link
                 href="/hire"
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleHireClick('mobile')
+                  setOpen(false)
+                }}
                 className="block rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 px-4 py-3 text-base font-medium transition text-center dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-amber-900"
               >
                 Post a Job
