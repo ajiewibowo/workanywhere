@@ -107,6 +107,144 @@ function computeValidThrough(datePosted: string | undefined): string | undefined
 }
 
 /**
+ * Infers applicantLocationRequirements from job location data.
+ * Returns undefined if location cannot be reliably inferred.
+ */
+function inferApplicantLocationRequirements(job: any): any | undefined {
+  // Get location from various possible fields
+  const rawLocation =
+    job.region ||
+    job.location ||
+    job.country ||
+    job.remote_region ||
+    null;
+
+  const location = typeof rawLocation === "string" ? rawLocation.toLowerCase().trim() : "";
+
+  // If no location info, return undefined
+  if (!location) {
+    return undefined;
+  }
+
+  // Handle worldwide/global cases
+  if (
+    location.includes("worldwide") ||
+    location.includes("anywhere") ||
+    location.includes("global") ||
+    location.includes("international") ||
+    location.includes("remote - global") ||
+    location.includes("remote - worldwide")
+  ) {
+    return {
+      "@type": "Country",
+      name: "Worldwide",
+    };
+  }
+
+  // Handle single-country/region hints
+  if (
+    location.includes("united states") ||
+    location.includes("usa") ||
+    location.includes("us-only") ||
+    location.includes("us only") ||
+    location === "us"
+  ) {
+    return {
+      "@type": "Country",
+      name: "United States",
+    };
+  }
+
+  if (location.includes("united kingdom") || location.includes("uk") || location === "united kingdom") {
+    return {
+      "@type": "Country",
+      name: "United Kingdom",
+    };
+  }
+
+  if (location.includes("canada")) {
+    return {
+      "@type": "Country",
+      name: "Canada",
+    };
+  }
+
+  if (location.includes("europe")) {
+    return {
+      "@type": "Country",
+      name: "Europe",
+    };
+  }
+
+  if (location.includes("apac") || location.includes("asia pacific")) {
+    return {
+      "@type": "Country",
+      name: "APAC",
+    };
+  }
+
+  // If we can't reliably map it, return undefined (safer to omit)
+  return undefined;
+}
+
+/**
+ * Builds baseSalary JSON-LD from job salary data.
+ * Returns undefined if salary data is not available or incomplete.
+ */
+function buildBaseSalary(job: any): any | undefined {
+  // Extract salary values
+  const min = typeof job.salary_min === "number" ? job.salary_min : undefined;
+  const max = typeof job.salary_max === "number" ? job.salary_max : undefined;
+  const currency = typeof job.salary_currency === "string" ? job.salary_currency : undefined;
+  const periodRaw = typeof job.salary_period === "string" ? job.salary_period.toLowerCase() : "";
+
+  // If no currency OR no min AND no max, return undefined
+  if (!currency || (!min && !max)) {
+    return undefined;
+  }
+
+  // Map salary_period to Schema.org unitText
+  let unitText = "YEAR"; // Default fallback
+
+  if (periodRaw.includes("year") || periodRaw.includes("annual")) {
+    unitText = "YEAR";
+  } else if (periodRaw.includes("month")) {
+    unitText = "MONTH";
+  } else if (periodRaw.includes("week")) {
+    unitText = "WEEK";
+  } else if (periodRaw.includes("day")) {
+    unitText = "DAY";
+  } else if (periodRaw.includes("hour")) {
+    unitText = "HOUR";
+  }
+
+  // Construct the value object
+  const value: any = {
+    "@type": "QuantitativeValue",
+    unitText,
+  };
+
+  if (typeof min === "number") {
+    value.minValue = min;
+  }
+  if (typeof max === "number") {
+    value.maxValue = max;
+  }
+
+  // If we don't have at least one value, return undefined
+  if (!("minValue" in value) && !("maxValue" in value)) {
+    return undefined;
+  }
+
+  // Construct baseSalary object
+  return {
+    "@type": "MonetaryAmount",
+    currency,
+    value,
+  };
+}
+
+/**
  * Generates JobPosting JSON-LD structured data for a job.
  *
  * @param job - Job object with fields: title, slug, company, description_html, description, job_summary, posted_at, created_at, source_posted_at, employment_type
@@ -204,6 +342,18 @@ export function generateJobPostingJsonLd(
     url,
     directApply: true,
   };
+
+  // Add applicantLocationRequirements if we can infer it
+  const applicantLocationRequirements = inferApplicantLocationRequirements(job);
+  if (applicantLocationRequirements) {
+    (jsonLd as any).applicantLocationRequirements = applicantLocationRequirements;
+  }
+
+  // Add baseSalary if salary data exists
+  const baseSalary = buildBaseSalary(job);
+  if (baseSalary) {
+    (jsonLd as any).baseSalary = baseSalary;
+  }
 
   return jsonLd;
 }
