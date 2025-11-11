@@ -6,6 +6,7 @@ import { JobList } from './components/job-list';
 import { getJobs, PAGE_SIZE, type Job } from '@/lib/jobs';
 import { buildPagination } from '@/lib/pagination';
 import { buildCanonical } from '@/lib/seo';
+import { remoteJobsConfig } from '@/lib/remoteJobsConfig';
 
 export const metadata: Metadata = {
   alternates: {
@@ -36,6 +37,33 @@ export default async function HomePage({
   const totalPages = Math.ceil(count / PAGE_SIZE);
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, count);
+
+  // Featured categories for homepage linking
+  const featuredCategorySlugs = [
+    "salesforce",
+    "sales",
+    "account-management",
+    "customer-relationship-management",
+    "javascript",
+    "typescript",
+    "react",
+    "product-manager",
+    "customer-support",
+    "marketing",
+  ];
+
+  const featuredCategories = featuredCategorySlugs
+    .map((slug) => {
+      const config = remoteJobsConfig.find((item) => item.slug === slug);
+      if (!config) return null;
+      return { slug, ...config };
+    })
+    .filter((cat): cat is { slug: string; label: string; type: "skill" | "category"; keywords: string[]; description?: string } => cat !== null);
+
+  // Fallback to first 10 if none found
+  const categoriesToShow = featuredCategories.length > 0 
+    ? featuredCategories 
+    : remoteJobsConfig.slice(0, 10);
 
   return (
     <div className="min-h-screen">
@@ -198,6 +226,32 @@ export default async function HomePage({
           </>
         )}
       </div>
+
+      {/* Browse Remote Jobs by Category Section */}
+      <section className="mx-auto mt-12 max-w-6xl px-4 md:mt-16">
+        <div className="mb-6 flex flex-col gap-2 md:mb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
+              Browse Remote Jobs by Category
+            </h2>
+            <p className="text-sm text-muted-foreground md:text-base">
+              Quickly jump into curated remote job lists for popular skills, roles, and tools.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {categoriesToShow.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/remote-jobs/${cat.slug}`}
+              className="text-sm font-medium underline-offset-4 hover:underline"
+            >
+              {cat.label ?? cat.slug}
+            </Link>
+          ))}
+        </div>
+      </section>
       
       {/* JSON-LD Schema */}
       <script
