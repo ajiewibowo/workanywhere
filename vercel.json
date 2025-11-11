@@ -50,6 +50,10 @@
       "schedule": "20 21 * * *"
     },
     {
+      "path": "/api/cron/enrich-companies?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "30 21 * * *"
+    },
+    {
       "path": "/api/cron/cleanup-old-jobs?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 21 * * 0"
     },

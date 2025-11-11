@@ -7,13 +7,17 @@
 // Optimized for daily cron execution with cost optimization:
 // - Uses gpt-4o-mini (~80% cost reduction)
 // - Only enriches companies with missing critical fields
-// - Maximum 10 enrichments per run
+// - Processes multiple batches automatically until no more unenriched companies or MAX_COMPANIES_PER_RUN
 // - Idempotent: safe to run multiple times
 
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
+
+// Batch configuration
+const BATCH_SIZE = 10; // Per-batch size for cost/control
+const MAX_COMPANIES_PER_RUN = 100; // Hard cap for one CLI run
 
 /**
  * Clean a value from OpenAI response, filtering out uninformative values.
@@ -42,12 +46,27 @@ function cleanValue(v: string | null | undefined): string | null {
   return trimmed;
 }
 
-// Global usage tracking
-let totalInput = 0;
-let totalOutput = 0;
-let totalCost = 0;
-let enrichedCount = 0;
 const model = "gpt-4o-mini";
+
+type EnrichBatchResult = {
+  enrichedCount: number;
+  skippedCount: number;
+  rawCount: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  estCostUsd: number;
+};
+
+export type EnrichCompaniesSummary = {
+  totalEnriched: number;
+  totalSkipped: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  totalEstimatedCostUsd: number;
+  batches: number;
+  durationMs: number;
+};
 
 type CompanyRow = {
   id: string;
@@ -106,36 +125,11 @@ function needsEnrichment(company: CompanyRow): boolean {
   return !hasDescription || !hasIndustry || !hasRemotePolicy;
 }
 
-export async function runEnrichCompanies(): Promise<void> {
-  // Validate environment variables
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const openaiKey = process.env.OPENAI_API_KEY;
-
-  if (!supabaseUrl || !serviceKey) {
-    const missing = [];
-    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
-    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-  }
-
-  if (!openaiKey) {
-    throw new Error('Missing required environment variable: OPENAI_API_KEY');
-  }
-
-  // Initialize Supabase client with service role key
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false },
-  });
-
-  // Initialize OpenAI client
-  const openai = new OpenAI({
-    apiKey: openaiKey,
-  });
-
-  // Log configuration
-  console.log("⏳ Model: gpt-4o-mini | Batch size: 10 | Mode: daily-lowcost\n");
-
+async function runEnrichBatch(
+  supabase: ReturnType<typeof createClient>,
+  openai: OpenAI,
+  batchSize: number
+): Promise<EnrichBatchResult> {
   // Fetch companies that need enrichment
   // First filter: only companies that haven't been enriched yet (enriched_at IS NULL)
   // Second filter: among unenriched companies, only those missing important fields
@@ -173,26 +167,43 @@ export async function runEnrichCompanies(): Promise<void> {
     throw new Error(`Error fetching companies: ${error.message}`);
   }
 
-  if (!companies || companies.length === 0) {
-    console.log("✅ No unenriched companies found in the database. All done.");
-    return;
+  const rawCount = companies?.length || 0;
+
+  if (rawCount === 0) {
+    return {
+      enrichedCount: 0,
+      skippedCount: 0,
+      rawCount: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      estCostUsd: 0,
+    };
   }
 
-  console.log(`📊 Raw unenriched companies fetched from DB: ${companies.length}`);
+  console.log(`📊 Raw unenriched companies fetched from DB: ${rawCount}`);
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
     .filter((c): c is CompanyRow => needsEnrichment(c as CompanyRow))
-    .slice(0, 10); // Maximum 10 enrichments per run
+    .slice(0, batchSize);
 
-  const skippedCount = companies.length - companiesToEnrich.length;
+  const skippedCount = rawCount - companiesToEnrich.length;
 
   if (companiesToEnrich.length === 0) {
     console.log("✨ All fetched companies already have sufficiently complete data.");
     if (skippedCount > 0) {
       console.log(`💾 Skipped ${skippedCount} records in this batch (no extra enrichment needed).`);
     }
-    return;
+    return {
+      enrichedCount: 0,
+      skippedCount,
+      rawCount,
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      estCostUsd: 0,
+    };
   }
 
   console.log(`📊 Companies to enrich in this run: ${companiesToEnrich.length}`);
@@ -204,6 +215,9 @@ export async function runEnrichCompanies(): Promise<void> {
   console.log(`💰 Estimated cost this run ≈ $0.01–$0.03 (based on ${companiesToEnrich.length} enrichments)\n`);
 
   // Enrich each company
+  let batchInputTokens = 0;
+  let batchOutputTokens = 0;
+  let batchEnrichedCount = 0;
   let successCount = 0;
   let errorCount = 0;
 
@@ -251,8 +265,7 @@ Return ONLY valid JSON with this exact shape:
   "culture": string | null,
   "company_values": string | null,
   "benefits": string | null,
-  "tagline": string | null
-}`;
+  "tagline": string | null}`;
 
       // Call OpenAI API with gpt-4o-mini for cost optimization
       const response = await openai.chat.completions.create({
@@ -282,11 +295,11 @@ Return ONLY valid JSON with this exact shape:
         const priceIn = model.includes("mini") ? 0.00015 : 0.005;   // per 1K input
         const priceOut = model.includes("mini") ? 0.0006 : 0.015;   // per 1K output
 
+        batchInputTokens += input;
+        batchOutputTokens += output;
+        batchEnrichedCount++;
+
         const cost = ((input * priceIn) + (output * priceOut)) / 1000;
-        totalInput += input;
-        totalOutput += output;
-        totalCost += cost;
-        enrichedCount++;
 
         console.log(`📊 Tokens → in: ${input}, out: ${output}, total: ${total}`);
         console.log(`💰 Est. cost: ~$${cost.toFixed(5)} USD`);
@@ -354,34 +367,137 @@ Return ONLY valid JSON with this exact shape:
     }
   }
 
-  console.log(`\n✨ Enrichment complete!`);
+  console.log(`\n✨ Batch enrichment complete!`);
   console.log(`   ✅ Successfully enriched: ${successCount}`);
-  console.log(`   ❌ Errors: ${errorCount}`);
+  console.log(`   ❌ Errors: ${errorCount}\n`);
 
-  // Display summary
-  if (enrichedCount > 0) {
+  const priceIn = model.includes("mini") ? 0.00015 : 0.005;
+  const priceOut = model.includes("mini") ? 0.0006 : 0.015;
+  const estCostUsd = ((batchInputTokens * priceIn) + (batchOutputTokens * priceOut)) / 1000;
+
+  return {
+    enrichedCount: batchEnrichedCount,
+    skippedCount,
+    rawCount,
+    inputTokens: batchInputTokens,
+    outputTokens: batchOutputTokens,
+    totalTokens: batchInputTokens + batchOutputTokens,
+    estCostUsd,
+  };
+}
+
+export async function runEnrichCompanies(): Promise<EnrichCompaniesSummary> {
+  const startedAt = Date.now();
+
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const openaiKey = process.env.OPENAI_API_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+
+  if (!openaiKey) {
+    throw new Error('Missing required environment variable: OPENAI_API_KEY');
+  }
+
+  // Initialize Supabase client with service role key
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  // Initialize OpenAI client
+  const openai = new OpenAI({
+    apiKey: openaiKey,
+  });
+
+  // Log configuration
+  console.log(`⏳ Model: gpt-4o-mini | Batch size: ${BATCH_SIZE} | Max per run: ${MAX_COMPANIES_PER_RUN} | Mode: daily-lowcost\n`);
+
+  // Main loop: process multiple batches
+  let totalEnriched = 0;
+  let totalSkipped = 0;
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
+  let totalCostUsd = 0;
+  let batchIndex = 0;
+
+  while (true) {
+    batchIndex++;
+
+    const result = await runEnrichBatch(supabase, openai, BATCH_SIZE);
+
+    totalEnriched += result.enrichedCount;
+    totalSkipped += result.skippedCount;
+    totalInputTokens += result.inputTokens;
+    totalOutputTokens += result.outputTokens;
+    totalCostUsd += result.estCostUsd;
+
+    // If this batch didn't have anything to enrich, stop.
+    if (result.enrichedCount === 0 && result.rawCount === 0) {
+      console.log(`No more unenriched companies. Stopping after ${batchIndex} batch(es).`);
+      break;
+    }
+
+    // Hard cap for one CLI run
+    if (totalEnriched >= MAX_COMPANIES_PER_RUN) {
+      console.log(
+        `Reached MAX_COMPANIES_PER_RUN = ${MAX_COMPANIES_PER_RUN}. Stopping after ${batchIndex} batch(es).`
+      );
+      break;
+    }
+
+    // If we processed fewer than batchSize, we've likely exhausted the queue
+    if (result.enrichedCount < BATCH_SIZE && result.rawCount < BATCH_SIZE) {
+      console.log(`Processed remaining companies. Stopping after ${batchIndex} batch(es).`);
+      break;
+    }
+  }
+
+  const durationMs = Date.now() - startedAt;
+
+  // Display final summary
+  if (totalEnriched > 0) {
     console.log("\n==============================================");
-    console.log(`🏁 Total enriched: ${enrichedCount}`);
-    console.log(`🏁 Input tokens: ${totalInput}`);
-    console.log(`🏁 Output tokens: ${totalOutput}`);
-    console.log(`💸 Total estimated cost: ~$${totalCost.toFixed(5)} USD`);
+    console.log(`🏁 Total enriched this run: ${totalEnriched}`);
+    console.log(`🏁 Total skipped as decent: ${totalSkipped}`);
+    console.log(`🏁 Input tokens: ${totalInputTokens}`);
+    console.log(`🏁 Output tokens: ${totalOutputTokens}`);
+    console.log(`💸 Total estimated cost: ~$${totalCostUsd.toFixed(4)} USD`);
+    console.log(`⏱️  Duration: ${durationMs}ms`);
     console.log("==============================================");
 
     // Save summary to Supabase
     try {
       await supabase.from("openai_usage_logs").insert({
         model,
-        total_input_tokens: totalInput,
-        total_output_tokens: totalOutput,
-        total_cost_usd: totalCost.toFixed(5),
-        enriched_count: enrichedCount,
+        total_input_tokens: totalInputTokens,
+        total_output_tokens: totalOutputTokens,
+        total_cost_usd: totalCostUsd.toFixed(5),
+        enriched_count: totalEnriched,
         script_name: "enrich-companies",
       });
       console.log("🪣 Saved usage summary to Supabase ✅\n");
     } catch (error) {
       console.error("⚠️  Failed to save usage summary to Supabase:", error instanceof Error ? error.message : error);
     }
+  } else {
+    console.log("\n✅ No companies were enriched in this run.");
   }
+
+  return {
+    totalEnriched,
+    totalSkipped,
+    totalInputTokens,
+    totalOutputTokens,
+    totalEstimatedCostUsd: totalCostUsd,
+    batches: batchIndex,
+    durationMs,
+  };
 }
 
 if (require.main === module) {
@@ -390,4 +506,3 @@ if (require.main === module) {
     process.exit(1);
   });
 }
-

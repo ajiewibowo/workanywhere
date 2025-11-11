@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 // /api/cron/enrich → company enrichment + logos + recalc + sitemap (no job enrichment)
 async function runEnrichPipeline(): Promise<StepResult[]> {
   const steps = [
-    ["enrich-companies", runEnrichCompanies],
+    ["enrich-companies", () => runEnrichCompanies().then(() => {})],
     ["enrich-company-domains", runEnrichCompanyDomains],
     ["sync-company-logos", runSyncCompanyLogos],
     ["recalc-open-positions", runRecalcOpenPositions],
