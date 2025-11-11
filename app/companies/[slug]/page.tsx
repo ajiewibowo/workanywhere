@@ -42,6 +42,17 @@ interface Job {
   created_at: string | null;
 }
 
+interface RelatedCompany {
+  id: string;
+  name: string;
+  slug: string;
+  domain: string | null;
+  logo_url: string | null;
+  description: string | null;
+  tagline: string | null;
+  open_positions_count: number | null;
+}
+
 async function getCompanyBySlug(slug: string): Promise<Company | null> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -129,7 +140,7 @@ async function getJobsByCompanyId(companyId: string, companySlug: string): Promi
 async function getRelatedCompaniesByIndustry(
   industry: string,
   currentCompanyId: string
-): Promise<Company[]> {
+): Promise<RelatedCompany[]> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
