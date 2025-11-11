@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
 import { JobList } from "@/app/components/job-list";
 import {
   getRemoteJobsConfigOrFallback,
@@ -12,6 +11,7 @@ import {
   getRemoteJobsConfigBySlug,
 } from "@/lib/remoteJobsInternalLinks";
 import { buildCanonical } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -33,12 +33,25 @@ export async function generateMetadata({
   const description =
     config.description ||
     `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
+  const url = buildCanonical(`/remote-jobs/${slug}`);
 
   return {
     title,
     description,
     alternates: {
-      canonical: buildCanonical(`/remote-jobs/${slug}`),
+      canonical: url,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "WorkAnywhere.pro",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }
@@ -149,17 +162,50 @@ export default async function RemoteJobsBySlugPage({
       };
     });
 
+  const baseUrl = getSiteUrl();
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${config.label} Remote Jobs`,
+    description: config.description || `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide.`,
+    itemListElement: validJobs.map((job, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${baseUrl}/jobs/${job.slug}`,
+      name: job.title,
+    })),
+  };
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 space-y-6">
-      <header className="space-y-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {config.label} Remote Jobs
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {config.description ||
-            `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`}
-        </p>
-      </header>
+    <>
+      {/* Structured Data - ItemList */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(itemListSchema),
+        }}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-10 space-y-6">
+        <header className="space-y-3 text-center mb-8">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {config.label} Remote Jobs
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            {config.description ||
+              `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`}
+          </p>
+        </header>
+
+        {/* About this category - SEO intro */}
+        <section className="mb-8 rounded-lg border border-border bg-muted/30 p-6">
+          <h2 className="text-lg font-semibold mb-2">About {config.label} Remote Jobs</h2>
+          <p className="text-sm text-muted-foreground">
+            {config.type === "skill"
+              ? `Remote ${config.label} jobs are in high demand as companies worldwide embrace distributed teams. Whether you're a ${config.label.toLowerCase()} specialist or looking to break into the field, these remote positions offer flexibility, competitive compensation, and opportunities to work with innovative companies from anywhere.`
+              : `Remote ${config.label.toLowerCase()} roles span various industries and company sizes. These positions offer the flexibility to work from anywhere while building meaningful careers. Whether you're experienced or just starting out, remote ${config.label.toLowerCase()} jobs provide opportunities to grow your skills and work with teams that value remote-first culture.`}
+          </p>
+        </section>
 
       {/* Jobs List */}
       {validJobs.length === 0 ? (
@@ -181,49 +227,47 @@ export default async function RemoteJobsBySlugPage({
             <JobList jobs={validJobs} />
           </section>
 
-          {/* Internal links for SEO */}
+          {/* Related categories - Internal links for SEO */}
           {(() => {
             const relatedSlugs = getRelatedSlugs(slug);
             const relatedConfigs = relatedSlugs
               .map((rSlug) => getRemoteJobsConfigBySlug(rSlug))
-              .filter((c): c is NonNullable<typeof c> => c !== null);
+              .filter((c): c is NonNullable<typeof c> => c !== null)
+              .slice(0, 6);
 
-            if (relatedConfigs.length === 0) return null;
+            // Also get some random categories if we don't have enough related ones
+            const allOtherConfigs = remoteJobsConfig
+              .filter((item) => item.slug !== slug)
+              .filter((item) => !relatedSlugs.includes(item.slug))
+              .slice(0, Math.max(0, 6 - relatedConfigs.length));
+
+            const displayConfigs = [...relatedConfigs, ...allOtherConfigs].slice(0, 6);
+
+            if (displayConfigs.length === 0) return null;
 
             return (
-              <p className="mt-6 text-xs text-muted-foreground">
-                Looking for something else? Try{" "}
-                {relatedConfigs.map((rConfig, index) => (
-                  <Fragment key={rConfig.slug}>
-                    {index > 0 &&
-                      (index === relatedConfigs.length - 1 ? " or " : ", ")}
-                    <Link
-                      href={`/remote-jobs/${rConfig.slug}`}
-                      className="hover:underline"
-                    >
-                      {rConfig.label}
-                    </Link>
-                  </Fragment>
-                ))}{" "}
-                remote jobs.
-              </p>
+              <aside className="mt-10 border-t pt-6">
+                <h2 className="font-semibold mb-3 text-lg">Explore More Remote Categories</h2>
+                <ul className="flex flex-wrap gap-3">
+                  {displayConfigs.map((rConfig) => (
+                    <li key={rConfig.slug}>
+                      <Link
+                        href={`/remote-jobs/${rConfig.slug}`}
+                        className="text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        {rConfig.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
             );
           })()}
 
-          {/* SEO-friendly content */}
-          <div className="pt-8 border-t border-border">
-            <div className="prose prose-sm max-w-none text-muted-foreground">
-              <p className="text-sm">
-                These remote {config.label.toLowerCase()} jobs are updated daily
-                from verified companies worldwide. Work from anywhere, on your
-                own schedule, with teams that value remote-first culture and
-                global collaboration.
-              </p>
-            </div>
-          </div>
         </>
       )}
-    </main>
+      </main>
+    </>
   );
 }
 

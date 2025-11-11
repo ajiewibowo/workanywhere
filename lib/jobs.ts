@@ -223,3 +223,128 @@ export async function getJobs({
   }
 }
 
+/**
+ * Get jobs filtered by keywords (searches in title and skills)
+ * Useful for category/skill pages
+ */
+export async function getJobsByKeywords(
+  keywords: string[],
+  limit: number = 50
+): Promise<Job[]> {
+  try {
+    const supabase = createServerClient();
+
+    if (!keywords || keywords.length === 0) {
+      return [];
+    }
+
+    // Build filters: search in title and skills array
+    const titleFilters = keywords.map(
+      (keyword) => `title.ilike.%${keyword}%`
+    );
+    const skillsFilters = keywords.map(
+      (keyword) => `skills.cs.{${keyword}}`
+    );
+
+    // Combine all filters
+    const allFilters = [...titleFilters, ...skillsFilters];
+
+    // Build query
+    let query = supabase
+      .from("jobs")
+      .select(
+        `
+        id,
+        title,
+        company,
+        company_id,
+        location,
+        remote_type,
+        employment_type,
+        salary,
+        description,
+        job_summary,
+        skills,
+        slug,
+        source,
+        source_url,
+        apply_url,
+        posted_at,
+        created_at,
+        is_ats,
+        is_duplicate_of_ats
+      `
+      )
+      .not("slug", "is", null)
+      .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false");
+
+    // Apply keyword filters
+    if (allFilters.length > 0) {
+      query = query.or(allFilters.join(","));
+    }
+
+    // Order and limit
+    query = query
+      .order("posted_at", { ascending: false, nullsFirst: false })
+      .limit(limit);
+
+    const { data: jobRows, error } = await query;
+
+    if (error) {
+      console.error("Error fetching jobs by keywords:", error);
+      return [];
+    }
+
+    if (!jobRows || jobRows.length === 0) {
+      return [];
+    }
+
+    // Fetch companies for matching
+    const { data: companies } = await supabase
+      .from("companies")
+      .select("id, name, slug, domain");
+
+    // Build company lookup maps
+    const companiesById: Record<string, Company> = {};
+    const companiesByName: Record<string, Company> = {};
+
+    if (companies?.length) {
+      companies.forEach((company) => {
+        if (company.id) {
+          companiesById[company.id] = company;
+        }
+        if (company.name) {
+          const normalizedName = normalizeCompanyName(company.name);
+          companiesByName[normalizedName] = company;
+        }
+      });
+    }
+
+    // Match jobs with companies
+    const jobs: Job[] = jobRows.map((job) => {
+      let matchedCompany: Company | null = null;
+
+      // First try company_id match
+      if (job.company_id && companiesById[job.company_id]) {
+        matchedCompany = companiesById[job.company_id];
+      } else if (job.company) {
+        // Fallback to name-based matching
+        const normalizedJobCompany = normalizeCompanyName(job.company);
+        matchedCompany = normalizedJobCompany
+          ? companiesByName[normalizedJobCompany] ?? null
+          : null;
+      }
+
+      return {
+        ...job,
+        companies: matchedCompany,
+      };
+    });
+
+    return jobs;
+  } catch (error) {
+    console.error("Error fetching jobs by keywords:", error);
+    return [];
+  }
+}
+
