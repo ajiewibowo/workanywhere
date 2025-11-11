@@ -401,18 +401,18 @@ export default async function HomePage({
               },
               {
                 "@type": "Question",
-                name: "What does "work from anywhere" really mean?",
+                name: "What does \"work from anywhere\" really mean?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: ""Work from anywhere" typically means you are not tied to a single office location. Depending on the company, you may be able to work from any country, from specific regions such as the US or Europe, or within a set of time zones. Each job listing on WorkAnywhere.pro clearly states the location and time zone expectations.",
+                  text: "\"Work from anywhere\" typically means you are not tied to a single office location. Depending on the company, you may be able to work from any country, from specific regions such as the US or Europe, or within a set of time zones. Each job listing on WorkAnywhere.pro clearly states the location and time zone expectations.",
                 },
               },
               {
                 "@type": "Question",
-                name: "How is "work from anywhere" different from "remote work"?",
+                name: "How is \"work from anywhere\" different from \"remote work\"?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Remote work often still has location limits, like "remote in the US only" or "remote within Europe". "Work from anywhere" puts location flexibility at the center—many roles are fully distributed and hire across multiple countries or regions. On WorkAnywhere.pro you will see both fully global and region-specific remote roles, but all of them are designed to be done without commuting to a single office.",
+                  text: "Remote work often still has location limits, like \"remote in the US only\" or \"remote within Europe\". \"Work from anywhere\" puts location flexibility at the center—many roles are fully distributed and hire across multiple countries or regions. On WorkAnywhere.pro you will see both fully global and region-specific remote roles, but all of them are designed to be done without commuting to a single office.",
                 },
               },
               {
@@ -428,7 +428,7 @@ export default async function HomePage({
                 name: "How can I find jobs where I can truly work from anywhere in the world?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Use the search bar and filters to narrow down roles, then look for jobs that mention "worldwide", "global", or broad regions in the location field. Many postings on WorkAnywhere.pro explicitly say "work from anywhere" or "global remote". You can also browse by category or skill to quickly find remote-friendly roles that match your experience.",
+                  text: "Use the search bar and filters to narrow down roles, then look for jobs that mention \"worldwide\", \"global\", or broad regions in the location field. Many postings on WorkAnywhere.pro explicitly say \"work from anywhere\" or \"global remote\". You can also browse by category or skill to quickly find remote-friendly roles that match your experience.",
                 },
               },
               {
@@ -460,7 +460,7 @@ export default async function HomePage({
                 name: "How do remote companies handle time zones?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Many remote companies define "core hours" where teammates are expected to overlap for meetings and collaboration. Others are mostly async and rely on written communication. On WorkAnywhere.pro, you'll often see preferred time zones or regions listed so you can choose roles that fit your lifestyle and schedule.",
+                  text: "Many remote companies define \"core hours\" where teammates are expected to overlap for meetings and collaboration. Others are mostly async and rely on written communication. On WorkAnywhere.pro, you'll often see preferred time zones or regions listed so you can choose roles that fit your lifestyle and schedule.",
                 },
               },
               {
