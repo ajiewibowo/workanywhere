@@ -49,31 +49,18 @@ export async function runRecalcOpenPositions(): Promise<void> {
     console.log("📊 Jobs with company_id found: 0");
     console.log("\n📋 Resetting all company counts to 0...");
     
-    // Fetch all company IDs first (required for WHERE clause)
-    const { data: allCompanies, error: fetchCompaniesError } = await supabase
+    // Reset all companies to 0 using a safe filter
+    const { error: resetError } = await supabase
       .from("companies")
-      .select("id");
+      .update({ open_positions_count: 0 })
+      .not("id", "is", null);
 
-    if (fetchCompaniesError) {
-      console.error("❌ Error fetching companies:", fetchCompaniesError.message);
-      throw new Error(`Error fetching companies: ${fetchCompaniesError.message}`);
+    if (resetError) {
+      console.error("❌ Error resetting counts:", resetError.message);
+      throw new Error(`Error resetting counts: ${resetError.message}`);
     }
 
-    if (allCompanies && allCompanies.length > 0) {
-      // Reset all companies to 0 using a WHERE clause
-      const companyIds = allCompanies.map(c => c.id);
-      const { error: resetError } = await supabase
-        .from("companies")
-        .update({ open_positions_count: 0 })
-        .in("id", companyIds);
-
-      if (resetError) {
-        console.error("❌ Error resetting counts:", resetError.message);
-        throw new Error(`Error resetting counts: ${resetError.message}`);
-      }
-
-      console.log(`✅ All ${allCompanies.length} companies reset to 0`);
-    }
+    console.log("✅ All companies reset to 0");
 
     console.log("✨ Done recalculating open_positions_count.");
     console.log("   ✅ Updated: 0");
@@ -105,33 +92,18 @@ export async function runRecalcOpenPositions(): Promise<void> {
   // ==========================================
   console.log("\n📋 Resetting all company counts to 0...");
   
-  // Fetch all company IDs first (required for WHERE clause)
-  const { data: allCompanies, error: fetchCompaniesError } = await supabase
+  // Reset all companies to 0 using a safe filter
+  const { error: resetError } = await supabase
     .from("companies")
-    .select("id");
+    .update({ open_positions_count: 0 })
+    .not("id", "is", null);
 
-  if (fetchCompaniesError) {
-    console.error("❌ Error fetching companies:", fetchCompaniesError.message);
-    throw new Error(`Error fetching companies: ${fetchCompaniesError.message}`);
+  if (resetError) {
+    console.error("❌ Error resetting counts:", resetError.message);
+    throw new Error(`Error resetting counts: ${resetError.message}`);
   }
 
-  if (allCompanies && allCompanies.length > 0) {
-    // Reset all companies to 0 using a WHERE clause
-    const companyIds = allCompanies.map(c => c.id);
-    const { error: resetError } = await supabase
-      .from("companies")
-      .update({ open_positions_count: 0 })
-      .in("id", companyIds);
-
-    if (resetError) {
-      console.error("❌ Error resetting counts:", resetError.message);
-      throw new Error(`Error resetting counts: ${resetError.message}`);
-    }
-
-    console.log(`✅ All ${allCompanies.length} companies reset to 0`);
-  } else {
-    console.log("✅ No companies found to reset");
-  }
+  console.log("✅ All companies reset to 0");
 
   // ==========================================
   // Update companies with actual counts
