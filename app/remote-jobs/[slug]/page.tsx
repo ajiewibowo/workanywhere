@@ -12,6 +12,10 @@ import {
 } from "@/lib/remoteJobsInternalLinks";
 import { buildCanonical } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
+import {
+  remoteJobsFaqConfig,
+  type RemoteJobsFaqCategoryConfig,
+} from "@/lib/remoteJobsFaqConfig";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -180,6 +184,71 @@ export default async function RemoteJobsBySlugPage({
   const rawLabel = config.label || slug;
   const categoryName = rawLabel.replace(/ Remote Jobs$/i, "");
 
+  // Fetch FAQ config for this category
+  const faqConfig: RemoteJobsFaqCategoryConfig | undefined =
+    remoteJobsFaqConfig[slug as keyof typeof remoteJobsFaqConfig];
+
+  // Build FAQ JSON-LD
+  const faqJsonLd = faqConfig
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqConfig.items.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: `What types of remote ${categoryName} roles are available?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Remote ${categoryName} roles can range from individual contributor positions to senior and lead roles. Depending on your experience, you might find opportunities in implementation, operations, strategy, or management. The listings on this page highlight companies that are actively hiring for remote-friendly ${categoryName} positions.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Are remote ${categoryName} jobs in high demand?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Yes. As more companies adopt distributed teams, demand for skilled ${categoryName} professionals who can collaborate remotely has grown significantly. Many of the companies featured on WorkAnywhere.pro are remote-first or remote-friendly by design, which opens up more opportunities for candidates outside traditional tech hubs.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Do I need previous remote experience for a remote ${categoryName} job?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Previous remote experience is helpful but not always required. Companies usually care most about your core ${categoryName} skills, your ability to communicate clearly, and how well you manage your time. When applying, highlight any experience working with distributed teams, async tools, or cross-time-zone projects.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `What skills are important for remote ${categoryName} roles?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `In addition to strong ${categoryName} fundamentals, employers look for remote-friendly skills like written communication, ownership, and the ability to work autonomously. Familiarity with common remote tools (Slack, Zoom, async docs, modern project management tools) is also a plus.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Which time zones do companies hiring for remote ${categoryName} roles support?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Time zone expectations vary by company. Some are flexible globally, while others prefer overlap with regions like North America or Europe. Each job listing on this page includes location or time zone details, so you can filter opportunities that match your schedule.`,
+            },
+          },
+        ],
+      };
+
   return (
     <>
       {/* Structured Data - ItemList */}
@@ -193,52 +262,7 @@ export default async function RemoteJobsBySlugPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: `What types of remote ${categoryName} roles are available?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Remote ${categoryName} roles can range from individual contributor positions to senior and lead roles. Depending on your experience, you might find opportunities in implementation, operations, strategy, or management. The listings on this page highlight companies that are actively hiring for remote-friendly ${categoryName} positions.`,
-                },
-              },
-              {
-                "@type": "Question",
-                name: `Are remote ${categoryName} jobs in high demand?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Yes. As more companies adopt distributed teams, demand for skilled ${categoryName} professionals who can collaborate remotely has grown significantly. Many of the companies featured on WorkAnywhere.pro are remote-first or remote-friendly by design, which opens up more opportunities for candidates outside traditional tech hubs.`,
-                },
-              },
-              {
-                "@type": "Question",
-                name: `Do I need previous remote experience for a remote ${categoryName} job?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Previous remote experience is helpful but not always required. Companies usually care most about your core ${categoryName} skills, your ability to communicate clearly, and how well you manage your time. When applying, highlight any experience working with distributed teams, async tools, or cross-time-zone projects.`,
-                },
-              },
-              {
-                "@type": "Question",
-                name: `What skills are important for remote ${categoryName} roles?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `In addition to strong ${categoryName} fundamentals, employers look for remote-friendly skills like written communication, ownership, and the ability to work autonomously. Familiarity with common remote tools (Slack, Zoom, async docs, modern project management tools) is also a plus.`,
-                },
-              },
-              {
-                "@type": "Question",
-                name: `Which time zones do companies hiring for remote ${categoryName} roles support?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Time zone expectations vary by company. Some are flexible globally, while others prefer overlap with regions like North America or Europe. Each job listing on this page includes location or time zone details, so you can filter opportunities that match your schedule.`,
-                },
-              },
-            ],
-          }),
+          __html: JSON.stringify(faqJsonLd),
         }}
       />
 
@@ -327,63 +351,114 @@ export default async function RemoteJobsBySlugPage({
       <section className="mx-auto mt-12 max-w-5xl px-4 md:mt-16">
         <div className="mb-6 md:mb-8">
           <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
-            {categoryName} Remote Jobs – Frequently Asked Questions
+            {faqConfig?.heading ??
+              `${categoryName} Remote Jobs – Frequently Asked Questions`}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground md:text-base">
-            Answers to common questions about finding and working in remote {categoryName.toLowerCase()} roles.
+            {faqConfig?.intro ??
+              `Answers to common questions about finding and working in remote ${categoryName.toLowerCase()} roles.`}
           </p>
         </div>
 
         <div className="space-y-4">
-          {/* Q1 */}
-          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
-              What types of remote {categoryName.toLowerCase()} roles are available?
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground">
-              Remote {categoryName.toLowerCase()} roles can range from individual contributor positions to senior and lead roles. Depending on your experience, you might find opportunities in implementation, operations, strategy, or management. The listings on this page highlight companies that are actively hiring for remote-friendly {categoryName.toLowerCase()} positions.
-            </div>
-          </details>
+          {faqConfig ? (
+            // Category-specific FAQ items
+            faqConfig.items.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-lg border border-border bg-card/40 px-4 py-3"
+              >
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  {item.question}
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  {item.answer}
+                </div>
+              </details>
+            ))
+          ) : (
+            // Generic FAQ fallback
+            <>
+              {/* Q1 */}
+              <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  What types of remote {categoryName.toLowerCase()} roles are
+                  available?
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  Remote {categoryName.toLowerCase()} roles can range from
+                  individual contributor positions to senior and lead roles.
+                  Depending on your experience, you might find opportunities in
+                  implementation, operations, strategy, or management. The
+                  listings on this page highlight companies that are actively
+                  hiring for remote-friendly {categoryName.toLowerCase()}{" "}
+                  positions.
+                </div>
+              </details>
 
-          {/* Q2 */}
-          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
-              Are remote {categoryName.toLowerCase()} jobs in high demand?
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground">
-              Yes. As more companies adopt distributed teams, demand for skilled {categoryName.toLowerCase()} professionals who can collaborate remotely has grown significantly. Many of the companies featured on WorkAnywhere.pro are remote-first or remote-friendly by design, which opens up more opportunities for candidates outside traditional tech hubs.
-            </div>
-          </details>
+              {/* Q2 */}
+              <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  Are remote {categoryName.toLowerCase()} jobs in high demand?
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  Yes. As more companies adopt distributed teams, demand for
+                  skilled {categoryName.toLowerCase()} professionals who can
+                  collaborate remotely has grown significantly. Many of the
+                  companies featured on WorkAnywhere.pro are remote-first or
+                  remote-friendly by design, which opens up more opportunities
+                  for candidates outside traditional tech hubs.
+                </div>
+              </details>
 
-          {/* Q3 */}
-          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
-              Do I need previous remote experience for a remote {categoryName.toLowerCase()} job?
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground">
-              Previous remote experience is helpful but not always required. Companies usually care most about your core {categoryName.toLowerCase()} skills, your ability to communicate clearly, and how well you manage your time. When applying, highlight any experience working with distributed teams, async tools, or cross-time-zone projects.
-            </div>
-          </details>
+              {/* Q3 */}
+              <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  Do I need previous remote experience for a remote{" "}
+                  {categoryName.toLowerCase()} job?
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  Previous remote experience is helpful but not always required.
+                  Companies usually care most about your core{" "}
+                  {categoryName.toLowerCase()} skills, your ability to
+                  communicate clearly, and how well you manage your time. When
+                  applying, highlight any experience working with distributed
+                  teams, async tools, or cross-time-zone projects.
+                </div>
+              </details>
 
-          {/* Q4 */}
-          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
-              What skills are important for remote {categoryName.toLowerCase()} roles?
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground">
-              In addition to strong {categoryName.toLowerCase()} fundamentals, employers look for remote-friendly skills like written communication, ownership, and the ability to work autonomously. Familiarity with common remote tools (Slack, Zoom, async docs, modern project management tools) is also a plus.
-            </div>
-          </details>
+              {/* Q4 */}
+              <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  What skills are important for remote{" "}
+                  {categoryName.toLowerCase()} roles?
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  In addition to strong {categoryName.toLowerCase()}{" "}
+                  fundamentals, employers look for remote-friendly skills like
+                  written communication, ownership, and the ability to work
+                  autonomously. Familiarity with common remote tools (Slack,
+                  Zoom, async docs, modern project management tools) is also a
+                  plus.
+                </div>
+              </details>
 
-          {/* Q5 */}
-          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
-              Which time zones do companies hiring for remote {categoryName.toLowerCase()} roles support?
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground">
-              Time zone expectations vary by company. Some are flexible globally, while others prefer overlap with regions like North America or Europe. Each job listing on this page includes location or time zone details, so you can filter opportunities that match your schedule.
-            </div>
-          </details>
+              {/* Q5 */}
+              <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+                  Which time zones do companies hiring for remote{" "}
+                  {categoryName.toLowerCase()} roles support?
+                </summary>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  Time zone expectations vary by company. Some are flexible
+                  globally, while others prefer overlap with regions like North
+                  America or Europe. Each job listing on this page includes
+                  location or time zone details, so you can filter opportunities
+                  that match your schedule.
+                </div>
+              </details>
+            </>
+          )}
         </div>
       </section>
       </main>
