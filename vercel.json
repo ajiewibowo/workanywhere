@@ -44,6 +44,10 @@
     {
       "path": "/api/cron/cleanup-old-jobs?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 21 * * 0"
+    },
+    {
+      "path": "/api/cron/seo-weekly?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "0 9 * * 1"
     }
   ]
 }
