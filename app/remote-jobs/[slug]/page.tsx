@@ -177,7 +177,7 @@ export default async function RemoteJobsBySlugPage({
   };
 
   // Derive category name for FAQ
-  const rawLabel = config.label || config.title || slug;
+  const rawLabel = config.label || slug;
   const categoryName = rawLabel.replace(/ Remote Jobs$/i, "");
 
   return (
