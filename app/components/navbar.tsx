@@ -29,9 +29,14 @@ export function Navbar() {
         <div className="mx-auto max-w-7xl px-4 md:px-8 py-3">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-2">
+            <Link href="/" className="flex items-center gap-2">
+              <img
+                src="/favicon.svg"
+                alt="WorkAnywhere.pro logo"
+                className="h-5 w-5"
+              />
               <span className="text-lg md:text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-                WorkAnywhere
+                WorkAnywhere.pro
               </span>
             </Link>
 

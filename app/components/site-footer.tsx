@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Rss } from "lucide-react";
+import { Rss, Twitter } from "lucide-react";
 import { SKILL_PAGES } from "@/lib/config/skill-pages";
 
 const categoryPages = SKILL_PAGES.filter((p) => p.kind === "category");
@@ -151,33 +151,46 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom Row - Copyright + Social */}
-        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>
-            © {currentYear} WorkAnywhere.pro ·{" "}
-            <Link href="/privacy" className="hover:text-foreground hover:underline transition-colors duration-150">
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
+          {/* Left: copyright + links */}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>© {currentYear} WorkAnywhere.pro</span>
+            <span>·</span>
+            <Link href="/about" className="hover:text-foreground transition-colors duration-150">
+              About
+            </Link>
+            <span>·</span>
+            <Link href="/contact" className="hover:text-foreground transition-colors duration-150">
+              Contact
+            </Link>
+            <span>·</span>
+            <Link href="/privacy" className="hover:text-foreground transition-colors duration-150">
               Privacy
-            </Link>{" "}
-            ·{" "}
-            <Link href="/terms" className="hover:text-foreground hover:underline transition-colors duration-150">
+            </Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-foreground transition-colors duration-150">
               Terms
-            </Link>{" "}
-            ·{" "}
-            <Link href="/disclaimer" className="hover:text-foreground hover:underline transition-colors duration-150">
+            </Link>
+            <span>·</span>
+            <Link href="/disclaimer" className="hover:text-foreground transition-colors duration-150">
               Disclaimer
             </Link>
           </p>
-          <p>
+          {/* Middle: keep existing tagline text */}
+          <p className="text-center md:text-left">
             🌍 Remote-first • Indie-built • Made with ❤️ in Indonesia.
           </p>
-          <div className="flex items-center gap-4">
-            <Link
+          {/* Right: Twitter icon only */}
+          <div className="flex justify-center md:justify-end">
+            <a
               href="https://twitter.com/ajiewibowo"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors duration-150"
+              aria-label="Follow WorkAnywhere.pro on Twitter"
+              className="inline-flex items-center justify-center rounded-full border border-border p-2 hover:bg-muted transition-colors duration-150"
             >
-              Twitter
-            </Link>
+              <Twitter className="h-4 w-4" />
+            </a>
           </div>
         </div>
       </div>
