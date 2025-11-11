@@ -110,7 +110,7 @@ function checkStatusCode(statusCode: number): { ok: boolean; message: string } {
   return { ok: false, message: `${statusCode} (expected 200)` };
 }
 
-function checkCanonical($: cheerio.CheerioAPI, pathname: string): {
+function checkCanonical($: ReturnType<typeof cheerio.load>, pathname: string): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -133,7 +133,7 @@ function checkCanonical($: cheerio.CheerioAPI, pathname: string): {
   return { ok: true, warning: false, message: "OK" };
 }
 
-function checkTitle($: cheerio.CheerioAPI): {
+function checkTitle($: ReturnType<typeof cheerio.load>): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -158,7 +158,7 @@ function checkTitle($: cheerio.CheerioAPI): {
   return { ok: true, warning: false, message: `${length} chars`, length };
 }
 
-function checkMetaDescription($: cheerio.CheerioAPI): {
+function checkMetaDescription($: ReturnType<typeof cheerio.load>): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -192,7 +192,7 @@ function checkMetaDescription($: cheerio.CheerioAPI): {
   return { ok: true, warning: false, message: `${length} chars`, length };
 }
 
-function checkH1($: cheerio.CheerioAPI): {
+function checkH1($: ReturnType<typeof cheerio.load>): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -216,7 +216,7 @@ function checkH1($: cheerio.CheerioAPI): {
   return { ok: true, warning: false, message: `${h1Count}`, count: h1Count };
 }
 
-function checkOgTags($: cheerio.CheerioAPI): {
+function checkOgTags($: ReturnType<typeof cheerio.load>): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -243,7 +243,7 @@ function checkOgTags($: cheerio.CheerioAPI): {
   return { ok: true, warning: false, message: "title/description/image OK" };
 }
 
-function checkJobPostingJsonLd($: cheerio.CheerioAPI, pathname: string): {
+function checkJobPostingJsonLd($: ReturnType<typeof cheerio.load>, pathname: string): {
   ok: boolean;
   warning: boolean;
   message: string;
