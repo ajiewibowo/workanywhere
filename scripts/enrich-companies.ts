@@ -126,7 +126,7 @@ function needsEnrichment(company: CompanyRow): boolean {
 }
 
 async function runEnrichBatch(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   openai: OpenAI,
   batchSize: number
 ): Promise<EnrichBatchResult> {
@@ -185,8 +185,8 @@ async function runEnrichBatch(
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
-    .filter((c) => needsEnrichment(c as CompanyRow))
-    .map((c) => c as CompanyRow)
+    .filter((c: any) => needsEnrichment(c as CompanyRow))
+    .map((c: any) => c as CompanyRow)
     .slice(0, batchSize);
 
   const skippedCount = rawCount - companiesToEnrich.length;
@@ -334,6 +334,7 @@ Return ONLY valid JSON with this exact shape:
 
       // Update company in Supabase using id (primary key)
       // Never use upsert with conflict on slug - only update by id
+      // @ts-ignore - Supabase type inference issue with Partial types
       const { error: updateError, data: updateData_response } = await supabase
         .from("companies")
         .update(updatePayload)
