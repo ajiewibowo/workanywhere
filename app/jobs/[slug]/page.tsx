@@ -63,6 +63,14 @@ export async function generateMetadata({
           title: "Job not found – WorkAnywhere.pro",
           description: "The job you're looking for may have expired or been removed.",
           url: canonicalUrl,
+          images: [
+            {
+              url: `${baseUrl}/og-image.png`,
+              width: 1200,
+              height: 630,
+              alt: "WorkAnywhere.pro",
+            },
+          ],
         },
         twitter: {
           card: "summary_large_image",
@@ -72,25 +80,28 @@ export async function generateMetadata({
       };
     }
 
-    // Fetch company name
+    // Fetch company name and logo
     let companyName = "Remote company";
+    let companyLogoUrl: string | null = null;
     if (job.company_id) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug")
+        .select("name, slug, logo_url")
         .eq("id", job.company_id)
         .maybeSingle();
       if (companyData?.name) {
         companyName = companyData.name;
+        companyLogoUrl = companyData.logo_url || null;
       }
     } else if (job.company_slug) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug")
+        .select("name, slug, logo_url")
         .eq("slug", job.company_slug)
         .maybeSingle();
       if (companyData?.name) {
         companyName = companyData.name;
+        companyLogoUrl = companyData.logo_url || null;
       }
     }
 
@@ -102,6 +113,9 @@ export async function generateMetadata({
     // Build description: prefer cleaned/truncated job_summary, fallback to default
     const fallback = `View remote job ${job.title} at ${companyName} on WorkAnywhere.pro.`;
     const description = buildMetaDescription(job.job_summary, fallback);
+
+    // Build OG image: use company logo if available, otherwise fallback to default
+    const ogImage = companyLogoUrl || `${baseUrl}/og-image.png`;
 
     return {
       title,
@@ -115,6 +129,14 @@ export async function generateMetadata({
         url: canonicalUrl,
         type: "article",
         siteName: "WorkAnywhere.pro",
+        images: [
+          {
+            url: ogImage,
+            width: 1200,
+            height: 630,
+            alt: `${job.title} at ${companyName}`,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
@@ -134,6 +156,14 @@ export async function generateMetadata({
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
         url: canonicalUrl,
+        images: [
+          {
+            url: `${baseUrl}/og-image.png`,
+            width: 1200,
+            height: 630,
+            alt: "WorkAnywhere.pro",
+          },
+        ],
       },
       twitter: {
         card: "summary",

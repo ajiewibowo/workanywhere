@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "verify:canonical": "tsx scripts/verify-canonical.ts",
+    "seo:health": "tsx scripts/seo-health-check.ts",
     "scrape:remotive": "tsx scripts/scrape-remotive.ts",
     "scrape:remoteok": "tsx scripts/scrape-remoteok.ts",
     "scrape:wwr": "tsx scripts/scrape-wwr.ts",

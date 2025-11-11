@@ -20,6 +20,28 @@ export const metadata: Metadata = {
   title: "WorkAnywhere.pro – Remote Jobs Without Borders",
   description:
     "Discover legit remote jobs from real companies worldwide. Built for makers, freelancers, and digital nomads who work anywhere.",
+  openGraph: {
+    title: "WorkAnywhere.pro – Remote Jobs Without Borders",
+    description:
+      "Discover legit remote jobs from real companies worldwide. Built for makers, freelancers, and digital nomads who work anywhere.",
+    url: getSiteUrl(),
+    siteName: "WorkAnywhere.pro",
+    type: "website",
+    images: [
+      {
+        url: `${getSiteUrl()}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "WorkAnywhere.pro – Remote Jobs Without Borders",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WorkAnywhere.pro – Remote Jobs Without Borders",
+    description:
+      "Discover legit remote jobs from real companies worldwide. Built for makers, freelancers, and digital nomads who work anywhere.",
+  },
   icons: {
     icon: [
       { url: "/favicon/favicon-16x16.png", sizes: "16x16", type: "image/png" },

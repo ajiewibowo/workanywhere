@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default function NewsletterPage() {
-  return <NewsletterDialog />;
+  return (
+    <>
+      <h1 className="sr-only">WorkAnywhere Newsletter</h1>
+      <NewsletterDialog />
+    </>
+  );
 }
 
