@@ -185,7 +185,8 @@ async function runEnrichBatch(
 
   // Filter companies that need enrichment using the helper function
   const companiesToEnrich = (companies ?? [])
-    .filter((c): c is CompanyRow => needsEnrichment(c as CompanyRow))
+    .filter((c) => needsEnrichment(c as CompanyRow))
+    .map((c) => c as CompanyRow)
     .slice(0, batchSize);
 
   const skippedCount = rawCount - companiesToEnrich.length;
