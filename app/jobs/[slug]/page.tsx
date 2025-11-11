@@ -10,7 +10,7 @@ import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
 import { buildMetaDescription, generateJobPostingJsonLd } from "@/lib/seo";
-import { normalizeEmploymentType } from "@/lib/formatters";
+import { normalizeEmploymentType, formatJobDate } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
@@ -426,14 +426,7 @@ export default async function JobDetailPage({
   }
 
   // Format posted date
-  const postedDate = job.posted_at ? new Date(job.posted_at) : null;
-  const formattedPostedAt = postedDate
-    ? postedDate.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : null;
+  const formattedPostedAt = formatJobDate(job.posted_at);
 
   // Calculate job age for warning banner
   const postedAt = job.source_posted_at ?? job.posted_at ?? job.created_at;

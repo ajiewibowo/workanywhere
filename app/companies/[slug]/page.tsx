@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
 import { buildMetaDescription } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
+import { formatJobDate } from '@/lib/formatters';
 import CompanyAnalytics from './client';
 
 interface Company {
@@ -133,13 +133,6 @@ function formatOpenPositions(count: number | null | undefined): string {
   if (n === 0) return "No open positions";
   if (n === 1) return "1 open position";
   return `${n} open positions`;
-}
-
-function formatJobDate(input?: string | null): string | null {
-  if (!input) return null;
-  const d = new Date(input);
-  if (Number.isNaN(d.getTime())) return null;
-  return format(d, "MMM d, yyyy"); // e.g. Nov 9, 2025
 }
 
 export async function generateMetadata({

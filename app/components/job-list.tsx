@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
-import { normalizeEmploymentType } from '@/lib/formatters';
+import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
 
 interface Company {
   id: string;
@@ -68,13 +68,7 @@ export function JobList({ jobs }: JobListProps) {
         const companyName = company?.name ?? job.company ?? "Unknown company";
         const domain = company?.domain ?? null;
 
-        const formattedPostedAt = job.posted_at
-          ? new Date(job.posted_at).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : null;
+        const formattedPostedAt = formatJobDate(job.posted_at);
 
         return (
           <motion.li
