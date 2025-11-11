@@ -32,7 +32,21 @@ export async function logCronToDiscord(payload: CronLogPayload) {
     lines.push(`Error: \`${payload.errorMessage}\``);
   }
 
-  if (payload.meta) {
+  // If meta.message exists, use it as the main content (for formatted messages like SEO weekly)
+  if (payload.meta?.message) {
+    lines.push("");
+    lines.push(payload.meta.message);
+    
+    // Still include other meta fields if they exist (excluding message to avoid duplication)
+    const { message, ...otherMeta } = payload.meta;
+    if (Object.keys(otherMeta).length > 0) {
+      const metaJson =
+        "```json\n" + JSON.stringify(otherMeta, null, 2) + "\n```";
+      lines.push("");
+      lines.push("Additional data:", metaJson);
+    }
+  } else if (payload.meta) {
+    // Default behavior: show meta as JSON
     const metaJson =
       "```json\n" + JSON.stringify(payload.meta, null, 2) + "\n```";
     lines.push("Meta:", metaJson);
