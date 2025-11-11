@@ -251,6 +251,120 @@ export default async function HomePage({
           ))}
         </div>
       </section>
+
+      {/* FAQ Section */}
+      <section className="mx-auto mt-12 max-w-6xl px-4 md:mt-16">
+        <div className="mb-6 md:mb-8">
+          <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
+            Frequently Asked Questions
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground md:text-base">
+            Everything you need to know about work-from-anywhere and remote jobs on WorkAnywhere.pro.
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          {/* Q1 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              What is WorkAnywhere.pro?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              WorkAnywhere.pro is a remote-first job board focused on roles that can be done from anywhere, or from a wide range of locations. We curate opportunities from vetted companies and ATS sources so you can quickly find high-quality remote roles without wading through generic job boards.
+            </div>
+          </details>
+
+          {/* Q2 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              What does "work from anywhere" really mean?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              "Work from anywhere" typically means you are not tied to a single office location. Depending on the company, you may be able to work from any country, from specific regions such as the US or Europe, or within a set of time zones. Each job listing on WorkAnywhere.pro clearly states the location and time zone expectations.
+            </div>
+          </details>
+
+          {/* Q3 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              How is "work from anywhere" different from "remote work"?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Remote work often still has location limits, like "remote in the US only" or "remote within Europe". "Work from anywhere" puts location flexibility at the center—many roles are fully distributed and hire across multiple countries or regions. On WorkAnywhere.pro you will see both fully global and region-specific remote roles, but all of them are designed to be done without commuting to a single office.
+            </div>
+          </details>
+
+          {/* Q4 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              What kinds of companies post jobs on WorkAnywhere.pro?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              We feature roles from product-led tech companies, SaaS startups, scale-ups, and other remote-friendly organizations. Many of the jobs come directly from ATS providers such as Ashby, Recruitee, and Greenhouse, which lets us surface high-quality openings from well-known companies alongside fast-growing smaller teams.
+            </div>
+          </details>
+
+          {/* Q5 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              How can I find jobs where I can truly work from anywhere in the world?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Use the search bar and filters to narrow down roles, then look for jobs that mention "worldwide", "global", or broad regions in the location field. Many postings on WorkAnywhere.pro explicitly say "work from anywhere" or "global remote". You can also browse by category or skill to quickly find remote-friendly roles that match your experience.
+            </div>
+          </details>
+
+          {/* Q6 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              Do I need to be a digital nomad to apply for these jobs?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Not at all. Some people travel full-time, others work from home, coworking spaces, or a mix of both. Most companies care far more about your skills, reliability, and communication than whether you travel. As long as you can meet their time zone and legal requirements, you can apply from wherever you're most productive.
+            </div>
+          </details>
+
+          {/* Q7 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              Can I really work from anywhere, or are there location restrictions?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Every company has its own policies. Some jobs are truly global, while others hire only within certain countries or regions because of payroll, taxes, or legal reasons. We always display the location or region in each job listing so you can quickly see whether you are eligible before applying.
+            </div>
+          </details>
+
+          {/* Q8 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              What kind of internet connection do I need for these jobs?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Most work-from-anywhere roles assume you have a stable broadband connection that can handle video calls, screen sharing, and cloud tools. Some employers will specify minimum upload/download speeds in the job description. If your connection is unreliable, investing in better internet or backup options will make a big difference when working remotely.
+            </div>
+          </details>
+
+          {/* Q9 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              How do remote companies handle time zones?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Many remote companies define "core hours" where teammates are expected to overlap for meetings and collaboration. Others are mostly async and rely on written communication. On WorkAnywhere.pro, you'll often see preferred time zones or regions listed so you can choose roles that fit your lifestyle and schedule.
+            </div>
+          </details>
+
+          {/* Q10 */}
+          <details className="group rounded-lg border border-border bg-card/40 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-foreground md:text-base">
+              Do these jobs provide benefits for international workers?
+            </summary>
+            <div className="mt-2 text-sm text-muted-foreground">
+              Many global companies offer benefits regardless of where you live, but the details vary. Some use Employer of Record (EOR) partners to provide country-specific benefits; others offer global stipends for health, home office setups, or learning. We encourage you to review the benefits section of each job and ask about benefits during the hiring process.
+            </div>
+          </details>
+        </div>
+      </section>
       
       {/* JSON-LD Schema */}
       <script
@@ -266,6 +380,98 @@ export default async function HomePage({
               target: "https://workanywhere.pro/?q={search_term_string}",
               "query-input": "required name=search_term_string",
             },
+          }),
+        }}
+      />
+      {/* FAQ JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "What is WorkAnywhere.pro?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "WorkAnywhere.pro is a remote-first job board focused on roles that can be done from anywhere, or from a wide range of locations. We curate opportunities from vetted companies and ATS sources so you can quickly find high-quality remote roles without wading through generic job boards.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "What does "work from anywhere" really mean?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: ""Work from anywhere" typically means you are not tied to a single office location. Depending on the company, you may be able to work from any country, from specific regions such as the US or Europe, or within a set of time zones. Each job listing on WorkAnywhere.pro clearly states the location and time zone expectations.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "How is "work from anywhere" different from "remote work"?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Remote work often still has location limits, like "remote in the US only" or "remote within Europe". "Work from anywhere" puts location flexibility at the center—many roles are fully distributed and hire across multiple countries or regions. On WorkAnywhere.pro you will see both fully global and region-specific remote roles, but all of them are designed to be done without commuting to a single office.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "What kinds of companies post jobs on WorkAnywhere.pro?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "We feature roles from product-led tech companies, SaaS startups, scale-ups, and other remote-friendly organizations. Many of the jobs come directly from ATS providers such as Ashby, Recruitee, and Greenhouse, which lets us surface high-quality openings from well-known companies alongside fast-growing smaller teams.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "How can I find jobs where I can truly work from anywhere in the world?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Use the search bar and filters to narrow down roles, then look for jobs that mention "worldwide", "global", or broad regions in the location field. Many postings on WorkAnywhere.pro explicitly say "work from anywhere" or "global remote". You can also browse by category or skill to quickly find remote-friendly roles that match your experience.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Do I need to be a digital nomad to apply for these jobs?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Not at all. Some people travel full-time, others work from home, coworking spaces, or a mix of both. Most companies care far more about your skills, reliability, and communication than whether you travel. As long as you can meet their time zone and legal requirements, you can apply from wherever you're most productive.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Can I really work from anywhere, or are there location restrictions?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Every company has its own policies. Some jobs are truly global, while others hire only within certain countries or regions because of payroll, taxes, or legal reasons. We always display the location or region in each job listing so you can quickly see whether you are eligible before applying.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "What kind of internet connection do I need for these jobs?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Most work-from-anywhere roles assume you have a stable broadband connection that can handle video calls, screen sharing, and cloud tools. Some employers will specify minimum upload/download speeds in the job description. If your connection is unreliable, investing in better internet or backup options will make a big difference when working remotely.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "How do remote companies handle time zones?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Many remote companies define "core hours" where teammates are expected to overlap for meetings and collaboration. Others are mostly async and rely on written communication. On WorkAnywhere.pro, you'll often see preferred time zones or regions listed so you can choose roles that fit your lifestyle and schedule.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Do these jobs provide benefits for international workers?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Many global companies offer benefits regardless of where you live, but the details vary. Some use Employer of Record (EOR) partners to provide country-specific benefits; others offer global stipends for health, home office setups, or learning. We encourage you to review the benefits section of each job and ask about benefits during the hiring process.",
+                },
+              },
+            ],
           }),
         }}
       />
