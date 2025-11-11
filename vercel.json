@@ -1,8 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron/check-index-status?secret=my-super-secret-cron-token-93dkf02",
-      "schedule": "40 21 * * *"
+      "path": "/api/cron/check-index-status?secret=my-super-secret-cron-token-93dkf02&mode=priority",
+      "schedule": "35 21 * * *"
     },
     {
       "path": "/api/cron/daily?secret=my-super-secret-cron-token-93dkf02",
