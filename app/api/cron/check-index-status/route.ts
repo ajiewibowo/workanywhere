@@ -152,23 +152,9 @@ export async function GET(request: Request) {
         });
 
       if (insertError) {
-        await logCronToDiscord({
-          route,
-          status: "WARNING",
-          meta: {
-            warning: `Failed to insert index report: ${insertError.message}`,
-          },
-        });
         console.error("[cron] Failed to insert index report:", insertError);
       }
     } catch (error: any) {
-      await logCronToDiscord({
-        route,
-        status: "WARNING",
-        meta: {
-          warning: `Failed to store index report: ${error?.message || "Unknown error"}`,
-        },
-      });
       console.error("[cron] Error storing index report:", error);
       // Don't throw - continue with Discord logging even if DB insert fails
     }
