@@ -16,29 +16,32 @@ import * as cheerio from "cheerio";
 
 const baseUrl = getSiteUrl();
 
-// Daftar path penting yang mau dicek
-// Silakan sesuaikan dengan struktur app/ yang ada di proyek
-const pathsToCheck: string[] = [
-  // Halaman utama
-  "/",
-  // Halaman listing
-  "/companies",
-  "/newsletter",
-  // Halaman statis
-  "/privacy",
-  "/terms",
-  "/disclaimer",
-  // Halaman tools
-  "/tools/remote-savings-calculator",
-  "/tools/time-zone-overlap",
-  // Contoh remote jobs (menggunakan slug yang umum ada di config)
-  "/remote-jobs/javascript",
-  "/remote-jobs/react",
-  "/remote-jobs/developer",
-  // Contoh job detail (slug ini mungkin tidak ada di production, tapi akan terlihat di log jika 404)
-  // Jika ingin lebih akurat, bisa query dari DB untuk mendapatkan slug yang benar-benar ada
-  "/jobs/senior-frontend-engineer-remote",
-];
+/**
+ * Fetches recent job slugs from the SEO jobs API endpoint
+ * @param limit - Number of job slugs to fetch (default: 3)
+ * @returns Array of job slugs
+ */
+async function fetchSeoJobSlugs(limit = 3): Promise<string[]> {
+  try {
+    const res = await fetch(`${baseUrl}/api/seo-jobs?limit=${limit}`, {
+      headers: { "User-Agent": "WorkAnywhereSEO/1.0" },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      console.warn(`[verify-canonical] Failed to fetch SEO jobs: ${res.status} ${res.statusText}`);
+      return [];
+    }
+
+    const data = await res.json();
+    if (!data?.jobs?.length) return [];
+
+    return data.jobs.map((j: any) => j.slug).filter(Boolean);
+  } catch (err) {
+    console.warn(`[verify-canonical] Error fetching SEO jobs:`, err);
+    return [];
+  }
+}
 
 function buildFullUrl(pathname: string): string {
   if (pathname.startsWith("http://") || pathname.startsWith("https://")) {
@@ -158,7 +161,31 @@ function formatResult(result: CheckResult): void {
 async function main() {
   console.log(`\n📋 Canonical Tag Verification`);
   console.log(`Base URL from getSiteUrl(): ${baseUrl}`);
-  console.log(`Checking ${pathsToCheck.length} paths...\n`);
+
+  // Static paths tetap
+  const staticPaths = [
+    "/",
+    "/companies",
+    "/newsletter",
+    "/privacy",
+    "/terms",
+    "/disclaimer",
+    "/tools/remote-savings-calculator",
+    "/tools/time-zone-overlap",
+    "/remote-jobs/javascript",
+    "/remote-jobs/react",
+    "/remote-jobs/developer",
+  ];
+
+  // Fetch dynamic job slugs
+  console.log(`Fetching recent job slugs...`);
+  const jobSlugs = await fetchSeoJobSlugs(3);
+  const jobPaths = jobSlugs.map((slug) => `/jobs/${slug}`);
+
+  // Combine
+  const pathsToCheck = [...staticPaths, ...jobPaths];
+
+  console.log(`Checking ${pathsToCheck.length} paths (${staticPaths.length} static + ${jobPaths.length} dynamic jobs)...\n`);
 
   const results: CheckResult[] = [];
 
