@@ -4,6 +4,7 @@
 
 import { stripHtml } from "@/lib/html";
 import { getSiteUrl } from "@/lib/site";
+import { getCompanyLogoUrl } from "@/lib/company-utils";
 
 /**
  * Builds a canonical URL from a pathname, ensuring it uses the correct base URL.
@@ -117,6 +118,7 @@ function formatDateForSchema(dateString: string | null | undefined): string | un
 
 /**
  * Computes validThrough date as datePosted + 30 days.
+ * Used as fallback when expires_at is not available.
  */
 function computeValidThrough(datePosted: string | undefined): string | undefined {
   if (!datePosted) return undefined;
@@ -277,11 +279,229 @@ function buildBaseSalary(job: any): any | undefined {
 }
 
 /**
- * Generates JobPosting JSON-LD structured data for a job.
+ * Builds JobPosting JSON-LD structured data for a job.
  *
- * @param job - Job object with fields: title, slug, company, description_html, description, job_summary, posted_at, created_at, source_posted_at, employment_type
- * @param company - Company object with fields: name, website_url, logo_url, domain (can be null, will fallback to job.company)
+ * @param params - Parameters object
+ * @param params.job - Job object with required fields: title, slug, id, and optional fields
+ * @param params.company - Company object (optional)
+ * @param params.siteUrl - Base site URL
+ * @param params.companyLogoUrl - Company logo URL (optional, will be computed if company provided)
  * @returns JobPosting JSON-LD object or null if required fields are missing
+ */
+export function buildJobPostingSchema(params: {
+  job: {
+    id: string;
+    title: string;
+    slug: string;
+    company?: string | null;
+    description_html?: string | null;
+    description?: string | null;
+    job_summary?: string | null;
+    posted_at?: string | null;
+    created_at?: string | null;
+    source_posted_at?: string | null;
+    expires_at?: string | null;
+    employment_type?: string | null;
+    location?: string | null;
+    region?: string | null;
+    country?: string | null;
+    remote_region?: string | null;
+    salary_min?: number | null;
+    salary_max?: number | null;
+    salary_currency?: string | null;
+    salary_period?: string | null;
+  };
+  company?: {
+    name: string;
+    slug?: string | null;
+    website_url?: string | null;
+    logo_url?: string | null;
+    domain?: string | null;
+  } | null;
+  siteUrl: string;
+  companyLogoUrl?: string | null;
+}): Record<string, unknown> | null {
+  const { job, company, siteUrl, companyLogoUrl } = params;
+
+  // Required fields check
+  if (!job?.title || !job?.slug || !job?.id) {
+    return null;
+  }
+
+  const url = `${siteUrl}/jobs/${job.slug}`;
+
+  // Extract plain text description
+  // Priority: job_summary (already plain text) > description_html (strip HTML) > description (may be HTML)
+  let plainDescription = "";
+  if (job.job_summary) {
+    plainDescription = job.job_summary.trim();
+  } else if (job.description_html) {
+    plainDescription = stripHtml(job.description_html).trim();
+  } else if (job.description) {
+    plainDescription = stripHtml(job.description).trim();
+  }
+
+  // Limit description to 5000 characters as per requirements
+  const descriptionText = plainDescription.slice(0, 5000) || job.title;
+
+  // Determine datePosted: source_posted_at > posted_at > created_at
+  const datePosted =
+    formatDateForSchema(job.source_posted_at) ||
+    formatDateForSchema(job.posted_at) ||
+    formatDateForSchema(job.created_at);
+
+  // Determine validThrough: expires_at > computed (datePosted + 30 days)
+  const validThrough =
+    formatDateForSchema(job.expires_at) || computeValidThrough(datePosted);
+
+  // Map employment type
+  const employmentType = mapEmploymentTypeToSchemaOrg(job.employment_type);
+
+  // Build company logo URL (use provided or compute from company)
+  let logoUrl: string | null = companyLogoUrl ?? null;
+  if (!logoUrl && company) {
+    logoUrl = getCompanyLogoUrl({
+      logo_url: company.logo_url ?? null,
+      domain: company.domain ?? null,
+    });
+  }
+
+  // Build hiring organization
+  const companyName = company?.name || job.company || undefined;
+  const hiringOrganization: Record<string, unknown> | undefined = companyName
+    ? {
+        "@type": "Organization",
+        name: companyName,
+        url:
+          company?.website_url ||
+          (company?.slug ? `${siteUrl}/companies/${company.slug}` : undefined),
+        ...(logoUrl && { logo: logoUrl }),
+      }
+    : undefined;
+
+  // Build jobLocation (Place with PostalAddress)
+  const jobLocation = {
+    "@type": "Place" as const,
+    address: {
+      "@type": "PostalAddress" as const,
+      addressLocality: job.location || "Remote",
+    },
+  };
+
+  // Build the JSON-LD object
+  const schema: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: descriptionText,
+    ...(datePosted && { datePosted }),
+    ...(validThrough && { validThrough }),
+    ...(employmentType && { employmentType }),
+    jobLocationType: "TELECOMMUTE",
+    jobLocation,
+    ...(hiringOrganization && { hiringOrganization }),
+    identifier: {
+      "@type": "PropertyValue",
+      name: companyName || "WorkAnywhere.pro",
+      value: job.id,
+    },
+    url,
+  };
+
+  // Add applicantLocationRequirements if we can infer it
+  const applicantLocationRequirements = inferApplicantLocationRequirements(job);
+  if (applicantLocationRequirements) {
+    schema.applicantLocationRequirements = applicantLocationRequirements;
+  }
+
+  // Add baseSalary if salary data exists
+  const baseSalary = buildBaseSalary(job);
+  if (baseSalary) {
+    schema.baseSalary = baseSalary;
+  }
+
+  return schema;
+}
+
+/**
+ * Builds Organization JSON-LD structured data for a company.
+ *
+ * @param params - Parameters object
+ * @param params.company - Company object with required fields: name, slug, and optional fields
+ * @param params.siteUrl - Base site URL
+ * @param params.companyLogoUrl - Company logo URL (optional, will be computed if company provided)
+ * @returns Organization JSON-LD object
+ */
+export function buildOrganizationSchema(params: {
+  company: {
+    name: string;
+    slug: string;
+    website_url?: string | null;
+    careers_url?: string | null;
+    logo_url?: string | null;
+    domain?: string | null;
+    description?: string | null;
+    tagline?: string | null;
+    founded_year?: number | null;
+    headquarters?: string | null;
+    team_size?: string | null;
+    linkedin_url?: string | null;
+  };
+  siteUrl: string;
+  companyLogoUrl?: string | null;
+}): Record<string, unknown> {
+  const { company, siteUrl, companyLogoUrl } = params;
+
+  const url = `${siteUrl}/companies/${company.slug}`;
+
+  // Build sameAs array from available URLs
+  const sameAs: string[] = [];
+  if (company.website_url) {
+    sameAs.push(company.website_url);
+  }
+  if (company.careers_url) {
+    sameAs.push(company.careers_url);
+  }
+  if (company.linkedin_url) {
+    sameAs.push(company.linkedin_url);
+  }
+
+  // Build company logo URL (use provided or compute from company)
+  let logoUrl: string | null = companyLogoUrl ?? null;
+  if (!logoUrl) {
+    logoUrl = getCompanyLogoUrl({
+      logo_url: company.logo_url ?? null,
+      domain: company.domain ?? null,
+    });
+  }
+
+  // Build the JSON-LD object
+  const schema: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: company.name,
+    url,
+    ...(logoUrl && { logo: logoUrl }),
+    ...(company.description && { description: company.description }),
+    ...(company.tagline && !company.description && { description: company.tagline }),
+    ...(sameAs.length > 0 && { sameAs }),
+    ...(company.founded_year && {
+      foundingDate: String(company.founded_year),
+    }),
+    ...(company.headquarters && {
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: company.headquarters,
+      },
+    }),
+    ...(company.team_size && { numberOfEmployees: company.team_size }),
+  };
+
+  return schema;
+}
+
+/**
+ * @deprecated Use buildJobPostingSchema instead. This function is kept for backward compatibility.
  */
 export function generateJobPostingJsonLd(
   job: {
@@ -303,90 +523,15 @@ export function generateJobPostingJsonLd(
     domain?: string | null;
   } | null
 ): Record<string, unknown> | null {
-  // Required fields check
-  if (!job?.title || !job?.slug) {
-    return null;
-  }
-
-  // Extract plain text description
-  // Priority: job_summary (already plain text) > description_html (strip HTML) > description (may be HTML)
-  let plainDescription = "";
-  if (job.job_summary) {
-    plainDescription = job.job_summary.trim();
-  } else if (job.description_html) {
-    plainDescription = stripHtml(job.description_html).trim();
-  } else if (job.description) {
-    // description might be HTML, so strip it
-    plainDescription = stripHtml(job.description).trim();
-  }
-
-  // Determine datePosted: source_posted_at > posted_at > created_at
-  const datePosted =
-    formatDateForSchema(job.source_posted_at) ||
-    formatDateForSchema(job.posted_at) ||
-    formatDateForSchema(job.created_at);
-
-  // Compute validThrough (datePosted + 30 days)
-  const validThrough = computeValidThrough(datePosted);
-
-  // Map employment type
-  const employmentType = mapEmploymentTypeToSchemaOrg(job.employment_type);
-
-  // Build base URL and job URL
-  const baseUrl = getSiteUrl();
-  const url = `${baseUrl}/jobs/${job.slug}`;
-
-  // Build hiring organization
-  // Priority: company.name > job.company > "Unknown company"
-  const companyName = company?.name || job.company || "Unknown company";
-  const hiringOrganization: Record<string, unknown> = {
-    "@type": "Organization",
-    name: companyName,
-  };
-
-  // Add optional company fields
-  if (company?.website_url) {
-    hiringOrganization.sameAs = company.website_url;
-  } else if (company?.domain) {
-    hiringOrganization.sameAs = `https://${company.domain}`;
-  }
-
-  if (company?.logo_url) {
-    hiringOrganization.logo = company.logo_url;
-  }
-
-  // Build the JSON-LD object
-  const jsonLd: Record<string, unknown> = {
-    "@context": "https://schema.org/",
-    "@type": "JobPosting",
-    title: job.title,
-    description: plainDescription || job.title,
-    ...(datePosted && { datePosted }),
-    ...(validThrough && { validThrough }),
-    employmentType: employmentType || "FULL_TIME",
-    jobLocationType: "TELECOMMUTE",
-    hiringOrganization,
-    identifier: {
-      "@type": "PropertyValue",
-      name: "WorkAnywhere.pro",
-      value: job.slug,
+  const siteUrl = getSiteUrl();
+  return buildJobPostingSchema({
+    job: {
+      ...job,
+      id: job.slug, // Fallback to slug for backward compatibility
     },
-    url,
-    directApply: true,
-  };
-
-  // Add applicantLocationRequirements if we can infer it
-  const applicantLocationRequirements = inferApplicantLocationRequirements(job);
-  if (applicantLocationRequirements) {
-    (jsonLd as any).applicantLocationRequirements = applicantLocationRequirements;
-  }
-
-  // Add baseSalary if salary data exists
-  const baseSalary = buildBaseSalary(job);
-  if (baseSalary) {
-    (jsonLd as any).baseSalary = baseSalary;
-  }
-
-  return jsonLd;
+    company,
+    siteUrl,
+    companyLogoUrl: company?.logo_url ?? null,
+  });
 }
 

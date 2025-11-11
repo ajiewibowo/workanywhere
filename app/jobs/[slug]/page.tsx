@@ -9,7 +9,8 @@ import { Button } from "../../components/ui/button";
 import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip } from "../../components/ui/tooltip";
-import { buildMetaDescription, generateJobPostingJsonLd } from "@/lib/seo";
+import { buildMetaDescription, buildJobPostingSchema } from "@/lib/seo";
+import { getCompanyLogoUrl } from "@/lib/company-utils";
 import { normalizeEmploymentType, formatJobDate } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
@@ -448,9 +449,49 @@ export default async function JobDetailPage({
   const shareText = `${job.title} at ${company?.name || job.company || "Remote company"}`;
 
   // Generate JobPosting JSON-LD structured data
-  const jobPostingJsonLd = job
-    ? generateJobPostingJsonLd(job, company)
+  const siteUrl = getSiteUrl();
+  const companyLogoUrl = company
+    ? getCompanyLogoUrl({
+        logo_url: company.logo_url ?? null,
+        domain: company.domain ?? null,
+      })
     : null;
+
+  const jobPostingSchema = buildJobPostingSchema({
+    job: {
+      id: job.id,
+      title: job.title,
+      slug: job.slug,
+      company: job.company ?? null,
+      description_html: job.description_html ?? null,
+      description: job.description ?? null,
+      job_summary: job.job_summary ?? null,
+      posted_at: job.posted_at ?? null,
+      created_at: job.created_at ?? null,
+      source_posted_at: job.source_posted_at ?? null,
+      expires_at: job.expires_at ?? null,
+      employment_type: job.employment_type ?? null,
+      location: job.location ?? null,
+      region: job.region ?? null,
+      country: job.country ?? null,
+      remote_region: job.remote_region ?? null,
+      salary_min: job.salary_min ?? null,
+      salary_max: job.salary_max ?? null,
+      salary_currency: job.salary_currency ?? null,
+      salary_period: job.salary_period ?? null,
+    },
+    company: company
+      ? {
+          name: company.name,
+          slug: company.slug ?? null,
+          website_url: company.website_url ?? null,
+          logo_url: company.logo_url ?? null,
+          domain: company.domain ?? null,
+        }
+      : null,
+    siteUrl,
+    companyLogoUrl,
+  });
 
   // MetaRow helper component
   function MetaRow({ label, value }: { label: string; value: string | null | undefined }) {
@@ -773,11 +814,11 @@ export default async function JobDetailPage({
       </div>
       
       {/* JSON-LD Schema */}
-      {jobPostingJsonLd && (
+      {jobPostingSchema && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jobPostingJsonLd),
+            __html: JSON.stringify(jobPostingSchema),
           }}
         />
       )}

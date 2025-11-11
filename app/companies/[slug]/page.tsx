@@ -4,8 +4,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { CompanyLogo } from '../../components/company-logo';
 import { Card, CardContent } from '../../components/ui/card';
-import { buildMetaDescription } from '@/lib/seo';
+import { buildMetaDescription, buildOrganizationSchema } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
+import { getCompanyLogoUrl } from '@/lib/company-utils';
 import { formatJobDate } from '@/lib/formatters';
 import CompanyAnalytics from './client';
 
@@ -200,22 +201,6 @@ function formatOpenPositions(count: number | null | undefined): string {
   return `${n} open positions`;
 }
 
-function getCompanyLogoUrl(company: { logo_url: string | null; domain: string | null }): string | null {
-  // Priority 1: Use logo_url if available
-  if (company.logo_url && company.logo_url.trim() !== '') {
-    return company.logo_url;
-  }
-
-  // Priority 2: Use Logo.dev if domain and token are available
-  const token = process.env.NEXT_PUBLIC_LOGODEV_TOKEN;
-  if (company.domain && token) {
-    return `https://img.logo.dev/${company.domain}?token=${token}`;
-  }
-
-  // Priority 3: No logo available
-  return null;
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -375,74 +360,30 @@ export default async function CompanyDetailPage({
       : null);
 
   // Build Organization JSON-LD structured data
-  const buildOrganizationSchema = () => {
-    const baseUrl = getSiteUrl();
-    const orgUrl = company.website_url || (company.domain ? `https://${company.domain}` : `${baseUrl}/companies/${company.slug}`);
-    
-    // Build sameAs array from available social URLs
-    const sameAs: string[] = [];
-    if (company.linkedin_url) {
-      sameAs.push(company.linkedin_url);
-    }
-    // Add other social URLs if available in the future
-    
-    const schema: Record<string, unknown> = {
-      "@context": "https://schema.org",
-      "@type": "Organization",
+  const siteUrl = getSiteUrl();
+  const companyLogoUrl = getCompanyLogoUrl({
+    logo_url: company.logo_url ?? null,
+    domain: company.domain ?? null,
+  });
+
+  const organizationSchema = buildOrganizationSchema({
+    company: {
       name: company.name,
-      url: orgUrl,
-    };
-
-    // Add optional fields only if they exist
-    if (company.logo_url) {
-      schema.logo = company.logo_url;
-    }
-
-    if (company.description) {
-      schema.description = company.description;
-    }
-
-    if (company.founded_year) {
-      schema.foundingDate = company.founded_year.toString();
-    }
-
-    if (company.team_size) {
-      schema.numberOfEmployees = company.team_size;
-    }
-
-    // Address - use headquarters if available, otherwise use Remote/Global fallback
-    if (company.headquarters) {
-      schema.address = {
-        "@type": "PostalAddress",
-        addressLocality: company.headquarters,
-        addressCountry: "Global",
-      };
-    } else {
-      schema.address = {
-        "@type": "PostalAddress",
-        addressLocality: "Remote",
-        addressCountry: "Global",
-      };
-    }
-
-    // Add sameAs if we have social URLs
-    if (sameAs.length > 0) {
-      schema.sameAs = sameAs;
-    }
-
-    // Optional: Add department if there are open positions
-    if (company.open_positions_count && company.open_positions_count > 0) {
-      schema.department = {
-        "@type": "Organization",
-        name: "Remote Jobs Department",
-        numberOfEmployees: company.open_positions_count,
-      };
-    }
-
-    return schema;
-  };
-
-  const orgSchema = buildOrganizationSchema();
+      slug: company.slug,
+      website_url: company.website_url ?? null,
+      careers_url: company.careers_url ?? null,
+      logo_url: company.logo_url ?? null,
+      domain: company.domain ?? null,
+      description: company.description ?? null,
+      tagline: company.tagline ?? null,
+      founded_year: company.founded_year ?? null,
+      headquarters: company.headquarters ?? null,
+      team_size: company.team_size ?? null,
+      linkedin_url: company.linkedin_url ?? null,
+    },
+    siteUrl,
+    companyLogoUrl,
+  });
 
   return (
     <>
@@ -451,7 +392,7 @@ export default async function CompanyDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(orgSchema, null, 2),
+          __html: JSON.stringify(organizationSchema),
         }}
       />
       <main className="min-h-screen bg-background text-foreground">
