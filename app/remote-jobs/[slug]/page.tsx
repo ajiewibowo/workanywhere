@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { JobList } from "@/app/components/job-list";
 import {
   getRemoteJobsConfigOrFallback,
@@ -16,6 +17,9 @@ import {
   remoteJobsFaqConfig,
   type RemoteJobsFaqCategoryConfig,
 } from "@/lib/remoteJobsFaqConfig";
+import { getTopCompaniesForCategory } from "@/lib/getTopCompaniesForCategory";
+import { getCompanyLogoUrl } from "@/lib/company-utils";
+import { Card, CardContent } from "@/app/components/ui/card";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -69,6 +73,9 @@ export default async function RemoteJobsBySlugPage({
   const config = getRemoteJobsConfigOrFallback(slug);
 
   const supabase = createServerClient();
+
+  // Fetch top companies for this category
+  const topCompanies = await getTopCompaniesForCategory(config, 6);
 
   // Build filters based on config keywords
   // For skills: primarily filter by skills array
@@ -180,7 +187,7 @@ export default async function RemoteJobsBySlugPage({
     })),
   };
 
-  // Derive category name for FAQ
+  // Derive category name for FAQ and display
   const rawLabel = config.label || slug;
   const categoryName = rawLabel.replace(/ Remote Jobs$/i, "");
 
@@ -286,6 +293,79 @@ export default async function RemoteJobsBySlugPage({
               : `Remote ${config.label.toLowerCase()} roles span various industries and company sizes. These positions offer the flexibility to work from anywhere while building meaningful careers. Whether you're experienced or just starting out, remote ${config.label.toLowerCase()} jobs provide opportunities to grow your skills and work with teams that value remote-first culture.`}
           </p>
         </section>
+
+        {/* Top companies hiring for this category */}
+        {topCompanies.length > 0 && (
+          <section
+            aria-labelledby="top-companies-heading"
+            className="mt-8"
+          >
+            <h2
+              id="top-companies-heading"
+              className="text-lg font-semibold"
+            >
+              Top companies hiring for {categoryName}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Companies with the most open roles in {categoryName}.
+            </p>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {topCompanies.map((company) => {
+                const logoUrl = getCompanyLogoUrl({
+                  logo_url: company.logo_url,
+                  domain: company.domain,
+                });
+
+                return (
+                  <Link
+                    key={company.id}
+                    href={`/companies/${company.slug}`}
+                    className="group"
+                  >
+                    <Card className="h-full min-h-[120px] rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
+                      <CardContent className="flex h-full items-center gap-3 px-4 py-4">
+                        {logoUrl ? (
+                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                            <Image
+                              src={logoUrl}
+                              alt={company.name}
+                              width={44}
+                              height={44}
+                              className="h-11 w-11 object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                            <span className="text-sm font-semibold text-foreground">
+                              {company.name.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="flex-1 space-y-1">
+                          <h3 className="text-sm font-semibold leading-snug line-clamp-1 group-hover:underline">
+                            {company.name}
+                          </h3>
+                          {company.tagline || company.description ? (
+                            <p className="text-[11px] text-muted-foreground line-clamp-2">
+                              {company.tagline || company.description}
+                            </p>
+                          ) : null}
+                          <p className="text-[11px] font-medium text-emerald-400">
+                            {company.jobsInCategory} open role
+                            {company.jobsInCategory > 1 ? "s" : ""} in{" "}
+                            {categoryName}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
       {/* Jobs List */}
       {validJobs.length === 0 ? (

@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { CompanyLogo } from '../../components/company-logo';
+import { Card, CardContent } from '../../components/ui/card';
 import { buildMetaDescription } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
 import { formatJobDate } from '@/lib/formatters';
@@ -16,6 +18,7 @@ interface Company {
   careers_url: string | null;
   logo_url: string | null;
   description: string | null;
+  tagline: string | null;
   remote_policy: string | null;
   industry: string | null;
   headquarters: string | null;
@@ -60,6 +63,7 @@ async function getCompanyBySlug(slug: string): Promise<Company | null> {
         domain,
         logo_url,
         description,
+        tagline,
         website_url,
         careers_url,
         remote_policy,
@@ -122,6 +126,56 @@ async function getJobsByCompanyId(companyId: string, companySlug: string): Promi
   }
 }
 
+async function getRelatedCompaniesByIndustry(
+  industry: string,
+  currentCompanyId: string
+): Promise<Company[]> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.warn('Supabase environment variables not set');
+    return [];
+  }
+
+  if (!industry || industry.trim() === '') {
+    return [];
+  }
+
+  try {
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    
+    const { data, error } = await supabase
+      .from('companies')
+      .select(`
+        id,
+        name,
+        slug,
+        domain,
+        logo_url,
+        description,
+        tagline,
+        open_positions_count
+      `)
+      .eq('industry', industry)
+      .neq('id', currentCompanyId)
+      .gt('open_positions_count', 0)
+      .order('open_positions_count', { ascending: false })
+      .order('name', { ascending: true })
+      .limit(6);
+
+    if (error) {
+      console.error('Error fetching related companies:', error);
+      return [];
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error('Error fetching related companies:', error);
+    return [];
+  }
+}
+
 function displayOrDash(value?: string | number | null): string {
   if (value === null || value === undefined) return "—";
   const str = String(value).trim();
@@ -133,6 +187,22 @@ function formatOpenPositions(count: number | null | undefined): string {
   if (n === 0) return "No open positions";
   if (n === 1) return "1 open position";
   return `${n} open positions`;
+}
+
+function getCompanyLogoUrl(company: { logo_url: string | null; domain: string | null }): string | null {
+  // Priority 1: Use logo_url if available
+  if (company.logo_url && company.logo_url.trim() !== '') {
+    return company.logo_url;
+  }
+
+  // Priority 2: Use Logo.dev if domain and token are available
+  const token = process.env.NEXT_PUBLIC_LOGODEV_TOKEN;
+  if (company.domain && token) {
+    return `https://img.logo.dev/${company.domain}?token=${token}`;
+  }
+
+  // Priority 3: No logo available
+  return null;
 }
 
 export async function generateMetadata({
@@ -278,6 +348,9 @@ export default async function CompanyDetailPage({
   }
 
   const jobs = await getJobsByCompanyId(company.id, company.slug);
+  const relatedCompanies = company.industry
+    ? await getRelatedCompaniesByIndustry(company.industry, company.id)
+    : [];
 
   // Compute company URL and display domain (same logic as job sidebar)
   const companyUrl =
@@ -554,6 +627,72 @@ export default async function CompanyDetailPage({
             </p>
           )}
         </section>
+
+        {/* People also viewed */}
+        {relatedCompanies.length > 0 && (
+          <section aria-labelledby="people-also-viewed-heading" className="mt-12">
+            <div className="mb-4 h-px bg-border/40" />
+            <h2 id="people-also-viewed-heading" className="text-lg font-semibold text-foreground">
+              People also viewed
+            </h2>
+            {company.industry && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Other companies hiring in {company.industry}
+              </p>
+            )}
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedCompanies.map((relatedCompany) => {
+                const logoUrl = getCompanyLogoUrl(relatedCompany);
+                return (
+                  <Link
+                    key={relatedCompany.id}
+                    href={`/companies/${relatedCompany.slug}`}
+                    className="group"
+                  >
+                    <Card className="h-full rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
+                      <CardContent className="flex items-start gap-3 px-4 py-5">
+                        {logoUrl ? (
+                          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                            <Image
+                              src={logoUrl}
+                              alt={relatedCompany.name}
+                              width={44}
+                              height={44}
+                              className="h-11 w-11 object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                            <span className="text-sm font-semibold text-foreground">
+                              {relatedCompany.name?.charAt(0)?.toUpperCase() || '?'}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex-1 space-y-1">
+                          <h3 className="text-sm font-semibold leading-snug line-clamp-1 group-hover:underline">
+                            {relatedCompany.name}
+                          </h3>
+                          {(relatedCompany.tagline || relatedCompany.description) && (
+                            <p className="text-[11px] text-muted-foreground line-clamp-2">
+                              {relatedCompany.tagline || relatedCompany.description}
+                            </p>
+                          )}
+                          {typeof relatedCompany.open_positions_count === 'number' &&
+                            relatedCompany.open_positions_count > 0 && (
+                              <p className="text-[11px] font-medium text-emerald-400">
+                                {relatedCompany.open_positions_count} open role
+                                {relatedCompany.open_positions_count > 1 ? 's' : ''}
+                              </p>
+                            )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
       </main>
     </>
