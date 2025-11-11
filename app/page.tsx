@@ -55,8 +55,7 @@ export default async function HomePage({
   const featuredCategories = featuredCategorySlugs
     .map((slug) => {
       const config = remoteJobsConfig.find((item) => item.slug === slug);
-      if (!config) return null;
-      return { slug, ...config };
+      return config || null;
     })
     .filter((cat): cat is { slug: string; label: string; type: "skill" | "category"; keywords: string[]; description?: string } => cat !== null);
 
