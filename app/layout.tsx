@@ -9,6 +9,7 @@ import { SiteFooter } from "./components/site-footer";
 // import { PwaInstallPrompt } from "./components/pwa-install-prompt";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
+import PlausibleAnalytics from "./components/plausible-analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -126,6 +127,9 @@ export default function RootLayout({
             />
           </>
         )}
+
+        {/* Plausible Analytics */}
+        <PlausibleAnalytics />
       </body>
     </html>
   );
