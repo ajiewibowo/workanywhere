@@ -4,6 +4,7 @@ import { inspectUrlIndexStatus } from "@/lib/gsc";
 import { logCronToDiscord } from "@/lib/discord-logger";
 import { getSiteUrl } from "@/lib/site";
 import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
+import { getSupabaseAdmin } from "@/lib/supabase-client";
 
 export const runtime = "nodejs";
 
@@ -122,6 +123,56 @@ export async function GET(request: Request) {
       results.push(res);
     }
 
+    // Aggregate counts for summary
+    let totalIndexed = 0;
+    let totalDiscovered = 0;
+    let totalUnknown = 0;
+
+    for (const result of results) {
+      if (result.verdict === "INDEXED") {
+        totalIndexed++;
+      } else if (result.verdict === "DISCOVERED") {
+        totalDiscovered++;
+      } else {
+        // UNKNOWN, NOT_FOUND, CRAWLED, etc.
+        totalUnknown++;
+      }
+    }
+
+    // Store summary in index_reports table
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error: insertError } = await supabase
+        .from("index_reports")
+        .insert({
+          mode,
+          indexed: totalIndexed,
+          discovered: totalDiscovered,
+          unknown: totalUnknown,
+        });
+
+      if (insertError) {
+        await logCronToDiscord({
+          route,
+          status: "WARNING",
+          meta: {
+            warning: `Failed to insert index report: ${insertError.message}`,
+          },
+        });
+        console.error("[cron] Failed to insert index report:", insertError);
+      }
+    } catch (error: any) {
+      await logCronToDiscord({
+        route,
+        status: "WARNING",
+        meta: {
+          warning: `Failed to store index report: ${error?.message || "Unknown error"}`,
+        },
+      });
+      console.error("[cron] Error storing index report:", error);
+      // Don't throw - continue with Discord logging even if DB insert fails
+    }
+
     // Build a compact Discord message.
     const lines = results.map((r) => {
       const statusEmoji =
@@ -186,6 +237,11 @@ export async function GET(request: Request) {
       limit,
       totalCategories,
       checked: urls.length,
+      summary: {
+        indexed: totalIndexed,
+        discovered: totalDiscovered,
+        unknown: totalUnknown,
+      },
       results,
     });
   } catch (error: any) {

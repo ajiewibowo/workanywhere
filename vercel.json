@@ -52,6 +52,10 @@
     {
       "path": "/api/cron/seo-weekly?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 9 * * 1"
+    },
+    {
+      "path": "/api/cron/discord-daily-report?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "40 21 * * *"
     }
   ]
 }

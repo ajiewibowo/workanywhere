@@ -1,6 +1,14 @@
 import Link from "next/link"
 import { Github, Twitter } from "lucide-react"
 
+const featuredCategories = [
+  { name: "React Jobs", slug: "react" },
+  { name: "TypeScript Jobs", slug: "typescript" },
+  { name: "Product Manager Jobs", slug: "product-manager" },
+  { name: "Marketing Jobs", slug: "marketing" },
+  { name: "Customer Support Jobs", slug: "customer-support" },
+];
+
 export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
@@ -9,6 +17,20 @@ export function Footer() {
           <p className="text-sm text-muted-foreground text-center">
             © 2025 WorkAnywhere • Built by Ajie Wibowo
           </p>
+          <div className="mt-6 w-full max-w-2xl">
+            <h3 className="font-medium mb-2 text-center">Top Categories</h3>
+            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground justify-center">
+              {featuredCategories.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={`/remote-jobs/${cat.slug}`}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          </div>
           <div className="flex items-center space-x-4">
             <Link
               href="https://github.com"

@@ -80,6 +80,28 @@ export default async function HomePage({
           </div>
         </header>
 
+        {/* Popular Categories Section */}
+        <section className="mt-12 mb-8">
+          <h2 className="text-xl font-semibold mb-4">🔥 Popular Categories</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+            {[
+              { name: "React Jobs", slug: "react" },
+              { name: "TypeScript Jobs", slug: "typescript" },
+              { name: "Product Manager Jobs", slug: "product-manager" },
+              { name: "Marketing Jobs", slug: "marketing" },
+              { name: "Customer Support Jobs", slug: "customer-support" },
+            ].map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/remote-jobs/${cat.slug}`}
+                className="text-sm font-medium underline-offset-4 hover:underline text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Search Form - Sticky */}
         <div className="sticky top-[72px] z-30 bg-background/80 backdrop-blur-md border-b border-border -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between py-3">
