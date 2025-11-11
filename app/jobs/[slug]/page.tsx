@@ -17,6 +17,7 @@ import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 import { getSiteUrl } from "@/lib/site";
 import JobAnalytics from "./client";
+import { ApplyButton } from "@/components/job-apply-button";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -610,14 +611,12 @@ export default async function JobDetailPage({
             {/* Apply Button */}
             {job.apply_url && (
               <div className="mt-8">
-                <Link
-                  href={job.apply_url}
-                  target="_blank"
-                  rel="noreferrer"
+                <ApplyButton
+                  jobSlug={job.slug}
                   className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 h-10 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-full md:w-auto"
                 >
                   Apply on original site
-                </Link>
+                </ApplyButton>
               </div>
             )}
 
