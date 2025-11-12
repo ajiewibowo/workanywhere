@@ -15,8 +15,10 @@ import { ImageResponse } from "next/og";
  * Fallback behavior:
  * - If title/company are missing, defaults are used
  * - On any error, returns a simple fallback image (text only, no favicon)
+ * 
+ * Runtime: Node.js (not Edge) for better compatibility with Facebook Sharing Debugger
  */
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 /**
  * Truncate text to fit within a maximum length
