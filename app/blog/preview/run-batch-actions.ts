@@ -3,13 +3,21 @@
 import { runDraftBatch } from "@/app/api/cron/ai-draft-all/route";
 import { postDiscord } from "@/lib/discord";
 
-export async function runDraftBatchAction(
+export async function runDraftBatchAction({
   limit = 10,
-  statuses = ["draft"],
-  mode: "generate" | "rewrite" = "generate",
-  force = false
-) {
-  const res = await runDraftBatch({ limit, status: statuses, mode, force });
+  mode = "generate",
+  force = false,
+}: {
+  limit?: number;
+  mode?: "generate" | "rewrite";
+  force?: boolean;
+}) {
+  const res = await runDraftBatch({
+    status: ["draft", "ready_for_gpt5"],
+    limit,
+    mode,
+    force,
+  });
 
   await postDiscord(
     process.env.DISCORD_WEBHOOK_AI_ARTICLES,

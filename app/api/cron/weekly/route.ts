@@ -4,6 +4,7 @@ import { runSyncCompanyLogos } from "@/scripts/sync-company-logos-from-jobs";
 import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
 import { logCronToDiscord } from "@/lib/discord-logger";
 import { getSupabaseAdmin } from "@/lib/supabase-client";
+import { postDiscord } from "@/lib/discord";
 
 export const runtime = "nodejs";
 
@@ -19,12 +20,11 @@ async function sendWeeklySummaryToDiscord(
     runtimeSeconds: string;
   }
 ): Promise<void> {
-  const webhookUrl =
-    process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
+  const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
 
   if (!webhookUrl) {
     console.warn(
-      "[discord] DISCORD_CRON_WEBHOOK_URL or DISCORD_WEBHOOK_URL not set. Skipping weekly summary."
+      "[discord] DISCORD_WEBHOOK_AI_ARTICLES not set. Skipping weekly summary."
     );
     return;
   }
@@ -46,20 +46,7 @@ async function sendWeeklySummaryToDiscord(
 • ⚖️ Avg open positions/company: ${avgPositionsDisplay}
 • ⏱️ Runtime: ${metrics.runtimeSeconds}s`;
 
-  const body = {
-    content: message,
-  };
-
-  try {
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch (err) {
-    console.error("[discord] Failed to send weekly summary", err);
-    // Don't throw - fail gracefully
-  }
+  await postDiscord(webhookUrl, message);
 }
 
 async function gatherWeeklyMetrics(

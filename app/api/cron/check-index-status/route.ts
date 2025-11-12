@@ -5,6 +5,7 @@ import { logCronToDiscord } from "@/lib/discord-logger";
 import { getSiteUrl } from "@/lib/site";
 import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
 import { getSupabaseAdmin } from "@/lib/supabase-client";
+import { postDiscord } from "@/lib/discord";
 
 export const runtime = "nodejs";
 
@@ -87,20 +88,9 @@ export async function GET(request: Request) {
         },
       });
 
-      const webhookUrl =
-        process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
-      if (webhookUrl) {
-        try {
-          const emptyMessage = `📊 **Index status – remote job categories**\n\nNo URLs to check for mode: ${mode}${mode === "full" ? `, offset: ${offset}` : ""}`;
-          await fetch(webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content: emptyMessage }),
-          });
-        } catch (error) {
-          console.error("[cron] Failed to send empty check message to Discord", error);
-        }
-      }
+      const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
+      const emptyMessage = `📊 **Index status – remote job categories**\n\nNo URLs to check for mode: ${mode}${mode === "full" ? `, offset: ${offset}` : ""}`;
+      await postDiscord(webhookUrl, emptyMessage);
 
       return NextResponse.json({
         ok: true,
@@ -202,19 +192,8 @@ export async function GET(request: Request) {
     });
 
     // Send the formatted message to Discord webhook directly
-    const webhookUrl =
-      process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: message }),
-        });
-      } catch (error) {
-        console.error("[cron] Failed to send index status summary to Discord", error);
-      }
-    }
+    const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
+    await postDiscord(webhookUrl, message);
 
     return NextResponse.json({
       ok: true,

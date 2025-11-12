@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { isAuthorized } from "../_helpers";
+import { postDiscord } from "@/lib/discord";
 
 export const runtime = "nodejs";
 
@@ -12,9 +13,9 @@ async function sendCleanupLogToDiscord(
   deletedCount: number,
   error?: string
 ) {
-  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
   if (!webhookUrl) {
-    console.warn("[cron] DISCORD_WEBHOOK_URL not set, skipping Discord log");
+    console.warn("[cron] DISCORD_WEBHOOK_AI_ARTICLES not set, skipping Discord log");
     return;
   }
 
@@ -35,11 +36,7 @@ async function sendCleanupLogToDiscord(
 
     const content = lines.join("\n");
 
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-    });
+    await postDiscord(webhookUrl, content);
   } catch (err) {
     console.error("[cron] Failed to send Discord log", err);
   }

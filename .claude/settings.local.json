@@ -11,7 +11,10 @@
       "Bash(git push:*)",
       "Bash(npm install:*)",
       "Bash(npx next dev --turbopack false)",
-      "Bash(npx next dev)"
+      "Bash(npx next dev)",
+      "Bash(git reset:*)",
+      "Bash(npx tsx:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []

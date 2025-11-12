@@ -53,6 +53,11 @@
       "path": "/api/cron/enrich-companies?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "30 21 * * *"
     },
+
+    {
+      "path": "/api/cron/backfill-company-logos?secret=my-super-secret-cron-token-93dkf02&limit=60&concurrency=6&budgetMs=45000",
+      "schedule": "15 19 * * *"
+    },
     {
       "path": "/api/cron/cleanup-old-jobs?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 21 * * 0"
@@ -64,6 +69,10 @@
     {
       "path": "/api/cron/discord-daily-report?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "40 21 * * *"
+    },
+    {
+      "path": "/api/cron/ai-articles?secret=my-super-secret-cron-token-93dkf02",
+      "schedule": "0 5 * * *"
     }
   ]
 }

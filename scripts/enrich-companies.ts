@@ -14,6 +14,8 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
+import { getCompanyLogoUrl, shouldUpdateLogo, isLogoDevUrl } from "@/lib/media/logo";
+import { inferCompanyHostFromJobUrls, parseHost, normalizeHost, isBlockedHost } from "@/lib/utils/domain";
 
 // Batch configuration
 const BATCH_SIZE = 10; // Per-batch size for cost/control
@@ -315,6 +317,67 @@ Return ONLY valid JSON with this exact shape:
 
       const enriched: EnrichedCompany = JSON.parse(content);
 
+      // Infer domain if missing: try linkedin_url, careers_url, website_url first, then job URLs
+      let inferredDomain: string | null = null;
+      if (!company.domain) {
+        // Try company URLs first (in priority order) - use parseHost for eTLD+1 extraction
+        const candidates = [
+          { name: 'linkedin_url', url: company.linkedin_url },
+          { name: 'careers_url', url: company.careers_url },
+          { name: 'website_url', url: company.website_url },
+        ];
+
+        for (const candidate of candidates) {
+          if (candidate.url) {
+            const parsed = parseHost(candidate.url);
+            const blocked = parsed ? false : (candidate.url ? isBlockedHost(candidate.url.toLowerCase()) : false);
+            
+            // Debug logging
+            if (process.env.DEBUG) {
+              console.log(`🔍 [${company.name}] ${candidate.name}:`, {
+                raw: candidate.url,
+                parsed,
+                blocked,
+              });
+            }
+
+            if (parsed) {
+              inferredDomain = parsed;
+              break;
+            }
+          }
+        }
+
+        // If still no domain, try to fetch from job URLs
+        if (!inferredDomain) {
+          try {
+            // Fetch job URLs for this company
+            const { data: jobs } = await supabase
+              .from("jobs")
+              .select("source_url, apply_url")
+              .eq("company_id", company.id)
+              .limit(5); // Limit to avoid too many queries
+
+            if (jobs && jobs.length > 0) {
+              // Try each job URL
+              for (const job of jobs) {
+                const hostFromSrc = inferCompanyHostFromJobUrls(job.source_url, null);
+                const hostFromApp = inferCompanyHostFromJobUrls(null, job.apply_url);
+                inferredDomain = hostFromSrc || hostFromApp || null;
+                if (inferredDomain) break;
+              }
+            }
+          } catch (jobUrlError) {
+            // Silently fail - domain inference from job URLs is optional
+            console.log(`ℹ️  Could not fetch job URLs for domain inference: ${company.name}`);
+          }
+        }
+
+        if (inferredDomain) {
+          console.log(`🌐 Inferred domain for ${company.name}: ${inferredDomain}`);
+        }
+      }
+
       // Map AI response to database columns
       // IMPORTANT: Do NOT modify slug or name - they are managed by other pipelines
       const updatePayload: Partial<CompanyRow> = {
@@ -330,6 +393,8 @@ Return ONLY valid JSON with this exact shape:
         benefits: cleanValue(enriched.benefits) ?? company.benefits,
         tagline: cleanValue(enriched.tagline) ?? company.tagline,
         enriched_at: new Date().toISOString(),
+        // Only set domain if it's currently null and we inferred a valid domain
+        ...(inferredDomain && !company.domain ? { domain: inferredDomain } : {}),
       };
 
       // Update company in Supabase using id (primary key)
@@ -359,8 +424,56 @@ Return ONLY valid JSON with this exact shape:
         continue;
       }
 
-      console.log(`✅ Updated company: ${company.name}\n`);
+      console.log(`✅ Updated company: ${company.name}`);
       successCount++;
+
+      // Determine the domain to use for logo fetching (existing or newly inferred)
+      const domainForLogo = updatePayload.domain || company.domain;
+
+      // Enrich logo if company has a valid domain and needs logo update
+      // Only call logo.dev if parseHost returns a valid domain (not blocked)
+      // Check if we should fetch: current logo is empty or not from logo.dev
+      const shouldFetchLogo = !company.logo_url || company.logo_url.trim() === '' || !isLogoDevUrl(company.logo_url);
+      const parsedDomainForLogo = domainForLogo ? parseHost(domainForLogo) : null;
+      
+      if (parsedDomainForLogo && shouldFetchLogo) {
+        try {
+          console.log(`🖼️  Fetching logo for ${company.name} (${parsedDomainForLogo})...`);
+          const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo);
+
+          if (logoUrl && shouldUpdateLogo(company.logo_url, logoUrl)) {
+            const { error: logoUpdateError } = await supabase
+              .from('companies')
+              .update({ logo_url: logoUrl })
+              .eq('id', company.id)
+              .neq('logo_url', logoUrl); // Idempotent: only update if different
+
+            if (logoUpdateError) {
+              console.warn(`⚠️  Failed to update logo for ${company.name}: ${logoUpdateError.message}`);
+            } else {
+              console.log(`🖼️  Logo → ${company.name} | ${parsedDomainForLogo} | source: ${source} | ${logoUrl}`);
+            }
+          } else if (!logoUrl) {
+            console.log(`🖼️  No logo found for ${company.name} (${parsedDomainForLogo})`);
+          } else {
+            // Logo found but shouldUpdateLogo returned false (e.g., preventing downgrade)
+            console.log(`🖼️  Skipped logo update for ${company.name} (${parsedDomainForLogo}) | current source: ${isLogoDevUrl(company.logo_url) ? 'logo.dev' : 'other'} | new source: ${source}`);
+          }
+        } catch (logoError) {
+          console.warn(`⚠️  Error fetching logo for ${company.name}:`, logoError instanceof Error ? logoError.message : logoError);
+        }
+      } else if (domainForLogo && !parsedDomainForLogo) {
+        // Domain provided but blocked/invalid - debug log
+        if (process.env.DEBUG) {
+          console.log(`🔍 [${company.name}] Skipped logo fetch - blocked/invalid domain:`, {
+            raw: domainForLogo,
+            parsed: null,
+            blocked: isBlockedHost(domainForLogo.toLowerCase()),
+          });
+        }
+      }
+
+      console.log(''); // Empty line for readability
     } catch (error) {
       console.error(`❌ Error enriching ${company.name}:`, error instanceof Error ? error.message : error);
       console.error("");

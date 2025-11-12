@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { logCronToDiscord } from "@/lib/discord-logger";
 import { getSupabaseAdmin } from "@/lib/supabase-client";
 import { isAuthorized } from "../_helpers";
+import { postDiscord } from "@/lib/discord";
 
 export const runtime = "nodejs";
 
@@ -32,21 +33,8 @@ export async function GET(req: Request) {
         meta: { error: error?.message || "No data available" },
       });
 
-      const webhookUrl =
-        process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
-      if (webhookUrl) {
-        try {
-          await fetch(webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              content: "📊 Daily SEO Report\n\n❌ No data available",
-            }),
-          });
-        } catch (err) {
-          console.error("[cron] Failed to send Discord message", err);
-        }
-      }
+      const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
+      await postDiscord(webhookUrl, "📊 Daily SEO Report\n\n❌ No data available");
 
       return NextResponse.json({ ok: false, error: error?.message });
     }
@@ -71,19 +59,8 @@ export async function GET(req: Request) {
     const durationMs = Date.now() - startedAt;
 
     // Send formatted message to Discord
-    const webhookUrl =
-      process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: message }),
-        });
-      } catch (err) {
-        console.error("[cron] Failed to send Discord message", err);
-      }
-    }
+    const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
+    await postDiscord(webhookUrl, message);
 
     await logCronToDiscord({
       route,

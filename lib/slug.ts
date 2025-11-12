@@ -34,3 +34,8 @@ export function buildJobSlug(params: {
   return slugify(parts);
 }
 
+export function slugifyTitle(title: string, topic?: string): string {
+  const parts = [title, topic].filter(Boolean).join(" ");
+  return slugify(parts);
+}
+

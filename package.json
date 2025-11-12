@@ -43,6 +43,7 @@
     "next": "16.0.1",
     "next-themes": "^0.4.6",
     "openai": "^6.8.1",
+    "p-map": "^7.0.4",
     "react": "19.2.0",
     "react-countup": "^6.5.3",
     "react-dom": "19.2.0",
@@ -54,6 +55,7 @@
     "sonner": "^2.0.7",
     "stripe": "^19.3.0",
     "syllable": "^5.0.1",
+    "tldts": "^7.0.17",
     "zod": "^4.1.12"
   },
   "devDependencies": {

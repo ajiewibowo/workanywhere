@@ -1,4 +1,5 @@
 import { sendDiscordAlert } from "@/lib/discord-alert";
+import { postDiscord } from "@/lib/discord";
 
 export interface StepResult {
   name: string;
@@ -91,9 +92,9 @@ export async function sendCronSummaryToDiscord(
   results: StepResult[]
 ) {
   try {
-    const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+    const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
     if (!webhookUrl) {
-      console.warn("[cron] DISCORD_WEBHOOK_URL not set, skipping Discord summary");
+      console.warn("[cron] DISCORD_WEBHOOK_AI_ARTICLES not set, skipping Discord summary");
       return;
     }
 
@@ -121,11 +122,7 @@ export async function sendCronSummaryToDiscord(
 
     const content = [title, ...lines].join("\n");
 
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-    });
+    await postDiscord(webhookUrl, content);
   } catch (err) {
     console.error("[cron] Failed to send Discord summary", err);
   }
