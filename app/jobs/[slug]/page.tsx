@@ -43,8 +43,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const baseUrl = getSiteUrl();
-  const canonicalUrl = `${baseUrl}/jobs/${slug}`;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.workanywhere.pro";
+  const canonicalUrl = `${siteUrl}/jobs/${slug}`;
 
   try {
     const supabase = createServerClient();
@@ -55,6 +55,12 @@ export async function generateMetadata({
       .maybeSingle();
 
     if (error || !job) {
+      // Build dynamic OG image URL even for error case
+      const errorOgImageUrl =
+        `${siteUrl}/api/og/job` +
+        `?title=${encodeURIComponent("Job not found")}` +
+        `&company=${encodeURIComponent("WorkAnywhere.pro")}`;
+
       return {
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
@@ -65,27 +71,19 @@ export async function generateMetadata({
           title: "Job not found – WorkAnywhere.pro",
           description: "The job you're looking for may have expired or been removed.",
           url: canonicalUrl,
-          images: [
-            {
-              url: `${baseUrl}/og-image.png`,
-              width: 1200,
-              height: 630,
-              alt: "WorkAnywhere.pro",
-            },
-          ],
+          images: [errorOgImageUrl],
         },
         twitter: {
           card: "summary_large_image",
           title: "Job not found – WorkAnywhere.pro",
           description: "The job you're looking for may have expired or been removed.",
+          images: [errorOgImageUrl],
         },
       };
     }
 
-    // Fetch company name, logo, and domain
-    let companyName = "Remote company";
-    let companyLogoUrl: string | null = null;
-    let companyDomain: string | null = null;
+    // Fetch company data
+    let company: { name: string; logo_url: string | null; domain: string | null } | null = null;
     if (job.company_id) {
       const { data: companyData } = await supabase
         .from("companies")
@@ -93,9 +91,11 @@ export async function generateMetadata({
         .eq("id", job.company_id)
         .maybeSingle();
       if (companyData?.name) {
-        companyName = companyData.name;
-        companyLogoUrl = companyData.logo_url || null;
-        companyDomain = companyData.domain || null;
+        company = {
+          name: companyData.name,
+          logo_url: companyData.logo_url || null,
+          domain: companyData.domain || null,
+        };
       }
     } else if (job.company_slug) {
       const { data: companyData } = await supabase
@@ -104,41 +104,32 @@ export async function generateMetadata({
         .eq("slug", job.company_slug)
         .maybeSingle();
       if (companyData?.name) {
-        companyName = companyData.name;
-        companyLogoUrl = companyData.logo_url || null;
-        companyDomain = companyData.domain || null;
+        company = {
+          name: companyData.name,
+          logo_url: companyData.logo_url || null,
+          domain: companyData.domain || null,
+        };
       }
     }
 
+    const companyName = company?.name ?? "WorkAnywhere.pro";
     const location = job.location || "Remote";
     
     // Build title using helper function for length-safe titles
-    const title = buildJobTitle(job.title, companyName !== "Remote company" ? companyName : null, location !== "Remote" ? location : null);
+    const title = buildJobTitle(job.title, company?.name ?? null, location !== "Remote" ? location : null);
     
     // Build description: prefer cleaned/truncated job_summary, fallback to default
     const fallback = `View remote job ${job.title} at ${companyName} on WorkAnywhere.pro.`;
     const description = buildMetaDescription(job.job_summary, fallback);
 
-    // Build OG image URL: use dynamic OG endpoint if company logo is available, otherwise fallback to static image
-    // Use getCompanyLogoUrl utility to handle logo URL resolution (logo_url > Logo.dev > null)
-    const resolvedLogoUrl = getCompanyLogoUrl({
-      logo_url: companyLogoUrl,
-      domain: companyDomain,
-    });
-
-    let ogImageUrl: string;
-    if (resolvedLogoUrl) {
-      // Build dynamic OG image URL with query parameters
-      const params = new URLSearchParams({
-        title: job.title,
-        company: companyName !== "Remote company" ? companyName : "WorkAnywhere.pro",
-        logo: resolvedLogoUrl,
-      });
-      ogImageUrl = `${baseUrl}/api/og/job?${params.toString()}`;
-    } else {
-      // Fallback to static OG image when no logo is available
-      ogImageUrl = `${baseUrl}/og-image.png`;
-    }
+    // Build OG image URL: ALWAYS use dynamic OG endpoint
+    // Logo only affects the logo query param, not whether we use the endpoint
+    const logoUrl = company ? getCompanyLogoUrl(company) : null;
+    const ogImageUrl =
+      `${siteUrl}/api/og/job` +
+      `?title=${encodeURIComponent(job.title)}` +
+      `&company=${encodeURIComponent(companyName)}` +
+      (logoUrl ? `&logo=${encodeURIComponent(logoUrl)}` : "");
 
     return {
       title,
@@ -152,14 +143,7 @@ export async function generateMetadata({
         url: canonicalUrl,
         type: "article",
         siteName: "WorkAnywhere.pro",
-        images: [
-          {
-            url: ogImageUrl,
-            width: 1200,
-            height: 630,
-            alt: `${job.title} at ${companyName}`,
-          },
-        ],
+        images: [ogImageUrl],
       },
       twitter: {
         card: "summary_large_image",
@@ -170,6 +154,13 @@ export async function generateMetadata({
     };
   } catch (error) {
     console.error("Error generating metadata:", error);
+    
+    // Build dynamic OG image URL even for error case
+    const errorOgImageUrl =
+      `${siteUrl}/api/og/job` +
+      `?title=${encodeURIComponent("Job not found")}` +
+      `&company=${encodeURIComponent("WorkAnywhere.pro")}`;
+
     return {
       title: "Job not found – WorkAnywhere.pro",
       description: "The job you're looking for may have expired or been removed.",
@@ -180,19 +171,13 @@ export async function generateMetadata({
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
         url: canonicalUrl,
-        images: [
-          {
-            url: `${baseUrl}/og-image.png`,
-            width: 1200,
-            height: 630,
-            alt: "WorkAnywhere.pro",
-          },
-        ],
+        images: [errorOgImageUrl],
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
+        images: [errorOgImageUrl],
       },
     };
   }

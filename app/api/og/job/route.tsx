@@ -34,10 +34,8 @@ function normalizeLogoUrl(url: string): string {
     return trimmed.replace(/^http:\/\//, "https://");
   }
 
-  // If relative URL starting with /, make it absolute (assume same origin)
+  // If relative URL starting with /, return as-is (Supabase storage URLs)
   if (trimmed.startsWith("/")) {
-    // For Supabase storage URLs or relative paths, we'll return as-is
-    // The ImageResponse should handle them if they're accessible
     return trimmed;
   }
 
@@ -190,4 +188,3 @@ export async function GET(req: Request) {
     );
   }
 }
-
