@@ -82,54 +82,43 @@ export async function generateMetadata({
       };
     }
 
-    // Fetch company data
-    let company: { name: string; logo_url: string | null; domain: string | null } | null = null;
+    // Fetch company name only (logo_url and domain no longer needed for OG image)
+    let companyName = "WorkAnywhere.pro";
     if (job.company_id) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug, logo_url, domain")
+        .select("name")
         .eq("id", job.company_id)
         .maybeSingle();
       if (companyData?.name) {
-        company = {
-          name: companyData.name,
-          logo_url: companyData.logo_url || null,
-          domain: companyData.domain || null,
-        };
+        companyName = companyData.name;
       }
     } else if (job.company_slug) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug, logo_url, domain")
+        .select("name")
         .eq("slug", job.company_slug)
         .maybeSingle();
       if (companyData?.name) {
-        company = {
-          name: companyData.name,
-          logo_url: companyData.logo_url || null,
-          domain: companyData.domain || null,
-        };
+        companyName = companyData.name;
       }
     }
 
-    const companyName = company?.name ?? "WorkAnywhere.pro";
     const location = job.location || "Remote";
     
     // Build title using helper function for length-safe titles
-    const title = buildJobTitle(job.title, company?.name ?? null, location !== "Remote" ? location : null);
+    const title = buildJobTitle(job.title, companyName !== "WorkAnywhere.pro" ? companyName : null, location !== "Remote" ? location : null);
     
     // Build description: prefer cleaned/truncated job_summary, fallback to default
     const fallback = `View remote job ${job.title} at ${companyName} on WorkAnywhere.pro.`;
     const description = buildMetaDescription(job.job_summary, fallback);
 
-    // Build OG image URL: ALWAYS use dynamic OG endpoint
-    // Logo only affects the logo query param, not whether we use the endpoint
-    const logoUrl = company ? getCompanyLogoUrl(company) : null;
+    // Build OG image URL: use dynamic OG endpoint with title and company only
+    // Favicon globe is handled locally in /api/og/job route, no external logo needed
     const ogImageUrl =
       `${siteUrl}/api/og/job` +
       `?title=${encodeURIComponent(job.title)}` +
-      `&company=${encodeURIComponent(companyName)}` +
-      (logoUrl ? `&logo=${encodeURIComponent(logoUrl)}` : "");
+      `&company=${encodeURIComponent(companyName)}`;
 
     return {
       title,
