@@ -13,59 +13,115 @@ import { ImageResponse } from "next/og";
  * - logo: Company logo URL (optional)
  * 
  * Fallback behavior:
- * - If logo is missing or empty, only text is rendered
+ * - If logo is missing or invalid, only text is rendered
  * - If title/company are missing, defaults are used
+ * - On any error, returns a simple fallback image (text only, no logo)
  */
 export const runtime = "edge";
 
 /**
- * Normalize logo URL to ensure it's absolute
- * Handles relative URLs and ensures HTTPS
+ * Validate and normalize logo URL
+ * Returns null if URL is invalid, too long, or unsafe
  */
-function normalizeLogoUrl(url: string): string {
-  if (!url || url.trim().length === 0) {
-    return "";
+function validateAndNormalizeLogoUrl(url: string | null): string | null {
+  if (!url || typeof url !== "string") {
+    return null;
   }
 
   const trimmed = url.trim();
 
-  // If already absolute URL, ensure HTTPS
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+  // Reject empty strings
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  // Limit length to prevent abuse (max 500 chars)
+  if (trimmed.length > 500) {
+    return null;
+  }
+
+  // Basic URL validation: must start with http://, https://, or /
+  const isValidFormat =
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("/");
+
+  if (!isValidFormat) {
+    return null;
+  }
+
+  // Normalize: ensure HTTPS for http:// URLs
+  if (trimmed.startsWith("http://")) {
     return trimmed.replace(/^http:\/\//, "https://");
   }
 
-  // If relative URL starting with /, return as-is (Supabase storage URLs)
-  if (trimmed.startsWith("/")) {
-    return trimmed;
-  }
-
-  // Otherwise, assume it's a full URL without protocol
-  return `https://${trimmed}`;
+  // Return as-is for https:// and relative URLs
+  return trimmed;
 }
 
 /**
  * Truncate text to fit within a maximum length
  */
 function truncateText(text: string, maxLength: number): string {
+  if (!text || typeof text !== "string") {
+    return "";
+  }
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength - 3) + "...";
+}
+
+/**
+ * Safe fallback image generator
+ * Always returns a valid PNG image with minimal risk of errors
+ * Used when main layout fails or logo causes issues
+ */
+function createFallbackImage(): ImageResponse {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#020617",
+          color: "#e5e7eb",
+          fontSize: 42,
+          fontWeight: 600,
+          fontFamily:
+            "system-ui, -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
+          padding: "80px",
+          textAlign: "center",
+        }}
+      >
+        WorkAnywhere.pro — Remote Jobs
+      </div>
+    ),
+    { width: 1200, height: 630 }
+  );
 }
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
 
-    // Extract query parameters with safe defaults
-    const title = searchParams.get("title")?.trim() || "Remote Job";
-    const company = searchParams.get("company")?.trim() || "WorkAnywhere.pro";
-    const logo = searchParams.get("logo")?.trim() || null;
+    // Extract and sanitize query parameters with safe defaults
+    const title = truncateText(
+      searchParams.get("title")?.trim() || "Remote Job",
+      60
+    );
+    const company = truncateText(
+      searchParams.get("company")?.trim() || "WorkAnywhere.pro",
+      40
+    );
+    const logoParam = searchParams.get("logo");
 
-    // Normalize and validate logo URL
-    const logoUrl = logo && logo.length > 0 ? normalizeLogoUrl(logo) : null;
+    // Validate logo URL defensively
+    // If invalid, treat as null (will render without logo)
+    const logoUrl = validateAndNormalizeLogoUrl(logoParam);
 
-    // Truncate title to prevent overflow (max ~60 chars for 56px font)
-    const truncatedTitle = truncateText(title, 60);
-
+    // Main layout: try to render with logo if available
     return new ImageResponse(
       (
         <div
@@ -81,7 +137,7 @@ export async function GET(req: Request) {
             gap: "60px",
           }}
         >
-          {/* Left side: Company Logo */}
+          {/* Left side: Company Logo (only if valid URL) */}
           {logoUrl && (
             <div
               style={{
@@ -96,6 +152,7 @@ export async function GET(req: Request) {
                 flexShrink: 0,
               }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logoUrl}
                 alt={company}
@@ -132,7 +189,7 @@ export async function GET(req: Request) {
                 maxWidth: "100%",
               }}
             >
-              {truncatedTitle}
+              {title}
             </div>
 
             {/* Company Name */}
@@ -148,7 +205,7 @@ export async function GET(req: Request) {
                 whiteSpace: "nowrap",
               }}
             >
-              {truncateText(company, 40)}
+              {company}
             </div>
           </div>
         </div>
@@ -159,32 +216,38 @@ export async function GET(req: Request) {
       }
     );
   } catch (error) {
-    console.error("Error generating OG image:", error);
-    
-    // Return a fallback image on error
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            height: "100%",
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "#0f172a",
-            color: "#ffffff",
-            fontSize: "32px",
-            fontFamily: "system-ui, -apple-system, sans-serif",
-          }}
-        >
-          <div>WorkAnywhere.pro</div>
-        </div>
-      ),
-      {
-        width: 1200,
-        height: 630,
-      }
-    );
+    // Log error for debugging but always return a valid image
+    console.error("[OG JOB] Failed to render OG image", error);
+
+    // Fallback: simple text-only layout that's guaranteed to work
+    // This ensures we always return a valid PNG, even if main layout fails
+    // (e.g., due to logo fetch issues, invalid input, or ImageResponse errors)
+    try {
+      return createFallbackImage();
+    } catch (fallbackError) {
+      // If even fallback fails (shouldn't happen), log and return minimal response
+      console.error("[OG JOB] Fallback image also failed", fallbackError);
+      // Last resort: return the simplest possible image
+      return new ImageResponse(
+        (
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              backgroundColor: "#020617",
+              color: "#e5e7eb",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 36,
+              fontFamily: "system-ui",
+            }}
+          >
+            WorkAnywhere.pro
+          </div>
+        ),
+        { width: 1200, height: 630 }
+      );
+    }
   }
 }
