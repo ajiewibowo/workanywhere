@@ -82,28 +82,31 @@ export async function generateMetadata({
       };
     }
 
-    // Fetch company name and logo
+    // Fetch company name, logo, and domain
     let companyName = "Remote company";
     let companyLogoUrl: string | null = null;
+    let companyDomain: string | null = null;
     if (job.company_id) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug, logo_url")
+        .select("name, slug, logo_url, domain")
         .eq("id", job.company_id)
         .maybeSingle();
       if (companyData?.name) {
         companyName = companyData.name;
         companyLogoUrl = companyData.logo_url || null;
+        companyDomain = companyData.domain || null;
       }
     } else if (job.company_slug) {
       const { data: companyData } = await supabase
         .from("companies")
-        .select("name, slug, logo_url")
+        .select("name, slug, logo_url, domain")
         .eq("slug", job.company_slug)
         .maybeSingle();
       if (companyData?.name) {
         companyName = companyData.name;
         companyLogoUrl = companyData.logo_url || null;
+        companyDomain = companyData.domain || null;
       }
     }
 
@@ -116,8 +119,26 @@ export async function generateMetadata({
     const fallback = `View remote job ${job.title} at ${companyName} on WorkAnywhere.pro.`;
     const description = buildMetaDescription(job.job_summary, fallback);
 
-    // Build OG image: use company logo if available, otherwise fallback to default
-    const ogImage = companyLogoUrl || `${baseUrl}/og-image.png`;
+    // Build OG image URL: use dynamic OG endpoint if company logo is available, otherwise fallback to static image
+    // Use getCompanyLogoUrl utility to handle logo URL resolution (logo_url > Logo.dev > null)
+    const resolvedLogoUrl = getCompanyLogoUrl({
+      logo_url: companyLogoUrl,
+      domain: companyDomain,
+    });
+
+    let ogImageUrl: string;
+    if (resolvedLogoUrl) {
+      // Build dynamic OG image URL with query parameters
+      const params = new URLSearchParams({
+        title: job.title,
+        company: companyName !== "Remote company" ? companyName : "WorkAnywhere.pro",
+        logo: resolvedLogoUrl,
+      });
+      ogImageUrl = `${baseUrl}/api/og/job?${params.toString()}`;
+    } else {
+      // Fallback to static OG image when no logo is available
+      ogImageUrl = `${baseUrl}/og-image.png`;
+    }
 
     return {
       title,
@@ -133,7 +154,7 @@ export async function generateMetadata({
         siteName: "WorkAnywhere.pro",
         images: [
           {
-            url: ogImage,
+            url: ogImageUrl,
             width: 1200,
             height: 630,
             alt: `${job.title} at ${companyName}`,
@@ -144,6 +165,7 @@ export async function generateMetadata({
         card: "summary_large_image",
         title,
         description,
+        images: [ogImageUrl],
       },
     };
   } catch (error) {
