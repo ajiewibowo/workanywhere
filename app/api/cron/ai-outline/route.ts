@@ -141,7 +141,7 @@ Include 3-5 key takeaways as an array.`;
     );
 
     if (!result.ok || !result.data) {
-      await sendAIOutlineLogToDiscord(topic, 0, `ERROR: ${result.reason}`);
+      await sendAIOutlineLogToDiscord(topic, 0, "unknown", 0, [], 0, `ERROR: ${result.reason}`);
       return NextResponse.json(
         {
           ok: false,
@@ -153,7 +153,7 @@ Include 3-5 key takeaways as an array.`;
 
     const raw = extractText(result.data);
     if (!raw) {
-      await sendAIOutlineLogToDiscord(topic, 0, "ERROR: Empty response");
+      await sendAIOutlineLogToDiscord(topic, 0, "unknown", 0, [], 0, "ERROR: Empty response");
       return NextResponse.json(
         { ok: false, error: "Empty response from AI" },
         { status: 500 }
