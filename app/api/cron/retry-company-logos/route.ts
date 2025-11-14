@@ -181,8 +181,8 @@ async function processCompanyLogoRecheck(
       return result;
     }
 
-    // Fetch logo with current logo URL for upgrade logic
-    const logoResult = await getCompanyLogoUrl(domain, company.logo_url);
+    // Fetch logo with current logo URL for upgrade logic and company name for fallback
+    const logoResult = await getCompanyLogoUrl(domain, company.logo_url, company.name);
     result.source = logoResult.source;
 
     // Normalize current and new logo URLs

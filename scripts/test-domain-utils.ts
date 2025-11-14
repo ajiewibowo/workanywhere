@@ -479,6 +479,62 @@ function runTests() {
     return getLogoSource("https://example.com/logo.png") === "none";
   })) passed++;
 
+  // Test 16: Generated logo source detection
+  console.log("\n--- Generated Logo Tests ---");
+
+  total++;
+  if (test("getLogoSource - generated SVG data URL detected", () => {
+    return getLogoSource("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=") === "generated";
+  })) passed++;
+
+  // Test 17: shouldUpdateLogo with 'generated' source
+  total++;
+  if (test("shouldUpdateLogo - null → generated (always update)", () => {
+    return shouldUpdateLogo(null, "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=") === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - generated → google (upgrade allowed)", () => {
+    const current = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    const newUrl = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - generated → duckduckgo (upgrade allowed)", () => {
+    const current = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    const newUrl = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - generated → logo.dev (upgrade allowed)", () => {
+    const current = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    const newUrl = "https://logo.dev/example.com";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - google → generated (downgrade forbidden)", () => {
+    const current = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    const newUrl = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - duckduckgo → generated (downgrade forbidden)", () => {
+    const current = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    const newUrl = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - logo.dev → generated (downgrade forbidden)", () => {
+    const current = "https://logo.dev/example.com";
+    const newUrl = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4Ij48L3N2Zz4=";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
   console.log(`\n📊 Test Results: ${passed}/${total} passed`);
 
   if (passed === total) {

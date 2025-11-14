@@ -450,7 +450,7 @@ Return ONLY valid JSON with this exact shape:
       if (parsedDomainForLogo && shouldFetchLogo) {
         try {
           console.log(`🖼️  Fetching logo for ${company.name} (${parsedDomainForLogo})...`);
-          const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo, company.logo_url);
+          const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo, company.logo_url, company.name);
 
           if (logoUrl && shouldUpdateLogo(company.logo_url, logoUrl)) {
             const { error: logoUpdateError } = await supabase
