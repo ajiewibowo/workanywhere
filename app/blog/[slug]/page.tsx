@@ -57,11 +57,8 @@ export default async function Page({
     );
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 md:py-12">
-      <div className="prose prose-invert prose-lg max-w-none">
-        <Markdown
-          className="prose prose-invert max-w-none leading-relaxed [&>p]:mb-6"
-          remarkPlugins={[remarkGfm]}
-        >
+      <div className="prose prose-invert prose-lg max-w-none leading-relaxed [&>p]:mb-6">
+        <Markdown remarkPlugins={[remarkGfm]}>
           {data.content_md}
         </Markdown>
       </div>
