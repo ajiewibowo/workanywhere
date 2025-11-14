@@ -14,7 +14,7 @@ type Draft = {
   word_count: number | null;
   flesch: number | null;
   status: 'draft' | 'ready_for_gpt5' | 'imported';
-  note?: string | null;
+  note: string | null;
   created_at: string;
 };
 
@@ -27,7 +27,7 @@ function getDraftStatusBadge(status: Draft["status"]) {
   return map[status] ?? map.draft;
 }
 
-function parseNote(note?: string | null) {
+function parseNote(note: string | null) {
   const flags: string[] = [];
   if (!note) return { flags };
   const kv = Object.fromEntries(note.split(";").map(s=>s.split(":").map(x=>x.trim())).filter(a=>a.length===2));
