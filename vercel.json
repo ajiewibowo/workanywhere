@@ -1,161 +1,74 @@
 {
-  /*
-    ============================
-    🕒 TIMELINE HARIAN (WIB, UTC+7)
-    ============================
-
-    01:50  backfill-company-logos
-    02:00  sync-remotive
-    02:10  sync-remoteok
-    02:20  sync-wwr
-    02:30  sync (ATS all providers)
-    02:40  dedup
-    02:50  enrich-jobs
-    03:00  enrich (lanjutan chain)
-    03:10  health
-    03:20  recalc-open-positions
-    03:30  enrich-companies
-    03:40  check-index-status (priority)
-    03:50  discord-daily-report  → pas bangun subuh bisa baca report
-
-    12:00  ai-articles (AI blog)
-    13:00  daily cron
-    16:00  weekly cron (Minggu sore WIB)
-
-    WEEKLY MAINTENANCE (MINGGU MALAM / SENIN DINI HARI)
-    01:00 Senin  cleanup-old-jobs  (cron: 18:00 UTC, Minggu)
-    01:05 Senin  seo-weekly        (cron: 18:05 UTC, Minggu)
-  */
-
   "crons": [
-    /* =========================
-       DAILY & WEEKLY UMUM
-       ========================= */
-
     {
-      // Daily cron (tetap)
-      // UTC: 06:00 → WIB: 13:00 (setiap hari)
       "path": "/api/cron/daily?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 6 * * *"
     },
     {
-      // Weekly (original, nggak diutak-atik)
-      // UTC: 09:00 Minggu → WIB: 16:00 Minggu
       "path": "/api/cron/weekly?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 9 * * 0"
     },
-
-    /* =========================
-       CHAIN HARIAN (WIB 02:00–03:50)
-       Semua per 10 menit, berurutan,
-       selesai sebelum jam 04:00 WIB.
-       ========================= */
-
     {
-      // 1) Sync Remotive
-      // UTC: 19:00 → WIB: 02:00 (setiap hari)
       "path": "/api/cron/sync-remotive?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 19 * * *"
     },
     {
-      // 2) Sync RemoteOK
-      // UTC: 19:10 → WIB: 02:10
       "path": "/api/cron/sync-remoteok?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "10 19 * * *"
     },
     {
-      // 3) Sync WWR
-      // UTC: 19:20 → WIB: 02:20
       "path": "/api/cron/sync-wwr?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "20 19 * * *"
     },
     {
-      // 4) Sync ATS (gabung semua sumber)
-      // UTC: 19:30 → WIB: 02:30
       "path": "/api/cron/sync?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "30 19 * * *"
     },
     {
-      // 5) Deduplicate jobs
-      // UTC: 19:40 → WIB: 02:40
       "path": "/api/cron/dedup?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "40 19 * * *"
     },
     {
-      // 6) Enrich jobs (per job)
-      // UTC: 19:50 → WIB: 02:50
       "path": "/api/cron/enrich-jobs?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "50 19 * * *"
     },
     {
-      // 7) Enrich (step lanjutan setelah enrich-jobs)
-      // UTC: 20:00 → WIB: 03:00
       "path": "/api/cron/enrich?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 20 * * *"
     },
     {
-      // 8) Health check
-      // UTC: 20:10 → WIB: 03:10
       "path": "/api/cron/health?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "10 20 * * *"
     },
     {
-      // 9) Recalc open positions
-      // UTC: 20:20 → WIB: 03:20
       "path": "/api/cron/recalc-open-positions?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "20 20 * * *"
     },
     {
-      // 10) Enrich companies
-      // UTC: 20:30 → WIB: 03:30
       "path": "/api/cron/enrich-companies?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "30 20 * * *"
     },
     {
-      // 11) Cek index status (priority, bagian dari chain pagi)
-      // UTC: 20:40 → WIB: 03:40
       "path": "/api/cron/check-index-status?secret=my-super-secret-cron-token-93dkf02&mode=priority",
       "schedule": "40 20 * * *"
     },
     {
-      // 12) Discord daily report (laporan yang lo lihat pas bangun)
-      // UTC: 20:50 → WIB: 03:50
-      // Jadi jam 04:00 WIB lo udah bisa baca report-nya.
       "path": "/api/cron/discord-daily-report?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "50 20 * * *"
     },
-
-    /* =========================
-       BACKFILL & WEEKLY LAIN
-       ========================= */
-
     {
-      // Backfill company logos (harian, berat dikit, jalan sebelum chain)
-      // UTC: 18:50 → WIB: 01:50 (setiap hari)
-      // Selesai duluan sebelum chain utama jam 02:00 WIB.
       "path": "/api/cron/backfill-company-logos?secret=my-super-secret-cron-token-93dkf02&limit=60&concurrency=6&budgetMs=45000",
       "schedule": "50 18 * * *"
     },
-
     {
-      // Cleanup old jobs (weekly)
-      // UTC: 18:00 Minggu → WIB: 01:00 Senin
-      // Jadi weekly cleanup tetap "Senin pagi WIB", cuma dimajuin dari 04:00 → 01:00.
       "path": "/api/cron/cleanup-old-jobs?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 18 * * 0"
     },
-
     {
-      // SEO weekly
-      // Pindah ke dini hari juga biar barengan maintenance
-      // UTC: 18:05 Minggu → WIB: 01:05 Senin
       "path": "/api/cron/seo-weekly?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "5 18 * * 0"
     },
-
     {
-      // AI articles (tetap)
-      // UTC: 05:00 → WIB: 12:00 (setiap hari)
       "path": "/api/cron/ai-articles?secret=my-super-secret-cron-token-93dkf02",
       "schedule": "0 5 * * *"
     }
