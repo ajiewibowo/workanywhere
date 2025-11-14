@@ -134,14 +134,16 @@ async function fetchWithRetry(url: string, attempt: number = 0): Promise<boolean
 }
 
 /**
- * Get company logo URL from logo.dev with DuckDuckGo fallback
+ * Get company logo URL with smart fallback logic
  * Priority order:
- * 1. logo.dev (primary) - never downgrade from this
+ * 1. DuckDuckGo icons (primary)
  * 2. Google favicons (fallback)
- * 3. DuckDuckGo icons (fallback) - can upgrade from Google if larger/better quality
+ * 3. logo.dev (FINAL fallback, only when both DDG and Google are null)
  *
- * Note: logo.dev may require an API key. If LOGO_DEV_API_KEY is not set,
- * this will try without auth but may fail.
+ * Fallback rules:
+ * - logo.dev is ONLY used when BOTH duckduckgo_logo and google_logo are null
+ * - logo.dev image must be > 4 KB and valid format (svg, png, ico)
+ * - Never treat logo.dev as "downgrade"; allow upgrade to logo.dev if no existing logo
  *
  * Returns first valid image URL or null if none found
  */
@@ -149,19 +151,49 @@ export async function getCompanyLogoUrl(domain: string, currentLogoUrl?: string 
   // Guard: never fetch logo if parseHost returns null (blocked/invalid)
   const parsedDomain = parseHost(domain);
   if (!parsedDomain) {
+    console.log(`[logo] Skipped logo fetch - blocked/invalid domain: ${domain}`);
     return { url: null, source: 'none' };
   }
 
-  // Use parsed domain for logo.dev API calls
+  // Use parsed domain for API calls
   const normalized = normalizeDomain(parsedDomain);
   if (!normalized) {
+    console.log(`[logo] Skipped logo fetch - failed to normalize domain: ${parsedDomain}`);
     return { url: null, source: 'none' };
   }
 
-  // Get API key from environment (optional)
-  const apiKey = process.env.LOGO_DEV_API_KEY || '';
+  // Build provider URLs
+  const googleUrl = `https://www.google.com/s2/favicons?domain=${normalized}&sz=128`;
+  const ddgUrl = `https://icons.duckduckgo.com/ip3/${normalized}.ico`;
 
-  // Try logo.dev first
+  // Fetch metadata from both providers
+  const [googleMetadata, ddgMetadata] = await Promise.all([
+    fetchImageMetadata(googleUrl),
+    fetchImageMetadata(ddgUrl),
+  ]);
+
+  // Priority 1: Try DuckDuckGo
+  if (ddgMetadata.ok) {
+    const ddgIsPngOrIco = ddgMetadata.contentType.toLowerCase().includes('png') ||
+                          ddgMetadata.contentType.toLowerCase().includes('ico') ||
+                          ddgMetadata.contentType.toLowerCase().includes('x-icon');
+
+    if (ddgIsPngOrIco && ddgMetadata.size > 0) {
+      console.log(`[logo] DuckDuckGo success: ${normalized} | ${ddgMetadata.size} bytes | ${ddgMetadata.contentType}`);
+      return { url: ddgUrl, source: 'duckduckgo' };
+    }
+  }
+
+  // Priority 2: Try Google
+  if (googleMetadata.ok && googleMetadata.size > 0) {
+    console.log(`[logo] Google success: ${normalized} | ${googleMetadata.size} bytes | ${googleMetadata.contentType}`);
+    return { url: googleUrl, source: 'google' };
+  }
+
+  // Priority 3: Try logo.dev as FINAL fallback (only when both DDG and Google failed)
+  console.log(`[logo] Fallback to logo.dev triggered: DDG=${ddgMetadata.ok} Google=${googleMetadata.ok}`);
+
+  const apiKey = process.env.LOGO_DEV_API_KEY || '';
   const logoDevCandidates: string[] = [];
 
   // If we have an API key, try the authenticated endpoint
@@ -175,70 +207,44 @@ export async function getCompanyLogoUrl(domain: string, currentLogoUrl?: string 
     `https://img.logo.dev/${normalized}`
   );
 
-  // Check if current logo is from logo.dev - never downgrade
-  const currentIsLogoDev = currentLogoUrl && currentLogoUrl.includes('logo.dev');
-  if (currentIsLogoDev) {
-    // Already have logo.dev - don't downgrade
-    return { url: currentLogoUrl, source: 'logo.dev' };
-  }
-
-  // Try logo.dev first
+  // Try each logo.dev candidate
   for (const candidate of logoDevCandidates) {
     try {
-      const isValid = await fetchWithRetry(candidate);
-      if (isValid) {
-        return { url: candidate, source: 'logo.dev' };
+      const logoDevMetadata = await fetchImageMetadata(candidate);
+
+      // Validate: must be ok, > 4KB, and acceptable format
+      if (!logoDevMetadata.ok) {
+        console.log(`[logo] logo.dev skipped - request failed: ${candidate}`);
+        continue;
       }
+
+      const MIN_SIZE = 4 * 1024; // 4 KB
+      if (logoDevMetadata.size <= MIN_SIZE) {
+        console.log(`[logo] logo.dev skipped - file too small (${logoDevMetadata.size} bytes < ${MIN_SIZE} bytes): ${candidate}`);
+        continue;
+      }
+
+      const contentType = logoDevMetadata.contentType.toLowerCase();
+      const isAcceptableFormat = contentType.includes('svg') ||
+                                 contentType.includes('png') ||
+                                 contentType.includes('ico') ||
+                                 contentType.includes('x-icon');
+
+      if (!isAcceptableFormat) {
+        console.log(`[logo] logo.dev skipped - unacceptable format (${logoDevMetadata.contentType}): ${candidate}`);
+        continue;
+      }
+
+      console.log(`[logo] logo.dev success: ${normalized} | ${logoDevMetadata.size} bytes | ${logoDevMetadata.contentType}`);
+      return { url: candidate, source: 'logo.dev' };
     } catch (error) {
+      console.log(`[logo] logo.dev error: ${candidate} - ${error instanceof Error ? error.message : String(error)}`);
       // Continue to next candidate silently
     }
   }
 
-  // logo.dev failed, try Google and DuckDuckGo
-  const googleUrl = `https://www.google.com/s2/favicons?domain=${normalized}&sz=128`;
-  const ddgUrl = `https://icons.duckduckgo.com/ip3/${normalized}.ico`;
-
-  // Check if current logo is from Google
-  const currentIsGoogle = currentLogoUrl && currentLogoUrl.includes('google.com/s2/favicons');
-
-  // Try Google
-  const googleMetadata = await fetchImageMetadata(googleUrl);
-
-  // Try DuckDuckGo
-  const ddgMetadata = await fetchImageMetadata(ddgUrl);
-
-  // Decision logic:
-  // 1. If DuckDuckGo is valid (HTTP 200, content-length > 0)
-  // 2. Allow upgrade from Google to DuckDuckGo only if DDG is PNG/ICO and larger
-  // 3. Otherwise use Google if valid
-
-  if (ddgMetadata.ok) {
-    const ddgIsPngOrIco = ddgMetadata.contentType.toLowerCase().includes('png') ||
-                          ddgMetadata.contentType.toLowerCase().includes('ico') ||
-                          ddgMetadata.contentType.toLowerCase().includes('x-icon');
-
-    // If current is Google and DDG is larger and PNG/ICO, upgrade
-    if (currentIsGoogle && ddgIsPngOrIco && ddgMetadata.size > googleMetadata.size) {
-      return { url: ddgUrl, source: 'duckduckgo' };
-    }
-
-    // If no current logo or current is not Google, use DDG if it's valid
-    if (!currentIsGoogle && ddgIsPngOrIco) {
-      return { url: ddgUrl, source: 'duckduckgo' };
-    }
-  }
-
-  // Fall back to Google if valid
-  if (googleMetadata.ok) {
-    return { url: googleUrl, source: 'google' };
-  }
-
-  // Try DuckDuckGo even if not larger (last resort)
-  if (ddgMetadata.ok) {
-    return { url: ddgUrl, source: 'duckduckgo' };
-  }
-
   // No valid logo found
+  console.log(`[logo] No valid logo found for: ${normalized}`);
   return { url: null, source: 'none' };
 }
 
@@ -264,10 +270,18 @@ export function getLogoSource(url: string | null | undefined): 'logo.dev' | 'goo
 /**
  * Check if logo_url should be updated
  * Returns true if:
- * - current is NULL/empty, or
- * - current is NOT from logo.dev (upgrading from fallback)
- * - Never downgrade from logo.dev to google/duckduckgo
- * - Allow upgrade from google to duckduckgo only if explicitly better
+ * - current is NULL/empty (always update)
+ * - upgrading is allowed based on provider hierarchy
+ *
+ * Provider hierarchy (best to worst):
+ * 1. logo.dev (SVG, highest quality)
+ * 2. duckduckgo (PNG/ICO)
+ * 3. google (favicon)
+ *
+ * Upgrade rules:
+ * - Always allow: google → duckduckgo, google → logo.dev, duckduckgo → logo.dev
+ * - Never allow: logo.dev → google, logo.dev → duckduckgo, duckduckgo → google
+ * - Special case: if newSource is logo.dev and current exists, allow ONLY if current is NOT logo.dev
  */
 export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newLogoUrl: string | null): boolean {
   // No new logo to set
@@ -279,9 +293,14 @@ export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newL
   const currentSource = getLogoSource(currentLogoUrl);
   const newSource = getLogoSource(newLogoUrl);
 
-  // Never downgrade from logo.dev
-  if (currentSource === 'logo.dev' && (newSource === 'google' || newSource === 'duckduckgo')) {
+  // Special case: Never overwrite logo.dev with anything
+  if (currentSource === 'logo.dev') {
     return false;
+  }
+
+  // Special case: If new is logo.dev, allow upgrade from google or duckduckgo
+  if (newSource === 'logo.dev' && currentSource !== 'logo.dev') {
+    return true;
   }
 
   // Never downgrade from duckduckgo to google
@@ -291,11 +310,6 @@ export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newL
 
   // Allow upgrade from google to duckduckgo
   if (currentSource === 'google' && newSource === 'duckduckgo') {
-    return true;
-  }
-
-  // Allow upgrade to logo.dev from any source
-  if (newSource === 'logo.dev') {
     return true;
   }
 

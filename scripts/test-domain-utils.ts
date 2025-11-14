@@ -363,6 +363,122 @@ function runTests() {
     return inferHostFromName("linkedin.com") === null;
   })) passed++;
 
+  // Test 15: Logo provider upgrade/downgrade logic
+  console.log("\n--- Logo Provider Tests ---");
+
+  const { shouldUpdateLogo, getLogoSource } = require("@/lib/media/logo");
+
+  // Test: Always update when current is null
+  total++;
+  if (test("shouldUpdateLogo - null → google (always update)", () => {
+    return shouldUpdateLogo(null, "https://www.google.com/s2/favicons?domain=example.com&sz=128") === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - null → duckduckgo (always update)", () => {
+    return shouldUpdateLogo(null, "https://icons.duckduckgo.com/ip3/example.com.ico") === true;
+  })) passed++;
+
+  total++;
+  if (test("shouldUpdateLogo - null → logo.dev (always update)", () => {
+    return shouldUpdateLogo(null, "https://logo.dev/example.com") === true;
+  })) passed++;
+
+  // Test: Upgrade from google to duckduckgo (allowed)
+  total++;
+  if (test("shouldUpdateLogo - google → duckduckgo (upgrade allowed)", () => {
+    const current = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    const newUrl = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  // Test: Upgrade from google to logo.dev (allowed)
+  total++;
+  if (test("shouldUpdateLogo - google → logo.dev (upgrade allowed)", () => {
+    const current = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    const newUrl = "https://logo.dev/example.com";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  // Test: Upgrade from duckduckgo to logo.dev (allowed)
+  total++;
+  if (test("shouldUpdateLogo - duckduckgo → logo.dev (upgrade allowed)", () => {
+    const current = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    const newUrl = "https://logo.dev/example.com";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  // Test: Downgrade from duckduckgo to google (forbidden)
+  total++;
+  if (test("shouldUpdateLogo - duckduckgo → google (downgrade forbidden)", () => {
+    const current = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    const newUrl = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  // Test: Downgrade from logo.dev to google (forbidden)
+  total++;
+  if (test("shouldUpdateLogo - logo.dev → google (downgrade forbidden)", () => {
+    const current = "https://logo.dev/example.com";
+    const newUrl = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  // Test: Downgrade from logo.dev to duckduckgo (forbidden)
+  total++;
+  if (test("shouldUpdateLogo - logo.dev → duckduckgo (downgrade forbidden)", () => {
+    const current = "https://logo.dev/example.com";
+    const newUrl = "https://icons.duckduckgo.com/ip3/example.com.ico";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  // Test: Same source, different URL (should update)
+  total++;
+  if (test("shouldUpdateLogo - google → google (different URL, should update)", () => {
+    const current = "https://www.google.com/s2/favicons?domain=example.com&sz=64";
+    const newUrl = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    return shouldUpdateLogo(current, newUrl) === true;
+  })) passed++;
+
+  // Test: Same source, same URL (should not update)
+  total++;
+  if (test("shouldUpdateLogo - google → google (same URL, should not update)", () => {
+    const current = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    const newUrl = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
+    return shouldUpdateLogo(current, newUrl) === false;
+  })) passed++;
+
+  // Test: getLogoSource function
+  total++;
+  if (test("getLogoSource - google URL detected", () => {
+    return getLogoSource("https://www.google.com/s2/favicons?domain=example.com&sz=128") === "google";
+  })) passed++;
+
+  total++;
+  if (test("getLogoSource - duckduckgo URL detected", () => {
+    return getLogoSource("https://icons.duckduckgo.com/ip3/example.com.ico") === "duckduckgo";
+  })) passed++;
+
+  total++;
+  if (test("getLogoSource - logo.dev URL detected", () => {
+    return getLogoSource("https://logo.dev/example.com") === "logo.dev";
+  })) passed++;
+
+  total++;
+  if (test("getLogoSource - img.logo.dev URL detected", () => {
+    return getLogoSource("https://img.logo.dev/example.com") === "logo.dev";
+  })) passed++;
+
+  total++;
+  if (test("getLogoSource - null returns 'none'", () => {
+    return getLogoSource(null) === "none";
+  })) passed++;
+
+  total++;
+  if (test("getLogoSource - unknown URL returns 'none'", () => {
+    return getLogoSource("https://example.com/logo.png") === "none";
+  })) passed++;
+
   console.log(`\n📊 Test Results: ${passed}/${total} passed`);
 
   if (passed === total) {

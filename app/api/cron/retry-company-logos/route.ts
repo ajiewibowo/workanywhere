@@ -182,35 +182,55 @@ async function processCompanyLogoRecheck(
     }
 
     // Fetch logo with current logo URL for upgrade logic
-    const { url: logoUrl, source } = await getCompanyLogoUrl(domain, company.logo_url);
-    result.source = source;
+    const logoResult = await getCompanyLogoUrl(domain, company.logo_url);
+    result.source = logoResult.source;
 
-    if (!logoUrl) {
+    // Normalize current and new logo URLs
+    const currentLogo = company.logo_url && company.logo_url.trim() !== '' ? company.logo_url : null;
+    const newLogo = logoResult?.url && logoResult.source !== 'none' ? logoResult.url : null;
+
+    // If no new logo found, mark as failed
+    if (!newLogo) {
       result.error = 'No logo found';
       return result;
     }
 
-    // Check if we should update (no-downgrade rule)
-    if (!shouldUpdateLogo(company.logo_url, logoUrl)) {
-      result.error = `skip(downgrade): current=${previousSource} new=${source}`;
-      return result;
+    // Decide if we should write to database
+    let shouldWrite = false;
+
+    if (!currentLogo) {
+      // Never had a logo → always write
+      shouldWrite = true;
+    } else {
+      // Already has logo → use no-downgrade rule
+      if (shouldUpdateLogo(currentLogo, newLogo)) {
+        shouldWrite = true;
+      }
     }
 
-    // Update company logo_url
-    const { error: updateError } = await supabase
-      .from('companies')
-      .update({ logo_url: logoUrl })
-      .eq('id', company.id)
-      .neq('logo_url', logoUrl); // Idempotent
+    if (shouldWrite) {
+      // Update company logo_url
+      const { error: updateError } = await supabase
+        .from('companies')
+        .update({
+          logo_url: newLogo,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', company.id);
 
-    if (updateError) {
-      result.error = updateError.message;
+      if (updateError) {
+        result.error = updateError.message;
+        return result;
+      }
+
+      result.success = true;
+      result.logoUrl = newLogo;
+      return result;
+    } else {
+      // Skip because of downgrade
+      result.error = `skip(downgrade): current=${previousSource} new=${result.source}`;
       return result;
     }
-
-    result.success = true;
-    result.logoUrl = logoUrl;
-    return result;
   } catch (error) {
     result.error = error instanceof Error ? error.message : String(error);
     return result;
