@@ -7,9 +7,11 @@ const FETCH_TIMEOUT_MS = 5000;
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 1000;
 
+export type LogoSource = 'logo.dev' | 'google' | 'duckduckgo' | 'none';
+
 export type LogoResult = {
   url: string | null;
-  source: 'logo.dev' | 'google' | 'duckduckgo' | 'none';
+  source: LogoSource;
 };
 
 /**
@@ -259,7 +261,7 @@ export function isLogoDevUrl(url: string | null | undefined): boolean {
 /**
  * Get source from logo URL
  */
-export function getLogoSource(url: string | null | undefined): 'logo.dev' | 'google' | 'duckduckgo' | 'none' {
+export function getLogoSource(url: string | null | undefined): LogoSource {
   if (!url) return 'none';
   if (url.includes('logo.dev')) return 'logo.dev';
   if (url.includes('google.com/s2/favicons')) return 'google';
@@ -294,12 +296,12 @@ export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newL
   const newSource = getLogoSource(newLogoUrl);
 
   // Special case: Never overwrite logo.dev with anything
-  if (currentSource === 'logo.dev') {
+  if (isLogoDevUrl(currentLogoUrl)) {
     return false;
   }
 
   // Special case: If new is logo.dev, allow upgrade from google or duckduckgo
-  if (newSource === 'logo.dev' && currentSource !== 'logo.dev') {
+  if (isLogoDevUrl(newLogoUrl) && !isLogoDevUrl(currentLogoUrl)) {
     return true;
   }
 

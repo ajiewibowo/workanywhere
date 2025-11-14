@@ -8,7 +8,7 @@
 import { createClient } from "@/lib/supabase/server-admin";
 import { isAuthorized } from "../_helpers";
 import { logCronToDiscord } from "@/lib/discord-logger";
-import { getCompanyLogoUrl, shouldUpdateLogo, normalizeDomain, getLogoSource } from "@/lib/media/logo";
+import { getCompanyLogoUrl, shouldUpdateLogo, normalizeDomain, getLogoSource, type LogoSource } from "@/lib/media/logo";
 import pMap from "p-map";
 
 export const runtime = "nodejs";
@@ -73,8 +73,8 @@ type ProcessResult = {
   domain: string;
   success: boolean;
   logoUrl: string | null;
-  source: 'logo.dev' | 'google' | 'duckduckgo' | 'none';
-  previousSource: 'logo.dev' | 'google' | 'duckduckgo' | 'none';
+  source: LogoSource;
+  previousSource: LogoSource;
   error?: string;
 };
 
