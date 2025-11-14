@@ -8,7 +8,7 @@
 import { createClient } from "@/lib/supabase/server-admin";
 import { isAuthorized } from "../_helpers";
 import { logCronToDiscord } from "@/lib/discord-logger";
-import { getCompanyLogoUrl, shouldUpdateLogo, normalizeDomain } from "@/lib/media/logo";
+import { getCompanyLogoUrl, shouldUpdateLogo, normalizeDomain, getLogoSource } from "@/lib/media/logo";
 import pMap from "p-map";
 
 export const runtime = "nodejs";
@@ -73,7 +73,8 @@ type ProcessResult = {
   domain: string;
   success: boolean;
   logoUrl: string | null;
-  source: 'logo.dev' | 'google' | 'none';
+  source: 'logo.dev' | 'google' | 'duckduckgo' | 'none';
+  previousSource: 'logo.dev' | 'google' | 'duckduckgo' | 'none';
   error?: string;
 };
 
@@ -102,6 +103,8 @@ async function processCompanyLogo(
   company: Company,
   supabase: ReturnType<typeof createClient>
 ): Promise<ProcessResult> {
+  const previousSource = getLogoSource(company.logo_url);
+
   const result: ProcessResult = {
     companyId: company.id,
     companyName: company.name,
@@ -109,6 +112,7 @@ async function processCompanyLogo(
     success: false,
     logoUrl: null,
     source: 'none',
+    previousSource,
   };
 
   try {
@@ -118,8 +122,8 @@ async function processCompanyLogo(
       return result;
     }
 
-    // Fetch logo from logo.dev
-    const { url: logoUrl, source } = await getCompanyLogoUrl(company.domain!);
+    // Fetch logo with current logo URL for upgrade logic
+    const { url: logoUrl, source } = await getCompanyLogoUrl(company.domain!, company.logo_url);
     result.source = source;
 
     if (!logoUrl) {
@@ -127,9 +131,9 @@ async function processCompanyLogo(
       return result;
     }
 
-    // Check if we should update (idempotent)
+    // Check if we should update (idempotent, no-downgrade)
     if (!shouldUpdateLogo(company.logo_url, logoUrl)) {
-      result.error = 'Already has logo.dev URL';
+      result.error = `skip(downgrade): current=${previousSource} new=${source}`;
       return result;
     }
 
@@ -257,14 +261,22 @@ export async function GET(request: Request) {
     // Calculate summary
     const processed = results.length;
     const updated = results.filter(r => r.success).length;
+    const skippedDowngrade = results.filter(r => !r.success && r.error?.startsWith('skip(downgrade)')).length;
     const skipped = processed - updated;
-    const failed = results.filter(r => !r.success && r.error && r.error !== 'No logo found' && r.error !== 'Invalid domain' && r.error !== 'Already has logo.dev URL');
+    const failed = results.filter(r => !r.success && r.error && !r.error.startsWith('skip(downgrade)') && r.error !== 'No logo found' && r.error !== 'Invalid domain');
 
     // Log successful updates
     results
       .filter(r => r.success)
       .forEach(r => {
-        console.log(`🖼️  Logo → ${r.companyName} | ${r.domain} | ${r.source} | ${r.logoUrl}`);
+        console.log(`🖼️  Logo → ${r.companyName} | ${r.domain} | source: ${r.source} | ${r.logoUrl}`);
+      });
+
+    // Log skipped (downgrade)
+    results
+      .filter(r => !r.success && r.error?.startsWith('skip(downgrade)'))
+      .forEach(r => {
+        console.log(`🖼️  ${r.error} | ${r.companyName}`);
       });
 
     // Log failures

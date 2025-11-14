@@ -1,7 +1,7 @@
 // Unit tests for domain normalization utilities
 // Run with: npx tsx scripts/test-domain-utils.ts
 
-import { normalizeHost, inferCompanyHostFromJobUrls, parseHost, isBlockedHost, SOCIAL_HOSTS, AGGREGATOR_HOSTS, BLOCKED_HOSTS } from "@/lib/utils/domain";
+import { normalizeHost, inferCompanyHostFromJobUrls, parseHost, isBlockedHost, inferHostFromName, SOCIAL_HOSTS, AGGREGATOR_HOSTS, BLOCKED_HOSTS } from "@/lib/utils/domain";
 
 function test(name: string, fn: () => boolean) {
   try {
@@ -325,6 +325,42 @@ function runTests() {
   total++;
   if (test("parseHost - https://careers.example.com → example.com", () => {
     return parseHost("https://careers.example.com") === "example.com";
+  })) passed++;
+
+  // Test 14: inferHostFromName
+  total++;
+  if (test("inferHostFromName - 'Blockchain.com' → blockchain.com", () => {
+    return inferHostFromName("Blockchain.com") === "blockchain.com";
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - 'Monzo' → null (no domain pattern)", () => {
+    return inferHostFromName("Monzo") === null;
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - 'people-voyage-prive.com' → people-voyage-prive.com", () => {
+    return inferHostFromName("people-voyage-prive.com") === "people-voyage-prive.com";
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - 'Company Name Inc.' → null", () => {
+    return inferHostFromName("Company Name Inc.") === null;
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - 'Tech at example.io' → example.io", () => {
+    return inferHostFromName("Tech at example.io") === "example.io";
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - null input → null", () => {
+    return inferHostFromName(null) === null;
+  })) passed++;
+
+  total++;
+  if (test("inferHostFromName - 'linkedin.com' (blocked) → null", () => {
+    return inferHostFromName("linkedin.com") === null;
   })) passed++;
 
   console.log(`\n📊 Test Results: ${passed}/${total} passed`);

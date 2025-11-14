@@ -14,8 +14,8 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
-import { getCompanyLogoUrl, shouldUpdateLogo, isLogoDevUrl } from "@/lib/media/logo";
-import { inferCompanyHostFromJobUrls, parseHost, normalizeHost, isBlockedHost } from "@/lib/utils/domain";
+import { getCompanyLogoUrl, shouldUpdateLogo, isLogoDevUrl, getLogoSource } from "@/lib/media/logo";
+import { inferCompanyHostFromJobUrls, parseHost, normalizeHost, isBlockedHost, inferHostFromName } from "@/lib/utils/domain";
 
 // Batch configuration
 const BATCH_SIZE = 10; // Per-batch size for cost/control
@@ -317,7 +317,7 @@ Return ONLY valid JSON with this exact shape:
 
       const enriched: EnrichedCompany = JSON.parse(content);
 
-      // Infer domain if missing: try linkedin_url, careers_url, website_url first, then job URLs
+      // Infer domain if missing: try linkedin_url, careers_url, website_url, then company name, then job URLs
       let inferredDomain: string | null = null;
       if (!company.domain) {
         // Try company URLs first (in priority order) - use parseHost for eTLD+1 extraction
@@ -331,7 +331,7 @@ Return ONLY valid JSON with this exact shape:
           if (candidate.url) {
             const parsed = parseHost(candidate.url);
             const blocked = parsed ? false : (candidate.url ? isBlockedHost(candidate.url.toLowerCase()) : false);
-            
+
             // Debug logging
             if (process.env.DEBUG) {
               console.log(`🔍 [${company.name}] ${candidate.name}:`, {
@@ -344,6 +344,17 @@ Return ONLY valid JSON with this exact shape:
             if (parsed) {
               inferredDomain = parsed;
               break;
+            }
+          }
+        }
+
+        // If still no domain, try to infer from company name
+        if (!inferredDomain && company.name) {
+          const fromName = inferHostFromName(company.name);
+          if (fromName) {
+            inferredDomain = fromName;
+            if (process.env.DEBUG) {
+              console.log(`🔍 [${company.name}] Inferred from name: ${fromName}`);
             }
           }
         }
@@ -435,11 +446,11 @@ Return ONLY valid JSON with this exact shape:
       // Check if we should fetch: current logo is empty or not from logo.dev
       const shouldFetchLogo = !company.logo_url || company.logo_url.trim() === '' || !isLogoDevUrl(company.logo_url);
       const parsedDomainForLogo = domainForLogo ? parseHost(domainForLogo) : null;
-      
+
       if (parsedDomainForLogo && shouldFetchLogo) {
         try {
           console.log(`🖼️  Fetching logo for ${company.name} (${parsedDomainForLogo})...`);
-          const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo);
+          const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo, company.logo_url);
 
           if (logoUrl && shouldUpdateLogo(company.logo_url, logoUrl)) {
             const { error: logoUpdateError } = await supabase
@@ -457,7 +468,8 @@ Return ONLY valid JSON with this exact shape:
             console.log(`🖼️  No logo found for ${company.name} (${parsedDomainForLogo})`);
           } else {
             // Logo found but shouldUpdateLogo returned false (e.g., preventing downgrade)
-            console.log(`🖼️  Skipped logo update for ${company.name} (${parsedDomainForLogo}) | current source: ${isLogoDevUrl(company.logo_url) ? 'logo.dev' : 'other'} | new source: ${source}`);
+            const currentSource = getLogoSource(company.logo_url);
+            console.log(`🖼️  skip(downgrade): ${company.name} | current=${currentSource} | new=${source}`);
           }
         } catch (logoError) {
           console.warn(`⚠️  Error fetching logo for ${company.name}:`, logoError instanceof Error ? logoError.message : logoError);

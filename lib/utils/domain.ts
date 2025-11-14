@@ -78,3 +78,30 @@ export function inferCompanyHostFromJobUrls(src?: string | null, app?: string | 
   return parsed;
 }
 
+/**
+ * Infer domain from company name if it contains a domain-like pattern
+ * E.g., "Blockchain.com" -> "blockchain.com"
+ * E.g., "people-voyage-prive.com" -> "people-voyage-prive.com"
+ * Returns null if no valid domain found or if blocked
+ */
+export function inferHostFromName(name: string | null | undefined): string | null {
+  if (!name) return null;
+
+  // Pattern to match domain-like tokens: word.tld or word-word.tld
+  // Must have at least one letter, can have hyphens, and ends with .tld (2-6 chars)
+  const domainPattern = /([a-zA-Z0-9]+([-][a-zA-Z0-9]+)*\.[a-zA-Z]{2,6})/gi;
+
+  const matches = name.match(domainPattern);
+  if (!matches || matches.length === 0) return null;
+
+  // Try each match through parseHost (validates eTLD+1 and checks BLOCKED_HOSTS)
+  for (const match of matches) {
+    const parsed = parseHost(match);
+    if (parsed) {
+      return parsed;
+    }
+  }
+
+  return null;
+}
+
