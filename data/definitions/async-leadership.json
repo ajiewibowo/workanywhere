@@ -1,0 +1,24 @@
+{
+  "title": "Async Leadership",
+  "slug": "async-leadership",
+  "excerpt": "Async leadership is a management style optimized for distributed teams that rarely meet in real time.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Async leadership focuses on written communication, documentation, and autonomy rather than meetings."
+    },
+    {
+      "heading": "Principles",
+      "items": [
+        "Clarity over speed.",
+        "Documentation over oral instruction.",
+        "Autonomy over supervision.",
+        "Outcome-driven management."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "distributed-team"
+  ]
+}

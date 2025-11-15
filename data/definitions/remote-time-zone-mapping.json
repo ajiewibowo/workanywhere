@@ -1,0 +1,23 @@
+{
+  "title": "Remote Time Zone Mapping",
+  "slug": "remote-time-zone-mapping",
+  "excerpt": "Time zone mapping helps distributed teams understand overlap and plan async work.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A visualization of time zones used to coordinate global collaboration with minimal disruption."
+    },
+    {
+      "heading": "Uses",
+      "items": [
+        "Scheduling meetings.",
+        "Estimating response times.",
+        "Planning follow-the-sun work.",
+        "Creating async workflows."
+      ]
+    }
+  ],
+  "related": [
+    "timezone-independent-work"
+  ]
+}

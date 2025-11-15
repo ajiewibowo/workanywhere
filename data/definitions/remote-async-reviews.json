@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Reviews",
+  "slug": "remote-async-reviews",
+  "excerpt": "Async reviews evaluate work through written formats instead of synchronous discussions.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A process where teammates review documents, designs, or code asynchronously."
+    },
+    {
+      "heading": "Why It Helps",
+      "items": [
+        "More thoughtful review.",
+        "Time-zone flexibility.",
+        "Written history.",
+        "Less scheduling pressure."
+      ]
+    }
+  ],
+  "related": [
+    "async-work"
+  ]
+}

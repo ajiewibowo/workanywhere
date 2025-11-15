@@ -1,0 +1,23 @@
+{
+  "title": "Remote Knowledge Base",
+  "slug": "remote-knowledge-base",
+  "excerpt": "A remote knowledge base stores documentation, guides, and processes for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A searchable repository that centralizes company knowledge for async access."
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces repeated questions.",
+        "Supports onboarding.",
+        "Improves alignment.",
+        "Preserves organizational memory."
+      ]
+    }
+  ],
+  "related": [
+    "documentation-culture"
+  ]
+}

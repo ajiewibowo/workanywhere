@@ -1,0 +1,24 @@
+{
+  "title": "Remote Work Productivity",
+  "slug": "remote-work-productivity",
+  "excerpt": "Remote work productivity measures how effectively an employee performs outside a traditional office.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "It refers to how efficiently employees complete tasks while working remotely, often with more autonomy."
+    },
+    {
+      "heading": "Ways to Improve",
+      "items": [
+        "Use async communication.",
+        "Reduce unnecessary meetings.",
+        "Create deep work blocks.",
+        "Set clear task priorities."
+      ]
+    }
+  ],
+  "related": [
+    "deep-work",
+    "async-work"
+  ]
+}

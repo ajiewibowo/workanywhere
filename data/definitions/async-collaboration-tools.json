@@ -1,0 +1,25 @@
+{
+  "title": "Async Collaboration Tools",
+  "slug": "async-collaboration-tools",
+  "excerpt": "Async collaboration tools support distributed teams working without real-time communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Tools that help teams exchange information, coordinate work, and collaborate without syncing schedules."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Notion.",
+        "Loom.",
+        "GitHub.",
+        "Linear.",
+        "Confluence."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "distributed-team"
+  ]
+}

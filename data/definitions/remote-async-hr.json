@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async HR",
+  "slug": "remote-async-hr",
+  "excerpt": "Async HR manages employee needs without synchronous communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "HR workflows that rely on documentation, async requests, and written feedback instead of meetings."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Written HR requests.",
+        "Async ticketing.",
+        "Documented policy changes.",
+        "Async performance reviews."
+      ]
+    }
+  ],
+  "related": [
+    "remote-people-ops"
+  ]
+}

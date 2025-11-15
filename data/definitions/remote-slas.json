@@ -1,0 +1,24 @@
+{
+  "title": "Remote SLAs",
+  "slug": "remote-slas",
+  "excerpt": "Remote SLAs define response-time expectations in async-friendly environments.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Service Level Agreements for remote teams ensure predictable communication without relying on instant replies."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Respond to async threads within 24 hours.",
+        "Daily written updates.",
+        "Clear escalation paths.",
+        "Documented blockers."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-communication"
+  ]
+}

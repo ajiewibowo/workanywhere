@@ -1,0 +1,24 @@
+{
+  "title": "Documentation Culture",
+  "slug": "documentation-culture",
+  "excerpt": "A documentation culture prioritizes written processes to support async distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Teams capture decisions, processes, and knowledge in writing so work continues without real-time communication."
+    },
+    {
+      "heading": "Key Practices",
+      "items": [
+        "Write-first workflows.",
+        "Version-controlled docs.",
+        "Shared knowledge base.",
+        "Minimal tribal knowledge."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-governance"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Mentorship",
+  "slug": "remote-mentorship",
+  "excerpt": "Remote mentorship pairs employees for growth using async-friendly communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A system of learning supported by documentation, written check-ins, and occasional virtual sessions."
+    },
+    {
+      "heading": "Mentorship Tools",
+      "items": [
+        "Async Q&A threads.",
+        "Doc-based guidance.",
+        "Recorded walkthroughs.",
+        "Monthly retros."
+      ]
+    }
+  ],
+  "related": [
+    "remote-career-growth"
+  ]
+}

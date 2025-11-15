@@ -1,0 +1,24 @@
+{
+  "title": "Hybrid Work",
+  "slug": "hybrid-work",
+  "excerpt": "Hybrid work blends remote work with optional or scheduled in-office days.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Hybrid work combines remote flexibility with periodic onsite collaboration, giving employees autonomy in where they work."
+    },
+    {
+      "heading": "Common Models",
+      "items": [
+        "Office-first hybrid.",
+        "Remote-first hybrid.",
+        "Scheduled team days.",
+        "Flexible at-will office usage."
+      ]
+    }
+  ],
+  "related": [
+    "remote-first",
+    "distributed-team"
+  ]
+}

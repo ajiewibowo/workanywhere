@@ -1,0 +1,24 @@
+{
+  "title": "Remote Culture",
+  "slug": "remote-culture",
+  "excerpt": "Remote culture defines how distributed teams communicate, collaborate, and share values online.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Remote culture is the set of behaviors and norms that shape how people work together digitally."
+    },
+    {
+      "heading": "Key Elements",
+      "items": [
+        "Transparent communication.",
+        "Inclusive async workflows.",
+        "Written-first documentation.",
+        "Trust-based management."
+      ]
+    }
+  ],
+  "related": [
+    "remote-communication",
+    "distributed-team"
+  ]
+}

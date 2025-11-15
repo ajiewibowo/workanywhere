@@ -1,0 +1,25 @@
+{
+  "title": "Remote-First",
+  "slug": "remote-first",
+  "excerpt": "A remote-first company treats remote work as the default operating mode rather than an exception.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Remote-first companies are built around the assumption that work happens remotely by default, with in-office work as optional."
+    },
+    {
+      "heading": "Key Characteristics",
+      "items": [
+        "Meetings and collaboration are designed for remote participation.",
+        "Documentation is prioritized to reduce asynchronous dependency.",
+        "Performance is measured by outcomes instead of presence.",
+        "Hiring is location-independent."
+      ]
+    }
+  ],
+  "related": [
+    "distributed-team",
+    "async-work",
+    "remote-friendly-company"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Design Docs",
+  "slug": "remote-design-docs",
+  "excerpt": "Remote design docs communicate feature plans to distributed teams in a written, async format.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured document describing problem, solutions, tradeoffs, and technical design."
+    },
+    {
+      "heading": "Common Sections",
+      "items": [
+        "Problem statement.",
+        "Context.",
+        "Proposed solution.",
+        "Risks and alternatives."
+      ]
+    }
+  ],
+  "related": [
+    "documentation-culture"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Async Coaching",
+  "slug": "async-coaching",
+  "excerpt": "Async coaching helps employees grow through documented guidance instead of real-time meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A coaching method based on written feedback, structured prompts, and async reflection."
+    },
+    {
+      "heading": "Why It Works",
+      "items": [
+        "More thoughtful feedback.",
+        "Less pressure.",
+        "Documented progress.",
+        "Scales across time zones."
+      ]
+    }
+  ],
+  "related": [
+    "async-feedback",
+    "remote-leadership"
+  ]
+}

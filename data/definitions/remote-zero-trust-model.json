@@ -1,0 +1,23 @@
+{
+  "title": "Remote Zero-Trust Model",
+  "slug": "remote-zero-trust-model",
+  "excerpt": "The zero-trust model requires continuous verification of access in remote environments.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A security framework where every request is authenticated, authorized, and validated regardless of location."
+    },
+    {
+      "heading": "Principles",
+      "items": [
+        "Never trust, always verify.",
+        "Assume breach.",
+        "Least privilege.",
+        "Continuous monitoring."
+      ]
+    }
+  ],
+  "related": [
+    "remote-async-security"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Workflows",
+  "slug": "remote-async-workflows",
+  "excerpt": "Async workflows define structured sequences of work for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A documented process enabling teams to collaborate without needing synchronous contact."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Async design → review → ship.",
+        "Async hiring flows.",
+        "Async engineering pipelines.",
+        "Async feature planning."
+      ]
+    }
+  ],
+  "related": [
+    "async-work"
+  ]
+}

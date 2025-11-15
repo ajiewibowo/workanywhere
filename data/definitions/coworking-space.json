@@ -1,0 +1,24 @@
+{
+  "title": "Coworking Space",
+  "slug": "coworking-space",
+  "excerpt": "A coworking space is a shared office environment used by freelancers, remote workers, or startups.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Coworking spaces provide desks, meeting rooms, and community benefits to remote workers who want an office-like environment."
+    },
+    {
+      "heading": "Why People Use Them",
+      "items": [
+        "Reliable internet.",
+        "Professional meeting rooms.",
+        "Networking opportunities.",
+        "Separation between work and home."
+      ]
+    }
+  ],
+  "related": [
+    "digital-nomad",
+    "remote-friendly-company"
+  ]
+}

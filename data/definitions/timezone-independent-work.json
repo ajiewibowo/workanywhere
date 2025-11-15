@@ -1,0 +1,24 @@
+{
+  "title": "Timezone-Independent Work",
+  "slug": "timezone-independent-work",
+  "excerpt": "Timezone-independent work allows collaboration without requiring team members to be awake at the same time.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "This work model minimizes real-time dependencies so teams across the globe can collaborate asynchronously."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Reduces scheduling conflicts.",
+        "Makes global hiring easier.",
+        "Supports deep work.",
+        "Eliminates synchronous bottlenecks."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "distributed-team"
+  ]
+}

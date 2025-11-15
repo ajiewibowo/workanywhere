@@ -1,0 +1,25 @@
+{
+  "title": "Distributed Team",
+  "slug": "distributed-team",
+  "excerpt": "A distributed team works from different countries or time zones without a central physical office.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A distributed team operates across geographic boundaries, with members collaborating online instead of gathering in a single office."
+    },
+    {
+      "heading": "Key Traits",
+      "items": [
+        "Work happens across multiple time zones.",
+        "Processes are designed to avoid geographic dependence.",
+        "Communication defaults to asynchronous tools.",
+        "Hiring prioritizes global talent pools."
+      ]
+    }
+  ],
+  "related": [
+    "remote-first",
+    "async-work",
+    "timezone-independent-work"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Leadership",
+  "slug": "remote-leadership",
+  "excerpt": "Remote leadership is the practice of leading distributed teams through async-first principles.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Leadership in remote orgs relies on clarity, documentation, trust, and thoughtful communication."
+    },
+    {
+      "heading": "Core Skills",
+      "items": [
+        "Written communication.",
+        "Empathy at scale.",
+        "Documented decision-making.",
+        "Outcome-driven management."
+      ]
+    }
+  ],
+  "related": [
+    "async-leadership"
+  ]
+}

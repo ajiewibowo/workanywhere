@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Culture Deck",
+  "slug": "remote-async-culture-deck",
+  "excerpt": "An async culture deck documents a remote company's values and principles.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A written guide explaining how a remote-first organization works, communicates, and makes decisions."
+    },
+    {
+      "heading": "Contents",
+      "items": [
+        "Mission and values.",
+        "Communication norms.",
+        "Decision-making.",
+        "Leadership style."
+      ]
+    }
+  ],
+  "related": [
+    "remote-culture"
+  ]
+}

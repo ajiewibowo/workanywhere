@@ -1,0 +1,23 @@
+{
+  "title": "Remote Proposal Process",
+  "slug": "remote-proposal-process",
+  "excerpt": "A remote proposal process formalizes how ideas are proposed in distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A written workflow for pitching ideas, gathering feedback, and making async decisions."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Documented consensus.",
+        "Equal participation.",
+        "Clear ownership.",
+        "Fewer meetings."
+      ]
+    }
+  ],
+  "related": [
+    "remote-decision-making"
+  ]
+}

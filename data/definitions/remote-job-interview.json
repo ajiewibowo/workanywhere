@@ -1,0 +1,24 @@
+{
+  "title": "Remote Job Interview",
+  "slug": "remote-job-interview",
+  "excerpt": "A remote job interview takes place via video call or online tools instead of an office.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Remote interviews assess a candidate's skills and communication entirely through digital platforms."
+    },
+    {
+      "heading": "Common Stages",
+      "items": [
+        "Phone screen.",
+        "Technical assignment.",
+        "Hiring manager interview.",
+        "Team panel interview."
+      ]
+    }
+  ],
+  "related": [
+    "technical-screening",
+    "take-home-assignment"
+  ]
+}

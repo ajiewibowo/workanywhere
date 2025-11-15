@@ -1,0 +1,23 @@
+{
+  "title": "Remote Engagement Surveys",
+  "slug": "remote-engagement-surveys",
+  "excerpt": "Engagement surveys measure team sentiment in distributed organizations.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Async questionnaires evaluate motivation, well-being, and alignment across remote teams."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Regular feedback.",
+        "Anonymous insights.",
+        "Culture health tracking.",
+        "Actionable improvements."
+      ]
+    }
+  ],
+  "related": [
+    "remote-employee-engagement"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Knowledge Sharing",
+  "slug": "remote-knowledge-sharing",
+  "excerpt": "Remote knowledge sharing ensures information flows across distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "The process of distributing expertise, documents, and insights in async-friendly ways."
+    },
+    {
+      "heading": "Methods",
+      "items": [
+        "Written playbooks.",
+        "Recorded walkthroughs.",
+        "Mentorship rotations.",
+        "Knowledge base contributions."
+      ]
+    }
+  ],
+  "related": [
+    "remote-knowledge-base"
+  ]
+}

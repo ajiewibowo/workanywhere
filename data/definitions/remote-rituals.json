@@ -1,0 +1,23 @@
+{
+  "title": "Remote Rituals",
+  "slug": "remote-rituals",
+  "excerpt": "Remote rituals are recurring digital practices that build team identity.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Structured async or virtual routines that maintain culture without physical presence."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Weekly wins.",
+        "Async gratitude threads.",
+        "Monthly retros.",
+        "Virtual hangouts."
+      ]
+    }
+  ],
+  "related": [
+    "remote-culture"
+  ]
+}

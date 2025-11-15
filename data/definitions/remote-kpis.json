@@ -1,0 +1,23 @@
+{
+  "title": "Remote KPIs",
+  "slug": "remote-kpis",
+  "excerpt": "Remote KPIs measure performance based on outcomes instead of time spent online.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "They track progress and results for remote teams using quantifiable metrics instead of presence-based signals."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Project completion rate.",
+        "Support response time.",
+        "Revenue contribution.",
+        "Quality and customer satisfaction."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-productivity"
+  ]
+}

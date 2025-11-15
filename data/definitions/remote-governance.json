@@ -1,0 +1,24 @@
+{
+  "title": "Remote Governance",
+  "slug": "remote-governance",
+  "excerpt": "Remote governance defines how distributed teams create rules, policies, and shared standards.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Governance ensures consistency across a distributed org through documentation and transparent processes."
+    },
+    {
+      "heading": "Core Components",
+      "items": [
+        "Documentation library.",
+        "Clear ownership.",
+        "Async approvals.",
+        "Versioned policies."
+      ]
+    }
+  ],
+  "related": [
+    "documentation-culture",
+    "remote-decision-making"
+  ]
+}

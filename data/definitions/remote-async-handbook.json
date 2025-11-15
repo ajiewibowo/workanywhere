@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Handbook",
+  "slug": "remote-async-handbook",
+  "excerpt": "A remote async handbook explains how employees work without relying on real-time meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A complete guide teaching employees how to collaborate asynchronously."
+    },
+    {
+      "heading": "Topics",
+      "items": [
+        "Deep work.",
+        "Documentation.",
+        "Async approvals.",
+        "Written culture."
+      ]
+    }
+  ],
+  "related": [
+    "async-work"
+  ]
+}

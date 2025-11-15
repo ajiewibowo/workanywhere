@@ -1,0 +1,25 @@
+{
+  "title": "Remote Communication Pyramid",
+  "slug": "remote-communication-pyramid",
+  "excerpt": "The remote communication pyramid helps teams choose the right channel for each type of communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A framework ranking communication methods from async (best) to synchronous (least efficient)."
+    },
+    {
+      "heading": "Levels",
+      "items": [
+        "Documentation.",
+        "Async messages.",
+        "Recorded video.",
+        "Live calls.",
+        "In-person meetings."
+      ]
+    }
+  ],
+  "related": [
+    "remote-communication",
+    "async-work"
+  ]
+}

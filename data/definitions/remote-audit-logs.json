@@ -1,0 +1,23 @@
+{
+  "title": "Remote Audit Logs",
+  "slug": "remote-audit-logs",
+  "excerpt": "Remote audit logs capture user actions for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Logs that record authentication, access, and system events across remote infrastructure."
+    },
+    {
+      "heading": "Use Cases",
+      "items": [
+        "Security audits.",
+        "Compliance.",
+        "Incident response.",
+        "Forensic analysis."
+      ]
+    }
+  ],
+  "related": [
+    "remote-security-policies"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Async Brainstorming",
+  "slug": "async-brainstorming",
+  "excerpt": "Async brainstorming collects ideas independently instead of in a synchronous meeting.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Participants contribute ideas on their own time using prompts and shared documents."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "More introvert-friendly.",
+        "Retains written ideas.",
+        "Removes meeting fatigue.",
+        "Supports distributed teams."
+      ]
+    }
+  ],
+  "related": [
+    "remote-brainstorming"
+  ]
+}

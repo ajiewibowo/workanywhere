@@ -1,0 +1,23 @@
+{
+  "title": "Async Recruitment",
+  "slug": "async-recruitment",
+  "excerpt": "Async recruitment evaluates candidates without needing live communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Hiring workflow where most steps occur asynchronously: resume screening, test review, written Q&A."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Scalable for global hiring.",
+        "Less scheduling friction.",
+        "Fairer evaluation.",
+        "Better documentation."
+      ]
+    }
+  ],
+  "related": [
+    "remote-hiring-pipeline"
+  ]
+}

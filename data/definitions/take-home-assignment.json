@@ -1,0 +1,23 @@
+{
+  "title": "Take-Home Assignment",
+  "slug": "take-home-assignment",
+  "excerpt": "A take-home assignment is an offline task candidates complete independently during the hiring process.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Take-home tasks allow candidates to solve real-world problems on their own time, showing practical skills."
+    },
+    {
+      "heading": "Why Companies Use Them",
+      "items": [
+        "Better signal than live coding.",
+        "Reflects real work conditions.",
+        "Reduces interview pressure.",
+        "Allows structured evaluation."
+      ]
+    }
+  ],
+  "related": [
+    "technical-screening"
+  ]
+}

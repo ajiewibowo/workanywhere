@@ -1,0 +1,23 @@
+{
+  "title": "Remote Recognition",
+  "slug": "remote-recognition",
+  "excerpt": "Remote recognition highlights achievements in async-friendly ways.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Celebrating performance through documented or async shout-outs instead of in-office ceremonies."
+    },
+    {
+      "heading": "Channels",
+      "items": [
+        "Slack kudos.",
+        "Async praise threads.",
+        "Written awards.",
+        "Peer recognition documents."
+      ]
+    }
+  ],
+  "related": [
+    "remote-employee-engagement"
+  ]
+}

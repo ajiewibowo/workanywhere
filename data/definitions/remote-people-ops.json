@@ -1,0 +1,23 @@
+{
+  "title": "Remote People Ops",
+  "slug": "remote-people-ops",
+  "excerpt": "Remote People Ops manages HR processes across distributed organizations.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "HR operations optimized for remote hiring, onboarding, growth, and compliance."
+    },
+    {
+      "heading": "Responsibilities",
+      "items": [
+        "Employee lifecycle.",
+        "Global compliance.",
+        "Benefits management.",
+        "Documentation."
+      ]
+    }
+  ],
+  "related": [
+    "remote-career-growth"
+  ]
+}

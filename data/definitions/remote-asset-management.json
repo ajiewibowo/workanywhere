@@ -1,0 +1,23 @@
+{
+  "title": "Remote Asset Management",
+  "slug": "remote-asset-management",
+  "excerpt": "Remote asset management tracks equipment and software used by distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Systems for managing laptops, licenses, and tools across global employees."
+    },
+    {
+      "heading": "Tools",
+      "items": [
+        "MDM platforms.",
+        "Inventory spreadsheets.",
+        "Device policies.",
+        "Shipping logistics."
+      ]
+    }
+  ],
+  "related": [
+    "remote-it-operations"
+  ]
+}

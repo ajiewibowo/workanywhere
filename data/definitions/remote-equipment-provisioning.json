@@ -1,0 +1,23 @@
+{
+  "title": "Remote Equipment Provisioning",
+  "slug": "remote-equipment-provisioning",
+  "excerpt": "Equipment provisioning ensures remote workers receive the hardware they need.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "The process of purchasing, shipping, and managing devices for remote employees."
+    },
+    {
+      "heading": "Components",
+      "items": [
+        "Laptop selection.",
+        "Shipping logistics.",
+        "MDM enrollment.",
+        "Hardware replacement."
+      ]
+    }
+  ],
+  "related": [
+    "remote-asset-management"
+  ]
+}

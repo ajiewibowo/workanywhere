@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDefinitionBySlug, getAllDefinitions } from "@/data/definitions";
+
+type DefinitionParams = Promise<{ slug: string }>;
+
+export async function generateStaticParams() {
+  return getAllDefinitions().map((d) => ({ slug: d.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: DefinitionParams;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const def = getDefinitionBySlug(slug);
+  if (!def) return {};
+
+  const baseUrl = "https://www.workanywhere.pro";
+
+  return {
+    title: `${def.title} | Remote Work Definitions | WorkAnywhere.pro`,
+    description: def.excerpt,
+    alternates: {
+      canonical: `${baseUrl}/definitions/${def.slug}`,
+    },
+  };
+}
+
+export default async function DefinitionPage({
+  params,
+}: {
+  params: DefinitionParams;
+}) {
+  const { slug } = await params;
+  const def = getDefinitionBySlug(slug);
+  if (!def) {
+    notFound();
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-10 lg:py-16">
+      <nav className="mb-6 text-sm text-muted-foreground">
+        <Link href="/" className="hover:underline">Home</Link>
+        <span className="mx-1.5">/</span>
+        <Link href="/definitions" className="hover:underline">Definitions</Link>
+        <span className="mx-1.5">/</span>
+        <span className="font-medium text-foreground">{def.title}</span>
+      </nav>
+
+      <h1 className="mb-3 text-3xl font-semibold tracking-tight">{def.title}</h1>
+      <p className="mb-8 text-muted-foreground">{def.excerpt}</p>
+
+      {def.sections.map((sec, idx) => (
+        <section key={idx} className="mb-8">
+          <h2 className="mb-2 text-xl font-semibold">{sec.heading}</h2>
+
+          {sec.content && (
+            <p className="mb-3 text-muted-foreground">{sec.content}</p>
+          )}
+
+          {sec.items && (
+            <ul className="ml-6 list-disc space-y-1">
+              {sec.items.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {def.related && def.related.length > 0 && (
+        <section className="mt-10 border-t pt-6">
+          <h2 className="mb-3 text-lg font-semibold">Related Terms</h2>
+          <ul className="ml-4 list-disc">
+            {def.related.map((term) => (
+              <li key={term}>
+                <Link
+                  href={`/definitions/${term}`}
+                  className="text-primary hover:underline"
+                >
+                  {term.replace(/-/g, " ")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

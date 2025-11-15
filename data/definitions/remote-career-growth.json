@@ -1,0 +1,23 @@
+{
+  "title": "Remote Career Growth",
+  "slug": "remote-career-growth",
+  "excerpt": "Remote career growth is how employees advance in distributed organizations.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A progression system based on documented skills, outcomes, and async visibility."
+    },
+    {
+      "heading": "Key Drivers",
+      "items": [
+        "Clear growth ladders.",
+        "Portfolio of work.",
+        "Documented impact.",
+        "Async feedback loops."
+      ]
+    }
+  ],
+  "related": [
+    "remote-performance-reviews"
+  ]
+}

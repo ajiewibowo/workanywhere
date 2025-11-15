@@ -1,0 +1,23 @@
+{
+  "title": "Remote Expense Policy",
+  "slug": "remote-expense-policy",
+  "excerpt": "A remote expense policy defines what remote workers can be reimbursed for.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Guidelines covering equipment, coworking spaces, internet, and other remote-work-related expenses."
+    },
+    {
+      "heading": "Covered Categories",
+      "items": [
+        "Hardware.",
+        "Ergonomics.",
+        "Connectivity.",
+        "Professional development."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-policy"
+  ]
+}

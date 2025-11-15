@@ -1,0 +1,23 @@
+{
+  "title": "Virtual Meetings",
+  "slug": "virtual-meetings",
+  "excerpt": "Virtual meetings are real-time online discussions conducted via video or audio platforms.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Virtual meetings allow teams to collaborate synchronously through Zoom, Meet, or similar tools."
+    },
+    {
+      "heading": "Common Uses",
+      "items": [
+        "Project updates.",
+        "Problem-solving discussions.",
+        "Interview stages.",
+        "Team-building check-ins."
+      ]
+    }
+  ],
+  "related": [
+    "remote-communication"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Security Policies",
+  "slug": "remote-security-policies",
+  "excerpt": "Remote security policies protect organizations operating without centralized infrastructure.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Written rules defining secure behavior, access, and device usage for remote employees."
+    },
+    {
+      "heading": "Policies Include",
+      "items": [
+        "Password standards.",
+        "MFA requirements.",
+        "Device policies.",
+        "Data governance."
+      ]
+    }
+  ],
+  "related": [
+    "remote-async-security"
+  ]
+}

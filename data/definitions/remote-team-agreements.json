@@ -1,0 +1,23 @@
+{
+  "title": "Remote Team Agreements",
+  "slug": "remote-team-agreements",
+  "excerpt": "Remote team agreements are written rules teams follow to collaborate effectively.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A contract-like document that defines communication norms, expectations, and working hours."
+    },
+    {
+      "heading": "Topics",
+      "items": [
+        "Response times.",
+        "Meeting policies.",
+        "Preferred tools.",
+        "Async practices."
+      ]
+    }
+  ],
+  "related": [
+    "remote-etiquette"
+  ]
+}

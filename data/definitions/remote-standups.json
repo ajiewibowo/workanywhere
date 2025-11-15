@@ -1,0 +1,24 @@
+{
+  "title": "Remote Standups",
+  "slug": "remote-standups",
+  "excerpt": "Remote standups are daily or weekly async status updates replacing real-time team huddles.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Instead of a live meeting, team members post async updates summarizing progress and blockers."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Removes time-zone friction.",
+        "Documented progress.",
+        "Less meeting fatigue.",
+        "Consistent visibility."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-project-management"
+  ]
+}

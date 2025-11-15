@@ -1,0 +1,23 @@
+{
+  "title": "Remote Alignment",
+  "slug": "remote-alignment",
+  "excerpt": "Remote alignment ensures distributed teams stay focused on shared goals and priorities.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A process of syncing expectations, goals, and outcomes across globally distributed teams."
+    },
+    {
+      "heading": "Methods",
+      "items": [
+        "Weekly async updates.",
+        "Clear OKRs.",
+        "Transparent roadmaps.",
+        "Documentation-first planning."
+      ]
+    }
+  ],
+  "related": [
+    "remote-okrs"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Remote Payroll",
+  "slug": "remote-payroll",
+  "excerpt": "Remote payroll processes salary payments across different countries and currencies.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A payroll system designed to handle multi-country compliance and local tax rules."
+    },
+    {
+      "heading": "Components",
+      "items": [
+        "Entity management.",
+        "Contractor payments.",
+        "Currency conversion.",
+        "Local tax compliance."
+      ]
+    }
+  ],
+  "related": [
+    "global-hiring",
+    "remote-compensation"
+  ]
+}

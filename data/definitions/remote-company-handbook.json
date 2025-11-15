@@ -1,0 +1,23 @@
+{
+  "title": "Remote Company Handbook",
+  "slug": "remote-company-handbook",
+  "excerpt": "A remote company handbook centralizes policies and expectations for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A master document that outlines rules, culture, and processes for fully remote organizations."
+    },
+    {
+      "heading": "Common Sections",
+      "items": [
+        "Work policies.",
+        "Tools.",
+        "Communication norms.",
+        "Security."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-policy"
+  ]
+}

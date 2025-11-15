@@ -1,0 +1,23 @@
+{
+  "title": "Remote Strategy Document",
+  "slug": "remote-strategy-document",
+  "excerpt": "A remote strategy document outlines long-term plans for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A strategic plan showing how a remote company grows, hires, and operates."
+    },
+    {
+      "heading": "What It Includes",
+      "items": [
+        "Vision.",
+        "Goals.",
+        "Priorities.",
+        "Async operational model."
+      ]
+    }
+  ],
+  "related": [
+    "remote-governance"
+  ]
+}

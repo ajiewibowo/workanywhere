@@ -1,0 +1,24 @@
+{
+  "title": "Employer of Record (EOR)",
+  "slug": "employer-of-record",
+  "excerpt": "An Employer of Record enables companies to hire internationally without setting up legal entities.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "EOR providers handle payroll, compliance, and HR management for global remote employees."
+    },
+    {
+      "heading": "Why Companies Use EORs",
+      "items": [
+        "Fast international hiring.",
+        "Reduced compliance risk.",
+        "No need to establish local entities.",
+        "Simplified payroll."
+      ]
+    }
+  ],
+  "related": [
+    "remote-payroll",
+    "global-hiring"
+  ]
+}

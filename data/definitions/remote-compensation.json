@@ -1,0 +1,24 @@
+{
+  "title": "Remote Compensation",
+  "slug": "remote-compensation",
+  "excerpt": "Remote compensation refers to how companies pay employees working from anywhere.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "It includes salary models that consider location, global competitiveness, and remote-first operations."
+    },
+    {
+      "heading": "Common Approaches",
+      "items": [
+        "Geo-adjusted pay.",
+        "Flat global pay.",
+        "Hybrid compensation models.",
+        "Cost-of-living adjustments."
+      ]
+    }
+  ],
+  "related": [
+    "global-hiring",
+    "salary-transparency"
+  ]
+}

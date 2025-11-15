@@ -1,0 +1,24 @@
+{
+  "title": "Remote Team Building",
+  "slug": "remote-team-building",
+  "excerpt": "Remote team building strengthens relationships among distributed teammates.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Intentional online activities designed to build trust and rapport across locations."
+    },
+    {
+      "heading": "Activities",
+      "items": [
+        "Async storytelling.",
+        "Virtual games.",
+        "Knowledge-sharing circles.",
+        "Cross-team pairing."
+      ]
+    }
+  ],
+  "related": [
+    "remote-rituals",
+    "remote-culture"
+  ]
+}

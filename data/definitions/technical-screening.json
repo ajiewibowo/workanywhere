@@ -1,0 +1,24 @@
+{
+  "title": "Technical Screening",
+  "slug": "technical-screening",
+  "excerpt": "Technical screening evaluates a candidate's practical skills for remote engineering roles.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "It is an assessment designed to measure technical proficiency through tests, coding tasks, or architecture discussions."
+    },
+    {
+      "heading": "Types",
+      "items": [
+        "Live coding.",
+        "Take-home assignments.",
+        "System design questions.",
+        "Technical Q&A."
+      ]
+    }
+  ],
+  "related": [
+    "take-home-assignment",
+    "remote-job-interview"
+  ]
+}

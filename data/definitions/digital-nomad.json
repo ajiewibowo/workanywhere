@@ -1,0 +1,24 @@
+{
+  "title": "Digital Nomad",
+  "slug": "digital-nomad",
+  "excerpt": "A digital nomad works remotely while traveling or living in multiple locations.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Digital nomads rely on the internet and portable work tools to maintain their careers while traveling."
+    },
+    {
+      "heading": "Typical Traits",
+      "items": [
+        "Location flexibility.",
+        "Remote income streams.",
+        "Minimalist lifestyle.",
+        "Frequent international movement."
+      ]
+    }
+  ],
+  "related": [
+    "coworking-space",
+    "remote-first"
+  ]
+}

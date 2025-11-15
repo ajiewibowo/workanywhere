@@ -1,0 +1,24 @@
+{
+  "title": "Async Etiquette",
+  "slug": "async-etiquette",
+  "excerpt": "Async etiquette promotes effective communication when team members are not online simultaneously.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Behavior guidelines that make async work smoother and more respectful for everyone."
+    },
+    {
+      "heading": "Rules",
+      "items": [
+        "Write complete thoughts.",
+        "Avoid urgency unless needed.",
+        "Document decisions.",
+        "Use clear formatting."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-etiquette"
+  ]
+}

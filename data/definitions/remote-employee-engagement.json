@@ -1,0 +1,23 @@
+{
+  "title": "Remote Employee Engagement",
+  "slug": "remote-employee-engagement",
+  "excerpt": "Remote engagement measures connection and motivation in distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Engagement reflects how aligned, energized, and supported remote employees feel."
+    },
+    {
+      "heading": "Improvement Methods",
+      "items": [
+        "Async recognition.",
+        "Remote rituals.",
+        "Transparent communication.",
+        "Growth opportunities."
+      ]
+    }
+  ],
+  "related": [
+    "remote-culture"
+  ]
+}

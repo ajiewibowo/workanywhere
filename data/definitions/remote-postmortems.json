@@ -1,0 +1,23 @@
+{
+  "title": "Remote Postmortems",
+  "slug": "remote-postmortems",
+  "excerpt": "Remote postmortems analyze incidents through async documents rather than meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A written reflection that examines what happened, why, and how to prevent repeats."
+    },
+    {
+      "heading": "Elements",
+      "items": [
+        "Timeline.",
+        "Root cause.",
+        "Lessons learned.",
+        "Action items."
+      ]
+    }
+  ],
+  "related": [
+    "remote-incident-management"
+  ]
+}

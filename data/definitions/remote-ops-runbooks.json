@@ -1,0 +1,23 @@
+{
+  "title": "Remote Ops Runbooks",
+  "slug": "remote-ops-runbooks",
+  "excerpt": "Ops runbooks document operational procedures for remote incident response.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Step-by-step guides that outline how to handle predictable technical issues asynchronously."
+    },
+    {
+      "heading": "Why They Matter",
+      "items": [
+        "Reduce downtime.",
+        "Ensure consistent response.",
+        "Help onboard new engineers.",
+        "Improve reliability."
+      ]
+    }
+  ],
+  "related": [
+    "remote-incident-management"
+  ]
+}

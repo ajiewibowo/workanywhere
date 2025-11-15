@@ -1,0 +1,24 @@
+{
+  "title": "Remote Conflict Resolution",
+  "slug": "remote-conflict-resolution",
+  "excerpt": "Remote conflict resolution resolves disagreements through structured async communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A process for addressing conflict using written statements, mediation, and asynchronous clarifications."
+    },
+    {
+      "heading": "Steps",
+      "items": [
+        "Clarify the issue in writing.",
+        "Share perspectives asynchronously.",
+        "Use neutral mediators.",
+        "Document agreements."
+      ]
+    }
+  ],
+  "related": [
+    "remote-culture",
+    "async-feedback"
+  ]
+}

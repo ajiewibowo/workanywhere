@@ -1,0 +1,23 @@
+{
+  "title": "Remote IT Operations",
+  "slug": "remote-it-operations",
+  "excerpt": "Remote IT operations support distributed employees' technology needs from anywhere.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A fully digital IT model handling setup, troubleshooting, security, and provisioning remotely."
+    },
+    {
+      "heading": "Responsibilities",
+      "items": [
+        "Security management.",
+        "Device support.",
+        "Access control.",
+        "Monitoring and compliance."
+      ]
+    }
+  ],
+  "related": [
+    "remote-asset-management"
+  ]
+}

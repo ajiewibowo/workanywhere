@@ -1,0 +1,23 @@
+{
+  "title": "Remote OKRs",
+  "slug": "remote-okrs",
+  "excerpt": "Remote OKRs align distributed teams around shared goals using measurable objectives.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "OKRs (Objectives and Key Results) help remote organizations track outcomes and maintain alignment."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Clear priorities.",
+        "Outcome-driven focus.",
+        "Cross-team alignment.",
+        "Supports async strategy."
+      ]
+    }
+  ],
+  "related": [
+    "remote-kpis"
+  ]
+}

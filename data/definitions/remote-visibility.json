@@ -1,0 +1,23 @@
+{
+  "title": "Remote Visibility",
+  "slug": "remote-visibility",
+  "excerpt": "Remote visibility ensures an employee's work is seen and recognized in async environments.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Visibility refers to how clearly contributions and impact can be observed in distributed teams."
+    },
+    {
+      "heading": "Ways to Increase Visibility",
+      "items": [
+        "Document work openly.",
+        "Share async updates.",
+        "Create portfolios of impact.",
+        "Participate in knowledge sharing."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-productivity"
+  ]
+}

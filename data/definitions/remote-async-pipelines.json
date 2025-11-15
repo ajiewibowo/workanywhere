@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Pipelines",
+  "slug": "remote-async-pipelines",
+  "excerpt": "Async pipelines allow continuous progress in workflows without real-time collaboration.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured set of steps designed to move work through async stages efficiently."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Async code reviews.",
+        "Documentation-first feature planning.",
+        "Written approvals.",
+        "Task handoff systems."
+      ]
+    }
+  ],
+  "related": [
+    "async-work"
+  ]
+}

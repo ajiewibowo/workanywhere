@@ -1,0 +1,23 @@
+{
+  "title": "Remote Access Control",
+  "slug": "remote-access-control",
+  "excerpt": "Remote access control manages permissions and system access for distributed workers.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Policies and systems ensuring only authorized remote employees can access company resources."
+    },
+    {
+      "heading": "Techniques",
+      "items": [
+        "MFA.",
+        "SSO.",
+        "Least-privilege access.",
+        "Role-based access."
+      ]
+    }
+  ],
+  "related": [
+    "remote-security-policies"
+  ]
+}

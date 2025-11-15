@@ -1,0 +1,23 @@
+{
+  "title": "Async Documentation Reviews",
+  "slug": "async-documentation-reviews",
+  "excerpt": "Async documentation reviews improve written content without real-time meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A process for reviewing documents asynchronously to ensure clarity and accuracy."
+    },
+    {
+      "heading": "Steps",
+      "items": [
+        "Add comments.",
+        "Suggest edits.",
+        "Approve changes.",
+        "Update version history."
+      ]
+    }
+  ],
+  "related": [
+    "documentation-culture"
+  ]
+}

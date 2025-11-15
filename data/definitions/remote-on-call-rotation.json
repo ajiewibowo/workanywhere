@@ -1,0 +1,23 @@
+{
+  "title": "Remote On-Call Rotation",
+  "slug": "remote-on-call-rotation",
+  "excerpt": "Remote on-call rotation assigns distributed engineers to handle urgent incidents across time zones.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A global schedule where team members rotate responsibility for responding to incidents remotely."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "24/7 coverage.",
+        "Reduced burnout.",
+        "Time-zone efficiency.",
+        "Clear escalation paths."
+      ]
+    }
+  ],
+  "related": [
+    "remote-incident-management"
+  ]
+}

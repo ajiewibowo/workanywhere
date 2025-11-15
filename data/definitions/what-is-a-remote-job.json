@@ -1,0 +1,24 @@
+{
+  "title": "What Is a Remote Job",
+  "slug": "what-is-a-remote-job",
+  "excerpt": "A remote job is a role that can be performed from any location without requiring presence in a physical office.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A remote job allows an employee to work from home or any location outside a traditional office using digital tools."
+    },
+    {
+      "heading": "Common Traits",
+      "items": [
+        "Online communication and collaboration.",
+        "Flexible work location.",
+        "Outcome-focused workflows.",
+        "Use of remote tools such as Slack and Zoom."
+      ]
+    }
+  ],
+  "related": [
+    "remote-first",
+    "async-work"
+  ]
+}

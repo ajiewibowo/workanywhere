@@ -1,0 +1,23 @@
+{
+  "title": "Ergonomic Home Office",
+  "slug": "ergonomic-home-office",
+  "excerpt": "An ergonomic home office reduces physical strain and improves remote work comfort.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "An ergonomic home office is designed to support healthy posture and minimize fatigue for long hours of remote work."
+    },
+    {
+      "heading": "Key Components",
+      "items": [
+        "Proper chair height.",
+        "Monitor at eye level.",
+        "External keyboard and mouse.",
+        "Adequate lighting."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-productivity"
+  ]
+}

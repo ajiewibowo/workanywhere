@@ -1,0 +1,23 @@
+{
+  "title": "Remote Performance Reviews",
+  "slug": "remote-performance-reviews",
+  "excerpt": "Remote performance reviews evaluate employees asynchronously with documented feedback.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured evaluation relying on written feedback, OKRs, and measurable outputs."
+    },
+    {
+      "heading": "Components",
+      "items": [
+        "Self-assessment.",
+        "Peer feedback.",
+        "Manager review.",
+        "Goal updates."
+      ]
+    }
+  ],
+  "related": [
+    "remote-kpis"
+  ]
+}

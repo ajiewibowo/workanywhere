@@ -1,0 +1,23 @@
+{
+  "title": "Async Learning",
+  "slug": "async-learning",
+  "excerpt": "Async learning allows employees to learn independently on their own schedule.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A learning model focused on self-paced, documented, and video-based training."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Scalable.",
+        "Time-zone friendly.",
+        "Better retention.",
+        "Flexible scheduling."
+      ]
+    }
+  ],
+  "related": [
+    "remote-career-growth"
+  ]
+}

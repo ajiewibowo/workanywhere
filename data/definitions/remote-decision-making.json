@@ -1,0 +1,23 @@
+{
+  "title": "Remote Decision-Making",
+  "slug": "remote-decision-making",
+  "excerpt": "Remote decision-making is how distributed teams make choices without relying on real-time meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured process using async proposals, written feedback, and documented approvals."
+    },
+    {
+      "heading": "Common Methods",
+      "items": [
+        "RFC-style proposals.",
+        "Async approvals.",
+        "Decision logs.",
+        "Lightweight voting mechanisms."
+      ]
+    }
+  ],
+  "related": [
+    "async-leadership"
+  ]
+}

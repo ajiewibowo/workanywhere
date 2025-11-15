@@ -1,0 +1,23 @@
+{
+  "title": "Remote Device Compliance",
+  "slug": "remote-device-compliance",
+  "excerpt": "Device compliance ensures laptops and equipment used remotely meet security standards.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A set of rules ensuring remote employee devices are secure, updated, and monitored."
+    },
+    {
+      "heading": "Controls",
+      "items": [
+        "MDM enforcement.",
+        "OS patching.",
+        "Disk encryption.",
+        "Firewall rules."
+      ]
+    }
+  ],
+  "related": [
+    "remote-it-operations"
+  ]
+}

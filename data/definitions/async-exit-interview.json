@@ -1,0 +1,23 @@
+{
+  "title": "Async Exit Interview",
+  "slug": "async-exit-interview",
+  "excerpt": "Async exit interviews collect feedback from departing employees without a live meeting.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A written reflection submitted by employees leaving the company for analysis and improvement."
+    },
+    {
+      "heading": "Questions",
+      "items": [
+        "Why are you leaving?",
+        "What could we improve?",
+        "What worked well?",
+        "Any advice for leadership?"
+      ]
+    }
+  ],
+  "related": [
+    "remote-offboarding"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Remote Incident Management",
+  "slug": "remote-incident-management",
+  "excerpt": "Remote incident management handles outages or issues in distributed teams without requiring physical presence.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A documented process for responding to incidents using async updates and global coordination."
+    },
+    {
+      "heading": "Components",
+      "items": [
+        "Incident channels.",
+        "Async response logs.",
+        "Runbooks.",
+        "Postmortems."
+      ]
+    }
+  ],
+  "related": [
+    "remote-ops-runbooks"
+  ]
+}

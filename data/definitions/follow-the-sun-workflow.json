@@ -1,0 +1,23 @@
+{
+  "title": "Follow-the-Sun Workflow",
+  "slug": "follow-the-sun-workflow",
+  "excerpt": "Follow-the-sun workflows allow work to progress 24/7 by handing tasks across time zones.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A model where distributed teams pass work from one region to another to maintain continuous progress."
+    },
+    {
+      "heading": "Advantages",
+      "items": [
+        "Zero downtime.",
+        "Faster delivery.",
+        "Global collaboration.",
+        "Reduced bottlenecks."
+      ]
+    }
+  ],
+  "related": [
+    "distributed-team"
+  ]
+}

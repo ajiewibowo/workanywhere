@@ -1,0 +1,23 @@
+{
+  "title": "Salary Transparency",
+  "slug": "salary-transparency",
+  "excerpt": "Salary transparency means openly sharing compensation ranges within a company or job posting.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Salary transparency reduces inequity by making pay information available to employees or applicants."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Reduces pay gaps.",
+        "Builds trust.",
+        "Improves hiring efficiency.",
+        "Makes negotiation fairer."
+      ]
+    }
+  ],
+  "related": [
+    "remote-compensation"
+  ]
+}

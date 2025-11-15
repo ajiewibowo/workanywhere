@@ -1,0 +1,24 @@
+{
+  "title": "Remote Work Policy",
+  "slug": "remote-work-policy",
+  "excerpt": "A remote work policy defines expectations, tools, and guidelines for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A written document outlining how remote employees should work, communicate, and collaborate."
+    },
+    {
+      "heading": "What It Includes",
+      "items": [
+        "Work hours.",
+        "Communication norms.",
+        "Security rules.",
+        "Time-zone expectations."
+      ]
+    }
+  ],
+  "related": [
+    "remote-governance",
+    "remote-etiquette"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Global Hiring",
+  "slug": "global-hiring",
+  "excerpt": "Global hiring enables companies to recruit talent from anywhere in the world.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "It refers to recruiting employees regardless of geography, using remote tools and global payroll systems."
+    },
+    {
+      "heading": "Advantages",
+      "items": [
+        "Access to global talent.",
+        "Better diversity.",
+        "Extended time-zone coverage.",
+        "More cost-effective hiring."
+      ]
+    }
+  ],
+  "related": [
+    "remote-compensation",
+    "distributed-team"
+  ]
+}

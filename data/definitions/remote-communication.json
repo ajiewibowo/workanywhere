@@ -1,0 +1,24 @@
+{
+  "title": "Remote Communication",
+  "slug": "remote-communication",
+  "excerpt": "Remote communication refers to how teams exchange information using digital tools instead of in-person meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "It involves structured communication across apps, documents, and async tools to keep distributed teams aligned."
+    },
+    {
+      "heading": "Channels",
+      "items": [
+        "Email and messaging apps.",
+        "Async video updates.",
+        "Documentation and wikis.",
+        "Virtual meetings when needed."
+      ]
+    }
+  ],
+  "related": [
+    "virtual-meetings",
+    "async-work"
+  ]
+}

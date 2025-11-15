@@ -1,0 +1,23 @@
+{
+  "title": "Async Feedback",
+  "slug": "async-feedback",
+  "excerpt": "Async feedback allows team members to review work without real-time meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Providing feedback through comments, annotations, or written notes rather than live discussions."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "No scheduling needed.",
+        "More thoughtful responses.",
+        "Record of decisions.",
+        "Reduced interruptions."
+      ]
+    }
+  ],
+  "related": [
+    "async-work"
+  ]
+}

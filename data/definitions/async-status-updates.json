@@ -1,0 +1,23 @@
+{
+  "title": "Async Status Updates",
+  "slug": "async-status-updates",
+  "excerpt": "Async status updates communicate progress without requiring live meetings.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Short written updates that keep distributed teams aligned on progress, blockers, and next steps."
+    },
+    {
+      "heading": "Typical Format",
+      "items": [
+        "Yesterday I accomplished…",
+        "Today I will work on…",
+        "My blockers are…"
+      ]
+    }
+  ],
+  "related": [
+    "remote-standups",
+    "async-work"
+  ]
+}

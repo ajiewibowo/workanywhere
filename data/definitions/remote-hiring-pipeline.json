@@ -1,0 +1,24 @@
+{
+  "title": "Remote Hiring Pipeline",
+  "slug": "remote-hiring-pipeline",
+  "excerpt": "The remote hiring pipeline is a fully digital recruiting workflow for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured hiring flow from sourcing to onboarding, optimized for remote collaboration."
+    },
+    {
+      "heading": "Stages",
+      "items": [
+        "Sourcing.",
+        "Async resume screening.",
+        "Take-home assignment.",
+        "Panel interviews.",
+        "Remote onboarding."
+      ]
+    }
+  ],
+  "related": [
+    "remote-job-interview"
+  ]
+}

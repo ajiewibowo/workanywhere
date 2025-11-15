@@ -1,0 +1,23 @@
+{
+  "title": "Remote Brainstorming",
+  "slug": "remote-brainstorming",
+  "excerpt": "Remote brainstorming gathers ideas from distributed teammates asynchronously.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured ideation process where members contribute independently using shared documents or boards."
+    },
+    {
+      "heading": "Advantages",
+      "items": [
+        "More diverse ideas.",
+        "No dominance bias.",
+        "Time-zone friendly.",
+        "Better documentation."
+      ]
+    }
+  ],
+  "related": [
+    "async-collaboration-tools"
+  ]
+}

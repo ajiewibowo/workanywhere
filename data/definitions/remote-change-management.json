@@ -1,0 +1,23 @@
+{
+  "title": "Remote Change Management",
+  "slug": "remote-change-management",
+  "excerpt": "Remote change management updates processes across distributed teams using async documentation.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured method of implementing organizational changes with minimal live coordination."
+    },
+    {
+      "heading": "Steps",
+      "items": [
+        "Document the change.",
+        "Provide async feedback windows.",
+        "Update knowledge base.",
+        "Broadcast changes."
+      ]
+    }
+  ],
+  "related": [
+    "remote-governance"
+  ]
+}

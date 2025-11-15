@@ -1,0 +1,23 @@
+{
+  "title": "Remote Async Security",
+  "slug": "remote-async-security",
+  "excerpt": "Async security ensures distributed teams remain secure without synchronous processes.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Security workflows built to support async approvals, documentation, and distributed infrastructure."
+    },
+    {
+      "heading": "Components",
+      "items": [
+        "Access logs.",
+        "Async approvals.",
+        "Zero-trust policies.",
+        "Security documentation."
+      ]
+    }
+  ],
+  "related": [
+    "remote-it-operations"
+  ]
+}

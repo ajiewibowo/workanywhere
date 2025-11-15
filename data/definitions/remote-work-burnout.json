@@ -1,0 +1,23 @@
+{
+  "title": "Remote Work Burnout",
+  "slug": "remote-work-burnout",
+  "excerpt": "Remote work burnout is emotional or physical exhaustion caused by prolonged remote work stress.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Burnout occurs when workload, isolation, or unclear boundaries overwhelm remote workers."
+    },
+    {
+      "heading": "Causes",
+      "items": [
+        "Blurred home-work boundaries.",
+        "Overwork due to async pressures.",
+        "Social isolation.",
+        "Poor communication norms."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-productivity"
+  ]
+}

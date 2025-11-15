@@ -1,0 +1,23 @@
+{
+  "title": "Remote Etiquette",
+  "slug": "remote-etiquette",
+  "excerpt": "Remote etiquette defines expected online behavior for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A shared set of norms ensuring respectful, async-friendly communication."
+    },
+    {
+      "heading": "Guidelines",
+      "items": [
+        "Avoid pinging after hours.",
+        "Use written clarity.",
+        "Respect time zones.",
+        "Keep meetings minimal."
+      ]
+    }
+  ],
+  "related": [
+    "remote-culture"
+  ]
+}

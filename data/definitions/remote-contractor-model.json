@@ -1,0 +1,23 @@
+{
+  "title": "Remote Contractor Model",
+  "slug": "remote-contractor-model",
+  "excerpt": "The contractor model hires international workers as independent contractors.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A flexible hiring model where talent is contracted rather than employed full-time."
+    },
+    {
+      "heading": "Advantages",
+      "items": [
+        "Lower cost.",
+        "Faster onboarding.",
+        "Flexible commitments.",
+        "Access to global talent."
+      ]
+    }
+  ],
+  "related": [
+    "remote-payroll"
+  ]
+}

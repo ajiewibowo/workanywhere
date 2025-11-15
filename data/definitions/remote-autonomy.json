@@ -1,0 +1,24 @@
+{
+  "title": "Remote Autonomy",
+  "slug": "remote-autonomy",
+  "excerpt": "Remote autonomy is the ability for employees to make decisions and execute work without constant supervision.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Autonomy in remote work means trusting individuals to manage their time, tasks, and outcomes independently."
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Higher productivity.",
+        "More ownership.",
+        "Less micromanagement.",
+        "Better async flow."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-leadership"
+  ]
+}

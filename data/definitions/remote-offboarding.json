@@ -1,0 +1,23 @@
+{
+  "title": "Remote Offboarding",
+  "slug": "remote-offboarding",
+  "excerpt": "Remote offboarding securely transitions employees out of distributed organizations.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A documented process covering access revocation, equipment return, and knowledge transfer."
+    },
+    {
+      "heading": "Main Steps",
+      "items": [
+        "Disable access.",
+        "Collect devices.",
+        "Document handover.",
+        "Exit interview."
+      ]
+    }
+  ],
+  "related": [
+    "remote-security-policies"
+  ]
+}

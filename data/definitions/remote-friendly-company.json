@@ -1,0 +1,23 @@
+{
+  "title": "Remote-Friendly Company",
+  "slug": "remote-friendly-company",
+  "excerpt": "A remote-friendly company allows remote work but is not fully structured around it.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Remote-friendly companies permit remote work but still center their culture and processes around a physical office."
+    },
+    {
+      "heading": "Limitations",
+      "items": [
+        "Remote employees may miss informal office discussions.",
+        "Some decisions may take place in-person.",
+        "Meetings may not be optimized for remote participants."
+      ]
+    }
+  ],
+  "related": [
+    "remote-first",
+    "hybrid-work"
+  ]
+}

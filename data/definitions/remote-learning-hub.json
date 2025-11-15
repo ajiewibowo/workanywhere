@@ -1,0 +1,23 @@
+{
+  "title": "Remote Learning Hub",
+  "slug": "remote-learning-hub",
+  "excerpt": "A remote learning hub centralizes all training materials for distributed teams.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A library of courses, documents, and resources that support self-paced learning."
+    },
+    {
+      "heading": "Content Types",
+      "items": [
+        "Recorded training.",
+        "Documentation.",
+        "Interactive lessons.",
+        "Async exercises."
+      ]
+    }
+  ],
+  "related": [
+    "async-learning"
+  ]
+}

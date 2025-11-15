@@ -1,0 +1,24 @@
+{
+  "title": "Async Escalation Paths",
+  "slug": "async-escalation-paths",
+  "excerpt": "Async escalation paths define how issues are raised without real-time communication.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A structured, written process for surfacing and resolving blockers asynchronously."
+    },
+    {
+      "heading": "Steps",
+      "items": [
+        "Document the issue.",
+        "Tag the relevant owner.",
+        "Propose next steps.",
+        "Set async checkpoints."
+      ]
+    }
+  ],
+  "related": [
+    "remote-governance",
+    "documentation-culture"
+  ]
+}

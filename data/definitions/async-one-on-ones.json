@@ -1,0 +1,23 @@
+{
+  "title": "Async One-on-Ones",
+  "slug": "async-one-on-ones",
+  "excerpt": "Async one-on-ones replace real-time meetings with structured written check-ins.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A documented conversation between manager and employee conducted in an async format."
+    },
+    {
+      "heading": "Typical Structure",
+      "items": [
+        "Reflection questions.",
+        "Written feedback.",
+        "Progress review.",
+        "Goal alignment."
+      ]
+    }
+  ],
+  "related": [
+    "async-feedback"
+  ]
+}
