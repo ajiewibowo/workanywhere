@@ -1,0 +1,45 @@
+{
+  "slug": "salary-transparency",
+  "title": "Salary Transparency",
+  "description": "Salary transparency means organizations openly share compensation ranges for roles.",
+  "sections": [
+    {
+      "heading": "What Is Salary Transparency?",
+      "content": "Salary transparency is the practice of openly sharing compensation information—such as pay ranges, leveling structures, and total rewards—for job roles. This movement has accelerated in remote and global hiring environments where pay fairness is increasingly important."
+    },
+    {
+      "heading": "Forms of Transparency",
+      "content": "Forms of salary transparency:",
+      "items": [
+        "Public salary bands in job descriptions.",
+        "Internal pay leveling systems.",
+        "Open conversations about raises and promotions.",
+        "Public company-wide compensation frameworks."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of salary transparency:",
+      "items": [
+        "Reduces pay inequality.",
+        "Builds trust within teams.",
+        "Helps candidates self-select appropriately.",
+        "Speeds up hiring decisions."
+      ]
+    },
+    {
+      "heading": "Challenges",
+      "content": "Challenges of salary transparency:",
+      "items": [
+        "Requires consistent compensation philosophy.",
+        "Needs alignment across HR, leadership, and finance.",
+        "Can expose legacy pay inconsistencies."
+      ]
+    }
+  ],
+  "related": [
+    "remote-compensation",
+    "global-hiring",
+    "remote-first"
+  ]
+}

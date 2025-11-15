@@ -1,0 +1,42 @@
+{
+  "slug": "remote-job-interview",
+  "title": "Remote Job Interview",
+  "description": "A remote job interview is a virtual evaluation conducted through video calls, async tasks, or digital tools.",
+  "sections": [
+    {
+      "heading": "What Is a Remote Job Interview?",
+      "content": "A remote job interview is an evaluation process conducted using digital tools rather than in-person meetings. Candidates and interviewers connect through video calls, coding platforms, take-home assignments, or async communication."
+    },
+    {
+      "heading": "Common Formats",
+      "content": "Common formats for remote job interviews:",
+      "items": [
+        "Video interviews through Zoom or Google Meet.",
+        "Technical assessments or coding tests.",
+        "Take-home assignments.",
+        "Portfolio walkthroughs via screen sharing.",
+        "Async interviews using recorded answers."
+      ]
+    },
+    {
+      "heading": "Tips for Candidates",
+      "content": "Tips for candidates:",
+      "items": [
+        "Test internet, audio, and camera beforehand.",
+        "Use a quiet, well-lit environment.",
+        "Prepare examples of past projects.",
+        "Keep answers structured and concise.",
+        "Ask thoughtful questions about the role and team."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Remote interviews allow companies to evaluate candidates from anywhere, opening global opportunities for job seekers."
+    }
+  ],
+  "related": [
+    "take-home-assignment",
+    "technical-screening",
+    "remote-job-search-tips"
+  ]
+}

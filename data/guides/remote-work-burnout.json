@@ -1,0 +1,48 @@
+{
+  "slug": "remote-work-burnout",
+  "title": "Remote Work Burnout",
+  "description": "Remote work burnout happens when prolonged stress, isolation, or blurred boundaries exhaust workers.",
+  "sections": [
+    {
+      "heading": "What Is Remote Work Burnout?",
+      "content": "Remote work burnout occurs when prolonged stress, blurred boundaries, and lack of recovery lead to exhaustion, reduced motivation, and declining performance. While remote work offers flexibility, it also introduces unique risks that can increase burnout if not managed properly."
+    },
+    {
+      "heading": "Causes",
+      "content": "Causes of remote burnout:",
+      "items": [
+        "Always-on culture and notification overload.",
+        "Difficulty separating work and personal life.",
+        "Social isolation and lack of team connection.",
+        "Poor communication or unclear expectations.",
+        "Excessive meetings or synchronous demands."
+      ]
+    },
+    {
+      "heading": "Warning Signs",
+      "content": "Warning signs of burnout:",
+      "items": [
+        "Constant fatigue.",
+        "Irritability or disengagement.",
+        "Drop in productivity.",
+        "Feeling overwhelmed by simple tasks."
+      ]
+    },
+    {
+      "heading": "Prevention Strategies",
+      "content": "Prevention strategies:",
+      "items": [
+        "Set clear working hours.",
+        "Take regular breaks and days off.",
+        "Use async communication where possible.",
+        "Maintain social connection through remote communities.",
+        "Create a defined workspace."
+      ]
+    }
+  ],
+  "related": [
+    "remote-work-productivity",
+    "remote-culture",
+    "ergonomic-home-office"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "new-remote-job-search-tips",
+  "title": "Remote Job Search Tips",
+  "description": "Remote job search tips help candidates navigate global job boards, applications, and screening.",
+  "sections": [
+    {
+      "heading": "Overview",
+      "content": "Remote job search tips provide guidance on how candidates can improve their chances of securing competitive remote roles. Because remote positions attract global applicants, standing out requires a strategic approach."
+    },
+    {
+      "heading": "Key Strategies",
+      "content": "Key strategies for remote job searching:",
+      "items": [
+        "Tailor your resume for each application.",
+        "Use an ATS-friendly resume layout.",
+        "Highlight remote experience and async communication skills.",
+        "Showcase portfolio work or GitHub contributions.",
+        "Apply early—remote roles fill fast."
+      ]
+    },
+    {
+      "heading": "Where to Find Remote Jobs",
+      "content": "Where to find remote jobs:",
+      "items": [
+        "WorkAnywhere.pro",
+        "RemoteOK, WeWorkRemotely, FlexJobs",
+        "LinkedIn and Indeed (remote filters)",
+        "Direct career pages of remote-first companies"
+      ]
+    },
+    {
+      "heading": "Additional Tips",
+      "content": "Additional tips:",
+      "items": [
+        "Maintain a clean LinkedIn profile.",
+        "Prepare for async and video-based interviews.",
+        "Follow companies you're interested in.",
+        "Track applications in a spreadsheet or Notion."
+      ]
+    }
+  ],
+  "related": [
+    "what-is-a-remote-job",
+    "what-is-ats",
+    "technical-screening"
+  ]
+}

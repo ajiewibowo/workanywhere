@@ -1,0 +1,49 @@
+{
+  "slug": "distributed-team",
+  "title": "Distributed Team",
+  "description": "A distributed team works from multiple cities, countries, or continents without a central office.",
+  "sections": [
+    {
+      "heading": "What Is a Distributed Team?",
+      "content": "A distributed team is a team whose members work from different geographical locations—across cities, countries, or even continents. Unlike hybrid teams, distributed teams do not rely on a central office. All collaboration is structured to support people who aren't in the same physical location."
+    },
+    {
+      "heading": "Key Traits",
+      "content": "Key traits of distributed teams:",
+      "items": [
+        "Team members operate from different time zones.",
+        "Asynchronous communication replaces real-time dependency.",
+        "Documentation plays a crucial role in alignment.",
+        "Processes and workflows are location-agnostic."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of distributed teams:",
+      "items": [
+        "Round-the-clock productivity through time zone spread.",
+        "Expansion of hiring opportunities to global talent.",
+        "Increased cultural diversity and rich perspectives.",
+        "Stronger resilience against location-dependent disruptions."
+      ]
+    },
+    {
+      "heading": "Challenges",
+      "content": "Challenges include:",
+      "items": [
+        "Time zone coordination.",
+        "Cultural differences.",
+        "Higher reliance on clear written communication."
+      ]
+    },
+    {
+      "heading": "Tools for Success",
+      "content": "Distributed teams thrive with tools like Notion, Linear, Slack, GitHub, Figma, Loom, and Zoom."
+    }
+  ],
+  "related": [
+    "remote-first",
+    "async-work",
+    "timezone-independent-work"
+  ]
+}

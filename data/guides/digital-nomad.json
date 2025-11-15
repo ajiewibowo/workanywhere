@@ -1,0 +1,45 @@
+{
+  "slug": "digital-nomad",
+  "title": "Digital Nomad",
+  "description": "A digital nomad is someone who works remotely while traveling or living in different countries.",
+  "sections": [
+    {
+      "heading": "What Is a Digital Nomad?",
+      "content": "A digital nomad is a remote worker who uses technology to work from anywhere in the world while traveling or living in multiple locations. This lifestyle has grown rapidly with the rise of remote work, online jobs, and global connectivity."
+    },
+    {
+      "heading": "Characteristics",
+      "content": "Characteristics of digital nomads:",
+      "items": [
+        "Work entirely online.",
+        "Frequently change locations (cities, countries).",
+        "Rely on coworking spaces, coffee shops, and mobile hotspots.",
+        "Combine work with travel and exploration."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of the digital nomad lifestyle:",
+      "items": [
+        "Full geographic freedom.",
+        "Exposure to new cultures.",
+        "Often lower cost of living."
+      ]
+    },
+    {
+      "heading": "Challenges",
+      "content": "Challenges for digital nomads:",
+      "items": [
+        "Visa restrictions and legal stay limits.",
+        "Unstable Wi-Fi or work environments.",
+        "Managing taxes across countries.",
+        "Maintaining routine and work-life balance."
+      ]
+    }
+  ],
+  "related": [
+    "what-is-a-remote-job",
+    "async-work",
+    "global-hiring"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "what-is-ats",
+  "title": "Applicant Tracking System (ATS)",
+  "description": "An ATS is software that helps companies organize applicants, resumes, and hiring workflows.",
+  "sections": [
+    {
+      "heading": "What Is an ATS?",
+      "content": "An Applicant Tracking System (ATS) is software used by companies to manage the entire hiring process. It helps recruiters store resumes, track candidates, automate communication, and organize pipeline stages—from application to final hiring decision."
+    },
+    {
+      "heading": "Core Functions",
+      "content": "Core functions of an ATS:",
+      "items": [
+        "Store and categorize candidate profiles.",
+        "Automatically screen resumes using keywords.",
+        "Track progress through stages like screening, interviews, and offers.",
+        "Schedule interviews and send automated emails.",
+        "Keep hiring data centralized and compliant."
+      ]
+    },
+    {
+      "heading": "Popular ATS Platforms",
+      "content": "Popular ATS platforms include Greenhouse, Ashby, Lever, Workable, and Recruitee."
+    },
+    {
+      "heading": "Tips for ATS-Friendly Resumes",
+      "content": "Tips for candidates writing ATS-friendly resumes:",
+      "items": [
+        "Use clean, simple formatting.",
+        "Avoid heavy graphics, icons, or tables.",
+        "Include relevant keywords that match job descriptions."
+      ]
+    }
+  ],
+  "related": [
+    "technical-screening",
+    "remote-job-search-tips"
+  ]
+}

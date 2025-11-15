@@ -44,6 +44,37 @@ const guideCategoryBySlug: Record<string, string> = {
   // Remote work lifestyle
   "remote-work-benefits": "Remote work lifestyle",
   "remote-work-vs-office": "Remote work lifestyle",
+
+  // Remote work concepts & glossary
+  "remote-first": "Remote work concepts",
+  "distributed-team": "Remote work concepts",
+  "async-work": "Remote work concepts",
+  "hybrid-work": "Remote work concepts",
+  "remote-friendly-company": "Remote work concepts",
+  "what-is-a-remote-job": "Remote work concepts",
+  "timezone-independent-work": "Remote work concepts",
+  "deep-work": "Remote work concepts",
+  "remote-culture": "Remote work concepts",
+  "remote-communication": "Remote work concepts",
+  "virtual-meetings": "Remote work concepts",
+  "remote-work-productivity": "Remote work concepts",
+  "remote-work-burnout": "Remote work concepts",
+  "ergonomic-home-office": "Remote work concepts",
+  "digital-nomad": "Remote work concepts",
+  "coworking-space": "Remote work concepts",
+  "remote-onboarding": "Remote work concepts",
+
+  // Hiring & interviews
+  "what-is-ats": "Hiring & interviews",
+  "take-home-assignment": "Hiring & interviews",
+  "technical-screening": "Hiring & interviews",
+  "remote-job-interview": "Hiring & interviews",
+  "new-remote-job-search-tips": "Hiring & interviews",
+
+  // Compensation & global hiring
+  "salary-transparency": "Compensation & global hiring",
+  "remote-compensation": "Compensation & global hiring",
+  "global-hiring": "Compensation & global hiring",
 };
 
 const categoryOrder = [
@@ -55,6 +86,9 @@ const categoryOrder = [
   "By role: Customer Support",
   "Companies & employers",
   "Remote work lifestyle",
+  "Remote work concepts",
+  "Hiring & interviews",
+  "Compensation & global hiring",
 ];
 
 const categoryIconByCategory: Record<string, string> = {
@@ -66,6 +100,9 @@ const categoryIconByCategory: Record<string, string> = {
   "By role: Customer Support": "💬",
   "Companies & employers": "🏢",
   "Remote work lifestyle": "🌍",
+  "Remote work concepts": "📖",
+  "Hiring & interviews": "🎯",
+  "Compensation & global hiring": "💰",
   "Other guides": "📚",
 };
 

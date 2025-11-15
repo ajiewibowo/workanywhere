@@ -1,0 +1,43 @@
+{
+  "slug": "take-home-assignment",
+  "title": "Take-Home Assignment",
+  "description": "A take-home assignment is a technical task completed independently during the hiring process.",
+  "sections": [
+    {
+      "heading": "What Is a Take-Home Assignment?",
+      "content": "A take-home assignment is a technical or practical task given to candidates during the hiring process. Instead of live coding or real-time interviews, candidates complete the task independently within a set timeframe."
+    },
+    {
+      "heading": "Common Types",
+      "content": "Common types of take-home assignments:",
+      "items": [
+        "Building a small app or feature (React, Node.js, Python)",
+        "Solving a case study or business problem",
+        "Designing a user interface",
+        "Cleaning or analyzing a dataset"
+      ]
+    },
+    {
+      "heading": "Advantages",
+      "content": "Advantages of take-home assignments:",
+      "items": [
+        "Reduces pressure compared to live interviews.",
+        "Allows candidates to demonstrate real-world problem solving.",
+        "Provides a fairer and more objective evaluation."
+      ]
+    },
+    {
+      "heading": "Tips for Candidates",
+      "content": "Tips for candidates:",
+      "items": [
+        "Focus on clean, readable code.",
+        "Include a clear README with decisions and trade-offs.",
+        "Don't over-engineer—deliver quality over quantity."
+      ]
+    }
+  ],
+  "related": [
+    "technical-screening",
+    "what-is-ats"
+  ]
+}

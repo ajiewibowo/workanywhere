@@ -1,0 +1,41 @@
+{
+  "slug": "remote-first",
+  "title": "Remote-First",
+  "description": "A remote-first company treats remote work as the default mode of operation.",
+  "sections": [
+    {
+      "heading": "What Is Remote-First?",
+      "content": "A remote-first organization is one where remote work is the default way of working—not a perk, not an exception, and not a temporary arrangement. Every process, communication flow, and collaboration method is designed to work seamlessly without requiring anyone to be physically present in an office."
+    },
+    {
+      "heading": "Key Characteristics",
+      "content": "Key characteristics of remote-first companies include:",
+      "items": [
+        "All meetings and discussions can be joined online.",
+        "Documentation is prioritized to support asynchronous collaboration.",
+        "Performance is measured by outcomes, not physical attendance.",
+        "Hiring is global, with no preference for candidates near a specific location.",
+        "Tools like Slack, Notion, GitHub, and Loom are fully integrated into daily workflows."
+      ]
+    },
+    {
+      "heading": "Benefits of Remote-First",
+      "content": "Benefits of adopting a remote-first approach:",
+      "items": [
+        "Access to a global talent pool.",
+        "Lower operational and office costs.",
+        "Better employee flexibility and satisfaction.",
+        "Higher resilience during crises or mobility restrictions."
+      ]
+    },
+    {
+      "heading": "Notable Companies",
+      "content": "Notable remote-first companies include GitLab, Zapier, Deel, and Remote."
+    }
+  ],
+  "related": [
+    "distributed-team",
+    "async-work",
+    "remote-friendly-company"
+  ]
+}

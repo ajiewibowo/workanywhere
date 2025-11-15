@@ -1,0 +1,49 @@
+{
+  "slug": "remote-friendly-company",
+  "title": "Remote-Friendly Company",
+  "description": "A remote-friendly company allows remote work but is not fully structured around it.",
+  "sections": [
+    {
+      "heading": "What Is a Remote-Friendly Company?",
+      "content": "A remote-friendly company is an organization that allows some employees to work remotely, but still has most processes designed around the office environment. Remote work is permitted, but it is not the default mode of operation."
+    },
+    {
+      "heading": "Traits",
+      "content": "Traits of remote-friendly companies:",
+      "items": [
+        "Important meetings often still happen in person.",
+        "Information flow may favor those present at the office.",
+        "Remote roles may be limited to specific departments.",
+        "Hiring is usually local or regional, not global."
+      ]
+    },
+    {
+      "heading": "Remote-Friendly vs. Remote-First",
+      "content": "Remote-friendly vs. remote-first:",
+      "items": [
+        "Remote-friendly → remote option exists, but office remains the center.",
+        "Remote-first → remote is the default, and office is optional."
+      ]
+    },
+    {
+      "heading": "Advantages",
+      "content": "Advantages of remote-friendly companies:",
+      "items": [
+        "Provides basic flexibility for employees.",
+        "Easier for traditional companies to adopt."
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "content": "Limitations of remote-friendly companies:",
+      "items": [
+        "Remote workers may feel less included.",
+        "Culture may unintentionally prioritize office presence."
+      ]
+    }
+  ],
+  "related": [
+    "remote-first",
+    "hybrid-work"
+  ]
+}

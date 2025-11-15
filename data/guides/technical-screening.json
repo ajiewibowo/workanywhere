@@ -1,0 +1,48 @@
+{
+  "slug": "technical-screening",
+  "title": "Technical Screening",
+  "description": "Technical screening is the initial evaluation of a candidate's skills before deeper interviews.",
+  "sections": [
+    {
+      "heading": "What Is Technical Screening?",
+      "content": "Technical screening is the early stage of a hiring process where companies evaluate whether a candidate meets the baseline technical skills required for a role. It typically occurs before full interviews and helps recruiters filter qualified applicants efficiently."
+    },
+    {
+      "heading": "Common Screening Formats",
+      "content": "Common screening formats include:",
+      "items": [
+        "Short coding challenges (HackerRank, CodeSignal).",
+        "Technical phone screens with an engineer.",
+        "Portfolio or GitHub review.",
+        "Multiple-choice assessments.",
+        "Short take-home tasks."
+      ]
+    },
+    {
+      "heading": "What Companies Look For",
+      "content": "What companies look for:",
+      "items": [
+        "Problem-solving approach.",
+        "Code readability and clarity.",
+        "Understanding of fundamentals.",
+        "Ability to communicate reasoning.",
+        "Familiarity with tools or frameworks."
+      ]
+    },
+    {
+      "heading": "Candidate Tips",
+      "content": "Candidate tips:",
+      "items": [
+        "Practice common algorithms and role-specific challenges.",
+        "Prepare examples of past projects.",
+        "Keep explanations concise.",
+        "Read instructions carefully."
+      ]
+    }
+  ],
+  "related": [
+    "take-home-assignment",
+    "what-is-ats",
+    "remote-job-interview"
+  ]
+}

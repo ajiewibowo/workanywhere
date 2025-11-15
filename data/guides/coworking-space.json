@@ -1,0 +1,41 @@
+{
+  "slug": "coworking-space",
+  "title": "Coworking Space",
+  "description": "A coworking space is a shared work environment used by remote workers, freelancers, and teams.",
+  "sections": [
+    {
+      "heading": "What Is a Coworking Space?",
+      "content": "A coworking space is a shared workspace where remote workers, freelancers, and distributed teams can work in a professional environment without committing to a permanent office. Coworking spaces offer flexibility, community, and facilities that support productivity."
+    },
+    {
+      "heading": "Common Features",
+      "content": "Common features of coworking spaces:",
+      "items": [
+        "Fast Wi-Fi and dedicated desks.",
+        "Meeting rooms and breakout spaces.",
+        "Printing and office amenities.",
+        "Quiet zones or focus rooms.",
+        "Community events and networking."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of coworking spaces:",
+      "items": [
+        "Provides structure for remote workers seeking routine.",
+        "Reduces home distractions.",
+        "Encourages social interactions.",
+        "Offers an office-like experience without long-term leases."
+      ]
+    },
+    {
+      "heading": "Popular Networks",
+      "content": "Examples of global coworking networks include WeWork, Regus, Impact Hub, and local independent hubs."
+    }
+  ],
+  "related": [
+    "digital-nomad",
+    "remote-first",
+    "hybrid-work"
+  ]
+}

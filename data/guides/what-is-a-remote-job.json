@@ -1,0 +1,38 @@
+{
+  "slug": "what-is-a-remote-job",
+  "title": "What Is a Remote Job?",
+  "description": "A remote job is a role that can be performed from any location without requiring office attendance.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "A remote job is a role that can be performed entirely from any location—whether at home, a coworking space, or another country—without the need to commute to a physical office. Remote jobs are common in technology, design, marketing, writing, customer support, and data-related fields."
+    },
+    {
+      "heading": "Key Features",
+      "content": "Key features of remote jobs:",
+      "items": [
+        "Work is done fully online.",
+        "Collaboration happens through digital tools.",
+        "Output matters more than physical presence.",
+        "Schedules are often flexible."
+      ]
+    },
+    {
+      "heading": "Types of Remote Jobs",
+      "content": "Types of remote jobs:",
+      "items": [
+        "Fully remote roles",
+        "Remote-first company roles",
+        "Remote-friendly positions"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of remote jobs include flexibility, global opportunities, reduced commuting, and better work-life balance."
+    }
+  ],
+  "related": [
+    "remote-first",
+    "timezone-independent-work"
+  ]
+}

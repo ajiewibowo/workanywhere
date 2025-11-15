@@ -1,0 +1,39 @@
+{
+  "slug": "deep-work",
+  "title": "Deep Work",
+  "description": "Deep work refers to distraction-free focus that produces high-quality output efficiently.",
+  "sections": [
+    {
+      "heading": "What Is Deep Work?",
+      "content": "Deep work is a focused, distraction-free state where a person can produce high-quality, cognitively demanding work in less time. Popularized by author Cal Newport, it is considered essential for knowledge workers in remote and modern digital environments."
+    },
+    {
+      "heading": "Characteristics",
+      "content": "Characteristics of deep work:",
+      "items": [
+        "Zero notifications or interruptions.",
+        "Concentration on a single important task.",
+        "60–120 minute focus blocks.",
+        "Avoidance of multitasking."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of deep work:",
+      "items": [
+        "Higher-quality results.",
+        "Faster completion of complex tasks.",
+        "Fewer mistakes.",
+        "Greater satisfaction through flow state."
+      ]
+    },
+    {
+      "heading": "Ideal Roles",
+      "content": "Deep work is ideal for roles such as software engineering, writing, product design, content creation, and data analysis."
+    }
+  ],
+  "related": [
+    "async-work",
+    "timezone-independent-work"
+  ]
+}

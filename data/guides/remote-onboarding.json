@@ -1,0 +1,41 @@
+{
+  "slug": "remote-onboarding",
+  "title": "Remote Onboarding",
+  "description": "Remote onboarding is the process of integrating new hires into a company without physical presence.",
+  "sections": [
+    {
+      "heading": "What Is Remote Onboarding?",
+      "content": "Remote onboarding refers to the structured process of welcoming and integrating new employees entirely online. In remote-first and distributed organizations, onboarding is designed to ensure that new hires feel supported, informed, and connected from day one—without needing to visit an office."
+    },
+    {
+      "heading": "Key Components",
+      "content": "Key components of effective remote onboarding:",
+      "items": [
+        "A clear 30–60–90 day plan.",
+        "Access to documentation, tools, and credentials.",
+        "Introductory video calls with managers and teammates.",
+        "A dedicated onboarding buddy or mentor.",
+        "Recorded walkthroughs using Loom or similar tools."
+      ]
+    },
+    {
+      "heading": "Best Practices",
+      "content": "Best practices for remote onboarding:",
+      "items": [
+        "Document everything—expectations, workflows, FAQs.",
+        "Avoid overwhelming new hires with too many meetings.",
+        "Provide async resources that can be revisited anytime.",
+        "Create moments of connection (casual chats, team intros)."
+      ]
+    },
+    {
+      "heading": "Outcomes",
+      "content": "When done well, remote onboarding leads to faster ramp-up, higher confidence, and better long-term performance."
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-first",
+    "distributed-team"
+  ]
+}

@@ -399,9 +399,20 @@ function GuideContent({ guide }: { guide: GuidePage }) {
               </span>
               {section.heading}
             </h2>
-            <p className="leading-relaxed">
-              {section.content}
-            </p>
+            {section.content && (
+              <p className="leading-relaxed">
+                {section.content}
+              </p>
+            )}
+            {section.items && section.items.length > 0 && (
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {section.items.map((item, idx) => (
+                  <li key={idx} className="leading-relaxed">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
 

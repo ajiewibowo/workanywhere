@@ -1,0 +1,42 @@
+{
+  "slug": "remote-culture",
+  "title": "Remote Culture",
+  "description": "Remote culture refers to the shared values, behaviors, and communication norms of a remote team.",
+  "sections": [
+    {
+      "heading": "What Is Remote Culture?",
+      "content": "Remote culture is the collection of values, norms, behaviors, and communication patterns that define how a remote or distributed team works together. Culture still exists even without an office—it's built through intentional policies, documentation, and leadership."
+    },
+    {
+      "heading": "Traits of Strong Remote Culture",
+      "content": "Traits of strong remote culture:",
+      "items": [
+        "High trust and autonomy.",
+        "Clear written communication.",
+        "Async-first workflows.",
+        "Public documentation instead of private chats.",
+        "Inclusive practices for all time zones."
+      ]
+    },
+    {
+      "heading": "Investments for Success",
+      "content": "What great remote cultures invest in:",
+      "items": [
+        "Psychological safety.",
+        "Regular feedback loops.",
+        "Recognition and appreciation.",
+        "Virtual social connection.",
+        "Transparent decision-making."
+      ]
+    },
+    {
+      "heading": "Impact",
+      "content": "A strong remote culture helps reduce isolation, improve engagement, and create a cohesive global team."
+    }
+  ],
+  "related": [
+    "remote-first",
+    "async-work",
+    "distributed-team"
+  ]
+}

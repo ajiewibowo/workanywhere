@@ -1,0 +1,41 @@
+{
+  "slug": "ergonomic-home-office",
+  "title": "Ergonomic Home Office",
+  "description": "An ergonomic home office is a workspace designed to support healthy posture and reduce strain.",
+  "sections": [
+    {
+      "heading": "What Is an Ergonomic Home Office?",
+      "content": "An ergonomic home office is a workspace designed to support proper posture, reduce physical strain, and improve comfort during long hours of remote work. A well-designed setup can significantly improve productivity, focus, and long-term health."
+    },
+    {
+      "heading": "Key Components",
+      "content": "Key components of an ergonomic workspace:",
+      "items": [
+        "Adjustable chair with proper lumbar support.",
+        "Desk at the correct height.",
+        "External keyboard and mouse.",
+        "Monitor positioned at eye level.",
+        "Good lighting to reduce eye strain."
+      ]
+    },
+    {
+      "heading": "Best Practices",
+      "content": "Best practices for ergonomic setup:",
+      "items": [
+        "Keep elbows at 90 degrees while typing.",
+        "Sit with feet flat on the floor.",
+        "Adjust screen brightness to match your environment.",
+        "Take micro-breaks every 30–60 minutes."
+      ]
+    },
+    {
+      "heading": "Popular Equipment",
+      "content": "Many remote workers invest in standing desks, monitor arms, and ergonomic chairs like the Herman Miller Aeron."
+    }
+  ],
+  "related": [
+    "remote-work-productivity",
+    "deep-work",
+    "remote-work-benefits"
+  ]
+}

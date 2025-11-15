@@ -1,0 +1,46 @@
+{
+  "slug": "remote-communication",
+  "title": "Remote Communication",
+  "description": "Remote communication is the practice of collaborating through digital tools instead of in-person conversations.",
+  "sections": [
+    {
+      "heading": "What Is Remote Communication?",
+      "content": "Remote communication refers to how distributed and remote teams exchange information using digital tools rather than in-person meetings. It includes written messages, async updates, video calls, documentation, and recorded walkthroughs. Because remote teams do not share the same physical space, communication becomes intentional, structured, and written-first."
+    },
+    {
+      "heading": "Core Principles",
+      "content": "Core principles of strong remote communication:",
+      "items": [
+        "Write clearly and concisely.",
+        "Prefer async updates over meetings.",
+        "Use channels purposefully (Slack, email, Notion, GitHub).",
+        "Keep decisions documented and accessible.",
+        "Provide context, not just instructions."
+      ]
+    },
+    {
+      "heading": "Common Formats",
+      "content": "Common formats for remote communication:",
+      "items": [
+        "Slack threads for discussions.",
+        "Notion or Google Docs for documentation.",
+        "Loom recordings for walkthroughs.",
+        "Zoom for occasional synchronous meetings."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of effective remote communication:",
+      "items": [
+        "Reduces misalignment.",
+        "Ensures transparency across time zones.",
+        "Supports deep work."
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "remote-culture",
+    "distributed-team"
+  ]
+}

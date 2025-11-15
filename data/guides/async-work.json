@@ -1,0 +1,40 @@
+{
+  "slug": "async-work",
+  "title": "Async Work",
+  "description": "Async work allows teams to collaborate without needing to be online at the same time.",
+  "sections": [
+    {
+      "heading": "What Is Async Work?",
+      "content": "Async work (asynchronous work) is a work model where team members do not need to respond or collaborate in real time. Instead of relying on meetings or immediate replies, async teams use written documentation, recorded videos, and task-based workflows."
+    },
+    {
+      "heading": "Characteristics",
+      "content": "Characteristics of async work:",
+      "items": [
+        "Minimal meetings, replaced by written updates or Loom videos.",
+        "Decisions documented clearly for anyone to read later.",
+        "Schedules are flexible, allowing workers to operate in their peak hours.",
+        "Reviews and feedback happen through tools like GitHub PRs or Notion comments."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of async work:",
+      "items": [
+        "Deep work becomes easier due to fewer interruptions.",
+        "No pressure to align time zones.",
+        "Better clarity, since written communication forces structured thinking.",
+        "More equitable collaboration for global teams."
+      ]
+    },
+    {
+      "heading": "Ideal Use Cases",
+      "content": "Async work is especially effective for remote-first and distributed teams where real-time overlap is limited."
+    }
+  ],
+  "related": [
+    "deep-work",
+    "remote-first",
+    "timezone-independent-work"
+  ]
+}

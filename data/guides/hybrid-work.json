@@ -1,0 +1,42 @@
+{
+  "slug": "hybrid-work",
+  "title": "Hybrid Work",
+  "description": "Hybrid work blends remote work with in-office days in a flexible schedule.",
+  "sections": [
+    {
+      "heading": "What Is Hybrid Work?",
+      "content": "Hybrid work is a work model that combines remote work with in-office days. Employees may spend part of the week working from home and part in a company office. This model gained popularity after COVID-19 as companies looked for ways to maintain collaboration while offering flexibility."
+    },
+    {
+      "heading": "Common Setups",
+      "content": "Common hybrid setups include:",
+      "items": [
+        "2–3 days per week in the office.",
+        "Flexible arrangements depending on team needs.",
+        "Offices used more as collaboration hubs than daily workplaces."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of hybrid work:",
+      "items": [
+        "Better balance between flexibility and face-to-face collaboration.",
+        "Helps companies transition gradually from traditional office environments.",
+        "Offers employees reduced commuting while preserving team bonding."
+      ]
+    },
+    {
+      "heading": "Drawbacks",
+      "content": "Drawbacks of hybrid work:",
+      "items": [
+        "Potential inequality between remote and on-site employees.",
+        "Decisions may skew toward those physically present.",
+        "Not suitable for global teams across many time zones."
+      ]
+    }
+  ],
+  "related": [
+    "remote-friendly-company",
+    "remote-first"
+  ]
+}

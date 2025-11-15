@@ -1,0 +1,42 @@
+{
+  "slug": "virtual-meetings",
+  "title": "Virtual Meetings",
+  "description": "Virtual meetings are online gatherings used by remote teams to collaborate in real time.",
+  "sections": [
+    {
+      "heading": "What Are Virtual Meetings?",
+      "content": "Virtual meetings are real-time online gatherings where remote team members join through platforms like Zoom, Google Meet, or Microsoft Teams. While async work reduces the need for frequent meetings, virtual meetings still play an important role in alignment, collaboration, and team connection."
+    },
+    {
+      "heading": "Purpose",
+      "content": "Purpose of virtual meetings:",
+      "items": [
+        "Weekly team syncs and project updates.",
+        "1:1 manager check-ins.",
+        "Brainstorming or strategy sessions.",
+        "Workshops and training.",
+        "Social gatherings and team bonding."
+      ]
+    },
+    {
+      "heading": "Best Practices",
+      "content": "Best practices for virtual meetings:",
+      "items": [
+        "Have a clear agenda.",
+        "Keep meetings short and purposeful.",
+        "Record sessions for those in other time zones.",
+        "Encourage cameras-optional culture.",
+        "Document decisions immediately afterward."
+      ]
+    },
+    {
+      "heading": "Key Takeaway",
+      "content": "Remote teams thrive when meetings are intentional rather than default."
+    }
+  ],
+  "related": [
+    "remote-communication",
+    "async-work",
+    "remote-culture"
+  ]
+}

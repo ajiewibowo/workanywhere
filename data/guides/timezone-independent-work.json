@@ -1,0 +1,38 @@
+{
+  "slug": "timezone-independent-work",
+  "title": "Timezone-Independent Work",
+  "description": "Timezone-independent work enables global teams to operate without requiring overlapping hours.",
+  "sections": [
+    {
+      "heading": "What Is Timezone-Independent Work?",
+      "content": "Timezone-independent work is a work model where team members do not need to share overlapping working hours to collaborate effectively. Instead of scheduling meetings and synchronous sessions, communication is structured so that work can move forward regardless of location."
+    },
+    {
+      "heading": "Traits",
+      "content": "Traits of timezone-independent teams:",
+      "items": [
+        "No mandatory work hours.",
+        "Minimal real-time meetings.",
+        "Heavy reliance on written documentation.",
+        "Clear handoffs and task ownership."
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "content": "Benefits of timezone-independent work:",
+      "items": [
+        "Teams can operate globally without time zone friction.",
+        "Deep work becomes easier with fewer interruptions.",
+        "Fair collaboration for people in any region."
+      ]
+    },
+    {
+      "heading": "Common Adoption",
+      "content": "Timezone-independent work is common within distributed and remote-first companies."
+    }
+  ],
+  "related": [
+    "async-work",
+    "distributed-team"
+  ]
+}
