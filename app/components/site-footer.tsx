@@ -209,6 +209,10 @@ export function SiteFooter() {
             <Link href="/disclaimer" className="hover:text-foreground transition-colors duration-150">
               Disclaimer
             </Link>
+            <span>·</span>
+            <Link href="/definitions" className="hover:text-foreground transition-colors duration-150">
+              Glossary
+            </Link>
           </p>
           {/* Middle: keep existing tagline text */}
           <p className="text-center md:text-left">
