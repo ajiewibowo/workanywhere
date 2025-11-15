@@ -20,6 +20,7 @@ interface Company {
   name: string;
   slug: string;
   domain: string | null;
+  logo_url: string | null;
   remote_policy: string | null;
   open_positions_count: number | null;
   industry: string | null;
@@ -54,6 +55,7 @@ async function getCompanies(page: number = 1, search?: string): Promise<{ compan
         name,
         slug,
         domain,
+        logo_url,
         remote_policy,
         industry,
         team_size

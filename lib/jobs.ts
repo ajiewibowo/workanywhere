@@ -10,6 +10,7 @@ export interface Company {
   name: string;
   slug: string;
   domain: string | null;
+  logo_url: string | null;
 }
 
 interface JobRow {
@@ -167,7 +168,7 @@ export async function getJobs({
     // Fetch all companies from the database
     const { data: companies, error: companiesError } = await supabase
       .from("companies")
-      .select("id, name, slug, domain");
+      .select("id, name, slug, domain, logo_url");
 
     if (companiesError) {
       console.error("Error fetching companies:", companiesError);
@@ -302,7 +303,7 @@ export async function getJobsByKeywords(
     // Fetch companies for matching
     const { data: companies } = await supabase
       .from("companies")
-      .select("id, name, slug, domain");
+      .select("id, name, slug, domain, logo_url");
 
     // Build company lookup maps
     const companiesById: Record<string, Company> = {};

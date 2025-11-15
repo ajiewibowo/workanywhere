@@ -118,7 +118,7 @@ export default async function RemoteJobsBySlugPage({
   // Fetch companies for matching
   const { data: companies } = await supabase
     .from("companies")
-    .select("id, name, slug, domain");
+    .select("id, name, slug, domain, logo_url");
 
   // Define company type explicitly
   type Company = {
@@ -126,6 +126,7 @@ export default async function RemoteJobsBySlugPage({
     name: string;
     slug: string;
     domain: string | null;
+    logo_url: string | null;
   };
 
   // Build company lookup maps

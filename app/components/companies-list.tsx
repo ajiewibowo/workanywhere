@@ -15,6 +15,7 @@ interface Company {
   name: string;
   slug: string;
   domain: string | null;
+  logo_url: string | null;
   remote_policy: string | null;
   open_positions_count: number | null;
   industry: string | null;
@@ -96,7 +97,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                         href={`/companies/${company.slug}`}
                         className="shrink-0 cursor-pointer"
                       >
-                        <CompanyLogo name={company.name} domain={company.domain} size="small" />
+                        <CompanyLogo name={company.name} domain={company.domain} logoUrl={company.logo_url} size="small" />
                       </Link>
                       <div className="flex-1 min-w-0">
                         <Link href={`/companies/${company.slug}`}>

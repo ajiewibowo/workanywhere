@@ -10,6 +10,7 @@ interface Company {
   name: string;
   slug: string;
   domain: string | null;
+  logo_url: string | null;
 }
 
 interface Job {
@@ -67,8 +68,43 @@ export function JobList({ jobs }: JobListProps) {
         const company = job.companies;
         const companyName = company?.name ?? job.company ?? "Unknown company";
         const domain = company?.domain ?? null;
+        const logoUrl = company?.logo_url ?? null;
 
         const formattedPostedAt = formatJobDate(job.posted_at);
+
+        // Determine the logo source with proper priority:
+        // 1. company.logo_url (from DB - can be data:image SVG or external URL)
+        // 2. logo.dev via domain
+        // 3. single letter fallback
+        const renderLogo = () => {
+          if (logoUrl) {
+            return (
+              <div className="h-10 w-10 rounded-xl overflow-hidden shrink-0">
+                <img
+                  src={logoUrl}
+                  alt={companyName}
+                  className="h-full w-full object-cover block"
+                />
+              </div>
+            );
+          }
+          if (domain && process.env.NEXT_PUBLIC_LOGODEV_TOKEN) {
+            return (
+              <div className="h-10 w-10 rounded-xl overflow-hidden shrink-0">
+                <img
+                  src={`https://img.logo.dev/${domain}?token=${process.env.NEXT_PUBLIC_LOGODEV_TOKEN}`}
+                  alt={companyName}
+                  className="h-full w-full object-cover block"
+                />
+              </div>
+            );
+          }
+          return (
+            <div className="h-10 w-10 flex items-center justify-center bg-muted text-foreground font-semibold rounded-xl shrink-0">
+              {companyName.charAt(0).toUpperCase()}
+            </div>
+          );
+        };
 
         return (
           <motion.li
@@ -83,31 +119,11 @@ export function JobList({ jobs }: JobListProps) {
               {/* Company Logo */}
               {company?.slug ? (
                 <Link href={`/companies/${company.slug}`} className="shrink-0 cursor-pointer">
-                  {domain && process.env.NEXT_PUBLIC_LOGODEV_TOKEN ? (
-                    <img
-                      src={`https://img.logo.dev/${domain}?token=${process.env.NEXT_PUBLIC_LOGODEV_TOKEN}`}
-                      alt={companyName}
-                      className="w-10 h-10 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 flex items-center justify-center bg-muted text-foreground font-semibold rounded-lg">
-                      {companyName.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  {renderLogo()}
                 </Link>
               ) : company ? (
                 <div className="shrink-0">
-                  {domain && process.env.NEXT_PUBLIC_LOGODEV_TOKEN ? (
-                    <img
-                      src={`https://img.logo.dev/${domain}?token=${process.env.NEXT_PUBLIC_LOGODEV_TOKEN}`}
-                      alt={companyName}
-                      className="w-10 h-10 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 flex items-center justify-center bg-muted text-foreground font-semibold rounded-lg">
-                      {companyName.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  {renderLogo()}
                 </div>
               ) : null}
 
