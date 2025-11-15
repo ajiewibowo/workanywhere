@@ -24,12 +24,14 @@ const DEFAULT_CONCURRENCY = 5;
 function parseQueryParams(url: URL): {
   ids: string[] | null;
   names: string[] | null;
+  backfillNulls: boolean;
   limit: number;
   concurrency: number;
   budgetMs: number;
 } {
   const idsParam = url.searchParams.get('ids');
   const namesParam = url.searchParams.get('names');
+  const backfillNullsParam = url.searchParams.get('backfillNulls');
   const limitRaw = url.searchParams.get('limit');
   const concurrencyRaw = url.searchParams.get('concurrency');
   const budgetMsRaw = url.searchParams.get('budgetMs');
@@ -44,11 +46,14 @@ function parseQueryParams(url: URL): {
     ? namesParam.split(',').map(name => name.trim()).filter(name => name.length > 0)
     : null;
 
-  // Parse limit: [1..100]
+  // Parse backfillNulls: if 'true' or '1', automatically select companies with null logo_url
+  const backfillNulls = backfillNullsParam === 'true' || backfillNullsParam === '1';
+
+  // Parse limit: [1..500] (increased for backfill operations)
   let limit = DEFAULT_BATCH_SIZE;
   if (limitRaw) {
     const parsed = parseInt(limitRaw, 10);
-    if (!isNaN(parsed) && parsed >= 1 && parsed <= 100) {
+    if (!isNaN(parsed) && parsed >= 1 && parsed <= 500) {
       limit = parsed;
     }
   }
@@ -71,7 +76,7 @@ function parseQueryParams(url: URL): {
     }
   }
 
-  return { ids, names, limit, concurrency, budgetMs };
+  return { ids, names, backfillNulls, limit, concurrency, budgetMs };
 }
 
 type Company = {
@@ -249,12 +254,12 @@ export async function GET(request: Request) {
 
   // Parse query parameters
   const url = new URL(request.url);
-  const { ids, names, limit, concurrency, budgetMs } = parseQueryParams(url);
+  const { ids, names, backfillNulls, limit, concurrency, budgetMs } = parseQueryParams(url);
 
-  // Validate: must have either ids or names
-  if (!ids && !names) {
+  // Validate: must have either ids, names, or backfillNulls
+  if (!ids && !names && !backfillNulls) {
     return new Response(
-      JSON.stringify({ ok: false, error: 'Must provide either ids or names parameter' }),
+      JSON.stringify({ ok: false, error: 'Must provide either ids, names, or backfillNulls=true parameter' }),
       { status: 400, headers: { "content-type": "application/json" } }
     );
   }
@@ -262,27 +267,28 @@ export async function GET(request: Request) {
   await logCronToDiscord({
     route,
     status: "START",
-    meta: { ids: ids?.length, names: names?.length, limit, concurrency, budgetMs },
+    meta: { ids: ids?.length, names: names?.length, backfillNulls, limit, concurrency, budgetMs },
   });
 
   try {
     const supabase = createClient();
 
-    // Resolve names to ids if provided
-    let companyIds: string[] = [];
-    if (ids) {
-      companyIds = ids;
-    } else if (names) {
-      const { data: companiesFromNames, error: nameError } = await supabase
-        .from('companies')
-        .select('id, name')
-        .in('name', names);
+    let companies: Company[] = [];
 
-      if (nameError) {
-        throw new Error(`Failed to resolve names: ${nameError.message}`);
+    if (backfillNulls) {
+      // Backfill mode: automatically select companies with null logo_url
+      const { data: nullLogoCompanies, error: fetchError } = await supabase
+        .from('companies')
+        .select('id, name, domain, logo_url, linkedin_url, careers_url, website_url')
+        .is('logo_url', null)
+        .order('created_at', { ascending: true }) // Process oldest first
+        .limit(limit);
+
+      if (fetchError) {
+        throw new Error(`Failed to fetch companies with null logo_url: ${fetchError.message}`);
       }
 
-      if (!companiesFromNames || companiesFromNames.length === 0) {
+      if (!nullLogoCompanies || nullLogoCompanies.length === 0) {
         const durationMs = Date.now() - startedAt;
         await logCronToDiscord({
           route,
@@ -293,49 +299,89 @@ export async function GET(request: Request) {
             skipped: 0,
             failed: 0,
             durationMs,
-            message: 'No companies found for provided names',
+            message: 'All companies already have logos!',
           },
         });
 
         return new Response(
-          JSON.stringify({ ok: true, processed: 0, message: 'No companies found for provided names' }),
+          JSON.stringify({ ok: true, processed: 0, message: 'All companies already have logos!' }),
           { status: 200, headers: { "content-type": "application/json" } }
         );
       }
 
-      companyIds = companiesFromNames.map(c => c.id);
-    }
+      companies = nullLogoCompanies;
+    } else {
+      // Resolve names to ids if provided
+      let companyIds: string[] = [];
+      if (ids) {
+        companyIds = ids;
+      } else if (names) {
+        const { data: companiesFromNames, error: nameError } = await supabase
+          .from('companies')
+          .select('id, name')
+          .in('name', names);
 
-    // Fetch companies by ids
-    const { data: companies, error: fetchError } = await supabase
-      .from('companies')
-      .select('id, name, domain, logo_url, linkedin_url, careers_url, website_url')
-      .in('id', companyIds)
-      .limit(limit);
+        if (nameError) {
+          throw new Error(`Failed to resolve names: ${nameError.message}`);
+        }
 
-    if (fetchError) {
-      throw new Error(`Failed to fetch companies: ${fetchError.message}`);
-    }
+        if (!companiesFromNames || companiesFromNames.length === 0) {
+          const durationMs = Date.now() - startedAt;
+          await logCronToDiscord({
+            route,
+            status: "DONE",
+            meta: {
+              processed: 0,
+              updated: 0,
+              skipped: 0,
+              failed: 0,
+              durationMs,
+              message: 'No companies found for provided names',
+            },
+          });
 
-    if (!companies || companies.length === 0) {
-      const durationMs = Date.now() - startedAt;
-      await logCronToDiscord({
-        route,
-        status: "DONE",
-        meta: {
-          processed: 0,
-          updated: 0,
-          skipped: 0,
-          failed: 0,
-          durationMs,
-          message: 'No companies found for provided ids',
-        },
-      });
+          return new Response(
+            JSON.stringify({ ok: true, processed: 0, message: 'No companies found for provided names' }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          );
+        }
 
-      return new Response(
-        JSON.stringify({ ok: true, processed: 0, message: 'No companies found' }),
-        { status: 200, headers: { "content-type": "application/json" } }
-      );
+        companyIds = companiesFromNames.map(c => c.id);
+      }
+
+      // Fetch companies by ids
+      const { data: fetchedCompanies, error: fetchError } = await supabase
+        .from('companies')
+        .select('id, name, domain, logo_url, linkedin_url, careers_url, website_url')
+        .in('id', companyIds)
+        .limit(limit);
+
+      if (fetchError) {
+        throw new Error(`Failed to fetch companies: ${fetchError.message}`);
+      }
+
+      if (!fetchedCompanies || fetchedCompanies.length === 0) {
+        const durationMs = Date.now() - startedAt;
+        await logCronToDiscord({
+          route,
+          status: "DONE",
+          meta: {
+            processed: 0,
+            updated: 0,
+            skipped: 0,
+            failed: 0,
+            durationMs,
+            message: 'No companies found for provided ids',
+          },
+        });
+
+        return new Response(
+          JSON.stringify({ ok: true, processed: 0, message: 'No companies found' }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      }
+
+      companies = fetchedCompanies;
     }
 
     console.log(`[retry-logos] Processing ${companies.length} companies...`);
