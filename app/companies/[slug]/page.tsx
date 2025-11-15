@@ -9,6 +9,10 @@ import { getCompanyLogoUrl } from '@/lib/company-utils';
 import { formatJobDate } from '@/lib/formatters';
 import { decodeHtmlEntities } from '@/lib/utils/html';
 import CompanyAnalytics from './client';
+import {
+  PeopleAlsoViewedCompanies,
+  type PeopleAlsoViewedCompany,
+} from '@/components/companies/people-also-viewed';
 
 interface Company {
   id: string;
@@ -584,57 +588,19 @@ export default async function CompanyDetailPage({
         </section>
 
         {/* People also viewed */}
-        {relatedCompanies.length > 0 && (
-          <section aria-labelledby="people-also-viewed-heading" className="mt-12">
-            <div className="mb-4 h-px bg-border/40" />
-            <h2 id="people-also-viewed-heading" className="text-lg font-semibold text-foreground">
-              People also viewed
-            </h2>
-            {company.industry && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                Other companies hiring in {company.industry}
-              </p>
-            )}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedCompanies.map((relatedCompany) => {
-                return (
-                  <Link
-                    key={relatedCompany.id}
-                    href={`/companies/${relatedCompany.slug}`}
-                    className="group"
-                  >
-                    <Card className="h-full rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
-                      <CardContent className="flex items-start gap-3 px-4 py-5">
-                        <CompanyLogo
-                          name={relatedCompany.name}
-                          logoUrl={relatedCompany.logo_url}
-                          size="small"
-                        />
-                        <div className="flex-1 space-y-1">
-                          <h3 className="text-sm font-semibold leading-snug line-clamp-1 group-hover:underline">
-                            {relatedCompany.name}
-                          </h3>
-                          {(relatedCompany.tagline || relatedCompany.description) && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-2">
-                              {relatedCompany.tagline || relatedCompany.description}
-                            </p>
-                          )}
-                          {typeof relatedCompany.open_positions_count === 'number' &&
-                            relatedCompany.open_positions_count > 0 && (
-                              <p className="text-[11px] font-medium text-emerald-400">
-                                {relatedCompany.open_positions_count} open role
-                                {relatedCompany.open_positions_count > 1 ? 's' : ''}
-                              </p>
-                            )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
+        <PeopleAlsoViewedCompanies
+          companies={relatedCompanies.map((rc): PeopleAlsoViewedCompany => ({
+            slug: rc.slug,
+            name: rc.name,
+            description: rc.tagline || rc.description || '',
+            logoUrl: rc.logo_url,
+            openRolesLabel:
+              typeof rc.open_positions_count === 'number' && rc.open_positions_count > 0
+                ? `${rc.open_positions_count} open role${rc.open_positions_count > 1 ? 's' : ''}`
+                : undefined,
+          }))}
+          subtitle={company.industry ? `Other companies hiring in ${company.industry}` : undefined}
+        />
       </div>
       </main>
     </>

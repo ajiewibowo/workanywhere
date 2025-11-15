@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/site";
 import { createServerClient } from "@/lib/supabase/server";
 import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
+import { allGuides } from "@/data/guides";
 
 export const runtime = "nodejs";
 
@@ -160,8 +161,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    {
+      url: `${baseUrl}/guides`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
   ];
   routes.push(...staticRoutes);
+
+  // Add guide pages
+  const guideRoutes: MetadataRoute.Sitemap = allGuides.map((guide) => ({
+    url: `${baseUrl}/guides/${guide.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+  routes.push(...guideRoutes);
 
   // Fetch jobs for dynamic job pages
   try {

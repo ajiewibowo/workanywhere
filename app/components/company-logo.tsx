@@ -6,12 +6,14 @@ import Image from 'next/image';
 type CompanyLogoProps = {
   name: string;
   logoUrl?: string | null;
+  domain?: string | null;
   className?: string;
   size?: 'small' | 'large';
 };
 
-export function CompanyLogo({ name, logoUrl, className, size = 'small' }: CompanyLogoProps) {
+export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }: CompanyLogoProps) {
   const [imageError, setImageError] = useState(false);
+  const [fallbackIndex, setFallbackIndex] = useState(0);
 
   const sizeClasses = size === 'large'
     ? 'h-16 w-16 md:h-20 md:w-20'
@@ -23,6 +25,15 @@ export function CompanyLogo({ name, logoUrl, className, size = 'small' }: Compan
   const sizeInPixels = size === 'large' ? 80 : 40;
 
   const initial = name?.trim()?.charAt(0)?.toUpperCase() || '?';
+
+  // Build fallback URLs from domain (logo.dev -> Google favicon -> DuckDuckGo)
+  const domainFallbacks = domain
+    ? [
+        `https://img.logo.dev/${domain}?token=pk_VAZ6tvAVQCOkUAyMp4LNxQ`,
+        `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
+        `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+      ]
+    : [];
 
   // Priority 1: Use logo_url if available (from database - can be data:image SVG or external URL)
   if (logoUrl && !imageError) {
@@ -64,7 +75,27 @@ export function CompanyLogo({ name, logoUrl, className, size = 'small' }: Compan
     );
   }
 
-  // Priority 2: Fallback to monogram (single letter avatar)
+  // Priority 2: Try domain-based fallback URLs (logo.dev -> Google -> DuckDuckGo)
+  if (domainFallbacks.length > 0 && fallbackIndex < domainFallbacks.length) {
+    const currentFallbackUrl = domainFallbacks[fallbackIndex];
+    const containerClasses = className
+      ? `flex-shrink-0 ${sizeClasses} flex items-center justify-center rounded-xl overflow-hidden bg-slate-100 shadow-sm transition-transform hover:scale-105 ${className}`
+      : `flex-shrink-0 ${sizeClasses} flex items-center justify-center rounded-xl overflow-hidden bg-slate-100 shadow-sm transition-transform hover:scale-105`;
+
+    return (
+      <div className={containerClasses}>
+        <img
+          src={currentFallbackUrl}
+          alt={name}
+          className="h-full w-full object-contain block"
+          loading="lazy"
+          onError={() => setFallbackIndex((prev) => prev + 1)}
+        />
+      </div>
+    );
+  }
+
+  // Priority 3: Fallback to monogram (single letter avatar)
   const monogramClasses = className
     ? `flex-shrink-0 ${sizeClasses} flex items-center justify-center bg-slate-700 text-white font-semibold rounded-xl shadow-sm ${className}`
     : `flex-shrink-0 ${sizeClasses} flex items-center justify-center bg-slate-700 text-white font-semibold rounded-xl shadow-sm`;

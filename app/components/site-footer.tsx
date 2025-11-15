@@ -29,6 +29,62 @@ export function SiteFooter() {
               <br />
               <span className="not-italic">— Ajie Wibowo, founder</span>
             </p>
+
+            <div className="mt-4 space-y-3 text-sm">
+              <div>
+                <h3 className="mb-1 font-semibold text-foreground">Guides</h3>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  <li>
+                    <Link href="/guides" className="hover:underline">
+                      All guides
+                    </Link>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <Link href="/guides/best-remote-job-boards" className="hover:underline">
+                      Best Remote Job Boards in 2025
+                    </Link>
+                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                      New
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <Link href="/guides/how-to-find-remote-jobs" className="hover:underline">
+                      How to Find Remote Jobs Effectively
+                    </Link>
+                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                      New
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <Link
+                      href="/guides/remote-software-engineer-jobs"
+                      className="hover:underline"
+                    >
+                      Remote Software Engineer Jobs: A Practical Guide
+                    </Link>
+                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                      New
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="mb-1 font-semibold text-foreground">Tools</h3>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  <li>
+                    <Link href="/tools/remote-savings-calculator" className="hover:underline">
+                      Remote Savings Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/tools/time-zone-overlap" className="hover:underline">
+                      Time Zone Overlap Calculator
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Column 2 - Browse */}
@@ -75,28 +131,6 @@ export function SiteFooter() {
                   className="hover:text-foreground transition-colors duration-150"
                 >
                   US companies hiring globally
-                </Link>
-              </li>
-            </ul>
-
-            <h4 className="mt-5 text-xs font-semibold uppercase tracking-wide text-foreground">
-              Tools
-            </h4>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/tools/remote-savings-calculator"
-                  className="hover:text-foreground transition-colors duration-150"
-                >
-                  Remote Savings Calculator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/time-zone-overlap"
-                  className="hover:text-foreground transition-colors duration-150"
-                >
-                  Time Zone Overlap Calculator
                 </Link>
               </li>
             </ul>

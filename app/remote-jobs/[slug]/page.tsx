@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { JobList } from "@/app/components/job-list";
 import {
   getRemoteJobsConfigOrFallback,
@@ -18,8 +17,8 @@ import {
   type RemoteJobsFaqCategoryConfig,
 } from "@/lib/remoteJobsFaqConfig";
 import { getTopCompaniesForCategory } from "@/lib/getTopCompaniesForCategory";
-import { getCompanyLogoUrl } from "@/lib/company-utils";
 import { Card, CardContent } from "@/app/components/ui/card";
+import { CompanyLogo } from "@/app/components/company-logo";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -313,11 +312,6 @@ export default async function RemoteJobsBySlugPage({
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {topCompanies.map((company) => {
-                const logoUrl = getCompanyLogoUrl({
-                  logo_url: company.logo_url,
-                  domain: company.domain,
-                });
-
                 return (
                   <Link
                     key={company.id}
@@ -326,23 +320,12 @@ export default async function RemoteJobsBySlugPage({
                   >
                     <Card className="h-full min-h-[120px] rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
                       <CardContent className="flex h-full items-center gap-3 px-4 py-4">
-                        {logoUrl ? (
-                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                            <Image
-                              src={logoUrl}
-                              alt={company.name}
-                              width={44}
-                              height={44}
-                              className="h-11 w-11 object-contain"
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                            <span className="text-sm font-semibold text-foreground">
-                              {company.name.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                        )}
+                        <CompanyLogo
+                          name={company.name}
+                          logoUrl={company.logo_url}
+                          domain={company.domain}
+                          size="small"
+                        />
 
                         <div className="flex-1 space-y-1">
                           <h3 className="text-sm font-semibold leading-snug line-clamp-1 group-hover:underline">

@@ -1,0 +1,36 @@
+{
+  "slug": "what-is-a-remote-job-board",
+  "title": "What Is a Remote Job Board?",
+  "description": "Understand what a remote job board is, how it works, and how it differs from traditional job sites and company career pages.",
+  "sections": [
+    {
+      "heading": "Basic Definition",
+      "content": "A remote job board is a website that focuses specifically on listing remote or location-flexible roles. Instead of mixing on-site, hybrid, and remote positions together, these platforms highlight opportunities where you can work from anywhere, work within a specific time zone, or work from home with minimal on-site requirements."
+    },
+    {
+      "heading": "How Remote Job Boards Differ From General Job Sites",
+      "content": "General job sites list everything: on-site roles, hybrid roles, internships, part-time gigs, and fully remote positions. This makes it harder for remote-first workers to filter out noise. Remote job boards solve this by pre-filtering for remote-friendly roles and often adding extra details such as time-zone compatibility, equipment expectations, or travel requirements."
+    },
+    {
+      "heading": "Why Remote-Only Filtering Matters",
+      "content": "When you are serious about working remotely, having to wade through hundreds of irrelevant local listings is frustrating and inefficient. Remote job boards compress that search space into a more focused stream so you can quickly identify roles that match both your skill set and lifestyle preferences. This is especially helpful if you live outside major hiring hubs but want access to global opportunities."
+    },
+    {
+      "heading": "How Remote Job Boards Source Listings",
+      "content": "Some remote job boards rely on employers submitting roles directly, while others programmatically pull listings from ATS platforms, hiring APIs, or partner feeds. A few blend both approaches: they accept paid postings for featured roles and also aggregate a broader set of open positions to keep the site fresh. The goal is to surface legitimate remote roles without overwhelming users with spam or duplicate listings."
+    },
+    {
+      "heading": "The Role of Curation and Quality",
+      "content": "Not every job that claims to be remote is truly location-independent. Good remote job boards perform some level of curation, checking for red flags such as unrealistic salaries, unclear company identities, or aggressive payment schemes. Quality-focused boards highlight stable, transparent employers and make it easy to verify basic details before you even click through to apply."
+    },
+    {
+      "heading": "Where to Start",
+      "content": "If you are new to remote job boards, start by browsing one or two platforms and paying attention to how roles are presented. On WorkAnywhere.pro, for example, you can quickly scan titles, companies, locations, and tags to understand whether a role fits your skills. Use these boards as a starting point to discover companies, then deepen your research on each employer's careers page and social presence."
+    }
+  ],
+  "related": [
+    "how-remote-job-boards-work",
+    "best-remote-job-boards",
+    "how-to-find-remote-jobs"
+  ]
+}

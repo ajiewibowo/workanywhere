@@ -10,6 +10,7 @@ import { event } from "@/lib/gtag"
 const navLinks = [
   { href: "/", label: "Jobs" },
   { href: "/companies", label: "Companies" },
+  { href: "/guides", label: "Guides" },
   { href: "/newsletter", label: "Newsletter" },
 ]
 

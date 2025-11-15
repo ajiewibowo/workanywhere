@@ -1,0 +1,36 @@
+{
+  "slug": "remote-software-engineer-jobs",
+  "title": "Remote Software Engineer Jobs: A Practical Guide",
+  "description": "Understand the landscape of remote software engineer jobs, what employers expect, and how to position yourself competitively.",
+  "sections": [
+    {
+      "heading": "Why Remote Software Engineering Is in Demand",
+      "content": "Software engineering is one of the most remote-friendly professions. Many teams already work in distributed ways, using version control, async communication, and cloud tools. This makes it natural for companies to hire engineers from different regions, time zones, and backgrounds while still shipping high-quality products."
+    },
+    {
+      "heading": "Common Types of Remote Engineering Roles",
+      "content": "Remote software roles span front-end, back-end, full-stack, DevOps, data engineering, and more. Some roles are product-focused, working closely with designers and PMs, while others are infrastructure-heavy. When reviewing jobs on boards like WorkAnywhere.pro, pay attention to tech stacks, product domain, and whether the role leans more toward building features or maintaining systems."
+    },
+    {
+      "heading": "Skills Remote Engineering Teams Value",
+      "content": "Beyond core technical skills, remote engineering teams value clear written communication, ownership of work, and the ability to debug independently. Experience with code review, documentation, and async collaboration tools can set you apart. Being able to explain trade-offs in plain language is as important as writing efficient code."
+    },
+    {
+      "heading": "How to Stand Out in Applications",
+      "content": "To stand out, highlight projects that demonstrate real impact. Link to repositories, case studies, or shipped features where possible. Tailor your resume to match the tech stack and responsibilities in each job description. A concise, well-structured portfolio or GitHub profile can carry significant weight in remote engineering hiring."
+    },
+    {
+      "heading": "Interviewing for Remote Engineering Roles",
+      "content": "Remote engineering interviews often combine technical assessments with culture and collaboration questions. Be ready for live coding, take-home exercises, or architecture discussions. During conversations, show how you communicate about trade-offs, respond to feedback, and align with product goals, not just how quickly you can solve algorithmic puzzles."
+    },
+    {
+      "heading": "Where to Find Remote Engineering Jobs",
+      "content": "Use a combination of remote-focused job boards, engineering communities, and company career pages. Platforms like WorkAnywhere.pro make it easy to filter for engineering roles, scan multiple listings, and click through to apply on company sites. Pair this with referrals and community participation for the strongest results."
+    }
+  ],
+  "related": [
+    "best-remote-job-boards",
+    "remote-data-analyst-jobs",
+    "remote-product-designer-jobs"
+  ]
+}

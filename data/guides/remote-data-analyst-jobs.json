@@ -1,0 +1,36 @@
+{
+  "slug": "remote-data-analyst-jobs",
+  "title": "Remote Data Analyst Jobs: Skills and Opportunities",
+  "description": "Explore what remote data analyst roles involve, which skills are essential, and how to approach the job search.",
+  "sections": [
+    {
+      "heading": "Why Data Analysis Works Well Remotely",
+      "content": "Data work already relies heavily on digital tools, dashboards, and reports. As long as analysts have secure access to data sources, they can explore, model, and visualize insights from anywhere. This makes data analyst roles a strong fit for remote and hybrid work setups."
+    },
+    {
+      "heading": "Core Skills for Remote Data Analysts",
+      "content": "Remote data analysts are expected to query data, build reports, and communicate findings clearly. Skills often include SQL, spreadsheets, BI tools, and sometimes Python or R. Equally important is the ability to translate numbers into narratives that non-technical stakeholders can understand and act on."
+    },
+    {
+      "heading": "Types of Remote Data Roles",
+      "content": "Titles vary: data analyst, product analyst, marketing analyst, business intelligence analyst, and more. Product analytics roles focus on user behavior, funnels, and experiments, while business analytics may emphasize revenue, operations, or forecasting. Reading each job description carefully helps you identify your best matches."
+    },
+    {
+      "heading": "Communicating Effectively in a Remote Context",
+      "content": "In remote settings, analysts often share insights via written memos, dashboards, and async Loom-style walkthroughs. Strong written communication and data storytelling skills are crucial. Hiring managers look for candidates who can present trade-offs and uncertainties honestly, not just highlight impressive numbers."
+    },
+    {
+      "heading": "Finding Remote Data Analyst Jobs",
+      "content": "Look for openings on remote job boards, analytics communities, and company careers pages. Platforms like WorkAnywhere.pro can surface data and analytics roles across multiple companies in one place. Filter by data-related titles and scan requirements for tools and experience levels that match your background."
+    },
+    {
+      "heading": "Strengthening Your Profile",
+      "content": "Build a small portfolio of projects, such as dashboards, case studies, or public analyses. Even simple, well-explained projects can showcase how you approach data problems. Sharing your work on professional networks can also attract attention from remote-friendly employers."
+    }
+  ],
+  "related": [
+    "remote-software-engineer-jobs",
+    "remote-marketing-jobs",
+    "best-remote-job-boards"
+  ]
+}

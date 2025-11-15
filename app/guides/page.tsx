@@ -1,0 +1,259 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { allGuides, guidesBySlug } from "@/data/guides";
+
+const baseUrl = "https://www.workanywhere.pro";
+
+export const metadata: Metadata = {
+  title: "Remote Work Guides | WorkAnywhere.pro",
+  description:
+    "Curated guides on finding remote jobs, using remote job boards, preparing for remote roles, and exploring remote-friendly companies.",
+  alternates: {
+    canonical: `${baseUrl}/guides`,
+  },
+};
+
+const guideCategoryBySlug: Record<string, string> = {
+  // Job board / discovery fundamentals
+  "best-remote-job-boards": "Job boards & platforms",
+  "what-is-a-remote-job-board": "Job boards & platforms",
+  "how-remote-job-boards-work": "Job boards & platforms",
+  "ai-powered-job-boards": "Job boards & platforms",
+  "remote-job-board-comparison": "Job boards & platforms",
+
+  // Job search fundamentals
+  "how-to-find-remote-jobs": "Job search fundamentals",
+  "remote-job-search-tips": "Job search fundamentals",
+  "how-to-land-your-first-remote-job": "Job search fundamentals",
+  "how-to-avoid-remote-job-scams": "Job search fundamentals",
+  "best-time-to-apply-for-remote-jobs": "Job search fundamentals",
+
+  // By role / career path
+  "remote-software-engineer-jobs": "By role: Engineering & Tech",
+  "remote-data-analyst-jobs": "By role: Engineering & Tech",
+  "remote-product-designer-jobs": "By role: Design & Creative",
+  "remote-marketing-jobs": "By role: Marketing & Growth",
+  "remote-customer-support-jobs": "By role: Customer Support",
+
+  // Companies & employers
+  "top-companies-hiring-remotely": "Companies & employers",
+  "fully-remote-companies": "Companies & employers",
+  "companies-hiring-remotely-for-beginners": "Companies & employers",
+
+  // Remote work lifestyle
+  "remote-work-benefits": "Remote work lifestyle",
+  "remote-work-vs-office": "Remote work lifestyle",
+};
+
+const categoryOrder = [
+  "Job search fundamentals",
+  "Job boards & platforms",
+  "By role: Engineering & Tech",
+  "By role: Design & Creative",
+  "By role: Marketing & Growth",
+  "By role: Customer Support",
+  "Companies & employers",
+  "Remote work lifestyle",
+];
+
+const categoryIconByCategory: Record<string, string> = {
+  "Job search fundamentals": "🔍",
+  "Job boards & platforms": "🗂️",
+  "By role: Engineering & Tech": "💻",
+  "By role: Design & Creative": "🎨",
+  "By role: Marketing & Growth": "📈",
+  "By role: Customer Support": "💬",
+  "Companies & employers": "🏢",
+  "Remote work lifestyle": "🌍",
+  "Other guides": "📚",
+};
+
+function getCategoryIcon(category: string): string {
+  return categoryIconByCategory[category] ?? "📚";
+}
+
+type FeaturedGuide = {
+  slug: string;
+  imageSrc: string;
+  imageAlt: string;
+  badge?: string;
+};
+
+const featuredGuidesConfig: FeaturedGuide[] = [
+  {
+    slug: "best-remote-job-boards",
+    imageSrc: "/guides/heroes/best-remote-job-boards.webp",
+    imageAlt: "Illustration representing top remote job boards.",
+    badge: "Start here",
+  },
+  {
+    slug: "how-to-find-remote-jobs",
+    imageSrc: "/guides/heroes/how-to-find-remote-jobs.webp",
+    imageAlt: "Illustration of searching for remote jobs online.",
+    badge: "Job search 101",
+  },
+  {
+    slug: "remote-software-engineer-jobs",
+    imageSrc: "/guides/heroes/remote-software-engineer-jobs.webp",
+    imageAlt: "Remote software engineer working on code.",
+    badge: "For engineers",
+  },
+];
+
+function getFeaturedGuides() {
+  return featuredGuidesConfig
+    .map((item) => {
+      const guide = guidesBySlug[item.slug];
+      if (!guide) return null;
+
+      return {
+        ...item,
+        title: guide.title,
+        description: guide.description,
+      };
+    })
+    .filter(Boolean) as Array<
+    FeaturedGuide & { title: string; description: string }
+  >;
+}
+
+function groupGuidesByCategory() {
+  const groups = new Map<string, typeof allGuides>();
+
+  for (const guide of allGuides) {
+    const category = guideCategoryBySlug[guide.slug] ?? "Other guides";
+    if (!groups.has(category)) {
+      groups.set(category, []);
+    }
+    groups.get(category)!.push(guide);
+  }
+
+  // Order by categoryOrder, then any remaining categories
+  const ordered: { category: string; guides: typeof allGuides }[] = [];
+
+  for (const cat of categoryOrder) {
+    const guides = groups.get(cat);
+    if (guides && guides.length) {
+      ordered.push({ category: cat, guides });
+      groups.delete(cat);
+    }
+  }
+
+  for (const [category, guides] of groups.entries()) {
+    ordered.push({ category, guides });
+  }
+
+  return ordered;
+}
+
+export default function GuidesIndexPage() {
+  const grouped = groupGuidesByCategory();
+  const featured = getFeaturedGuides();
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-10 lg:py-16">
+      <nav className="mb-6 text-sm text-muted-foreground">
+        <Link href="/" className="hover:underline">
+          Home
+        </Link>
+        <span className="mx-1.5">/</span>
+        <span className="font-medium text-foreground">Guides</span>
+      </nav>
+
+      <header className="mb-8">
+        <h1 className="mb-3 text-3xl font-semibold tracking-tight">
+          Remote Work Guides
+        </h1>
+        <p className="max-w-2xl text-base text-muted-foreground">
+          Deep-dive guides on remote job search, remote-friendly companies, and
+          building a sustainable remote career.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+          <Link
+            href="/"
+            className="inline-flex items-center rounded-md border px-3 py-1.5 hover:bg-accent"
+          >
+            Browse remote jobs
+          </Link>
+          <Link
+            href="/companies"
+            className="inline-flex items-center rounded-md border px-3 py-1.5 hover:bg-accent"
+          >
+            Explore companies
+          </Link>
+        </div>
+      </header>
+
+      {featured.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-lg font-semibold">Featured guides</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {featured.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/guides/${item.slug}`}
+                className="group overflow-hidden rounded-xl border bg-card transition hover:bg-accent/40"
+              >
+                <div className="relative h-40 w-full overflow-hidden">
+                  <Image
+                    src={item.imageSrc}
+                    alt={item.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, 100vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  {item.badge && (
+                    <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <div className="p-4">
+                  <h3 className="mb-1 text-sm font-semibold group-hover:underline">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground line-clamp-3">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="space-y-8">
+        {grouped.map(({ category, guides }) => (
+          <section key={category}>
+            <h2 className="mb-2 text-lg font-semibold">{category}</h2>
+            <div className="grid gap-3 md:grid-cols-2">
+              {guides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/guides/${guide.slug}`}
+                  className="group rounded-lg border bg-card p-4 transition hover:bg-accent/40"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-muted text-base">
+                      <span>{getCategoryIcon(category)}</span>
+                    </div>
+                    <div>
+                      <h3 className="mb-1 text-sm font-semibold group-hover:underline">
+                        {guide.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground line-clamp-3">
+                        {guide.description}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}

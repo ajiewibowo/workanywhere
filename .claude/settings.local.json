@@ -16,7 +16,9 @@
       "Bash(npx tsx:*)",
       "Bash(curl:*)",
       "Bash(git restore:*)",
-      "Bash(timeout 30 npm run build:*)"
+      "Bash(timeout 30 npm run build:*)",
+      "Bash(mkdir:*)",
+      "Bash(dir:*)"
     ],
     "deny": [],
     "ask": []
