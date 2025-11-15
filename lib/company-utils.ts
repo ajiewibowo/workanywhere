@@ -1,23 +1,19 @@
 /**
- * Get company logo URL with fallback logic
- * Priority: logo_url > Logo.dev (if domain available) > null
+ * Get company logo URL from database
+ * Returns logo_url if available, otherwise null
+ * No client-side logo.dev/favicon fallback - database is the single source of truth
+ *
+ * @param company - Company object with logo_url (domain is ignored but kept for backward compatibility)
  */
 export function getCompanyLogoUrl(company: {
   logo_url: string | null;
-  domain: string | null;
+  domain?: string | null; // Kept for backward compatibility, but ignored
 }): string | null {
-  // Priority 1: Use logo_url if available
+  // Return logo_url if available, otherwise null
   if (company.logo_url && company.logo_url.trim() !== "") {
     return company.logo_url;
   }
 
-  // Priority 2: Use Logo.dev if domain and token are available
-  const token = process.env.NEXT_PUBLIC_LOGODEV_TOKEN;
-  if (company.domain && token) {
-    return `https://img.logo.dev/${company.domain}?token=${token}`;
-  }
-
-  // Priority 3: No logo available
+  // No logo available - fallback handled by UI components
   return null;
 }
-

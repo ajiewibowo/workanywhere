@@ -248,6 +248,7 @@ export default async function JobDetailPage({
       name: string;
       slug: string | null;
       domain: string | null;
+      logo_url: string | null;
     } | null;
   }> = [];
 
@@ -325,12 +326,12 @@ export default async function JobDetailPage({
       ];
 
       // Fetch companies by ID (like homepage pattern)
-      let companiesById: Record<string, { id: string; name: string; slug: string | null; domain: string | null }> = {};
+      let companiesById: Record<string, { id: string; name: string; slug: string | null; domain: string | null; logo_url: string | null }> = {};
 
       if (companyIds.length > 0) {
         const { data: companies } = await supabase
           .from("companies")
-          .select("id, name, slug, domain")
+          .select("id, name, slug, domain, logo_url")
           .in("id", companyIds);
 
         if (companies) {
@@ -344,7 +345,7 @@ export default async function JobDetailPage({
       // Also fetch all companies for name-based matching (like homepage)
       const { data: allCompanies } = await supabase
         .from("companies")
-        .select("id, name, slug, domain");
+        .select("id, name, slug, domain, logo_url");
 
       // Build name-based lookup map with normalized company names (like homepage)
       function normalizeCompanyName(name: string): string {
@@ -354,7 +355,7 @@ export default async function JobDetailPage({
           .trim();
       }
 
-      const companiesByName: Record<string, { id: string; name: string; slug: string | null; domain: string | null }> = {};
+      const companiesByName: Record<string, { id: string; name: string; slug: string | null; domain: string | null; logo_url: string | null }> = {};
       if (allCompanies?.length) {
         allCompanies.forEach((company) => {
           if (company.name) {
@@ -367,7 +368,7 @@ export default async function JobDetailPage({
       // Build similarJobs array by injecting companies field (matching homepage pattern)
       // Priority: company_id match, then name-based match
       similarJobs = similarJobRows.map((row) => {
-        let matchedCompany: { id: string; name: string; slug: string | null; domain: string | null } | null = null;
+        let matchedCompany: { id: string; name: string; slug: string | null; domain: string | null; logo_url: string | null } | null = null;
         
         // First try company_id match
         if (row.company_id && companiesById[row.company_id]) {
@@ -631,8 +632,7 @@ export default async function JobDetailPage({
                     // Match homepage pattern: use companies object for logo, fallback to company string
                     const company = item.companies;
                     const companyName = company?.name ?? item.company ?? "Unknown company";
-                    const domain = company?.domain ?? null;
-                    const logoToken = process.env.NEXT_PUBLIC_LOGODEV_TOKEN;
+                    const logoUrl = company?.logo_url ?? null;
 
                     return (
                       <Link
@@ -641,15 +641,17 @@ export default async function JobDetailPage({
                         className="rounded-2xl border border-border bg-card/60 p-4 hover:shadow-md hover:scale-[1.01] transition-transform space-y-1"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          {domain && logoToken ? (
-                            <img
-                              src={`https://img.logo.dev/${domain}?token=${logoToken}`}
-                              alt={companyName}
-                              className="w-8 h-8 rounded-lg object-cover"
-                              loading="lazy"
-                            />
+                          {logoUrl ? (
+                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
+                              <img
+                                src={logoUrl}
+                                alt={companyName}
+                                className="h-full w-full object-cover block"
+                                loading="lazy"
+                              />
+                            </div>
                           ) : (
-                            <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-semibold">
+                            <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-semibold text-white shrink-0">
                               {companyName.charAt(0).toUpperCase()}
                             </div>
                           )}
@@ -686,7 +688,7 @@ export default async function JobDetailPage({
               return (
                 <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
                   <div className="flex items-center gap-3">
-                    <CompanyLogo name={company.name} domain={company.domain} logoUrl={company.logo_url} size="small" />
+                    <CompanyLogo name={company.name} logoUrl={company.logo_url} size="small" />
                     <Link href={`/companies/${company.slug}`}>
                       <h3 className="text-lg font-semibold text-foreground hover:underline">
                         {company.name}

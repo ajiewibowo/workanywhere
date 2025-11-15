@@ -363,7 +363,6 @@ export default async function CompanyDetailPage({
   const siteUrl = getSiteUrl();
   const companyLogoUrl = getCompanyLogoUrl({
     logo_url: company.logo_url ?? null,
-    domain: company.domain ?? null,
   });
 
   const organizationSchema = buildOrganizationSchema({
@@ -411,7 +410,7 @@ export default async function CompanyDetailPage({
         <header className="mb-8">
           <div className="flex items-start gap-4 mb-6">
             {/* Company Logo */}
-            <CompanyLogo name={company.name} domain={company.domain} logoUrl={company.logo_url} size="large" />
+            <CompanyLogo name={company.name} logoUrl={company.logo_url} size="large" />
 
             {/* Company Info */}
             <div className="flex-1">

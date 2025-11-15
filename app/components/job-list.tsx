@@ -67,32 +67,18 @@ export function JobList({ jobs }: JobListProps) {
 
         const company = job.companies;
         const companyName = company?.name ?? job.company ?? "Unknown company";
-        const domain = company?.domain ?? null;
         const logoUrl = company?.logo_url ?? null;
 
         const formattedPostedAt = formatJobDate(job.posted_at);
 
-        // Determine the logo source with proper priority:
-        // 1. company.logo_url (from DB - can be data:image SVG or external URL)
-        // 2. logo.dev via domain
-        // 3. single letter fallback
+        // Render logo from database or fallback to monogram
+        // Priority: logo_url from DB → monogram (single letter)
         const renderLogo = () => {
           if (logoUrl) {
             return (
               <div className="h-10 w-10 rounded-xl overflow-hidden shrink-0">
                 <img
                   src={logoUrl}
-                  alt={companyName}
-                  className="h-full w-full object-cover block"
-                />
-              </div>
-            );
-          }
-          if (domain && process.env.NEXT_PUBLIC_LOGODEV_TOKEN) {
-            return (
-              <div className="h-10 w-10 rounded-xl overflow-hidden shrink-0">
-                <img
-                  src={`https://img.logo.dev/${domain}?token=${process.env.NEXT_PUBLIC_LOGODEV_TOKEN}`}
                   alt={companyName}
                   className="h-full w-full object-cover block"
                 />
