@@ -641,20 +641,11 @@ export default async function JobDetailPage({
                         className="rounded-2xl border border-border bg-card/60 p-4 hover:shadow-md hover:scale-[1.01] transition-transform space-y-1"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          {logoUrl ? (
-                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
-                              <img
-                                src={logoUrl}
-                                alt={companyName}
-                                className="h-full w-full object-cover block"
-                                loading="lazy"
-                              />
-                            </div>
-                          ) : (
-                            <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-semibold text-white shrink-0">
-                              {companyName.charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <CompanyLogo
+                            name={companyName}
+                            logoUrl={logoUrl}
+                            size="small"
+                          />
                           <div>
                             <div className="text-sm font-semibold line-clamp-1">{item.title}</div>
                             <div className="text-xs text-muted-foreground line-clamp-1">

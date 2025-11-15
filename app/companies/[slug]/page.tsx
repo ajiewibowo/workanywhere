@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { CompanyLogo } from '../../components/company-logo';
 import { Card, CardContent } from '../../components/ui/card';
 import { buildMetaDescription, buildOrganizationSchema } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
 import { getCompanyLogoUrl } from '@/lib/company-utils';
 import { formatJobDate } from '@/lib/formatters';
+import { decodeHtmlEntities } from '@/lib/utils/html';
 import CompanyAnalytics from './client';
 
 interface Company {
@@ -258,12 +258,13 @@ export async function generateMetadata({
       };
     }
 
-    const title = `Remote jobs at ${company.name} | WorkAnywhere.pro`;
-    
+    const decodedName = decodeHtmlEntities(company.name);
+    const title = `Remote jobs at ${decodedName} | WorkAnywhere.pro`;
+
     // Build description: use company.description cleaned/truncated, or fallback
     const descSource =
       company.description ||
-      `${company.name} offers remote work opportunities${company.industry ? ` in ${company.industry}` : ""}.`;
+      `${decodedName} offers remote work opportunities${company.industry ? ` in ${company.industry}` : ""}.`;
     
     const description = buildMetaDescription(descSource, descSource);
 
@@ -348,6 +349,9 @@ export default async function CompanyDetailPage({
     ? await getRelatedCompaniesByIndustry(company.industry, company.id)
     : [];
 
+  // Decode HTML entities in company name (e.g., "&amp;" → "&")
+  const decodedCompanyName = decodeHtmlEntities(company.name);
+
   // Compute company URL and display domain (same logic as job sidebar)
   const companyUrl =
     company.website_url ||
@@ -367,7 +371,7 @@ export default async function CompanyDetailPage({
 
   const organizationSchema = buildOrganizationSchema({
     company: {
-      name: company.name,
+      name: decodedCompanyName,
       slug: company.slug,
       website_url: company.website_url ?? null,
       careers_url: company.careers_url ?? null,
@@ -410,12 +414,12 @@ export default async function CompanyDetailPage({
         <header className="mb-8">
           <div className="flex items-start gap-4 mb-6">
             {/* Company Logo */}
-            <CompanyLogo name={company.name} logoUrl={company.logo_url} size="large" />
+            <CompanyLogo name={decodedCompanyName} logoUrl={company.logo_url} size="large" />
 
             {/* Company Info */}
             <div className="flex-1">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-                {company.name}
+                {decodedCompanyName}
               </h1>
               
               <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -493,7 +497,7 @@ export default async function CompanyDetailPage({
         {/* Company Description */}
         <section className="mt-6 pt-6 border-t border-border">
           <h2 className="text-lg font-semibold text-foreground mb-2">
-            About {company.name}
+            About {decodedCompanyName}
           </h2>
           <p className="text-sm text-muted-foreground whitespace-pre-line">
             {company.description || "No description available yet."}
@@ -593,7 +597,6 @@ export default async function CompanyDetailPage({
             )}
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {relatedCompanies.map((relatedCompany) => {
-                const logoUrl = getCompanyLogoUrl(relatedCompany);
                 return (
                   <Link
                     key={relatedCompany.id}
@@ -602,23 +605,11 @@ export default async function CompanyDetailPage({
                   >
                     <Card className="h-full rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
                       <CardContent className="flex items-start gap-3 px-4 py-5">
-                        {logoUrl ? (
-                          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                            <Image
-                              src={logoUrl}
-                              alt={relatedCompany.name}
-                              width={44}
-                              height={44}
-                              className="h-11 w-11 object-contain"
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                            <span className="text-sm font-semibold text-foreground">
-                              {relatedCompany.name?.charAt(0)?.toUpperCase() || '?'}
-                            </span>
-                          </div>
-                        )}
+                        <CompanyLogo
+                          name={relatedCompany.name}
+                          logoUrl={relatedCompany.logo_url}
+                          size="small"
+                        />
                         <div className="flex-1 space-y-1">
                           <h3 className="text-sm font-semibold leading-snug line-clamp-1 group-hover:underline">
                             {relatedCompany.name}

@@ -4,6 +4,16 @@
 // - Re-parses domain via parseHost, inferHostFromName, or inferCompanyHostFromJobUrls
 // - Calls getCompanyLogoUrl with no-downgrade rule
 // - Discord logs: START and DONE with counts
+//
+// Example usage:
+// Re-run for specific companies by name:
+//   /api/cron/retry-company-logos?secret=YOUR_SECRET&names=Obsidian,Mercor
+//
+// Re-run for specific companies by id:
+//   /api/cron/retry-company-logos?secret=YOUR_SECRET&ids=uuid1,uuid2
+//
+// Backfill all companies with null logo_url:
+//   /api/cron/retry-company-logos?secret=YOUR_SECRET&backfillNulls=true&limit=100
 
 import { createClient } from "@/lib/supabase/server-admin";
 import { isAuthorized } from "../_helpers";

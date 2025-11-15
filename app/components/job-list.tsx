@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
+import { CompanyLogo } from './company-logo';
 
 interface Company {
   id: string;
@@ -71,27 +72,6 @@ export function JobList({ jobs }: JobListProps) {
 
         const formattedPostedAt = formatJobDate(job.posted_at);
 
-        // Render logo from database or fallback to monogram
-        // Priority: logo_url from DB → monogram (single letter)
-        const renderLogo = () => {
-          if (logoUrl) {
-            return (
-              <div className="h-10 w-10 rounded-xl overflow-hidden shrink-0">
-                <img
-                  src={logoUrl}
-                  alt={companyName}
-                  className="h-full w-full object-cover block"
-                />
-              </div>
-            );
-          }
-          return (
-            <div className="h-10 w-10 flex items-center justify-center bg-muted text-foreground font-semibold rounded-xl shrink-0">
-              {companyName.charAt(0).toUpperCase()}
-            </div>
-          );
-        };
-
         return (
           <motion.li
             key={job.id}
@@ -105,11 +85,11 @@ export function JobList({ jobs }: JobListProps) {
               {/* Company Logo */}
               {company?.slug ? (
                 <Link href={`/companies/${company.slug}`} className="shrink-0 cursor-pointer">
-                  {renderLogo()}
+                  <CompanyLogo name={companyName} logoUrl={logoUrl} size="small" />
                 </Link>
               ) : company ? (
                 <div className="shrink-0">
-                  {renderLogo()}
+                  <CompanyLogo name={companyName} logoUrl={logoUrl} size="small" />
                 </div>
               ) : null}
 
