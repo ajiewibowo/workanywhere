@@ -172,17 +172,18 @@ async function processCompanyLogoRecheck(
   };
 
   try {
-    // Re-parse domain
+    // Re-parse domain (may be null for companies without URLs)
     const domain = await reparseDomain(company, supabase);
     result.domain = domain;
 
-    if (!domain) {
-      result.error = 'No valid domain found';
-      return result;
-    }
-
-    // Fetch logo with current logo URL for upgrade logic and company name for fallback
-    const logoResult = await getCompanyLogoUrl(domain, company.logo_url, company.name);
+    // Even if domain is null, we still attempt logo generation
+    // The getCompanyLogoUrl function will use company.name for fallback SVG generation
+    // Pass an empty string as domain if null - this will trigger the fallback path
+    const logoResult = await getCompanyLogoUrl(
+      domain || '', // Empty string triggers parseHost failure, which then uses name for fallback
+      company.logo_url,
+      company.name
+    );
     result.source = logoResult.source;
 
     // Normalize current and new logo URLs
