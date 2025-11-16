@@ -2,6 +2,7 @@ import { findArticleBySlug } from "@/lib/repos/articlesRepo";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -10,8 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const { data } = await findArticleBySlug(slug);
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.workanywhere.pro";
+  const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/blog/${slug}`;
   return {
     title: data?.title || "Remote Work Insights",

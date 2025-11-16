@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const route = "/api/cron/sync";
+  const route = "/api/cron/sync-ats";
   const startedAt = Date.now();
 
   await logCronToDiscord({ route, status: "START" });
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     const durationMs = Date.now() - startedAt;
 
     // Send Discord summary regardless of success or partial failure
-    await sendCronSummaryToDiscord("cron/sync", results);
+    await sendCronSummaryToDiscord("cron/sync-ats", results);
     await logCronToDiscord({
       route,
       status: "DONE",

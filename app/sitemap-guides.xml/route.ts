@@ -14,10 +14,23 @@ export async function GET() {
   </url>`;
   });
 
+  // Add standalone MDX guide pages
+  const standaloneGuides = [
+    "remote-work-knowledge-graph",
+  ];
+
+  const standaloneUrls = standaloneGuides.map((slug) => {
+    const loc = `${baseUrl}/guides/${slug}`;
+    return `  <url>
+    <loc>${loc}</loc>
+  </url>`;
+  });
+
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls,
+    ...standaloneUrls,
     "</urlset>",
   ].join("\n");
 

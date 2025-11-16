@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createServerClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CompaniesList } from '../components/companies-list';
@@ -30,16 +30,8 @@ interface Company {
 const PAGE_SIZE = 50;
 
 async function getCompanies(page: number = 1, search?: string): Promise<{ companies: Company[]; count: number }> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('Supabase environment variables not set');
-    return { companies: [], count: 0 };
-  }
-
   try {
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    const supabase = createServerClient();
     
     const from = (page - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
@@ -47,7 +39,8 @@ async function getCompanies(page: number = 1, search?: string): Promise<{ compan
     // Normalize search term: trim and prepare for case-insensitive search
     const searchTerm = search?.trim() || "";
     
-    // Build query
+    // Build query with LEFT JOIN to company_insights
+    // Select company fields and insights fields
     let query = supabase
       .from('companies')
       .select(`
@@ -58,7 +51,12 @@ async function getCompanies(page: number = 1, search?: string): Promise<{ compan
         logo_url,
         remote_policy,
         industry,
-        team_size
+        team_size,
+        company_insights (
+          total_open_positions,
+          last_job_posted_at,
+          hiring_status
+        )
       `, { count: 'exact' });
     
     // Apply search filter if search term exists (case-insensitive)
@@ -66,54 +64,94 @@ async function getCompanies(page: number = 1, search?: string): Promise<{ compan
       query = query.ilike('name', `%${searchTerm}%`);
     }
     
-    // Apply pagination and ordering
-    const { data: companies, error: companiesError, count } = await query
+    // Note: PostgREST doesn't support ordering by foreign table columns directly
+    // We need to fetch all matching companies, sort them in memory, then paginate
+    // This ensures correct ordering across all pages
+    // For better performance with large datasets, consider using an RPC function
+    
+    // Fetch all matching companies (we'll sort and paginate in memory)
+    // Limit to a reasonable maximum to prevent memory issues
+    const MAX_COMPANIES = 10000;
+    const { data: companiesData, error: companiesError, count } = await query
       .order('name', { ascending: true })
-      .range(from, to);
+      .limit(MAX_COMPANIES);
 
     if (companiesError) {
       console.error('Error fetching companies:', companiesError);
       return { companies: [], count: 0 };
     }
 
-    if (!companies || companies.length === 0) {
+    if (!companiesData || companiesData.length === 0) {
       return { companies: [], count: count || 0 };
     }
 
-    // Fetch all job counts efficiently using a single query
-    // Get all company_slug values from jobs (this is much more efficient than multiple queries)
-    const { data: jobCounts, error: jobCountsError } = await supabase
-      .from('jobs')
-      .select('company_slug')
-      .not('company_slug', 'is', null)
-      .limit(100000); // Limit to prevent fetching too many rows
-
-    if (jobCountsError) {
-      console.error('Error fetching job counts:', jobCountsError);
-      // Return companies without counts if query fails
-      return { 
-        companies: companies.map(c => ({ ...c, open_positions_count: null })), 
-        count: count || 0 
+    // Transform and sort the data
+    // Handle the nested company_insights structure
+    const companiesWithInsights = companiesData.map((company: any) => {
+      const insights = Array.isArray(company.company_insights) 
+        ? company.company_insights[0] 
+        : company.company_insights;
+      
+      const totalOpenPositions = insights?.total_open_positions ?? 0;
+      const lastJobPostedAt = insights?.last_job_posted_at ?? null;
+      
+      return {
+        id: company.id,
+        name: company.name,
+        slug: company.slug,
+        domain: company.domain,
+        logo_url: company.logo_url,
+        remote_policy: company.remote_policy,
+        industry: company.industry,
+        team_size: company.team_size,
+        open_positions_count: totalOpenPositions,
+        // Store raw values for sorting
+        _sortKey: {
+          hasOpenRoles: totalOpenPositions > 0,
+          totalOpenPositions,
+          lastJobPostedAt: lastJobPostedAt ? new Date(lastJobPostedAt).getTime() : 0,
+        },
       };
-    }
+    });
 
-    // Count jobs per company_slug
-    const countsMap = new Map<string, number>();
-    if (jobCounts) {
-      jobCounts.forEach((job) => {
-        if (job.company_slug) {
-          countsMap.set(job.company_slug, (countsMap.get(job.company_slug) || 0) + 1);
+    // Sort by:
+    // 1. Companies with open roles first (hasOpenRoles DESC)
+    // 2. Then by total_open_positions DESC (within open roles group)
+    // 3. Then by last_job_posted_at DESC (most recent first) - applies to both groups
+    // 4. Then by name ASC (stable fallback)
+    companiesWithInsights.sort((a, b) => {
+      // Primary: has open roles
+      if (a._sortKey.hasOpenRoles !== b._sortKey.hasOpenRoles) {
+        return a._sortKey.hasOpenRoles ? -1 : 1;
+      }
+      
+      // Secondary: total open positions (only relevant if both have open roles)
+      if (a._sortKey.hasOpenRoles && b._sortKey.hasOpenRoles) {
+        if (a._sortKey.totalOpenPositions !== b._sortKey.totalOpenPositions) {
+          return b._sortKey.totalOpenPositions - a._sortKey.totalOpenPositions;
         }
-      });
-    }
+      }
+      
+      // Tertiary: last job posted at (applies to both groups)
+      if (a._sortKey.lastJobPostedAt !== b._sortKey.lastJobPostedAt) {
+        return b._sortKey.lastJobPostedAt - a._sortKey.lastJobPostedAt;
+      }
+      
+      // Quaternary: name ASC (stable fallback)
+      return a.name.localeCompare(b.name);
+    });
 
-    // Map companies with their counts
+    // Remove the temporary sort key and paginate
+    const sortedCompanies = companiesWithInsights.map(({ _sortKey, ...company }) => company);
+    const companies: Company[] = sortedCompanies.slice(from, to + 1);
+    
+    // Use the actual fetched count for pagination (in case we hit MAX_COMPANIES limit)
+    const actualCount = sortedCompanies.length;
+    const paginationCount = count && count <= MAX_COMPANIES ? count : actualCount;
+
     return {
-      companies: companies.map((company) => ({
-        ...company,
-        open_positions_count: countsMap.get(company.slug) ?? 0,
-      })),
-      count: count || 0,
+      companies,
+      count: paginationCount,
     };
   } catch (error) {
     console.error('Error fetching companies:', error);

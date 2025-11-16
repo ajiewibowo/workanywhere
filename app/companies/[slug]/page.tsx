@@ -1,41 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { formatDistanceToNow } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
-import { Card, CardContent } from '../../components/ui/card';
 import { buildMetaDescription, buildOrganizationSchema } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
 import { getCompanyLogoUrl } from '@/lib/company-utils';
 import { formatJobDate } from '@/lib/formatters';
 import { decodeHtmlEntities } from '@/lib/utils/html';
+import {
+  getCompanyWithInsights,
+  type Company,
+  type CompanyInsights,
+} from '@/lib/companies/getCompanyWithInsights';
 import CompanyAnalytics from './client';
 import {
   PeopleAlsoViewedCompanies,
   type PeopleAlsoViewedCompany,
 } from '@/components/companies/people-also-viewed';
-
-interface Company {
-  id: string;
-  name: string;
-  slug: string;
-  domain: string | null;
-  website_url: string | null;
-  careers_url: string | null;
-  logo_url: string | null;
-  description: string | null;
-  tagline: string | null;
-  remote_policy: string | null;
-  industry: string | null;
-  headquarters: string | null;
-  team_size: string | null;
-  founded_year: number | null;
-  linkedin_url: string | null;
-  culture: string | null;
-  company_values: string | null;
-  benefits: string | null;
-  open_positions_count: number | null;
-  created_at: string;
-}
 
 interface Job {
   id: string;
@@ -58,56 +40,6 @@ interface RelatedCompany {
   open_positions_count: number | null;
 }
 
-async function getCompanyBySlug(slug: string): Promise<Company | null> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('Supabase environment variables not set');
-    return null;
-  }
-
-  try {
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    
-    const { data, error } = await supabase
-      .from('companies')
-      .select(`
-        id,
-        name,
-        slug,
-        domain,
-        logo_url,
-        description,
-        tagline,
-        website_url,
-        careers_url,
-        remote_policy,
-        industry,
-        headquarters,
-        team_size,
-        founded_year,
-        linkedin_url,
-        culture,
-        company_values,
-        benefits,
-        open_positions_count,
-        created_at
-      `)
-      .eq('slug', slug)
-      .maybeSingle();
-
-    if (error) {
-      console.error('Error fetching company:', error);
-      return null;
-    }
-
-    return data;
-  } catch (error) {
-    console.error('Error fetching company:', error);
-    return null;
-  }
-}
 
 async function getJobsByCompanyId(companyId: string, companySlug: string): Promise<Job[]> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -205,17 +137,90 @@ function formatOpenPositions(count: number | null | undefined): string {
   return `${n} open positions`;
 }
 
+// Helper functions for insights mapping
+function getRemoteLevelLabel(level: CompanyInsights['remoteLevel']): string | null {
+  const map: Record<CompanyInsights['remoteLevel'], string> = {
+    remote_first: 'Remote-first',
+    remote_friendly: 'Remote-friendly',
+    hybrid: 'Hybrid',
+    office_first: 'Office-first',
+    unknown: '',
+  };
+  const label = map[level];
+  return label || null;
+}
+
+function getRemoteLevelColorClass(level: CompanyInsights['remoteLevel']): string {
+  const map: Record<CompanyInsights['remoteLevel'], string> = {
+    remote_first: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    remote_friendly: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+    hybrid: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    office_first: 'bg-slate-500/10 text-slate-300 border-slate-500/30',
+    unknown: 'bg-muted/60 text-muted-foreground border-border',
+  };
+  return map[level] || map.unknown;
+}
+
+const REGION_LABELS: Record<string, string> = {
+  global: "Global",
+  apac: "APAC",
+  north_america: "North America",
+  europe: "Europe",
+  latin_america: "Latin America",
+  africa: "Africa",
+  middle_east: "Middle East",
+};
+
+function joinWithAnd(labels: string[]): string {
+  if (labels.length === 0) return "";
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} & ${labels[1]}`;
+  return `${labels.slice(0, -1).join(", ")}, & ${labels[labels.length - 1]}`;
+}
+
+function formatHiringRegions(regions?: string[]): string {
+  if (!regions || regions.length === 0) return "";
+  const labels = regions
+    .map((r) => REGION_LABELS[r] ?? r)
+    .filter((v, i, arr) => arr.indexOf(v) === i);
+  return joinWithAnd(labels);
+}
+
+function getHiringStatusLabel(status: CompanyInsights['hiringStatus']): string | null {
+  const map: Record<CompanyInsights['hiringStatus'], string> = {
+    active: 'Actively hiring',
+    steady: 'Hiring steadily',
+    quiet: 'Quiet right now',
+    paused: 'Not currently hiring',
+    unknown: '',
+  };
+  const label = map[status];
+  return label || null;
+}
+
+function getHiringStatusColorClass(status: CompanyInsights['hiringStatus']): string {
+  const map: Record<CompanyInsights['hiringStatus'], string> = {
+    active: 'text-emerald-400',
+    steady: 'text-emerald-300',
+    quiet: 'text-amber-300',
+    paused: 'text-red-300',
+    unknown: 'text-muted-foreground',
+  };
+  return map[status] || map.unknown;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workanywhere.pro";
+  const baseUrl = getSiteUrl();
   const canonicalUrl = `${baseUrl}/companies/${slug}`;
 
   try {
-    const company = await getCompanyBySlug(slug);
+    const result = await getCompanyWithInsights(slug);
+    const company = result?.company ?? null;
 
     if (!company) {
       return {
@@ -319,9 +324,9 @@ export default async function CompanyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const company = await getCompanyBySlug(slug);
+  const result = await getCompanyWithInsights(slug);
 
-  if (!company) {
+  if (!result) {
     return (
       <main className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="max-w-md px-4 text-center">
@@ -348,6 +353,7 @@ export default async function CompanyDetailPage({
     );
   }
 
+  const { company, insights } = result;
   const jobs = await getJobsByCompanyId(company.id, company.slug);
   const relatedCompanies = company.industry
     ? await getRelatedCompaniesByIndustry(company.industry, company.id)
@@ -426,6 +432,31 @@ export default async function CompanyDetailPage({
                 {decodedCompanyName}
               </h1>
               
+              {company.tagline && (
+                <p className="text-sm text-muted-foreground mb-3">{company.tagline}</p>
+              )}
+
+              {/* Header Badges */}
+              {insights && (
+                <div className="mt-3 flex flex-wrap gap-2 text-xs mb-3">
+                  {insights.remoteLevel !== 'unknown' && getRemoteLevelLabel(insights.remoteLevel) && (
+                    <span className={`inline-flex items-center rounded-full px-3 py-1 border ${getRemoteLevelColorClass(insights.remoteLevel)}`}>
+                      {getRemoteLevelLabel(insights.remoteLevel)}
+                    </span>
+                  )}
+                  {formatHiringRegions(insights.hiringRegions) && (
+                    <span className="inline-flex items-center rounded-full bg-muted/60 text-muted-foreground px-3 py-1 border border-border">
+                      Hiring in {formatHiringRegions(insights.hiringRegions)}
+                    </span>
+                  )}
+                  {insights.hiringStatus !== 'unknown' && getHiringStatusLabel(insights.hiringStatus) && (
+                    <span className="inline-flex items-center rounded-full bg-muted/60 text-muted-foreground px-3 py-1 border border-border">
+                      {getHiringStatusLabel(insights.hiringStatus)}
+                    </span>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center gap-3 mb-3">
                 {company.remote_policy && (
                   <span className="inline-block px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground uppercase tracking-wide">
@@ -498,6 +529,62 @@ export default async function CompanyDetailPage({
           </div>
         </header>
 
+        {/* Remote Hiring Profile */}
+        {insights && (
+          <section className="mt-10">
+            <h2 className="text-2xl font-semibold mb-4">Remote Hiring Profile</h2>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <p>
+                  {(() => {
+                    const regionsLabel = formatHiringRegions(insights.hiringRegions);
+                    const remoteLevelLabel = getRemoteLevelLabel(insights.remoteLevel)?.toLowerCase() || 'flexible';
+                    const totalOpenRoles = insights.totalOpenPositions;
+                    
+                    let text = `${company.name} hires remote teams`;
+                    if (regionsLabel) {
+                      text += ` across ${regionsLabel}`;
+                    }
+                    text += ` with a ${remoteLevelLabel} approach to remote work.`;
+                    if (totalOpenRoles > 0) {
+                      text += ` They currently list ${totalOpenRoles} remote position${totalOpenRoles !== 1 ? 's' : ''} on WorkAnywhere.pro.`;
+                    }
+                    return text;
+                  })()}
+                </p>
+              </div>
+              <div className="rounded-2xl border bg-card/60 p-4 text-sm space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Remote level:</span>
+                  <span className="font-medium">
+                    {getRemoteLevelLabel(insights.remoteLevel) || 'Unknown'}
+                  </span>
+                </div>
+                {formatHiringRegions(insights.hiringRegions) && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Hiring regions:</span>
+                    <span className="font-medium">{formatHiringRegions(insights.hiringRegions)}</span>
+                  </div>
+                )}
+                {insights.coreTimezones && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Core timezones:</span>
+                    <span className="font-medium">{insights.coreTimezones}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Total open roles:</span>
+                  <span className="font-medium">
+                    {insights.totalOpenPositions > 0
+                      ? insights.totalOpenPositions
+                      : company.open_positions_count ?? 0}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Company Description */}
         <section className="mt-6 pt-6 border-t border-border">
           <h2 className="text-lg font-semibold text-foreground mb-2">
@@ -538,8 +625,74 @@ export default async function CompanyDetailPage({
           </section>
         )}
 
+        {/* Roles & Teams We Hire For */}
+        {insights && insights.roleMix.length > 0 && (
+          <section className="mt-8 pt-6 border-t border-border">
+            <h2 className="text-xl font-semibold mb-3">Roles & Teams We Hire For</h2>
+            <div className="space-y-3">
+              {insights.roleMix.map((item) => (
+                <div key={item.key} className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span>{item.label}</span>
+                    <span className="text-muted-foreground">{item.percent}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted">
+                    <div
+                      className="h-2 rounded-full bg-emerald-500"
+                      style={{ width: `${item.percent}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Skills & Tools You'll Use */}
+        {insights && insights.skillsSnapshot.length > 0 && (
+          <section className="mt-8 pt-6 border-t border-border">
+            <h2 className="text-xl font-semibold mb-3">Skills & Tools You'll Use</h2>
+            <ul className="flex flex-wrap gap-2 text-xs">
+              {insights.skillsSnapshot.map((skill) => (
+                <li
+                  key={skill}
+                  className="rounded-full border border-border bg-muted/60 px-3 py-1"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Jobs Section */}
         <section className="mt-8 pt-8 border-t border-border">
+          {/* Hiring Activity Banner */}
+          {insights && (
+            <div className="mb-4 rounded-xl border bg-muted/60 p-3 text-sm flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+              <div>
+                <span className="font-medium">Hiring status: </span>
+                <span className={getHiringStatusColorClass(insights.hiringStatus)}>
+                  {getHiringStatusLabel(insights.hiringStatus) ?? 'Unknown'}
+                </span>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {insights.recentJobCount30d > 0
+                  ? `${insights.recentJobCount30d} new role${insights.recentJobCount30d !== 1 ? 's' : ''} in the last 30 days`
+                  : 'No new roles in the last 30 days'}
+                {insights.lastJobPostedAt && (
+                  <>
+                    {' · '}
+                    Last remote job posted{' '}
+                    {formatDistanceToNow(new Date(insights.lastJobPostedAt), {
+                      addSuffix: true,
+                    })}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           <h2 className="text-lg font-semibold text-foreground mb-4">
             Open Positions ({jobs.length})
           </h2>

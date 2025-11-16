@@ -43,7 +43,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.workanywhere.pro";
+  const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/jobs/${slug}`;
 
   try {

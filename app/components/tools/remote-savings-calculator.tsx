@@ -396,7 +396,7 @@ export function RemoteSavingsCalculator() {
                     href="/"
                     className="cursor-pointer inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-colors hover:opacity-90"
                   >
-                    Find your next remote job on WorkAnywhere →
+                    Find your next remote job on WorkAnywhere.pro →
                   </Link>
                 </div>
               </>

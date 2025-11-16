@@ -63,6 +63,7 @@ const guideCategoryBySlug: Record<string, string> = {
   "digital-nomad": "Remote work concepts",
   "coworking-space": "Remote work concepts",
   "remote-onboarding": "Remote work concepts",
+  "remote-work-knowledge-graph": "Remote work concepts",
 
   // Hiring & interviews
   "what-is-ats": "Hiring & interviews",
@@ -155,6 +156,31 @@ function getFeaturedGuides() {
   >;
 }
 
+// Standalone guide pages (MDX) that aren't in the JSON data
+type StandaloneGuide = {
+  slug: string;
+  title: string;
+  description: string;
+  createdAt?: Date;
+};
+
+const standaloneGuides: StandaloneGuide[] = [
+  {
+    slug: "remote-work-knowledge-graph",
+    title: "What Is the Remote Work Knowledge Graph? (And Why Modern Teams Need It)",
+    description:
+      "The WorkAnywhere Knowledge Graph is a structured, curated dataset of remote-work concepts, definitions, and operational frameworks—built so modern teams and tools can speak a shared language.",
+    createdAt: new Date(), // Set to today for NEW badge
+  },
+];
+
+function isNewGuide(createdAt?: Date): boolean {
+  if (!createdAt) return false;
+  const daysSinceCreation =
+    (Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
+  return daysSinceCreation <= 14;
+}
+
 function groupGuidesByCategory() {
   const groups = new Map<string, typeof allGuides>();
 
@@ -164,6 +190,24 @@ function groupGuidesByCategory() {
       groups.set(category, []);
     }
     groups.get(category)!.push(guide);
+  }
+
+  // Add standalone guides to appropriate categories
+  for (const standalone of standaloneGuides) {
+    const category =
+      guideCategoryBySlug[standalone.slug] ?? "Other guides";
+    if (!groups.has(category)) {
+      groups.set(category, []);
+    }
+    // Create a GuidePage-like object for standalone guides
+    const guideLike = {
+      slug: standalone.slug,
+      title: standalone.title,
+      description: standalone.description,
+      sections: [],
+      related: [],
+    };
+    groups.get(category)!.push(guideLike as typeof allGuides[0]);
   }
 
   // Order by categoryOrder, then any remaining categories
@@ -266,27 +310,40 @@ export default function GuidesIndexPage() {
           <section key={category}>
             <h2 className="mb-2 text-lg font-semibold">{category}</h2>
             <div className="grid gap-3 md:grid-cols-2">
-              {guides.map((guide) => (
-                <Link
-                  key={guide.slug}
-                  href={`/guides/${guide.slug}`}
-                  className="group rounded-lg border bg-card p-4 transition hover:bg-accent/40"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-muted text-base">
-                      <span>{getCategoryIcon(category)}</span>
+              {guides.map((guide) => {
+                const standalone = standaloneGuides.find(
+                  (s) => s.slug === guide.slug
+                );
+                const isNew = standalone ? isNewGuide(standalone.createdAt) : false;
+                return (
+                  <Link
+                    key={guide.slug}
+                    href={`/guides/${guide.slug}`}
+                    className="group rounded-lg border bg-card p-4 transition hover:bg-accent/40"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-muted text-base">
+                        <span>{getCategoryIcon(category)}</span>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="mb-1 text-sm font-semibold group-hover:underline">
+                            {guide.title}
+                          </h3>
+                          {isNew && (
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400 whitespace-nowrap">
+                              New
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-3">
+                          {guide.description}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="mb-1 text-sm font-semibold group-hover:underline">
-                        {guide.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground line-clamp-3">
-                        {guide.description}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         ))}
