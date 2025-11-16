@@ -45,7 +45,7 @@ export async function runSyncAshby(): Promise<void> {
   await logCronToDiscord({ route, status: "START" });
 
   try {
-    console.log("🚀 Starting Ashby ATS sync...\n");
+    console.log("[ATS:Ashby] Starting Ashby ATS sync...\n");
 
     // Validate environment variables
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -62,7 +62,7 @@ export async function runSyncAshby(): Promise<void> {
     const supabase = getSupabaseAdmin();
 
     // Fetch companies with Ashby ATS configuration
-    console.log("📋 Fetching companies with Ashby ATS configuration...");
+    console.log("[ATS:Ashby] Fetching companies with Ashby ATS configuration...");
     const { data: companies, error: fetchError } = await supabase
       .from("companies")
       .select("id, name, ats_key")
@@ -74,7 +74,7 @@ export async function runSyncAshby(): Promise<void> {
     }
 
     if (!companies || companies.length === 0) {
-      console.log("✅ No companies with Ashby ATS configuration found. Exiting.");
+      console.log("[ATS:Ashby] No companies with Ashby ATS configuration found. Exiting.");
       const durationMs = Date.now() - startedAt;
       await logCronToDiscord({
         route,
@@ -84,12 +84,13 @@ export async function runSyncAshby(): Promise<void> {
           updated: totalUpdated,
           skipped: totalSkipped,
           durationMs,
+          note: "No companies with Ashby ATS",
         },
       });
       return;
     }
 
-    console.log(`📊 Found ${companies.length} company(ies) with Ashby ATS\n`);
+    console.log(`[ATS:Ashby] Found ${companies.length} company(ies) with Ashby ATS\n`);
 
     // Process each company
     for (const company of companies as Company[]) {
@@ -104,7 +105,7 @@ export async function runSyncAshby(): Promise<void> {
 
         if (!res.ok) {
           if (res.status === 404) {
-            console.log(`  ⚠️  Company ${company.name} returned 404, skipping`);
+            console.log(`[ATS:Ashby] ${company.name}: returned 404, skipping`);
             continue;
           }
           throw new Error(`HTTP ${res.status}: ${res.statusText}`);
@@ -114,21 +115,21 @@ export async function runSyncAshby(): Promise<void> {
 
         // Skip if error response
         if (json.error) {
-          console.log(`  ⚠️  API error for ${company.name}: ${json.error}, skipping`);
+          console.log(`[ATS:Ashby] ${company.name}: API error - ${json.error}, skipping`);
           continue;
         }
 
         if (!json.jobs || !Array.isArray(json.jobs)) {
-          console.log(`  ⚠️  Invalid response format for ${company.name}, skipping`);
+          console.log(`[ATS:Ashby] ${company.name}: invalid response format, skipping`);
           continue;
         }
 
         const jobs = json.jobs;
-        const count = jobs.length;
-        console.log(`[ATS:Ashby] Syncing ${company.name} (${count} jobs)`);
+        const jobsCount = jobs.length;
+        console.log(`[ATS:Ashby] Syncing ${company.name} (${jobsCount} jobs)`);
 
         if (jobs.length === 0) {
-          console.log(`  ✅ No jobs to process for ${company.name}`);
+          console.log(`[ATS:Ashby] ${company.name}: no jobs to process`);
           continue;
         }
 
@@ -164,27 +165,37 @@ export async function runSyncAshby(): Promise<void> {
         // Upsert jobs
         const result = await upsertJobsToSupabase(normalizedJobs, supabase);
 
-        console.log(`[ATS:Ashby] ✅ Inserted ${result.inserted} jobs`);
-
         totalInserted += result.inserted;
         totalUpdated += result.updated;
         totalSkipped += result.skipped;
-      } catch (error) {
-        console.error(
-          `❌ Error processing company ${company.name}:`,
-          error instanceof Error ? error.message : error
+
+        // Summary per company
+        console.log(
+          `[ATS:Ashby] ${company.name}: inserted=${result.inserted}, updated=${result.updated}, skipped=${result.skipped}`
         );
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.error(`[ATS:Ashby] Error processing company ${company.name}:`, errorMessage);
+        
+        // Log error to Discord for this company
+        await logCronToDiscord({
+          route,
+          status: "ERROR",
+          errorMessage: `Company ${company.name}: ${errorMessage}`,
+        });
+        
         // Continue to next company
+        continue;
       }
     }
 
     // Summary
-    console.log("\n" + "=".repeat(50));
+    console.log("\n==================================================");
     console.log("✨ Ashby ATS Sync Complete!");
     console.log(`   ✅ Inserted: ${totalInserted}`);
     console.log(`   🔄 Updated: ${totalUpdated}`);
     console.log(`   ⏭️  Skipped: ${totalSkipped}`);
-    console.log("=".repeat(50));
+    console.log("==================================================");
 
     const durationMs = Date.now() - startedAt;
     await logCronToDiscord({
