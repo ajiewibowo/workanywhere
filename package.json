@@ -27,7 +27,8 @@
     "sync:remoteok-companies": "tsx scripts/sync-remoteok-companies-from-jobs.ts",
     "sync:remotive-companies": "tsx scripts/sync-remotive-companies-from-jobs.ts",
     "sync:wwr-companies": "tsx scripts/sync-wwr-companies-from-jobs.ts",
-    "recalc:open-positions": "tsx scripts/recalc-open-positions.ts"
+    "recalc:open-positions": "tsx scripts/recalc-open-positions.ts",
+    "test:ashby": "tsx scripts/test-ashby-keys.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.79.0",
