@@ -1,23 +1,30 @@
 {
-  "title": "Ergonomic Home Office",
+  "title": "Ergonomic Home Office (Definition & Setup Basics)",
   "slug": "ergonomic-home-office",
-  "excerpt": "An ergonomic home office reduces physical strain and improves remote work comfort.",
+  "excerpt": "An ergonomic home office is a workspace designed to support comfort, health, and productivity while working remotely.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "An ergonomic home office is designed to support healthy posture and minimize fatigue for long hours of remote work."
+      "heading": "What Is an Ergonomic Home Office?",
+      "content": "An ergonomic home office setup reduces strain on the body, supports good posture, and helps remote workers stay comfortable during long workdays."
     },
     {
-      "heading": "Key Components",
+      "heading": "Key Elements",
       "items": [
-        "Proper chair height.",
-        "Monitor at eye level.",
-        "External keyboard and mouse.",
-        "Adequate lighting."
+        "Chair that supports the lower back",
+        "Desk or surface at a comfortable height",
+        "Monitor at eye level to reduce neck strain",
+        "Keyboard and mouse positioned to keep wrists neutral",
+        "Good lighting to reduce eye strain"
+      ]
+    },
+    {
+      "heading": "Why Ergonomics Matter in Remote Work",
+      "items": [
+        "Prevents long-term pain and injury",
+        "Improves focus and stamina",
+        "Supports sustainable remote work over many years"
       ]
     }
   ],
-  "related": [
-    "remote-work-productivity"
-  ]
+  "related": ["remote-work-productivity"]
 }

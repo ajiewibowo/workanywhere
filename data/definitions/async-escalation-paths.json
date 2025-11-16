@@ -1,19 +1,28 @@
 {
-  "title": "Async Escalation Paths",
+  "title": "Async Escalation Paths (Definition & Why They Matter)",
   "slug": "async-escalation-paths",
-  "excerpt": "Async escalation paths define how issues are raised without real-time communication.",
+  "excerpt": "Async escalation paths define how issues are raised and handled without relying only on urgent real-time pings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured, written process for surfacing and resolving blockers asynchronously."
+      "heading": "What Are Async Escalation Paths?",
+      "content": "Async escalation paths describe where to log incidents, how to notify owners, and what steps to take so that issues move forward even when people are not online at the same time."
     },
     {
-      "heading": "Steps",
+      "heading": "Typical Components",
       "items": [
-        "Document the issue.",
-        "Tag the relevant owner.",
-        "Propose next steps.",
-        "Set async checkpoints."
+        "Designated channels or tools for logging issues",
+        "Clear ownership and roles for different issue types",
+        "Service level expectations (SLAs) for responses",
+        "Documented steps and runbooks for common problems"
+      ]
+    },
+    {
+      "heading": "Why They Matter in Remote Teams",
+      "items": [
+        "Reduce panic and ad-hoc DMs during incidents",
+        "Ensure issues are not missed across time zones",
+        "Provide clarity on who should act and when",
+        "Support calm, structured responses instead of chaos"
       ]
     }
   ],

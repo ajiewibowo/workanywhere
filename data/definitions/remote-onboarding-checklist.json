@@ -1,19 +1,27 @@
 {
-  "title": "Remote Onboarding Checklist",
+  "title": "Remote Onboarding Checklist (Definition & Key Steps)",
   "slug": "remote-onboarding-checklist",
-  "excerpt": "A remote onboarding checklist lists all steps required to prepare new hires for remote work.",
+  "excerpt": "A remote onboarding checklist ensures new hires receive the tools, access, and information they need to start successfully.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured list ensuring new remote employees receive the right tools, access, and documentation."
+      "heading": "What Is a Remote Onboarding Checklist?",
+      "content": "A structured list of tasks that guides HR, managers, and new hires through a consistent onboarding experience."
     },
     {
-      "heading": "Checklist Items",
+      "heading": "What It Includes",
       "items": [
-        "Account setup.",
-        "Tool access.",
-        "Introduction to team.",
-        "Documentation training."
+        "Account and access setup",
+        "Equipment and tool provisioning",
+        "Intro meetings and documentation",
+        "Training schedules and expectations"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Ensures smooth onboarding",
+        "Reduces new-hire confusion",
+        "Improves productivity in the first weeks"
       ]
     }
   ],

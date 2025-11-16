@@ -1,19 +1,27 @@
 {
-  "title": "Remote Expense Policy",
+  "title": "Remote Expense Policy (Definition & Coverage Areas)",
   "slug": "remote-expense-policy",
-  "excerpt": "A remote expense policy defines what remote workers can be reimbursed for.",
+  "excerpt": "A remote expense policy outlines what costs employees can claim when working outside the office.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Guidelines covering equipment, coworking spaces, internet, and other remote-work-related expenses."
+      "heading": "What Is a Remote Expense Policy?",
+      "content": "It defines reimbursable items—like equipment, internet, coworking, and travel—for employees working remotely."
     },
     {
-      "heading": "Covered Categories",
+      "heading": "Common Covered Expenses",
       "items": [
-        "Hardware.",
-        "Ergonomics.",
-        "Connectivity.",
-        "Professional development."
+        "Home office equipment",
+        "Internet or phone reimbursement",
+        "Coworking space fees",
+        "Travel for team offsites or required meetings"
+      ]
+    },
+    {
+      "heading": "Why Companies Need One",
+      "items": [
+        "Provides clarity and fairness",
+        "Supports compliance and budgeting",
+        "Improves employee experience and productivity"
       ]
     }
   ],

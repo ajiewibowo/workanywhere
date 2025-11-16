@@ -1,23 +1,25 @@
 {
-  "title": "Remote Team Agreements",
+  "title": "Remote Team Agreements (Definition & What to Include)",
   "slug": "remote-team-agreements",
-  "excerpt": "Remote team agreements are written rules teams follow to collaborate effectively.",
+  "excerpt": "Remote team agreements are shared guidelines that describe how a distributed team works together day to day.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A contract-like document that defines communication norms, expectations, and working hours."
+      "heading": "What Are Remote Team Agreements?",
+      "content": "Team agreements document how people communicate, collaborate, and make decisions, so expectations are clear for everyone on a remote or hybrid team."
     },
     {
-      "heading": "Topics",
+      "heading": "Typical Topics",
       "items": [
-        "Response times.",
-        "Meeting policies.",
-        "Preferred tools.",
-        "Async practices."
+        "Preferred communication channels and response times",
+        "Core hours, availability, and meeting norms",
+        "How decisions are made and documented",
+        "Expectations around camera use and recordings"
       ]
+    },
+    {
+      "heading": "Why They Matter",
+      "content": "Remote team agreements reduce confusion, help prevent conflict, and give new members a clear starting point for how the team actually works."
     }
   ],
-  "related": [
-    "remote-etiquette"
-  ]
+  "related": ["remote-etiquette"]
 }

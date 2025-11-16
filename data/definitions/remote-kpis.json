@@ -1,19 +1,27 @@
 {
-  "title": "Remote KPIs",
+  "title": "Remote KPIs (Key Performance Indicators for Distributed Teams)",
   "slug": "remote-kpis",
-  "excerpt": "Remote KPIs measure performance based on outcomes instead of time spent online.",
+  "excerpt": "Remote KPIs measure output, performance, and impact for employees working from different locations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "They track progress and results for remote teams using quantifiable metrics instead of presence-based signals."
+      "heading": "What Are Remote KPIs?",
+      "content": "Remote KPIs focus on measurable outcomes, not activity or online presence."
     },
     {
       "heading": "Examples",
       "items": [
-        "Project completion rate.",
-        "Support response time.",
-        "Revenue contribution.",
-        "Quality and customer satisfaction."
+        "Project delivery metrics",
+        "Quality of work output",
+        "Customer satisfaction scores",
+        "Team-level operational metrics"
+      ]
+    },
+    {
+      "heading": "Why They Matter",
+      "items": [
+        "Provide clarity and alignment",
+        "Reduce bias in remote performance reviews",
+        "Encourage outcome-oriented work"
       ]
     }
   ],

@@ -1,19 +1,28 @@
 {
-  "title": "Remote Async Security",
+  "title": "Remote Async Security (Definition & Considerations)",
   "slug": "remote-async-security",
-  "excerpt": "Async security ensures distributed teams remain secure without synchronous processes.",
+  "excerpt": "Remote async security focuses on keeping data and systems safe when teams work asynchronously from many locations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Security workflows built to support async approvals, documentation, and distributed infrastructure."
+      "heading": "What Is Remote Async Security?",
+      "content": "Remote async security covers the policies, tools, and behaviors that protect company assets when employees collaborate primarily through cloud tools and written communication."
     },
     {
-      "heading": "Components",
+      "heading": "Key Focus Areas",
       "items": [
-        "Access logs.",
-        "Async approvals.",
-        "Zero-trust policies.",
-        "Security documentation."
+        "Secure access to tools and data",
+        "Clear policies for device and network use",
+        "Safe handling of sensitive information in async channels",
+        "Education about phishing and social engineering risks"
+      ]
+    },
+    {
+      "heading": "Good Practices",
+      "items": [
+        "Use strong identity and access management",
+        "Limit sensitive data in broad async channels",
+        "Encourage reporting of suspicious activity",
+        "Keep security docs and runbooks up to date"
       ]
     }
   ],

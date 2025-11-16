@@ -1,19 +1,28 @@
 {
-  "title": "Async Coaching",
+  "title": "Async Coaching (Definition & How It Works in Remote Teams)",
   "slug": "async-coaching",
-  "excerpt": "Async coaching helps employees grow through documented guidance instead of real-time meetings.",
+  "excerpt": "Async coaching is coaching delivered through written or recorded feedback instead of live calls.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A coaching method based on written feedback, structured prompts, and async reflection."
+      "heading": "What Is Async Coaching?",
+      "content": "Async coaching uses documents, recorded videos, and written feedback to help people grow, without requiring real-time sessions between coach and coachee."
     },
     {
-      "heading": "Why It Works",
+      "heading": "Examples",
       "items": [
-        "More thoughtful feedback.",
-        "Less pressure.",
-        "Documented progress.",
-        "Scales across time zones."
+        "Written reviews of work with detailed comments",
+        "Recorded Loom feedback on presentations or deliverables",
+        "Goal-tracking docs with asynchronous check-ins",
+        "Structured question prompts responded to in writing"
+      ]
+    },
+    {
+      "heading": "When Async Coaching Helps",
+      "items": [
+        "Cross-time-zone relationships",
+        "Individuals who prefer written reflection",
+        "Supplementing live coaching with ongoing support",
+        "Busy schedules that make frequent calls hard"
       ]
     }
   ],

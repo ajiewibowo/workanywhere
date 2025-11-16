@@ -1,19 +1,27 @@
 {
-  "title": "Technical Screening",
+  "title": "Technical Screening (Definition & Use in Remote Hiring)",
   "slug": "technical-screening",
-  "excerpt": "Technical screening evaluates a candidate's practical skills for remote engineering roles.",
+  "excerpt": "Technical screening evaluates a candidate's skills through tasks, tests, or interview questions before progressing in the hiring pipeline.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "It is an assessment designed to measure technical proficiency through tests, coding tasks, or architecture discussions."
+      "heading": "What Is Technical Screening?",
+      "content": "It assesses whether candidates meet the technical requirements of a role using structured evaluations."
     },
     {
-      "heading": "Types",
+      "heading": "Common Methods",
       "items": [
-        "Live coding.",
-        "Take-home assignments.",
-        "System design questions.",
-        "Technical Q&A."
+        "Coding tests or assessments",
+        "Take-home tasks",
+        "Live technical interviews",
+        "Portfolio or past work review"
+      ]
+    },
+    {
+      "heading": "Why It Matters in Remote Hiring",
+      "items": [
+        "Creates objective, consistent evaluation",
+        "Helps move candidates forward without scheduling delays",
+        "Improves quality and fairness in hiring decisions"
       ]
     }
   ],

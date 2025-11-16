@@ -1,23 +1,29 @@
 {
-  "title": "Remote Operating Model",
+  "title": "Remote Operating Model (Definition & Structure)",
   "slug": "remote-operating-model",
-  "excerpt": "A remote operating model defines how a distributed organization functions day to day.",
+  "excerpt": "A remote operating model defines how distributed teams work, collaborate, and make decisions at scale.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A blueprint of workflows, cultural practices, communication processes, and policies for remote teams."
+      "heading": "What Is a Remote Operating Model?",
+      "content": "It outlines the systems, processes, cultural norms, and workflows that enable effective distributed operations."
     },
     {
-      "heading": "Core Components",
+      "heading": "Key Components",
       "items": [
-        "Async communication.",
-        "Global hiring.",
-        "Outcome-based KPIs.",
-        "Documentation culture."
+        "Async-first communication",
+        "Clear ownership and responsibilities",
+        "Documented decision-making processes",
+        "Remote-friendly workflows and policies"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Enables predictable execution",
+        "Supports scaling across time zones",
+        "Creates operational consistency"
       ]
     }
   ],
-  "related": [
-    "remote-strategy-document"
-  ]
+  "related": ["remote-strategy-document"]
 }

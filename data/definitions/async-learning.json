@@ -1,19 +1,27 @@
 {
-  "title": "Async Learning",
+  "title": "Async Learning (Definition & How Remote Teams Learn on Their Own Schedule)",
   "slug": "async-learning",
-  "excerpt": "Async learning allows employees to learn independently on their own schedule.",
+  "excerpt": "Async learning is self-paced learning that workers can do whenever it fits their schedule, without needing live training sessions.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A learning model focused on self-paced, documented, and video-based training."
+      "heading": "What Is Async Learning?",
+      "content": "Async learning lets people consume training materials—like videos, articles, and courses—on demand, instead of attending scheduled sessions."
+    },
+    {
+      "heading": "Examples of Async Learning",
+      "items": [
+        "Recorded onboarding sessions",
+        "Internal learning hubs and course libraries",
+        "Written playbooks and how-to guides",
+        "Short internal videos and micro-courses"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "Scalable.",
-        "Time-zone friendly.",
-        "Better retention.",
-        "Flexible scheduling."
+        "Respects different time zones and workloads",
+        "Allows people to revisit materials as needed",
+        "Scales better than repeated live trainings"
       ]
     }
   ],

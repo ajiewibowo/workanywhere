@@ -1,19 +1,27 @@
 {
-  "title": "Remote Device Compliance",
+  "title": "Remote Device Compliance (Definition & Requirements)",
   "slug": "remote-device-compliance",
-  "excerpt": "Device compliance ensures laptops and equipment used remotely meet security standards.",
+  "excerpt": "Remote device compliance ensures employee devices meet security and policy standards before accessing work systems.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A set of rules ensuring remote employee devices are secure, updated, and monitored."
+      "heading": "What Is Remote Device Compliance?",
+      "content": "It defines the technical and policy controls required on laptops, phones, and tablets to keep company data secure in distributed environments."
     },
     {
-      "heading": "Controls",
+      "heading": "Typical Requirements",
       "items": [
-        "MDM enforcement.",
-        "OS patching.",
-        "Disk encryption.",
-        "Firewall rules."
+        "Updated operating systems and security patches",
+        "Encrypted storage",
+        "Approved antivirus or endpoint software",
+        "Screen lock and password policies"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Reduces security vulnerabilities",
+        "Supports access control and zero-trust policies",
+        "Protects sensitive data on remote devices"
       ]
     }
   ],

@@ -1,19 +1,27 @@
 {
-  "title": "Async Exit Interview",
+  "title": "Async Exit Interview (Definition & How It Works Remotely)",
   "slug": "async-exit-interview",
-  "excerpt": "Async exit interviews collect feedback from departing employees without a live meeting.",
+  "excerpt": "An async exit interview gathers feedback from a departing employee through written or recorded responses instead of a live meeting.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A written reflection submitted by employees leaving the company for analysis and improvement."
+      "heading": "What Is an Async Exit Interview?",
+      "content": "Async exit interviews use forms, documents, or recorded answers to collect honest feedback from employees who are leaving, without needing a scheduled call."
     },
     {
-      "heading": "Questions",
+      "heading": "How Companies Run Async Exit Interviews",
       "items": [
-        "Why are you leaving?",
-        "What could we improve?",
-        "What worked well?",
-        "Any advice for leadership?"
+        "Sending structured questionnaires with open-ended questions",
+        "Offering optional recorded responses for more nuance",
+        "Allowing time for thoughtful answers before the last day",
+        "Summarizing insights for leadership and HR"
+      ]
+    },
+    {
+      "heading": "Why Use Async Exit Interviews?",
+      "items": [
+        "Reduces scheduling friction across time zones",
+        "Can encourage more candid, reflective feedback",
+        "Creates a written record of themes and issues over time"
       ]
     }
   ],

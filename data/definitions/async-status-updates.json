@@ -1,18 +1,27 @@
 {
-  "title": "Async Status Updates",
+  "title": "Async Status Updates (Definition & How to Keep Everyone Aligned)",
   "slug": "async-status-updates",
-  "excerpt": "Async status updates communicate progress without requiring live meetings.",
+  "excerpt": "Async status updates are written or recorded check-ins that keep teams informed about progress without live meetings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Short written updates that keep distributed teams aligned on progress, blockers, and next steps."
+      "heading": "What Are Async Status Updates?",
+      "content": "Async status updates share what's been done, what's next, and any risks or blockers using written formats that others can read in their own time."
     },
     {
-      "heading": "Typical Format",
+      "heading": "Good Formats",
       "items": [
-        "Yesterday I accomplished…",
-        "Today I will work on…",
-        "My blockers are…"
+        "Weekly written updates in a channel or doc",
+        "Short structured templates (done, doing, blocked)",
+        "Async video updates summarizing progress",
+        "Project boards with clear status labels"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Reduces recurring status meetings",
+        "Creates history of progress over time",
+        "Keeps stakeholders informed regardless of time zone"
       ]
     }
   ],

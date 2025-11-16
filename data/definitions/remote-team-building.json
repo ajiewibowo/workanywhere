@@ -1,19 +1,27 @@
 {
-  "title": "Remote Team Building",
+  "title": "Remote Team Building (Definition & Examples of Activities)",
   "slug": "remote-team-building",
-  "excerpt": "Remote team building strengthens relationships among distributed teammates.",
+  "excerpt": "Remote team building includes activities that help distributed teammates trust, connect, and collaborate better.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Intentional online activities designed to build trust and rapport across locations."
+      "heading": "What Is Remote Team Building?",
+      "content": "Remote team building focuses on strengthening relationships and collaboration for teams that rarely or never meet in person."
     },
     {
-      "heading": "Activities",
+      "heading": "Examples of Remote Team Activities",
       "items": [
-        "Async storytelling.",
-        "Virtual games.",
-        "Knowledge-sharing circles.",
-        "Cross-team pairing."
+        "Virtual coffee chats",
+        "Lightweight async icebreakers",
+        "Online games or workshops",
+        "Short in-person retreats when possible"
+      ]
+    },
+    {
+      "heading": "Good Practices",
+      "items": [
+        "Keep activities inclusive across time zones",
+        "Avoid forced fun and long events",
+        "Tie activities to real collaboration needs"
       ]
     }
   ],

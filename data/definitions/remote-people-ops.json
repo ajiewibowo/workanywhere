@@ -1,23 +1,30 @@
 {
-  "title": "Remote People Ops",
+  "title": "Remote People Ops (Definition & Focus Areas)",
   "slug": "remote-people-ops",
-  "excerpt": "Remote People Ops manages HR processes across distributed organizations.",
+  "excerpt": "Remote people ops manages the employee experience, HR processes, and culture for distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "HR operations optimized for remote hiring, onboarding, growth, and compliance."
+      "heading": "What Is Remote People Ops?",
+      "content": "Remote people operations adapt traditional HR functions—like hiring, onboarding, performance, and engagement—to work effectively in distributed environments."
     },
     {
-      "heading": "Responsibilities",
+      "heading": "Core Responsibilities",
       "items": [
-        "Employee lifecycle.",
-        "Global compliance.",
-        "Benefits management.",
-        "Documentation."
+        "Designing remote-friendly policies and benefits",
+        "Supporting managers of distributed teams",
+        "Running remote onboarding and offboarding processes",
+        "Monitoring engagement, well-being, and retention"
+      ]
+    },
+    {
+      "heading": "Why It's Different From Traditional HR",
+      "items": [
+        "More emphasis on async and written communication",
+        "Global hiring and compliance complexity",
+        "Greater focus on culture without an office",
+        "Need for scalable, self-serve documentation"
       ]
     }
   ],
-  "related": [
-    "remote-career-growth"
-  ]
+  "related": ["remote-career-growth"]
 }

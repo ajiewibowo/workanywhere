@@ -1,19 +1,27 @@
 {
-  "title": "Remote Strategy Document",
+  "title": "Remote Strategy Document (Definition & Purpose)",
   "slug": "remote-strategy-document",
-  "excerpt": "A remote strategy document outlines long-term plans for distributed teams.",
+  "excerpt": "A remote strategy document outlines company or team direction in a format suitable for async review and alignment.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A strategic plan showing how a remote company grows, hires, and operates."
+      "heading": "What Is a Remote Strategy Document?",
+      "content": "It communicates long-term goals, priorities, and reasoning in a written, shareable, and async-friendly form."
     },
     {
       "heading": "What It Includes",
       "items": [
-        "Vision.",
-        "Goals.",
-        "Priorities.",
-        "Async operational model."
+        "Vision and mission alignment",
+        "Strategic priorities",
+        "Risks and assumptions",
+        "Metrics and success criteria"
+      ]
+    },
+    {
+      "heading": "Why It Helps",
+      "items": [
+        "Improves clarity for distributed teams",
+        "Reduces repeated explanations",
+        "Supports async execution"
       ]
     }
   ],

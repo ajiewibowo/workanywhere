@@ -1,19 +1,27 @@
 {
-  "title": "Remote IT Operations",
+  "title": "Remote IT Operations (Definition & Core Responsibilities)",
   "slug": "remote-it-operations",
-  "excerpt": "Remote IT operations support distributed employees' technology needs from anywhere.",
+  "excerpt": "Remote IT operations support distributed employees with secure access, troubleshooting, and infrastructure management.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A fully digital IT model handling setup, troubleshooting, security, and provisioning remotely."
+      "heading": "What Are Remote IT Operations?",
+      "content": "Remote IT ops provide the systems, tools, and support needed for employees to work securely and efficiently from anywhere."
     },
     {
-      "heading": "Responsibilities",
+      "heading": "Key Responsibilities",
       "items": [
-        "Security management.",
-        "Device support.",
-        "Access control.",
-        "Monitoring and compliance."
+        "User support and service desk",
+        "Device and software provisioning",
+        "Access control and identity management",
+        "Monitoring system health and uptime"
+      ]
+    },
+    {
+      "heading": "Importance for Distributed Teams",
+      "items": [
+        "Keeps operations smooth for global employees",
+        "Maintains security across remote devices",
+        "Scales infrastructure as the company grows"
       ]
     }
   ],

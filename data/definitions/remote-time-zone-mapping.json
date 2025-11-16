@@ -1,19 +1,27 @@
 {
-  "title": "Remote Time Zone Mapping",
+  "title": "Remote Time Zone Mapping (Definition & Benefits)",
   "slug": "remote-time-zone-mapping",
-  "excerpt": "Time zone mapping helps distributed teams understand overlap and plan async work.",
+  "excerpt": "Remote time zone mapping helps teams coordinate work and communication schedules across global regions.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A visualization of time zones used to coordinate global collaboration with minimal disruption."
+      "heading": "What Is Time Zone Mapping?",
+      "content": "It identifies where teammates are located and their working hours to improve async coordination."
     },
     {
-      "heading": "Uses",
+      "heading": "How Teams Use It",
       "items": [
-        "Scheduling meetings.",
-        "Estimating response times.",
-        "Planning follow-the-sun work.",
-        "Creating async workflows."
+        "Scheduling minimal-overlap meetings",
+        "Planning async handoffs",
+        "Improving follow-the-sun workflows",
+        "Reducing communication delays"
+      ]
+    },
+    {
+      "heading": "Why It Helps",
+      "items": [
+        "Improves efficiency",
+        "Reduces scheduling conflict",
+        "Supports distributed team planning"
       ]
     }
   ],

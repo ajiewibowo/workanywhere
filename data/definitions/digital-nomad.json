@@ -1,19 +1,28 @@
 {
-  "title": "Digital Nomad",
+  "title": "Digital Nomad (Definition & How They Work Remotely While Traveling)",
   "slug": "digital-nomad",
-  "excerpt": "A digital nomad works remotely while traveling or living in multiple locations.",
+  "excerpt": "A digital nomad works remotely while frequently traveling or living in different locations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Digital nomads rely on the internet and portable work tools to maintain their careers while traveling."
+      "heading": "Who Is a Digital Nomad?",
+      "content": "Digital nomads are professionals who use technology to do their jobs remotely while moving between cities or countries instead of staying in one fixed location."
     },
     {
-      "heading": "Typical Traits",
+      "heading": "Typical Characteristics",
       "items": [
-        "Location flexibility.",
-        "Remote income streams.",
-        "Minimalist lifestyle.",
-        "Frequent international movement."
+        "Location-independent income",
+        "Frequent travel or long stays abroad",
+        "Reliance on laptops, Wi-Fi, and cloud tools",
+        "Flexible schedules aligned with clients or employers"
+      ]
+    },
+    {
+      "heading": "Common Challenges",
+      "items": [
+        "Visas and legal residency",
+        "Time-zone differences",
+        "Maintaining routines and relationships",
+        "Internet reliability"
       ]
     }
   ],

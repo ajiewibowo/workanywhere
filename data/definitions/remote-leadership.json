@@ -1,19 +1,27 @@
 {
-  "title": "Remote Leadership",
+  "title": "Remote Manager (Definition & Key Responsibilities)",
   "slug": "remote-leadership",
-  "excerpt": "Remote leadership is the practice of leading distributed teams through async-first principles.",
+  "excerpt": "A remote manager leads a team where members work from different locations rather than a single office.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Leadership in remote orgs relies on clarity, documentation, trust, and thoughtful communication."
+      "heading": "What Is a Remote Manager?",
+      "content": "Remote managers are responsible for guiding, supporting, and evaluating distributed team members without relying on in-person interactions."
     },
     {
       "heading": "Core Skills",
       "items": [
-        "Written communication.",
-        "Empathy at scale.",
-        "Documented decision-making.",
-        "Outcome-driven management."
+        "Strong written communication",
+        "Clear expectation-setting",
+        "Outcome-based management",
+        "Empathy across distance and time zones"
+      ]
+    },
+    {
+      "heading": "Common Challenges",
+      "items": [
+        "Avoiding micromanagement",
+        "Preventing isolation and burnout",
+        "Ensuring fair visibility for all team members"
       ]
     }
   ],

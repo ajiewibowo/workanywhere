@@ -1,19 +1,28 @@
 {
-  "title": "Remote Async Pipelines",
+  "title": "Remote Async Pipelines (Definition & How Work Flows Without Live Handoffs)",
   "slug": "remote-async-pipelines",
-  "excerpt": "Async pipelines allow continuous progress in workflows without real-time collaboration.",
+  "excerpt": "Remote async pipelines are end-to-end workflows designed so that tasks can move forward through clear steps without requiring synchronous coordination.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured set of steps designed to move work through async stages efficiently."
+      "heading": "What Are Remote Async Pipelines?",
+      "content": "Remote async pipelines define how work moves from one stage to another using documented steps, owners, and triggers instead of real-time check-ins."
     },
     {
-      "heading": "Examples",
+      "heading": "Common Examples",
       "items": [
-        "Async code reviews.",
-        "Documentation-first feature planning.",
-        "Written approvals.",
-        "Task handoff systems."
+        "Content production pipelines with clear review stages",
+        "Hiring pipelines with async screening and scorecards",
+        "Incident response workflows with documented runbooks",
+        "Product delivery pipelines using task boards and checklists"
+      ]
+    },
+    {
+      "heading": "Design Principles",
+      "items": [
+        "Each stage has a clear owner",
+        "Hand-offs are documented in tools, not just chats",
+        "Status is visible without asking for updates",
+        "Runbooks describe what to do when things go wrong"
       ]
     }
   ],

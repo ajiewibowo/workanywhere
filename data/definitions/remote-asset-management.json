@@ -1,19 +1,27 @@
 {
-  "title": "Remote Asset Management",
+  "title": "Remote Asset Management (Definition & Best Practices)",
   "slug": "remote-asset-management",
-  "excerpt": "Remote asset management tracks equipment and software used by distributed teams.",
+  "excerpt": "Remote asset management tracks, monitors, and secures company-owned devices used by distributed employees.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Systems for managing laptops, licenses, and tools across global employees."
+      "heading": "What Is Remote Asset Management?",
+      "content": "Remote asset management involves controlling and tracking laptops, phones, and other equipment used by remote workers to maintain visibility and security."
     },
     {
-      "heading": "Tools",
+      "heading": "Key Responsibilities",
       "items": [
-        "MDM platforms.",
-        "Inventory spreadsheets.",
-        "Device policies.",
-        "Shipping logistics."
+        "Maintaining an inventory of company devices",
+        "Ensuring devices meet security baselines",
+        "Remote wiping or locking lost devices",
+        "Enforcing software and patching policies"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Prevents data loss from misplaced equipment",
+        "Supports compliance with security standards",
+        "Helps IT troubleshoot issues remotely"
       ]
     }
   ],

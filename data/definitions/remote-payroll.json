@@ -1,19 +1,28 @@
 {
-  "title": "Remote Payroll",
+  "title": "Remote Payroll (Definition & How It Works Across Countries)",
   "slug": "remote-payroll",
-  "excerpt": "Remote payroll processes salary payments across different countries and currencies.",
+  "excerpt": "Remote payroll is the process of paying employees and contractors who work from different locations, currencies, and legal jurisdictions.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A payroll system designed to handle multi-country compliance and local tax rules."
+      "heading": "What Is Remote Payroll?",
+      "content": "Remote payroll includes calculating pay, handling taxes and deductions, and sending payments to team members who may be spread across multiple countries or regions."
     },
     {
-      "heading": "Components",
+      "heading": "Key Components",
       "items": [
-        "Entity management.",
-        "Contractor payments.",
-        "Currency conversion.",
-        "Local tax compliance."
+        "Accurate time, salary, or invoice data",
+        "Compliance with local tax and labor regulations",
+        "Currency conversion and payment methods",
+        "Coordination with HR, finance, and legal partners"
+      ]
+    },
+    {
+      "heading": "Challenges & Considerations",
+      "items": [
+        "Managing different regulations in each country",
+        "Deciding between local entities, EORs, or contractors",
+        "Handling exchange rates and payment fees",
+        "Keeping payroll data secure and auditable"
       ]
     }
   ],

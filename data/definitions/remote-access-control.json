@@ -1,19 +1,27 @@
 {
-  "title": "Remote Access Control",
+  "title": "Remote Access Control (Definition & Security Requirements)",
   "slug": "remote-access-control",
-  "excerpt": "Remote access control manages permissions and system access for distributed workers.",
+  "excerpt": "Remote access control governs how employees securely access company systems, applications, and data from remote locations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Policies and systems ensuring only authorized remote employees can access company resources."
+      "heading": "What Is Remote Access Control?",
+      "content": "Remote access control is the set of policies and systems that ensure only authorized users can access company resources when working outside the office."
     },
     {
-      "heading": "Techniques",
+      "heading": "Core Components",
       "items": [
-        "MFA.",
-        "SSO.",
-        "Least-privilege access.",
-        "Role-based access."
+        "Identity verification and authentication",
+        "Role-based access permissions",
+        "Secure VPN or zero-trust connectivity",
+        "Logging and monitoring of access events"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Protects company systems from unauthorized access",
+        "Supports secure distributed workforces",
+        "Reduces risk of data breaches across remote environments"
       ]
     }
   ],

@@ -30,3 +30,11 @@ export function getDefinitionBySlug(slug: string): DefinitionEntry | null {
   if (!fs.existsSync(file)) return null;
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
+
+export function getDefinitionsBySlugs(slugs: string[]): DefinitionEntry[] {
+  const allDefs = getAllDefinitions();
+  const bySlug = new Map(allDefs.map((def) => [def.slug, def]));
+  return slugs
+    .map((slug) => bySlug.get(slug))
+    .filter((def): def is DefinitionEntry => Boolean(def));
+}

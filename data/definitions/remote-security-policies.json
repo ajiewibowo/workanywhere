@@ -1,19 +1,27 @@
 {
-  "title": "Remote Security Policies",
+  "title": "Remote Security Policies (Definition & Requirements)",
   "slug": "remote-security-policies",
-  "excerpt": "Remote security policies protect organizations operating without centralized infrastructure.",
+  "excerpt": "Remote security policies define the security expectations, rules, and controls required for distributed employees.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Written rules defining secure behavior, access, and device usage for remote employees."
+      "heading": "What Are Remote Security Policies?",
+      "content": "These policies outline the company's security standards for remote access, device use, data protection, and acceptable behavior."
     },
     {
-      "heading": "Policies Include",
+      "heading": "Typical Policies",
       "items": [
-        "Password standards.",
-        "MFA requirements.",
-        "Device policies.",
-        "Data governance."
+        "Password and MFA requirements",
+        "Device and network security rules",
+        "Acceptable use of company systems",
+        "Incident reporting and escalation"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Protects sensitive data",
+        "Supports regulatory compliance",
+        "Creates consistency across global teams"
       ]
     }
   ],

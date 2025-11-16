@@ -1,19 +1,27 @@
 {
-  "title": "Remote Async Culture Deck",
+  "title": "Remote Async Culture Deck (Definition & Purpose)",
   "slug": "remote-async-culture-deck",
-  "excerpt": "An async culture deck documents a remote company's values and principles.",
+  "excerpt": "A remote async culture deck is a documented presentation that explains how a company expects people to work asynchronously in a distributed environment.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A written guide explaining how a remote-first organization works, communicates, and makes decisions."
+      "heading": "What Is a Remote Async Culture Deck?",
+      "content": "A remote async culture deck outlines the principles, practices, and expectations for async work—often shared with candidates and new hires to explain how the company really operates."
     },
     {
-      "heading": "Contents",
+      "heading": "What It Typically Includes",
       "items": [
-        "Mission and values.",
-        "Communication norms.",
-        "Decision-making.",
-        "Leadership style."
+        "Core beliefs about async work and deep focus",
+        "Preferred communication channels and norms",
+        "Examples of good async behavior",
+        "Expectations for documentation and responsiveness"
+      ]
+    },
+    {
+      "heading": "Why It's Useful",
+      "items": [
+        "Creates alignment on how work gets done",
+        "Helps candidates self-select into the culture",
+        "Supports onboarding for remote and global hires"
       ]
     }
   ],

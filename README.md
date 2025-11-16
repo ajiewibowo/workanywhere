@@ -92,6 +92,12 @@ workanywhere/
 - **Supabase** (PostgreSQL)
 - **Axios** + **Cheerio** (for scraping)
 
+## 🔌 API Endpoints
+
+### LLM / API Consumers
+
+- **`/api/llm/definitions-feed`** - Machine-friendly JSON endpoint that exposes all remote work definitions for LLM / API usage. Returns structured JSON with all definitions plus category information.
+
 ## 📝 Next Steps
 
 1. Replace the example scraper with real sources (Remotive, RemoteOK, etc.)

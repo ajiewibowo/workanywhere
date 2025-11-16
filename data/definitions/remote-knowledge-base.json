@@ -1,19 +1,27 @@
 {
-  "title": "Remote Knowledge Base",
+  "title": "Remote Knowledge Base (Definition & Purpose)",
   "slug": "remote-knowledge-base",
-  "excerpt": "A remote knowledge base stores documentation, guides, and processes for distributed teams.",
+  "excerpt": "A remote knowledge base is a centralized repository where distributed teams store documentation, processes, and technical information.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A searchable repository that centralizes company knowledge for async access."
+      "heading": "What Is a Remote Knowledge Base?",
+      "content": "It is a single source of truth for all documentation—playbooks, specs, policies—accessible from anywhere."
+    },
+    {
+      "heading": "Common Contents",
+      "items": [
+        "How-to guides and tutorials",
+        "Company policies and playbooks",
+        "Technical documentation",
+        "Team processes and workflows"
+      ]
     },
     {
       "heading": "Why It Matters",
       "items": [
-        "Reduces repeated questions.",
-        "Supports onboarding.",
-        "Improves alignment.",
-        "Preserves organizational memory."
+        "Enables async work at scale",
+        "Preserves institutional knowledge",
+        "Supports onboarding and cross-team collaboration"
       ]
     }
   ],

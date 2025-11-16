@@ -1,19 +1,28 @@
 {
-  "title": "Remote Culture",
+  "title": "Remote Culture (Definition & How It's Built Intentionally)",
   "slug": "remote-culture",
-  "excerpt": "Remote culture defines how distributed teams communicate, collaborate, and share values online.",
+  "excerpt": "Remote culture is the set of shared behaviors, values, and norms that shape how a remote or distributed team works together.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Remote culture is the set of behaviors and norms that shape how people work together digitally."
+      "heading": "What Is Remote Culture?",
+      "content": "Remote culture defines how people communicate, make decisions, collaborate, and support each other without relying on a shared office."
     },
     {
       "heading": "Key Elements",
       "items": [
-        "Transparent communication.",
-        "Inclusive async workflows.",
-        "Written-first documentation.",
-        "Trust-based management."
+        "Clear written communication",
+        "Trust and ownership",
+        "Inclusive async practices",
+        "Intentional social connection"
+      ]
+    },
+    {
+      "heading": "How to Strengthen Remote Culture",
+      "items": [
+        "Document values and expectations",
+        "Recognize outcomes, not presence",
+        "Create regular but lightweight rituals",
+        "Give managers training in remote leadership"
       ]
     }
   ],

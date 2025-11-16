@@ -1,23 +1,30 @@
 {
-  "title": "Remote Employee Engagement",
+  "title": "Remote Employee Engagement (Definition & How to Measure It)",
   "slug": "remote-employee-engagement",
-  "excerpt": "Remote engagement measures connection and motivation in distributed teams.",
+  "excerpt": "Remote employee engagement is the level of connection, motivation, and commitment people feel while working in a distributed environment.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Engagement reflects how aligned, energized, and supported remote employees feel."
+      "heading": "What Is Remote Employee Engagement?",
+      "content": "Remote employee engagement reflects how invested team members are in their work, their team, and the company's mission—even when they rarely meet in person."
     },
     {
-      "heading": "Improvement Methods",
+      "heading": "Factors That Influence Engagement",
       "items": [
-        "Async recognition.",
-        "Remote rituals.",
-        "Transparent communication.",
-        "Growth opportunities."
+        "Quality of leadership and communication",
+        "Clarity of goals and expectations",
+        "Growth and learning opportunities",
+        "Recognition and a sense of belonging"
+      ]
+    },
+    {
+      "heading": "How Companies Measure Engagement",
+      "items": [
+        "Regular pulse or engagement surveys",
+        "1:1 manager conversations",
+        "Turnover and retention trends",
+        "Participation in initiatives and rituals"
       ]
     }
   ],
-  "related": [
-    "remote-culture"
-  ]
+  "related": ["remote-culture"]
 }

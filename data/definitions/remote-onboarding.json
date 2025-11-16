@@ -1,19 +1,28 @@
 {
-  "title": "Remote Onboarding",
+  "title": "Remote Onboarding (Definition & Best Practices for New Hires)",
   "slug": "remote-onboarding",
-  "excerpt": "Remote onboarding introduces new hires to tools, processes, and culture without in-person meetings.",
+  "excerpt": "Remote onboarding is the process of integrating new hires into a company without in-person interaction.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "It is the structured process of welcoming and training new employees digitally."
+      "heading": "What Is Remote Onboarding?",
+      "content": "Remote onboarding includes all steps to welcome, train, and integrate new employees who start their roles remotely."
     },
     {
       "heading": "Key Components",
       "items": [
-        "Clear documentation.",
-        "Tool access setup.",
-        "Buddy/mentor program.",
-        "Async training sessions."
+        "Clear pre-start communication",
+        "Structured first-week schedule",
+        "Access to tools and documentation",
+        "Assigned buddy or mentor"
+      ]
+    },
+    {
+      "heading": "Good Practices",
+      "items": [
+        "Documented onboarding checklists",
+        "Recorded product and culture overviews",
+        "Regular check-ins with managers",
+        "Async-friendly materials that can be revisited"
       ]
     }
   ],

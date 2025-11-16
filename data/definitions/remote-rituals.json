@@ -1,23 +1,30 @@
 {
-  "title": "Remote Rituals",
+  "title": "Remote Rituals (Definition & Examples for Distributed Teams)",
   "slug": "remote-rituals",
-  "excerpt": "Remote rituals are recurring digital practices that build team identity.",
+  "excerpt": "Remote rituals are recurring activities or practices that create structure, connection, and culture in distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Structured async or virtual routines that maintain culture without physical presence."
+      "heading": "What Are Remote Rituals?",
+      "content": "Remote rituals are intentional, repeated practices—such as weekly check-ins or demos—that help distributed teams stay aligned and connected."
     },
     {
-      "heading": "Examples",
+      "heading": "Examples of Remote Rituals",
       "items": [
-        "Weekly wins.",
-        "Async gratitude threads.",
-        "Monthly retros.",
-        "Virtual hangouts."
+        "Weekly async status updates",
+        "Regular team demos or show-and-tell",
+        "Monthly retrospectives",
+        "Lightweight social check-ins or coffee chats"
+      ]
+    },
+    {
+      "heading": "Designing Effective Rituals",
+      "items": [
+        "Keep them lightweight and purposeful",
+        "Respect time zones and schedules",
+        "Review rituals regularly and adjust",
+        "Avoid forcing participation in long or high-pressure events"
       ]
     }
   ],
-  "related": [
-    "remote-culture"
-  ]
+  "related": ["remote-culture"]
 }

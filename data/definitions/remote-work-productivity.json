@@ -1,19 +1,27 @@
 {
-  "title": "Remote Work Productivity",
+  "title": "Remote Work Productivity (Definition & How Teams Maintain Efficiency)",
   "slug": "remote-work-productivity",
-  "excerpt": "Remote work productivity measures how effectively an employee performs outside a traditional office.",
+  "excerpt": "Remote work productivity refers to strategies and habits that help people stay effective while working remotely.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "It refers to how efficiently employees complete tasks while working remotely, often with more autonomy."
+      "content": "The ability to produce high-quality work consistently without co-location or synchronous communication."
     },
     {
-      "heading": "Ways to Improve",
+      "heading": "Productivity Drivers",
       "items": [
-        "Use async communication.",
-        "Reduce unnecessary meetings.",
-        "Create deep work blocks.",
-        "Set clear task priorities."
+        "Deep work blocks",
+        "Async workflows",
+        "Clear documentation",
+        "Minimized meeting load"
+      ]
+    },
+    {
+      "heading": "Common Mistakes",
+      "items": [
+        "Over-communication",
+        "Undefined priorities",
+        "Poor async hygiene"
       ]
     }
   ],

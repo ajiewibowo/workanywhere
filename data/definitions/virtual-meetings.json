@@ -1,23 +1,30 @@
 {
-  "title": "Virtual Meetings",
+  "title": "Virtual Meetings (Definition & How to Run Them Effectively)",
   "slug": "virtual-meetings",
-  "excerpt": "Virtual meetings are real-time online discussions conducted via video or audio platforms.",
+  "excerpt": "Virtual meetings are live video or audio calls that bring remote participants together to discuss, decide, or coordinate.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Virtual meetings allow teams to collaborate synchronously through Zoom, Meet, or similar tools."
+      "heading": "What Are Virtual Meetings?",
+      "content": "Virtual meetings use tools like Zoom, Google Meet, or Teams to host real-time conversations between people in different locations."
     },
     {
-      "heading": "Common Uses",
+      "heading": "When to Use Virtual Meetings",
       "items": [
-        "Project updates.",
-        "Problem-solving discussions.",
-        "Interview stages.",
-        "Team-building check-ins."
+        "High-stakes or sensitive discussions",
+        "Collaborative problem solving that needs back-and-forth",
+        "Team connection and relationship-building",
+        "Workshops or brainstorming sessions (with async follow-ups)"
+      ]
+    },
+    {
+      "heading": "Good Practices",
+      "items": [
+        "Have a clear agenda and desired outcomes",
+        "Keep attendee lists focused",
+        "Time-box discussions and summarize decisions",
+        "Record or document outcomes for those who cannot attend"
       ]
     }
   ],
-  "related": [
-    "remote-communication"
-  ]
+  "related": ["remote-communication"]
 }

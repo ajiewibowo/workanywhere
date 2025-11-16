@@ -1,19 +1,27 @@
 {
-  "title": "Remote Async HR",
+  "title": "Remote Async HR (Definition & Focus Areas)",
   "slug": "remote-async-hr",
-  "excerpt": "Async HR manages employee needs without synchronous communication.",
+  "excerpt": "Remote async HR adapts HR processes—like hiring, onboarding, and performance—to work primarily through async communication.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "HR workflows that rely on documentation, async requests, and written feedback instead of meetings."
+      "heading": "What Is Remote Async HR?",
+      "content": "Remote async HR designs people processes that do not depend heavily on live meetings, making them scalable and accessible across time zones."
     },
     {
-      "heading": "Examples",
+      "heading": "Examples of Async HR Practices",
       "items": [
-        "Written HR requests.",
-        "Async ticketing.",
-        "Documented policy changes.",
-        "Async performance reviews."
+        "Async-friendly hiring workflows",
+        "Documented onboarding journeys and checklists",
+        "Written performance feedback and reviews",
+        "Async pulse surveys and engagement check-ins"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Supports distributed teams with less scheduling friction",
+        "Creates repeatable, documented processes",
+        "Improves transparency around people decisions"
       ]
     }
   ],

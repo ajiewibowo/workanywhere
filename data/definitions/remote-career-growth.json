@@ -1,23 +1,29 @@
 {
-  "title": "Remote Career Growth",
+  "title": "Remote Career Growth (Definition & How Employees Advance Remotely)",
   "slug": "remote-career-growth",
-  "excerpt": "Remote career growth is how employees advance in distributed organizations.",
+  "excerpt": "Remote career growth is the process of developing skills, visibility, and opportunities while working from outside a central office.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A progression system based on documented skills, outcomes, and async visibility."
+      "heading": "What Is Remote Career Growth?",
+      "content": "Remote career growth covers how people get promoted, gain new responsibilities, and build their professional brand while working in distributed teams."
     },
     {
       "heading": "Key Drivers",
       "items": [
-        "Clear growth ladders.",
-        "Portfolio of work.",
-        "Documented impact.",
-        "Async feedback loops."
+        "Consistent, high-quality output",
+        "Proactive communication with managers",
+        "Visibility of impact through written updates",
+        "Deliberate skill development and learning"
+      ]
+    },
+    {
+      "heading": "Challenges and How to Address Them",
+      "items": [
+        "Less informal visibility → share regular async updates",
+        "Unclear promotion criteria → ask for written expectations",
+        "Isolation → seek mentors and cross-team projects"
       ]
     }
   ],
-  "related": [
-    "remote-performance-reviews"
-  ]
+  "related": ["remote-performance-reviews"]
 }

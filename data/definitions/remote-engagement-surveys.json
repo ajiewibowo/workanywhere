@@ -1,19 +1,27 @@
 {
-  "title": "Remote Engagement Surveys",
+  "title": "Remote Engagement Surveys (Definition & Usage)",
   "slug": "remote-engagement-surveys",
-  "excerpt": "Engagement surveys measure team sentiment in distributed organizations.",
+  "excerpt": "Remote engagement surveys gather feedback on morale, motivation, culture, and leadership in distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Async questionnaires evaluate motivation, well-being, and alignment across remote teams."
+      "heading": "What Are Remote Engagement Surveys?",
+      "content": "They gather structured feedback on how supported, motivated, and engaged employees feel when working remotely."
     },
     {
-      "heading": "Benefits",
+      "heading": "Common Survey Topics",
       "items": [
-        "Regular feedback.",
-        "Anonymous insights.",
-        "Culture health tracking.",
-        "Actionable improvements."
+        "Team communication",
+        "Clarity of expectations",
+        "Workload balance",
+        "Recognition and trust"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Detects issues early",
+        "Improves retention",
+        "Strengthens remote culture"
       ]
     }
   ],

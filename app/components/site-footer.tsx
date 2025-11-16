@@ -82,6 +82,19 @@ export function SiteFooter() {
                       Time Zone Overlap Calculator
                     </Link>
                   </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <Link href="/knowledge-graph" className="hover:underline">
+                      Remote Work Knowledge Graph
+                    </Link>
+                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                      New
+                    </span>
+                  </li>
+                  <li>
+                    <Link href="/knowledge-graph/api" className="hover:underline">
+                      Knowledge Graph API
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -212,6 +225,10 @@ export function SiteFooter() {
             <span>·</span>
             <Link href="/definitions" className="hover:text-foreground transition-colors duration-150">
               Glossary
+            </Link>
+            <span>·</span>
+            <Link href="/knowledge-graph" className="hover:text-foreground transition-colors duration-150">
+              Knowledge Graph
             </Link>
           </p>
           {/* Middle: keep existing tagline text */}

@@ -1,19 +1,27 @@
 {
-  "title": "Remote Offboarding",
+  "title": "Remote Offboarding (Definition & Key Steps)",
   "slug": "remote-offboarding",
-  "excerpt": "Remote offboarding securely transitions employees out of distributed organizations.",
+  "excerpt": "Remote offboarding is the structured process of helping a departing employee exit smoothly while protecting company knowledge and systems.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A documented process covering access revocation, equipment return, and knowledge transfer."
+      "heading": "What Is Remote Offboarding?",
+      "content": "Remote offboarding covers the operational, security, and people steps taken when someone leaves a distributed company—whether voluntarily or involuntarily."
     },
     {
-      "heading": "Main Steps",
+      "heading": "Key Steps in Remote Offboarding",
       "items": [
-        "Disable access.",
-        "Collect devices.",
-        "Document handover.",
-        "Exit interview."
+        "Reclaiming and disabling access to systems and devices",
+        "Handing over projects, documentation, and responsibilities",
+        "Running an exit interview or async feedback survey",
+        "Updating org charts, routing rules, and ownership records"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Protects company data and systems",
+        "Reduces disruption to teams and customers",
+        "Captures feedback that can improve the remote employee experience"
       ]
     }
   ],

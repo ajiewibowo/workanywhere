@@ -1,25 +1,29 @@
 {
-  "title": "Remote Communication Pyramid",
+  "title": "Remote Communication Pyramid (Definition & Usage)",
   "slug": "remote-communication-pyramid",
-  "excerpt": "The remote communication pyramid helps teams choose the right channel for each type of communication.",
+  "excerpt": "The remote communication pyramid helps teams choose the appropriate communication channel based on urgency and complexity.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A framework ranking communication methods from async (best) to synchronous (least efficient)."
+      "heading": "What Is the Remote Communication Pyramid?",
+      "content": "A framework that ranks communication channels from least to most synchronous, guiding teams on when to use each method."
     },
     {
-      "heading": "Levels",
+      "heading": "Typical Pyramid Levels",
       "items": [
-        "Documentation.",
-        "Async messages.",
-        "Recorded video.",
-        "Live calls.",
-        "In-person meetings."
+        "Documentation and written updates",
+        "Async messaging (Slack, email)",
+        "Recorded walkthroughs",
+        "Live calls or video meetings"
+      ]
+    },
+    {
+      "heading": "Why It Helps",
+      "items": [
+        "Reduces unnecessary meetings",
+        "Improves clarity across channels",
+        "Encourages thoughtful async communication"
       ]
     }
   ],
-  "related": [
-    "remote-communication",
-    "async-work"
-  ]
+  "related": ["remote-communication", "async-work"]
 }

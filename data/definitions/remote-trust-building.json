@@ -1,23 +1,30 @@
 {
-  "title": "Remote Trust Building",
+  "title": "Remote Trust Building (Definition & How Teams Build Trust Online)",
   "slug": "remote-trust-building",
-  "excerpt": "Remote trust building strengthens confidence between distributed team members who rarely meet physically.",
+  "excerpt": "Remote trust building is the process of creating reliability, safety, and confidence among teammates who rarely meet face to face.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Trust is built through clarity, consistency, documentation, and reliable async behavior."
+      "heading": "What Is Remote Trust Building?",
+      "content": "Trust in remote teams is built when people consistently follow through on commitments, communicate clearly, and show care for each other's context and constraints."
     },
     {
-      "heading": "How to Build Trust",
+      "heading": "Ways to Build Trust Remotely",
       "items": [
-        "Meet commitments.",
-        "Communicate proactively.",
-        "Document intentions.",
-        "Share wins publicly."
+        "Deliver on promises and communicate early when plans change",
+        "Share context, not just decisions",
+        "Give and receive feedback with respect",
+        "Make space for personal check-ins, not just status updates"
+      ]
+    },
+    {
+      "heading": "Why Trust Matters in Remote Teams",
+      "items": [
+        "Enables autonomy and async work",
+        "Reduces the need for micromanagement",
+        "Helps teams navigate conflict more constructively",
+        "Supports long-term collaboration across time zones"
       ]
     }
   ],
-  "related": [
-    "remote-culture"
-  ]
+  "related": ["remote-culture"]
 }

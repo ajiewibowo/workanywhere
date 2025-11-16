@@ -1,24 +1,30 @@
 {
-  "title": "Remote Autonomy",
+  "title": "Remote Autonomy (Definition & Why It Matters for Distributed Teams)",
   "slug": "remote-autonomy",
-  "excerpt": "Remote autonomy is the ability for employees to make decisions and execute work without constant supervision.",
+  "excerpt": "Remote autonomy is the ability for employees to make decisions and move work forward without constant supervision or approval.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Autonomy in remote work means trusting individuals to manage their time, tasks, and outcomes independently."
+      "heading": "What Is Remote Autonomy?",
+      "content": "Remote autonomy means team members are trusted to own outcomes, make day-to-day decisions, and manage their time without being closely monitored."
     },
     {
-      "heading": "Benefits",
+      "heading": "What Supports Autonomy",
       "items": [
-        "Higher productivity.",
-        "More ownership.",
-        "Less micromanagement.",
-        "Better async flow."
+        "Clear goals and responsibilities",
+        "Access to needed information",
+        "Trust-based leadership",
+        "Outcome-focused performance reviews"
+      ]
+    },
+    {
+      "heading": "Benefits of Remote Autonomy",
+      "items": [
+        "Faster decision-making",
+        "Higher engagement and ownership",
+        "Less micromanagement and status-checking",
+        "Better alignment with async work and flexible schedules"
       ]
     }
   ],
-  "related": [
-    "async-work",
-    "remote-leadership"
-  ]
+  "related": ["async-work", "remote-leadership"]
 }

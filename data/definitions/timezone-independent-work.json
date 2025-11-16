@@ -1,19 +1,27 @@
 {
-  "title": "Timezone-Independent Work",
+  "title": "Timezone-Independent Work (Definition & Why It Enables True Global Teams)",
   "slug": "timezone-independent-work",
-  "excerpt": "Timezone-independent work allows collaboration without requiring team members to be awake at the same time.",
+  "excerpt": "Timezone-independent work enables global teams to operate without requiring overlapping hours.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "This work model minimizes real-time dependencies so teams across the globe can collaborate asynchronously."
+      "content": "A work model where processes, communication, and expectations do not rely on real-time coordination."
+    },
+    {
+      "heading": "How It Works",
+      "items": [
+        "Async communication",
+        "Clear ownership",
+        "Written decision-making",
+        "Shared documentation"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "Reduces scheduling conflicts.",
-        "Makes global hiring easier.",
-        "Supports deep work.",
-        "Eliminates synchronous bottlenecks."
+        "Global hiring flexibility",
+        "Fewer scheduling conflicts",
+        "Reduced burnout"
       ]
     }
   ],

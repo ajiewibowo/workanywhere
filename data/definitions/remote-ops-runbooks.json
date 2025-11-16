@@ -1,19 +1,27 @@
 {
-  "title": "Remote Ops Runbooks",
+  "title": "Remote Ops Runbooks (Definition & Usage)",
   "slug": "remote-ops-runbooks",
-  "excerpt": "Ops runbooks document operational procedures for remote incident response.",
+  "excerpt": "Remote ops runbooks provide step-by-step instructions for executing operational tasks or responding to incidents.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Step-by-step guides that outline how to handle predictable technical issues asynchronously."
+      "heading": "What Are Remote Ops Runbooks?",
+      "content": "Runbooks help distributed teams execute routine processes consistently, even when members work asynchronously."
     },
     {
-      "heading": "Why They Matter",
+      "heading": "Common Types of Runbooks",
       "items": [
-        "Reduce downtime.",
-        "Ensure consistent response.",
-        "Help onboard new engineers.",
-        "Improve reliability."
+        "Incident response",
+        "On-call procedures",
+        "Deployment processes",
+        "Maintenance workflows"
+      ]
+    },
+    {
+      "heading": "Why Runbooks Matter",
+      "items": [
+        "Reduce operational errors",
+        "Improve knowledge sharing",
+        "Enable predictable outcomes across time zones"
       ]
     }
   ],

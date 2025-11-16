@@ -1,19 +1,27 @@
 {
-  "title": "Remote Standups",
+  "title": "Daily Standup (Remote-Friendly Version of a Check-In Meeting)",
   "slug": "remote-standups",
-  "excerpt": "Remote standups are daily or weekly async status updates replacing real-time team huddles.",
+  "excerpt": "A daily standup is a short team check-in to align on progress, blockers, and priorities.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Instead of a live meeting, team members post async updates summarizing progress and blockers."
+      "heading": "What Is a Daily Standup?",
+      "content": "A daily standup is a recurring meeting where team members briefly share what they did, what they will do next, and any blockers."
     },
     {
-      "heading": "Benefits",
+      "heading": "Remote-Friendly Standups",
       "items": [
-        "Removes time-zone friction.",
-        "Documented progress.",
-        "Less meeting fatigue.",
-        "Consistent visibility."
+        "Written async updates in a channel",
+        "Short time-boxed video calls when needed",
+        "Clear template: yesterday, today, blockers",
+        "Avoid long discussions; move details to separate threads"
+      ]
+    },
+    {
+      "heading": "Common Pitfalls",
+      "items": [
+        "Turning standups into long status meetings",
+        "Lack of clear ownership on blockers",
+        "Scheduling standups across difficult time zones"
       ]
     }
   ],

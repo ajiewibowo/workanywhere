@@ -1,24 +1,29 @@
 {
-  "title": "Remote Compensation",
+  "title": "Remote Compensation (Definition & How Pay Is Structured in Distributed Teams)",
   "slug": "remote-compensation",
-  "excerpt": "Remote compensation refers to how companies pay employees working from anywhere.",
+  "excerpt": "Remote compensation is how companies design salary, benefits, and incentives for employees who can work from anywhere.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "It includes salary models that consider location, global competitiveness, and remote-first operations."
+      "heading": "What Is Remote Compensation?",
+      "content": "Remote compensation covers how pay is set, adjusted, and communicated for remote employees, often across different countries and cost-of-living levels."
     },
     {
       "heading": "Common Approaches",
       "items": [
-        "Geo-adjusted pay.",
-        "Flat global pay.",
-        "Hybrid compensation models.",
-        "Cost-of-living adjustments."
+        "Location-based salary bands",
+        "Single global bands with adjustments",
+        "Role and level-based frameworks",
+        "Mix of salary, bonuses, and equity"
+      ]
+    },
+    {
+      "heading": "Key Considerations",
+      "items": [
+        "Fairness across regions",
+        "Legal and tax compliance",
+        "Transparent communication about how pay is determined"
       ]
     }
   ],
-  "related": [
-    "global-hiring",
-    "salary-transparency"
-  ]
+  "related": ["global-hiring", "salary-transparency"]
 }

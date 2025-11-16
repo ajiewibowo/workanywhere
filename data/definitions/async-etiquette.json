@@ -1,19 +1,27 @@
 {
-  "title": "Async Etiquette",
+  "title": "Async Etiquette (Definition & Norms for Asynchronous Work)",
   "slug": "async-etiquette",
-  "excerpt": "Async etiquette promotes effective communication when team members are not online simultaneously.",
+  "excerpt": "Async etiquette is a set of norms that guide how people communicate and respond when they don't expect immediate replies.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Behavior guidelines that make async work smoother and more respectful for everyone."
+      "heading": "What Is Async Etiquette?",
+      "content": "Async etiquette helps teams agree on how to write messages, where to post updates, and what response times are reasonable so async work stays smooth and respectful."
     },
     {
-      "heading": "Rules",
+      "heading": "Common Async Etiquette Guidelines",
       "items": [
-        "Write complete thoughts.",
-        "Avoid urgency unless needed.",
-        "Document decisions.",
-        "Use clear formatting."
+        "Use clear subject lines and context in messages",
+        "State when feedback or responses are needed",
+        "Avoid sending urgent items without marking them clearly",
+        "Respect that people may respond in their working hours, not immediately"
+      ]
+    },
+    {
+      "heading": "Benefits of Good Async Etiquette",
+      "items": [
+        "Less confusion and anxiety about response expectations",
+        "More readable, actionable communication",
+        "Better support for flexible and global schedules"
       ]
     }
   ],

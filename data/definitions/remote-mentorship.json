@@ -1,19 +1,27 @@
 {
-  "title": "Remote Mentorship",
+  "title": "Remote Mentorship (Definition & How It Works)",
   "slug": "remote-mentorship",
-  "excerpt": "Remote mentorship pairs employees for growth using async-friendly communication.",
+  "excerpt": "Remote mentorship pairs employees with experienced teammates through async and scheduled interactions.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A system of learning supported by documentation, written check-ins, and occasional virtual sessions."
+      "heading": "What Is Remote Mentorship?",
+      "content": "Remote mentorship uses structured check-ins, async guidance, and periodic reviews to support growth."
     },
     {
-      "heading": "Mentorship Tools",
+      "heading": "How It Works",
       "items": [
-        "Async Q&A threads.",
-        "Doc-based guidance.",
-        "Recorded walkthroughs.",
-        "Monthly retros."
+        "Goal-setting and expectations",
+        "Async communication threads",
+        "Periodic synchronous check-ins",
+        "Documented progress and feedback"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Improves skill development",
+        "Strengthens culture",
+        "Supports global talent growth"
       ]
     }
   ],

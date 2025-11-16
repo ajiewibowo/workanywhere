@@ -1,19 +1,27 @@
 {
-  "title": "Remote Job Interview",
+  "title": "Remote Job Interview (Types & Best Practices)",
   "slug": "remote-job-interview",
-  "excerpt": "A remote job interview takes place via video call or online tools instead of an office.",
+  "excerpt": "A remote job interview evaluates candidates using async tasks, written responses, or video communication.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Remote interviews assess a candidate's skills and communication entirely through digital platforms."
+      "heading": "What Is a Remote Job Interview?",
+      "content": "It's an interview that uses digital communication—video, async tasks, written responses—to assess candidates without physical presence."
     },
     {
-      "heading": "Common Stages",
+      "heading": "Common Formats",
       "items": [
-        "Phone screen.",
-        "Technical assignment.",
-        "Hiring manager interview.",
-        "Team panel interview."
+        "Live video interviews",
+        "Async video submissions",
+        "Take-home tasks",
+        "Written Q&A responses"
+      ]
+    },
+    {
+      "heading": "Why Companies Use It",
+      "items": [
+        "Supports global hiring",
+        "Reduces scheduling friction",
+        "Improves evaluation consistency"
       ]
     }
   ],

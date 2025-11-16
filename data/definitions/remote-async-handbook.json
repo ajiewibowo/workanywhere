@@ -1,19 +1,27 @@
 {
-  "title": "Remote Async Handbook",
+  "title": "Remote Async Handbook (Definition & Role in Distributed Teams)",
   "slug": "remote-async-handbook",
-  "excerpt": "A remote async handbook explains how employees work without relying on real-time meetings.",
+  "excerpt": "A remote async handbook is a detailed guide that documents how a company does async work in a remote or hybrid environment.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A complete guide teaching employees how to collaborate asynchronously."
+      "heading": "What Is a Remote Async Handbook?",
+      "content": "A remote async handbook goes beyond a culture deck and provides practical instructions, examples, and policies for working asynchronously day to day."
     },
     {
-      "heading": "Topics",
+      "heading": "Key Sections",
       "items": [
-        "Deep work.",
-        "Documentation.",
-        "Async approvals.",
-        "Written culture."
+        "Guidelines for async communication and meetings",
+        "Documentation standards and tooling",
+        "Expectations for availability and response times",
+        "Examples of good async updates and decision logs"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Gives employees a single source of truth for async work",
+        "Reduces ambiguity around expectations",
+        "Improves consistency across teams and managers"
       ]
     }
   ],

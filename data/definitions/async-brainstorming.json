@@ -1,19 +1,28 @@
 {
-  "title": "Async Brainstorming",
+  "title": "Async Brainstorming (Definition & How to Generate Ideas Without Meetings)",
   "slug": "async-brainstorming",
-  "excerpt": "Async brainstorming collects ideas independently instead of in a synchronous meeting.",
+  "excerpt": "Async brainstorming is a way for teams to generate and refine ideas over time using written or recorded contributions instead of live sessions.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Participants contribute ideas on their own time using prompts and shared documents."
+      "heading": "What Is Async Brainstorming?",
+      "content": "Async brainstorming lets people share ideas in documents, boards, or threads on their own schedule, which can lead to more thoughtful contributions and fewer loudest-voice dynamics."
+    },
+    {
+      "heading": "Common Formats",
+      "items": [
+        "Shared documents with prompts and comment threads",
+        "Whiteboard tools where people add ideas over time",
+        "Async question threads in chat or forums",
+        "Idea forms or surveys with structured questions"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "More introvert-friendly.",
-        "Retains written ideas.",
-        "Removes meeting fatigue.",
-        "Supports distributed teams."
+        "More inclusive participation across time zones",
+        "Gives introverts and deep thinkers more space",
+        "Creates a written record of ideas and decisions",
+        "Reduces the need for long, unstructured meetings"
       ]
     }
   ],

@@ -1,19 +1,27 @@
 {
-  "title": "Remote Equipment Provisioning",
+  "title": "Remote Equipment Provisioning (Definition & Workflow)",
   "slug": "remote-equipment-provisioning",
-  "excerpt": "Equipment provisioning ensures remote workers receive the hardware they need.",
+  "excerpt": "Remote equipment provisioning covers how companies deliver, configure, and maintain hardware for distributed employees.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "The process of purchasing, shipping, and managing devices for remote employees."
+      "heading": "What Is Remote Equipment Provisioning?",
+      "content": "Provisioning ensures remote workers receive the equipment they need—laptops, monitors, accessories—preconfigured with security and productivity tools."
     },
     {
-      "heading": "Components",
+      "heading": "Key Stages",
       "items": [
-        "Laptop selection.",
-        "Shipping logistics.",
-        "MDM enrollment.",
-        "Hardware replacement."
+        "Ordering and inventory tracking",
+        "Device imaging and configuration",
+        "Shipping to remote employees",
+        "Ongoing support and replacement"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Enables fast onboarding for remote hires",
+        "Ensures devices meet company standards",
+        "Minimizes setup friction for distributed teams"
       ]
     }
   ],

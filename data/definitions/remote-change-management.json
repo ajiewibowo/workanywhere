@@ -1,19 +1,27 @@
 {
-  "title": "Remote Change Management",
+  "title": "Remote Change Management (Definition & Process)",
   "slug": "remote-change-management",
-  "excerpt": "Remote change management updates processes across distributed teams using async documentation.",
+  "excerpt": "Remote change management governs how updates to systems or processes are requested, reviewed, and deployed in distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured method of implementing organizational changes with minimal live coordination."
+      "heading": "What Is Remote Change Management?",
+      "content": "Change management ensures that system or process changes are controlled, documented, tested, and communicated—especially important with distributed contributors."
     },
     {
-      "heading": "Steps",
+      "heading": "Key Steps",
       "items": [
-        "Document the change.",
-        "Provide async feedback windows.",
-        "Update knowledge base.",
-        "Broadcast changes."
+        "Submitting a documented change request",
+        "Impact analysis and approval",
+        "Scheduled deployment",
+        "Post-change monitoring and review"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces outages and operational risk",
+        "Ensures transparency across time zones",
+        "Supports scalable remote IT operations"
       ]
     }
   ],

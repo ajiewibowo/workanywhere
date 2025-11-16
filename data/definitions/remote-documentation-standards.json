@@ -1,19 +1,27 @@
 {
-  "title": "Remote Documentation Standards",
+  "title": "Remote Documentation Standards (Definition & Guidelines)",
   "slug": "remote-documentation-standards",
-  "excerpt": "Documentation standards define how distributed teams write and maintain knowledge.",
+  "excerpt": "Remote documentation standards establish consistent formatting, structure, and maintenance practices for distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "They specify formatting, versioning, and structure for consistent organizational documentation."
+      "heading": "What Are Remote Documentation Standards?",
+      "content": "They define formatting, versioning, structure, and maintenance practices that ensure consistent, accessible documentation across distributed teams."
     },
     {
-      "heading": "Typical Standards",
+      "heading": "Common Guidelines",
       "items": [
-        "Use headers consistently.",
-        "Keep documents short.",
-        "Provide clear ownership.",
-        "Maintain version history."
+        "Consistent header structure",
+        "Clear ownership and maintenance",
+        "Version control and history",
+        "Accessible formatting and organization"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Improves documentation quality",
+        "Supports async knowledge sharing",
+        "Reduces confusion and duplication"
       ]
     }
   ],

@@ -1,19 +1,27 @@
 {
-  "title": "Deep Work",
+  "title": "Deep Work (Definition & How It Drives High-Quality Output)",
   "slug": "deep-work",
   "excerpt": "Deep work is the ability to focus without distraction on cognitively demanding tasks.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "Deep work refers to uninterrupted focus sessions that maximize productivity and creativity."
+      "content": "Deep work refers to uninterrupted, high-focus sessions that maximize productivity and creative output."
     },
     {
-      "heading": "How It Helps Remote Teams",
+      "heading": "Why It Matters in Remote Teams",
       "items": [
-        "Higher-quality output.",
-        "Less context switching.",
-        "Better time efficiency.",
-        "Supports async work culture."
+        "Higher-quality results",
+        "Less context switching",
+        "Stronger async culture",
+        "Increased time efficiency"
+      ]
+    },
+    {
+      "heading": "How to Apply It",
+      "items": [
+        "Schedule protected blocks",
+        "Minimize notifications",
+        "Use async tools to reduce meetings"
       ]
     }
   ],

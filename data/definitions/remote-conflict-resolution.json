@@ -1,19 +1,27 @@
 {
-  "title": "Remote Conflict Resolution",
+  "title": "Remote Conflict Resolution (Definition & How to Handle Disagreements Online)",
   "slug": "remote-conflict-resolution",
-  "excerpt": "Remote conflict resolution resolves disagreements through structured async communication.",
+  "excerpt": "Remote conflict resolution is the process of addressing disagreements and misunderstandings in distributed teams using structured, respectful communication.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A process for addressing conflict using written statements, mediation, and asynchronous clarifications."
+      "heading": "What Is Remote Conflict Resolution?",
+      "content": "Remote conflict resolution focuses on resolving tensions that appear in chats, documents, or video calls by clarifying expectations, listening actively, and agreeing on next steps."
     },
     {
-      "heading": "Steps",
+      "heading": "Good Practices",
       "items": [
-        "Clarify the issue in writing.",
-        "Share perspectives asynchronously.",
-        "Use neutral mediators.",
-        "Document agreements."
+        "Move sensitive topics from public channels to focused conversations",
+        "Assume positive intent and clarify misunderstandings in writing",
+        "Use structured frameworks like \"what happened / impact / request\"",
+        "Capture agreements and decisions in shared documentation"
+      ]
+    },
+    {
+      "heading": "Why It Matters in Remote Teams",
+      "items": [
+        "Prevents small misunderstandings from escalating",
+        "Builds trust across cultures and time zones",
+        "Keeps collaboration focused on outcomes instead of personal friction"
       ]
     }
   ],

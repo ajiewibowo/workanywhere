@@ -1,0 +1,32 @@
+{
+  "title": "Async Communication (Definition & Tools Used in Remote Teams)",
+  "slug": "async-communication",
+  "excerpt": "Async communication lets team members exchange information without expecting an immediate response.",
+  "sections": [
+    {
+      "heading": "Definition",
+      "content": "Communication occurs through written or recorded formats—documents, messages, or videos—that teammates access on their own schedule."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Slack messages",
+        "Email",
+        "Recorded walkthroughs",
+        "Pull request comments"
+      ]
+    },
+    {
+      "heading": "Why It Works",
+      "items": [
+        "Reduces meetings",
+        "Respects time zones",
+        "Builds documentation culture"
+      ]
+    }
+  ],
+  "related": [
+    "async-work",
+    "distributed-team"
+  ]
+}

@@ -1,19 +1,27 @@
 {
-  "title": "Remote Alignment",
+  "title": "Remote Alignment (Definition & How Distributed Teams Stay Synced)",
   "slug": "remote-alignment",
-  "excerpt": "Remote alignment ensures distributed teams stay focused on shared goals and priorities.",
+  "excerpt": "Remote alignment ensures everyone in a distributed team understands goals, priorities, and expected outcomes without relying on real-time communication.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A process of syncing expectations, goals, and outcomes across globally distributed teams."
+      "heading": "What Is Remote Alignment?",
+      "content": "Remote alignment means creating clarity across priorities, responsibilities, timelines, and intended outcomes in async environments."
     },
     {
-      "heading": "Methods",
+      "heading": "How Teams Maintain Alignment",
       "items": [
-        "Weekly async updates.",
-        "Clear OKRs.",
-        "Transparent roadmaps.",
-        "Documentation-first planning."
+        "Documenting goals and intended outcomes",
+        "Async status updates",
+        "Clear ownership and decision-maker roles",
+        "Transparent timelines and expectations"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces miscommunication across time zones",
+        "Speeds up execution",
+        "Creates predictable collaboration in remote teams"
       ]
     }
   ],

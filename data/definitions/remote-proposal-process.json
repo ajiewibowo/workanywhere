@@ -1,19 +1,27 @@
 {
-  "title": "Remote Proposal Process",
+  "title": "Remote Proposal Process (Definition & Workflow)",
   "slug": "remote-proposal-process",
-  "excerpt": "A remote proposal process formalizes how ideas are proposed in distributed teams.",
+  "excerpt": "A remote proposal process structures how teams document, review, and approve new ideas asynchronously.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A written workflow for pitching ideas, gathering feedback, and making async decisions."
+      "heading": "What Is the Remote Proposal Process?",
+      "content": "It's the async-first method for submitting, reviewing, and deciding on proposals—technical, operational, or strategic."
     },
     {
-      "heading": "Benefits",
+      "heading": "Typical Workflow",
       "items": [
-        "Documented consensus.",
-        "Equal participation.",
-        "Clear ownership.",
-        "Fewer meetings."
+        "Define the problem and context",
+        "Draft proposal with options and trade-offs",
+        "Async review and feedback",
+        "Final approval and documentation"
+      ]
+    },
+    {
+      "heading": "Why It Works",
+      "items": [
+        "Ensures structured decision-making",
+        "Reduces meeting dependency",
+        "Increases transparency and context-sharing"
       ]
     }
   ],

@@ -1,19 +1,27 @@
 {
-  "title": "Remote Learning Hub",
+  "title": "Remote Learning Hub (Definition & Purpose)",
   "slug": "remote-learning-hub",
-  "excerpt": "A remote learning hub centralizes all training materials for distributed teams.",
+  "excerpt": "A remote learning hub centralizes training, skill development, and knowledge materials for distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A library of courses, documents, and resources that support self-paced learning."
+      "heading": "What Is a Remote Learning Hub?",
+      "content": "It serves as the primary destination for onboarding guides, internal courses, documentation, and training content."
     },
     {
-      "heading": "Content Types",
+      "heading": "What It Includes",
       "items": [
-        "Recorded training.",
-        "Documentation.",
-        "Interactive lessons.",
-        "Async exercises."
+        "Role-specific training modules",
+        "Recorded sessions and walkthroughs",
+        "Knowledge-sharing materials",
+        "Skill development resources"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Accelerates onboarding",
+        "Improves team capability",
+        "Supports async learning across time zones"
       ]
     }
   ],

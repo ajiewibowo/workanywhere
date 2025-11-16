@@ -1,19 +1,27 @@
 {
-  "title": "Remote Company Handbook",
+  "title": "Remote Company Handbook (Definition & What It Contains)",
   "slug": "remote-company-handbook",
-  "excerpt": "A remote company handbook centralizes policies and expectations for distributed teams.",
+  "excerpt": "A remote company handbook documents policies, processes, and cultural principles for distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A master document that outlines rules, culture, and processes for fully remote organizations."
+      "heading": "What Is a Remote Company Handbook?",
+      "content": "It is a centralized, always-available reference for employees on culture, policies, and operating norms."
     },
     {
       "heading": "Common Sections",
       "items": [
-        "Work policies.",
-        "Tools.",
-        "Communication norms.",
-        "Security."
+        "Company values and culture",
+        "Communication standards",
+        "HR and legal policies",
+        "Team operating principles"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Creates transparency",
+        "Supports onboarding",
+        "Ensures consistent remote operations"
       ]
     }
   ],

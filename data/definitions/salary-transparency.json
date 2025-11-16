@@ -1,23 +1,29 @@
 {
-  "title": "Salary Transparency",
+  "title": "Salary Transparency (Definition & Role in Remote Work)",
   "slug": "salary-transparency",
-  "excerpt": "Salary transparency means openly sharing compensation ranges within a company or job posting.",
+  "excerpt": "Salary transparency is the practice of openly sharing pay ranges or actual compensation data within a company or in job postings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Salary transparency reduces inequity by making pay information available to employees or applicants."
+      "heading": "What Is Salary Transparency?",
+      "content": "Salary transparency can range from publishing pay ranges for roles to fully disclosing actual compensation across the company."
     },
     {
-      "heading": "Benefits",
+      "heading": "Why It Matters for Remote Teams",
       "items": [
-        "Reduces pay gaps.",
-        "Builds trust.",
-        "Improves hiring efficiency.",
-        "Makes negotiation fairer."
+        "Reduces pay inequity across locations",
+        "Builds trust in global compensation decisions",
+        "Helps candidates evaluate offers more fairly",
+        "Aligns with modern expectations for openness"
+      ]
+    },
+    {
+      "heading": "Challenges",
+      "items": [
+        "Aligning transparency with local norms and laws",
+        "Educating managers on how to discuss pay",
+        "Handling internal reactions when ranges are revealed"
       ]
     }
   ],
-  "related": [
-    "remote-compensation"
-  ]
+  "related": ["remote-compensation"]
 }

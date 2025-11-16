@@ -1,19 +1,27 @@
 {
-  "title": "Global Hiring",
+  "title": "Global Hiring (Meaning & How Companies Recruit Worldwide)",
   "slug": "global-hiring",
   "excerpt": "Global hiring enables companies to recruit talent from anywhere in the world.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "It refers to recruiting employees regardless of geography, using remote tools and global payroll systems."
+      "content": "Global hiring is the practice of recruiting employees internationally without restricting candidates to a single location."
     },
     {
-      "heading": "Advantages",
+      "heading": "Key Elements",
       "items": [
-        "Access to global talent.",
-        "Better diversity.",
-        "Extended time-zone coverage.",
-        "More cost-effective hiring."
+        "Compliance across regions",
+        "EOR partners",
+        "Distributed onboarding",
+        "Compensation benchmarking"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Access to diverse talent",
+        "Faster hiring cycles",
+        "Cost optimization"
       ]
     }
   ],

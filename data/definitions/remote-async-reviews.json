@@ -1,19 +1,28 @@
 {
-  "title": "Remote Async Reviews",
+  "title": "Remote Async Reviews (Definition & How to Review Work Without Meetings)",
   "slug": "remote-async-reviews",
-  "excerpt": "Async reviews evaluate work through written formats instead of synchronous discussions.",
+  "excerpt": "Remote async reviews are review processes done through written comments, annotations, and approvals instead of live meetings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A process where teammates review documents, designs, or code asynchronously."
+      "heading": "What Are Remote Async Reviews?",
+      "content": "Remote async reviews let people evaluate work—like designs, code, or documents—by leaving feedback directly on the artifact and moving it through review stages."
     },
     {
-      "heading": "Why It Helps",
+      "heading": "Common Use Cases",
       "items": [
-        "More thoughtful review.",
-        "Time-zone flexibility.",
-        "Written history.",
-        "Less scheduling pressure."
+        "Code review via pull requests",
+        "Design review using comments in design tools",
+        "Document review via suggestions and tracked changes",
+        "Product spec review with inline comments"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Less time spent in review meetings",
+        "More space for thoughtful, detailed feedback",
+        "Easier to involve global stakeholders",
+        "Creates a documented history of decisions"
       ]
     }
   ],

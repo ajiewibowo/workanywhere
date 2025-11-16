@@ -1,23 +1,28 @@
 {
-  "title": "Follow-the-Sun Workflow",
+  "title": "Follow-the-Sun Workflow (Definition & Use in Global Teams)",
   "slug": "follow-the-sun-workflow",
-  "excerpt": "Follow-the-sun workflows allow work to progress 24/7 by handing tasks across time zones.",
+  "excerpt": "A follow-the-sun workflow hands off work across time zones so progress continues almost around the clock.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A model where distributed teams pass work from one region to another to maintain continuous progress."
+      "heading": "What Is a Follow-the-Sun Workflow?",
+      "content": "In a follow-the-sun workflow, teams in different regions pass work to each other as their workday ends, allowing projects or support to move forward continuously."
     },
     {
-      "heading": "Advantages",
+      "heading": "When It's Useful",
       "items": [
-        "Zero downtime.",
-        "Faster delivery.",
-        "Global collaboration.",
-        "Reduced bottlenecks."
+        "24/7 customer support or incident response",
+        "Time-sensitive projects that benefit from continuous progress",
+        "Global product development with teams on multiple continents"
+      ]
+    },
+    {
+      "heading": "Risks and Mitigations",
+      "items": [
+        "Context loss at handoff → use detailed written updates",
+        "Ownership confusion → define clear leads and responsibilities",
+        "Burnout from trying to be online across time zones → respect handoff boundaries"
       ]
     }
   ],
-  "related": [
-    "distributed-team"
-  ]
+  "related": ["distributed-team"]
 }

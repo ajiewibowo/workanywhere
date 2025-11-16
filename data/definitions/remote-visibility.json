@@ -1,23 +1,29 @@
 {
-  "title": "Remote Visibility",
+  "title": "Remote Visibility (Definition & How to Stay Seen in Distributed Teams)",
   "slug": "remote-visibility",
-  "excerpt": "Remote visibility ensures an employee's work is seen and recognized in async environments.",
+  "excerpt": "Remote visibility is how clearly a person's work and impact are understood by their team and leaders in a distributed environment.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Visibility refers to how clearly contributions and impact can be observed in distributed teams."
+      "heading": "What Is Remote Visibility?",
+      "content": "Remote visibility is not about being online all the time; it's about making your contributions, decisions, and progress discoverable to others."
     },
     {
-      "heading": "Ways to Increase Visibility",
+      "heading": "Healthy Ways to Increase Visibility",
       "items": [
-        "Document work openly.",
-        "Share async updates.",
-        "Create portfolios of impact.",
-        "Participate in knowledge sharing."
+        "Share regular written updates on progress and outcomes",
+        "Document decisions and learnings in shared spaces",
+        "Present work in demos or async show-and-tells",
+        "Engage thoughtfully in relevant discussions and threads"
+      ]
+    },
+    {
+      "heading": "Visibility Pitfalls to Avoid",
+      "items": [
+        "Performative busyness instead of real outcomes",
+        "Constant status posting without substance",
+        "Relying only on meetings for recognition"
       ]
     }
   ],
-  "related": [
-    "remote-work-productivity"
-  ]
+  "related": ["remote-work-productivity"]
 }

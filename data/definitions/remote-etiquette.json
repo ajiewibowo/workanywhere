@@ -1,19 +1,27 @@
 {
-  "title": "Remote Etiquette",
+  "title": "Remote Etiquette (Behavioral Standards for Distributed Teams)",
   "slug": "remote-etiquette",
-  "excerpt": "Remote etiquette defines expected online behavior for distributed teams.",
+  "excerpt": "Remote etiquette defines communication and collaboration norms that help distributed teams work respectfully and efficiently.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A shared set of norms ensuring respectful, async-friendly communication."
+      "heading": "What Is Remote Etiquette?",
+      "content": "Remote etiquette outlines expected behaviors that support clarity, professionalism, and respect in async-first teams."
     },
     {
-      "heading": "Guidelines",
+      "heading": "Core Principles",
       "items": [
-        "Avoid pinging after hours.",
-        "Use written clarity.",
-        "Respect time zones.",
-        "Keep meetings minimal."
+        "Use clear, concise communication",
+        "Respect global time zones",
+        "Default to async when possible",
+        "Keep documentation accurate and updated"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces friction",
+        "Improves communication quality",
+        "Supports a healthy remote culture"
       ]
     }
   ],

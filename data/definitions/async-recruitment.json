@@ -1,19 +1,27 @@
 {
-  "title": "Async Recruitment",
+  "title": "Async Recruitment (Definition & Hiring Without Heavy Live Scheduling)",
   "slug": "async-recruitment",
-  "excerpt": "Async recruitment evaluates candidates without needing live communication.",
+  "excerpt": "Async recruitment uses written applications, recorded answers, and documented evaluations to move hiring forward without relying on many live interviews.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Hiring workflow where most steps occur asynchronously: resume screening, test review, written Q&A."
+      "heading": "What Is Async Recruitment?",
+      "content": "Async recruitment reduces scheduling friction by replacing some live calls with structured tasks, written questions, and recorded responses that hiring teams can review on their own time."
+    },
+    {
+      "heading": "Common Async Recruitment Elements",
+      "items": [
+        "Structured application forms with targeted questions",
+        "Take-home assignments or work samples",
+        "Recorded video answers to interview questions",
+        "Written scorecards for reviewers"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "Scalable for global hiring.",
-        "Less scheduling friction.",
-        "Fairer evaluation.",
-        "Better documentation."
+        "Less time spent coordinating calendars",
+        "More consistent evaluation criteria",
+        "Better support for global candidates"
       ]
     }
   ],

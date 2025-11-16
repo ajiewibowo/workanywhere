@@ -1,19 +1,27 @@
 {
-  "title": "Async Leadership",
+  "title": "Async Leadership (Definition & Skills for Leading Without Constant Meetings)",
   "slug": "async-leadership",
-  "excerpt": "Async leadership is a management style optimized for distributed teams that rarely meet in real time.",
+  "excerpt": "Async leadership is the ability to lead teams primarily through written communication, documentation, and clear expectations instead of frequent real-time meetings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Async leadership focuses on written communication, documentation, and autonomy rather than meetings."
+      "heading": "What Is Async Leadership?",
+      "content": "Async leaders design processes, communication, and decision-making so that work can keep moving even when people are not online together."
     },
     {
-      "heading": "Principles",
+      "heading": "Key Skills",
       "items": [
-        "Clarity over speed.",
-        "Documentation over oral instruction.",
-        "Autonomy over supervision.",
-        "Outcome-driven management."
+        "Strong written communication",
+        "Clarity in goal-setting and delegation",
+        "Comfort with documentation-first approaches",
+        "Trust in teams to execute without constant check-ins"
+      ]
+    },
+    {
+      "heading": "Impact on Remote Teams",
+      "items": [
+        "Fewer unnecessary meetings",
+        "More autonomy and ownership",
+        "Better support for global and flexible schedules"
       ]
     }
   ],

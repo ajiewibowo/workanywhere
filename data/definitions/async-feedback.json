@@ -1,19 +1,28 @@
 {
-  "title": "Async Feedback",
+  "title": "Async Feedback (Definition & When to Use It)",
   "slug": "async-feedback",
-  "excerpt": "Async feedback allows team members to review work without real-time meetings.",
+  "excerpt": "Async feedback is feedback given through written comments, recorded videos, or annotations instead of real-time conversations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Providing feedback through comments, annotations, or written notes rather than live discussions."
+      "heading": "What Is Async Feedback?",
+      "content": "Async feedback lets reviewers share observations, suggestions, and praise in a format that can be read or watched later, often directly on the work being reviewed."
     },
     {
-      "heading": "Benefits",
+      "heading": "Examples",
       "items": [
-        "No scheduling needed.",
-        "More thoughtful responses.",
-        "Record of decisions.",
-        "Reduced interruptions."
+        "Comments on documents or designs",
+        "Code review notes in pull requests",
+        "Recorded screen walkthroughs with commentary",
+        "Written performance feedback in shared tools"
+      ]
+    },
+    {
+      "heading": "When Async Feedback Works Best",
+      "items": [
+        "Reviewing complex work that benefits from careful reading",
+        "Cross-time-zone collaborations",
+        "Situations where written records are helpful",
+        "Follow-ups after a live discussion to document agreements"
       ]
     }
   ],

@@ -1,20 +1,27 @@
 {
-  "title": "Remote Hiring Pipeline",
+  "title": "Remote Hiring Pipeline (Definition & Stages)",
   "slug": "remote-hiring-pipeline",
-  "excerpt": "The remote hiring pipeline is a fully digital recruiting workflow for distributed teams.",
+  "excerpt": "A remote hiring pipeline structures how global candidates are evaluated through async and real-time stages.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured hiring flow from sourcing to onboarding, optimized for remote collaboration."
+      "heading": "What Is a Remote Hiring Pipeline?",
+      "content": "A sequence of structured steps used to evaluate distributed candidates consistently across locations and time zones."
     },
     {
-      "heading": "Stages",
+      "heading": "Common Stages",
       "items": [
-        "Sourcing.",
-        "Async resume screening.",
-        "Take-home assignment.",
-        "Panel interviews.",
-        "Remote onboarding."
+        "Application and resume review",
+        "Async screening tasks",
+        "Technical or functional interviews",
+        "Final evaluation and offer"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces bias",
+        "Improves fairness in global hiring",
+        "Speeds up remote recruitment"
       ]
     }
   ],

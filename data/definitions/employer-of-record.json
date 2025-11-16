@@ -1,19 +1,27 @@
 {
-  "title": "Employer of Record (EOR)",
+  "title": "Employer of Record (EOR) in Global Hiring",
   "slug": "employer-of-record",
-  "excerpt": "An Employer of Record enables companies to hire internationally without setting up legal entities.",
+  "excerpt": "An employer of record (EOR) is a third-party company that legally employs workers on behalf of another company in a different country.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "EOR providers handle payroll, compliance, and HR management for global remote employees."
+      "heading": "What Is an Employer of Record?",
+      "content": "An EOR handles payroll, tax, and legal compliance for employees in countries where the hiring company does not have a local legal entity."
     },
     {
       "heading": "Why Companies Use EORs",
       "items": [
-        "Fast international hiring.",
-        "Reduced compliance risk.",
-        "No need to establish local entities.",
-        "Simplified payroll."
+        "Hire in new countries without setting up entities",
+        "Reduce compliance risk",
+        "Streamline payroll and benefits",
+        "Scale global teams faster"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "items": [
+        "Service fees per employee",
+        "Limited customization of benefits in some regions",
+        "Dependence on the EOR's local expertise and processes"
       ]
     }
   ],

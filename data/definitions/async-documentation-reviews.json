@@ -1,19 +1,28 @@
 {
-  "title": "Async Documentation Reviews",
+  "title": "Async Documentation Reviews (Definition & Workflow)",
   "slug": "async-documentation-reviews",
-  "excerpt": "Async documentation reviews improve written content without real-time meetings.",
+  "excerpt": "Async documentation reviews are review processes done through comments and suggestions in written docs instead of live meetings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A process for reviewing documents asynchronously to ensure clarity and accuracy."
+      "heading": "What Are Async Documentation Reviews?",
+      "content": "Async documentation reviews allow teammates to read, comment, and suggest edits on their own time so documents can improve without requiring everyone to be present at once."
     },
     {
-      "heading": "Steps",
+      "heading": "How They Work",
       "items": [
-        "Add comments.",
-        "Suggest edits.",
-        "Approve changes.",
-        "Update version history."
+        "Share a draft with clear review goals and deadline",
+        "Reviewers leave comments and suggestions in context",
+        "Owner responds, resolves, or incorporates feedback",
+        "A final pass confirms the document is ready to use"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Higher-quality feedback from considered reading",
+        "Less time spent in review meetings",
+        "Better inclusion of people in different time zones",
+        "Clear written history of decisions and changes"
       ]
     }
   ],

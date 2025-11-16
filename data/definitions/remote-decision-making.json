@@ -1,19 +1,27 @@
 {
-  "title": "Remote Decision-Making",
+  "title": "Remote Decision-Making (Definition & Frameworks)",
   "slug": "remote-decision-making",
-  "excerpt": "Remote decision-making is how distributed teams make choices without relying on real-time meetings.",
+  "excerpt": "Remote decision-making enables teams to make clear, documented decisions without requiring synchronous meetings.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured process using async proposals, written feedback, and documented approvals."
+      "heading": "What Is Remote Decision-Making?",
+      "content": "It's a structured process for evaluating options, recording decisions, and documenting reasoning in async-first teams."
     },
     {
-      "heading": "Common Methods",
+      "heading": "Common Frameworks",
       "items": [
-        "RFC-style proposals.",
-        "Async approvals.",
-        "Decision logs.",
-        "Lightweight voting mechanisms."
+        "DACI or RACI models",
+        "Decision proposals",
+        "Async discussion threads",
+        "Decision logs"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Creates transparency",
+        "Reduces repeated discussions",
+        "Speeds up execution across time zones"
       ]
     }
   ],

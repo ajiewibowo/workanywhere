@@ -1,19 +1,27 @@
 {
-  "title": "Remote Audit Logs",
+  "title": "Remote Audit Logs (Definition & Usage in Distributed Teams)",
   "slug": "remote-audit-logs",
-  "excerpt": "Remote audit logs capture user actions for distributed teams.",
+  "excerpt": "Remote audit logs track user activities across systems to support security, compliance, and operational visibility.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Logs that record authentication, access, and system events across remote infrastructure."
+      "heading": "What Are Remote Audit Logs?",
+      "content": "Audit logs capture user actions—like logins, file access, and system changes—and store them centrally for review."
     },
     {
-      "heading": "Use Cases",
+      "heading": "What They Record",
       "items": [
-        "Security audits.",
-        "Compliance.",
-        "Incident response.",
-        "Forensic analysis."
+        "Authentication attempts and failures",
+        "Changes to permissions or configurations",
+        "File access and data transfers",
+        "System or application errors"
+      ]
+    },
+    {
+      "heading": "Why Audit Logs Are Important",
+      "items": [
+        "Enable incident investigation",
+        "Help meet compliance requirements",
+        "Support accountability in remote environments"
       ]
     }
   ],

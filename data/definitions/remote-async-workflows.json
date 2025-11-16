@@ -1,19 +1,28 @@
 {
-  "title": "Remote Async Workflows",
+  "title": "Remote Async Workflows (Definition & Examples)",
   "slug": "remote-async-workflows",
-  "excerpt": "Async workflows define structured sequences of work for distributed teams.",
+  "excerpt": "Remote async workflows are processes structured so work moves forward through clear steps without needing frequent live coordination.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A documented process enabling teams to collaborate without needing synchronous contact."
+      "heading": "What Are Remote Async Workflows?",
+      "content": "Remote async workflows break work into visible, documented stages with owners, artifacts, and clear next actions so teams can collaborate mostly through async updates."
     },
     {
       "heading": "Examples",
       "items": [
-        "Async design → review → ship.",
-        "Async hiring flows.",
-        "Async engineering pipelines.",
-        "Async feature planning."
+        "Product discovery workflows with documented research and decisions",
+        "Marketing campaign workflows with async briefs, drafts, and approvals",
+        "Engineering workflows using tickets, specs, and PRs",
+        "Support workflows with ticketing systems and escalation rules"
+      ]
+    },
+    {
+      "heading": "Design Principles",
+      "items": [
+        "Make work visible in shared tools",
+        "Reduce reliance on status meetings",
+        "Ensure every step has a clear owner",
+        "Document handoff expectations and SLAs"
       ]
     }
   ],

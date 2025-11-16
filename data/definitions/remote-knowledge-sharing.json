@@ -1,19 +1,27 @@
 {
-  "title": "Remote Knowledge Sharing",
+  "title": "Remote Knowledge Sharing (Definition & Best Practices)",
   "slug": "remote-knowledge-sharing",
-  "excerpt": "Remote knowledge sharing ensures information flows across distributed teams.",
+  "excerpt": "Remote knowledge sharing enables teams to exchange information, insights, and expertise asynchronously across locations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "The process of distributing expertise, documents, and insights in async-friendly ways."
+      "heading": "What Is Remote Knowledge Sharing?",
+      "content": "Remote knowledge sharing involves documenting, distributing, and preserving information so teammates can access it anytime, regardless of time zone."
     },
     {
-      "heading": "Methods",
+      "heading": "Effective Methods",
       "items": [
-        "Written playbooks.",
-        "Recorded walkthroughs.",
-        "Mentorship rotations.",
-        "Knowledge base contributions."
+        "Documentation in a shared knowledge base",
+        "Async walkthrough recordings",
+        "Written updates in project channels",
+        "Regularly maintained FAQs or playbooks"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Prevents information silos",
+        "Improves onboarding",
+        "Supports async workflows at scale"
       ]
     }
   ],

@@ -1,19 +1,27 @@
 {
-  "title": "Remote On-Call Rotation",
+  "title": "Remote On-Call Rotation (Definition & Best Practices)",
   "slug": "remote-on-call-rotation",
-  "excerpt": "Remote on-call rotation assigns distributed engineers to handle urgent incidents across time zones.",
+  "excerpt": "Remote on-call rotation assigns team members windows of responsibility for responding to operational or technical incidents.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A global schedule where team members rotate responsibility for responding to incidents remotely."
+      "heading": "What Is Remote On-Call Rotation?",
+      "content": "A structured schedule where team members take turns being responsible for handling urgent issues in distributed environments."
+    },
+    {
+      "heading": "Key Components",
+      "items": [
+        "Clear escalation paths",
+        "Defined handoff procedures",
+        "Access to monitoring tools",
+        "Use of runbooks for consistency"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "24/7 coverage.",
-        "Reduced burnout.",
-        "Time-zone efficiency.",
-        "Clear escalation paths."
+        "Ensures global coverage",
+        "Reduces burnout",
+        "Improves operational reliability"
       ]
     }
   ],

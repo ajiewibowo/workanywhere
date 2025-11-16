@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDefinitionBySlug, getAllDefinitions } from "@/data/definitions";
+import { definitionGuidesMap } from "@/lib/definitionGuides";
+import { getGuidesBySlugs } from "@/lib/guides";
+import { getDefinitionCategoryId } from "@/lib/definitionCategories";
 
 type DefinitionParams = Promise<{ slug: string }>;
 
@@ -40,8 +43,67 @@ export default async function DefinitionPage({
     notFound();
   }
 
+  // Get related guides for this definition
+  const relatedGuideSlugs = definitionGuidesMap[def.slug] || [];
+  const relatedGuides = getGuidesBySlugs(relatedGuideSlugs);
+
+  const baseUrl = "https://www.workanywhere.pro";
+  const definitionUrl = `${baseUrl}/definitions/${def.slug}`;
+  const categoryId = getDefinitionCategoryId(def);
+
+  // JSON-LD Schema: DefinedTerm
+  const definedTermSchema = {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: def.title,
+    termCode: def.slug,
+    url: definitionUrl,
+    description: def.excerpt ?? (def.sections?.[0]?.content ?? undefined),
+    inDefinedTermSet: `${baseUrl}/definitions`,
+    creator: {
+      "@type": "Organization",
+      name: "WorkAnywhere",
+      url: baseUrl,
+    },
+    ...(categoryId && {
+      category: categoryId,
+    }),
+    ...(def.related && def.related.length > 0 && {
+      sameAs: def.related.map((relatedSlug) => `${baseUrl}/definitions/${relatedSlug}`),
+    }),
+  };
+
+  // JSON-LD Schema: WebPage
+  const definitionWebPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${def.title} — Remote Work Definition`,
+    url: definitionUrl,
+    description: def.excerpt ?? (def.sections?.[0]?.content ?? undefined),
+    isPartOf: {
+      "@type": "WebSite",
+      name: "WorkAnywhere",
+      url: baseUrl,
+    },
+    inLanguage: "en",
+    mainEntity: {
+      "@type": "DefinedTerm",
+      "@id": definitionUrl,
+    },
+  };
+
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 lg:py-16">
+      <script
+        type="application/ld+json"
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(definitionWebPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(definedTermSchema) }}
+      />
       <nav className="mb-6 text-sm text-muted-foreground">
         <Link href="/" className="hover:underline">Home</Link>
         <span className="mx-1.5">/</span>
@@ -83,6 +145,29 @@ export default async function DefinitionPage({
                 >
                   {term.replace(/-/g, " ")}
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {relatedGuides.length > 0 && (
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="mb-4 text-lg font-semibold">Related Guides</h2>
+          <ul className="space-y-3">
+            {relatedGuides.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={`/guides/${guide.slug}`}
+                  className="font-medium hover:underline"
+                >
+                  {guide.title}
+                </Link>
+                {guide.description && (
+                  <p className="text-sm text-muted-foreground">
+                    {guide.description}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

@@ -1,19 +1,27 @@
 {
-  "title": "Remote Design Docs",
+  "title": "Remote Design Docs (Definition & Use Cases)",
   "slug": "remote-design-docs",
-  "excerpt": "Remote design docs communicate feature plans to distributed teams in a written, async format.",
+  "excerpt": "Remote design docs outline proposals, architectures, or processes in a format teams can review asynchronously.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured document describing problem, solutions, tradeoffs, and technical design."
+      "heading": "What Are Remote Design Docs?",
+      "content": "They outline problem statements, solutions, assumptions, and risks in a structured document accessible asynchronously."
     },
     {
-      "heading": "Common Sections",
+      "heading": "What They Usually Include",
       "items": [
-        "Problem statement.",
-        "Context.",
-        "Proposed solution.",
-        "Risks and alternatives."
+        "Problem definition and goals",
+        "Proposed solution",
+        "Risks and dependencies",
+        "Open questions"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Improves clarity",
+        "Supports async collaboration",
+        "Speeds up decision-making"
       ]
     }
   ],

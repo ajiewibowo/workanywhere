@@ -1,19 +1,24 @@
 {
-  "title": "Remote-Friendly Company",
+  "title": "Remote-Friendly Company (Definition & How It Differs From Remote-First)",
   "slug": "remote-friendly-company",
   "excerpt": "A remote-friendly company allows remote work but is not fully structured around it.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "Remote-friendly companies permit remote work but still center their culture and processes around a physical office."
+      "content": "Remote-friendly organizations permit remote work in certain roles or situations but maintain an office-centric culture as the default."
     },
     {
-      "heading": "Limitations",
+      "heading": "Signs of Remote-Friendly Culture",
       "items": [
-        "Remote employees may miss informal office discussions.",
-        "Some decisions may take place in-person.",
-        "Meetings may not be optimized for remote participants."
+        "Meetings scheduled in office hours",
+        "Promotion or visibility bias toward office workers",
+        "Partial documentation practices",
+        "Hybrid but not fully inclusive"
       ]
+    },
+    {
+      "heading": "How It Differs From Remote-First",
+      "content": "Remote-first ensures equality for all employees, while remote-friendly allows remote work without fully supporting it."
     }
   ],
   "related": [

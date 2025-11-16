@@ -1,23 +1,29 @@
 {
-  "title": "Remote Performance Reviews",
+  "title": "Remote Performance Reviews (Definition & How to Run Them Fairly)",
   "slug": "remote-performance-reviews",
-  "excerpt": "Remote performance reviews evaluate employees asynchronously with documented feedback.",
+  "excerpt": "Remote performance reviews evaluate contributions and growth for employees who work outside a central office.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured evaluation relying on written feedback, OKRs, and measurable outputs."
+      "heading": "What Are Remote Performance Reviews?",
+      "content": "Remote performance reviews assess outcomes, behaviors, and growth based on documented impact rather than office presence or visibility in meetings."
     },
     {
-      "heading": "Components",
+      "heading": "Good Practices for Remote Reviews",
       "items": [
-        "Self-assessment.",
-        "Peer feedback.",
-        "Manager review.",
-        "Goal updates."
+        "Use written evidence of work and impact",
+        "Include self-reviews and peer feedback where relevant",
+        "Focus on outcomes, not responsiveness or online time",
+        "Share clear expectations and rubrics in advance"
+      ]
+    },
+    {
+      "heading": "Common Challenges",
+      "items": [
+        "Bias toward people who speak up more in calls",
+        "Lack of documented work history",
+        "Inconsistent feedback from managers"
       ]
     }
   ],
-  "related": [
-    "remote-kpis"
-  ]
+  "related": ["remote-kpis"]
 }

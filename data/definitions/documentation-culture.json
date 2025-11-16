@@ -1,19 +1,28 @@
 {
-  "title": "Documentation Culture",
+  "title": "Documentation-First (Definition & Role in Async Teams)",
   "slug": "documentation-culture",
-  "excerpt": "A documentation culture prioritizes written processes to support async distributed teams.",
+  "excerpt": "Documentation-first is a working style where teams default to writing things down before meetings or verbal explanations.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Teams capture decisions, processes, and knowledge in writing so work continues without real-time communication."
+      "heading": "What Is Documentation-First?",
+      "content": "Documentation-first teams capture decisions, processes, and context in written form so that anyone can access information without needing real-time conversations."
     },
     {
-      "heading": "Key Practices",
+      "heading": "Why It Matters in Async Work",
       "items": [
-        "Write-first workflows.",
-        "Version-controlled docs.",
-        "Shared knowledge base.",
-        "Minimal tribal knowledge."
+        "Reduces dependence on live meetings",
+        "Makes onboarding easier",
+        "Improves knowledge retention",
+        "Supports teammates in different time zones"
+      ]
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Written project briefs before starting work",
+        "Decision logs after key choices",
+        "Runbooks for recurring processes",
+        "Public docs for team norms and expectations"
       ]
     }
   ],

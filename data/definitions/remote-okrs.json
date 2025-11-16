@@ -1,19 +1,27 @@
 {
-  "title": "Remote OKRs",
+  "title": "Remote OKRs (Objectives & Key Results for Distributed Teams)",
   "slug": "remote-okrs",
-  "excerpt": "Remote OKRs align distributed teams around shared goals using measurable objectives.",
+  "excerpt": "Remote OKRs help teams set measurable goals and track outcomes without relying on synchronous communication.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "OKRs (Objectives and Key Results) help remote organizations track outcomes and maintain alignment."
+      "heading": "What Are Remote OKRs?",
+      "content": "Remote OKRs define clear objectives and measurable results that teams can work toward asynchronously."
     },
     {
-      "heading": "Benefits",
+      "heading": "Characteristics of Strong OKRs",
       "items": [
-        "Clear priorities.",
-        "Outcome-driven focus.",
-        "Cross-team alignment.",
-        "Supports async strategy."
+        "Clear and outcome-focused",
+        "Aligned with company priorities",
+        "Measurable and time-bound",
+        "Publicly documented for visibility"
+      ]
+    },
+    {
+      "heading": "Why They Work for Remote Teams",
+      "items": [
+        "Increase clarity and alignment",
+        "Create accountability without micromanagement",
+        "Support async execution across time zones"
       ]
     }
   ],

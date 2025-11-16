@@ -1,19 +1,25 @@
 {
-  "title": "Hybrid Work",
+  "title": "Hybrid Work (Definition & Common Models)",
   "slug": "hybrid-work",
-  "excerpt": "Hybrid work blends remote work with optional or scheduled in-office days.",
+  "excerpt": "Hybrid work blends in-office and remote work, giving employees a mix of on-site and remote days.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Hybrid work combines remote flexibility with periodic onsite collaboration, giving employees autonomy in where they work."
+      "heading": "What Is Hybrid Work?",
+      "content": "Hybrid work is a model where employees split their time between working remotely and working on-site in a physical office."
     },
     {
-      "heading": "Common Models",
+      "heading": "Common Hybrid Models",
       "items": [
-        "Office-first hybrid.",
-        "Remote-first hybrid.",
-        "Scheduled team days.",
-        "Flexible at-will office usage."
+        "Fixed days in the office, flexible remote days",
+        "Team-based in-office rotations",
+        "Office-optional with recommended anchor days"
+      ]
+    },
+    {
+      "heading": "Pros and Cons",
+      "items": [
+        "Pros: more flexibility, easier collaboration, gradual transition from office culture",
+        "Cons: risk of office bias, coordination complexity, unclear expectations for remote staff"
       ]
     }
   ],

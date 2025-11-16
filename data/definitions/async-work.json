@@ -1,19 +1,28 @@
 {
-  "title": "Async Work",
+  "title": "Async Work (Definition & Why It Matters for Remote Teams)",
   "slug": "async-work",
   "excerpt": "Async work allows teams to collaborate without needing to be online at the same time.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Asynchronous work replaces real-time communication with documented, independent workflows that reduce time-zone dependency."
+      "heading": "What Is Async Work?",
+      "content": "Async work means communication and tasks do not require immediate back-and-forth. Work progresses independently using written updates and shared tools."
+    },
+    {
+      "heading": "Examples",
+      "items": [
+        "Written updates instead of meetings",
+        "Loom videos",
+        "Notion or Confluence documentation",
+        "Pull requests instead of synchronous pairing"
+      ]
     },
     {
       "heading": "Benefits",
       "items": [
-        "Fewer meetings and interruptions.",
-        "Teams in different time zones can collaborate easily.",
-        "Deep work and focus time increase.",
-        "Work becomes more outcome-driven."
+        "Fewer interruptions",
+        "More deep work",
+        "Clearer communication",
+        "Inclusion across time zones"
       ]
     }
   ],

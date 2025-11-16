@@ -1,23 +1,30 @@
 {
-  "title": "Remote Recognition",
+  "title": "Remote Recognition (Definition & Ways to Celebrate Wins)",
   "slug": "remote-recognition",
-  "excerpt": "Remote recognition highlights achievements in async-friendly ways.",
+  "excerpt": "Remote recognition is how companies acknowledge and celebrate contributions in distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Celebrating performance through documented or async shout-outs instead of in-office ceremonies."
+      "heading": "What Is Remote Recognition?",
+      "content": "Remote recognition includes public and private ways of appreciating people's work when teams do not share a physical office."
     },
     {
-      "heading": "Channels",
+      "heading": "Examples of Remote Recognition",
       "items": [
-        "Slack kudos.",
-        "Async praise threads.",
-        "Written awards.",
-        "Peer recognition documents."
+        "Shout-outs in team channels or meetings",
+        "Written thank-you messages with specific impact",
+        "Spot bonuses or rewards",
+        "Highlighting work in company-wide updates"
+      ]
+    },
+    {
+      "heading": "Good Practices",
+      "items": [
+        "Make recognition specific, not generic",
+        "Recognize contributions across roles and locations",
+        "Avoid only praising people who are most visible in meetings",
+        "Encourage peer-to-peer recognition, not just top-down"
       ]
     }
   ],
-  "related": [
-    "remote-employee-engagement"
-  ]
+  "related": ["remote-employee-engagement"]
 }

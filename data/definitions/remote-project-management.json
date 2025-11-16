@@ -1,24 +1,29 @@
 {
-  "title": "Remote Project Management",
+  "title": "Remote Project Management (Definition & Key Practices)",
   "slug": "remote-project-management",
-  "excerpt": "Remote project management coordinates work across distributed teams using async-friendly methods.",
+  "excerpt": "Remote project management is the coordination of projects in teams that work from different locations and time zones.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "It involves planning, tracking, and delivering projects where team members work from different locations."
+      "heading": "What Is Remote Project Management?",
+      "content": "Remote project management covers planning, executing, and tracking work in distributed teams using digital tools instead of in-person coordination."
     },
     {
-      "heading": "Common Tools",
+      "heading": "Key Practices",
       "items": [
-        "Kanban boards.",
-        "Async status updates.",
-        "Documentation-first planning.",
-        "Time-zone aware scheduling."
+        "Clear project goals and success metrics",
+        "Breaking work into visible tasks and milestones",
+        "Regular async status updates",
+        "Single source of truth for project documentation"
+      ]
+    },
+    {
+      "heading": "Tools Commonly Used",
+      "items": [
+        "Project boards like Jira, Asana, or Linear",
+        "Shared documents and wikis",
+        "Async communication tools for updates and decisions"
       ]
     }
   ],
-  "related": [
-    "async-work",
-    "distributed-team"
-  ]
+  "related": ["async-work", "distributed-team"]
 }

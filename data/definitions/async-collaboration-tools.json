@@ -1,20 +1,28 @@
 {
-  "title": "Async Collaboration Tools",
+  "title": "Async Collaboration Tools (Definition & Examples)",
   "slug": "async-collaboration-tools",
-  "excerpt": "Async collaboration tools support distributed teams working without real-time communication.",
+  "excerpt": "Async collaboration tools help teams work together without needing to be online at the same time.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Tools that help teams exchange information, coordinate work, and collaborate without syncing schedules."
+      "heading": "What Are Async Collaboration Tools?",
+      "content": "Async collaboration tools are apps and platforms designed to support delayed communication, shared workspaces, and written context instead of real-time conversations."
     },
     {
-      "heading": "Examples",
+      "heading": "Common Tool Types",
       "items": [
-        "Notion.",
-        "Loom.",
-        "GitHub.",
-        "Linear.",
-        "Confluence."
+        "Project management boards",
+        "Documentation and wiki tools",
+        "Comment-driven design and code review tools",
+        "Recorded video walkthrough platforms"
+      ]
+    },
+    {
+      "heading": "Why They Matter",
+      "items": [
+        "Enable effective work across time zones",
+        "Reduce dependence on meetings",
+        "Support deep work by limiting interruptions",
+        "Create a searchable history of decisions and context"
       ]
     }
   ],

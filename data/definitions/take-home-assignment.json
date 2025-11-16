@@ -1,19 +1,27 @@
 {
-  "title": "Take-Home Assignment",
+  "title": "Take-Home Assignment (Definition & Role in Remote Hiring)",
   "slug": "take-home-assignment",
-  "excerpt": "A take-home assignment is an offline task candidates complete independently during the hiring process.",
+  "excerpt": "A take-home assignment evaluates job candidates through an offline task they complete independently.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Take-home tasks allow candidates to solve real-world problems on their own time, showing practical skills."
+      "heading": "What Is a Take-Home Assignment?",
+      "content": "It's a practical task designed to assess real-world skills, communication quality, and problem-solving ability."
     },
     {
-      "heading": "Why Companies Use Them",
+      "heading": "Common Formats",
       "items": [
-        "Better signal than live coding.",
-        "Reflects real work conditions.",
-        "Reduces interview pressure.",
-        "Allows structured evaluation."
+        "Small project or challenge",
+        "Writing or analysis tasks",
+        "Code samples or refactoring tasks",
+        "Scenario or case-based exercises"
+      ]
+    },
+    {
+      "heading": "Why It Matters",
+      "items": [
+        "Reduces interview scheduling issues",
+        "Supports fair skill evaluation",
+        "Shows how candidates work independently"
       ]
     }
   ],

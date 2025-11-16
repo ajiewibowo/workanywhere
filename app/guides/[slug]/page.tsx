@@ -8,6 +8,8 @@ import {
   PeopleAlsoViewedCompanies,
   type PeopleAlsoViewedCompany,
 } from "@/components/companies/people-also-viewed";
+import { guideDefinitionsMap } from "@/lib/guideDefinitions";
+import { getDefinitionsBySlugs, type DefinitionEntry } from "@/data/definitions";
 
 // Emoji helper for headings
 function getEmojiForHeading(heading: string): string {
@@ -335,6 +337,13 @@ function GuideContent({ guide }: { guide: GuidePage }) {
   const searchLinks = getSearchLinksForGuide(guide.slug);
   const hero = getHeroForGuide(guide.slug);
 
+  // Get related definitions for this guide
+  const relatedDefinitionSlugs = guideDefinitionsMap[guide.slug];
+  let relatedDefinitions: DefinitionEntry[] = [];
+  if (relatedDefinitionSlugs && relatedDefinitionSlugs.length > 0) {
+    relatedDefinitions = getDefinitionsBySlugs(relatedDefinitionSlugs);
+  }
+
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 lg:py-16">
       <nav className="mb-6 text-sm text-muted-foreground">
@@ -473,6 +482,31 @@ function GuideContent({ guide }: { guide: GuidePage }) {
                   >
                     <span className="font-medium">{related.title}</span>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {relatedDefinitions.length > 0 && (
+          <section className="mt-12 border-t border-border pt-8">
+            <h2 className="mb-4 text-lg font-semibold">
+              Related definitions
+            </h2>
+            <ul className="space-y-3">
+              {relatedDefinitions.map((def) => (
+                <li key={def.slug}>
+                  <Link
+                    href={`/definitions/${def.slug}`}
+                    className="font-medium hover:underline"
+                  >
+                    {def.title}
+                  </Link>
+                  {def.excerpt && (
+                    <p className="text-sm text-muted-foreground">
+                      {def.excerpt}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>

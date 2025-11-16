@@ -1,19 +1,27 @@
 {
-  "title": "Remote Brainstorming",
+  "title": "Remote Brainstorming (Definition & Techniques)",
   "slug": "remote-brainstorming",
-  "excerpt": "Remote brainstorming gathers ideas from distributed teammates asynchronously.",
+  "excerpt": "Remote brainstorming is the process of generating ideas asynchronously or through digital collaboration tools.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A structured ideation process where members contribute independently using shared documents or boards."
+      "heading": "What Is Remote Brainstorming?",
+      "content": "Remote brainstorming enables idea generation without requiring everyone to be online simultaneously."
     },
     {
-      "heading": "Advantages",
+      "heading": "Effective Techniques",
       "items": [
-        "More diverse ideas.",
-        "No dominance bias.",
-        "Time-zone friendly.",
-        "Better documentation."
+        "Async idea submission threads",
+        "Miro or FigJam collaborative boards",
+        "Structured brainstorming prompts",
+        "Silent brainstorming before group review"
+      ]
+    },
+    {
+      "heading": "Why It Works",
+      "items": [
+        "Gives equal voice to all contributors",
+        "Reduces meeting dependency",
+        "Supports diverse thinking across locations"
       ]
     }
   ],

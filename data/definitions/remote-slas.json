@@ -1,19 +1,27 @@
 {
-  "title": "Remote SLAs",
+  "title": "Remote SLAs (Service Level Agreements in Distributed Teams)",
   "slug": "remote-slas",
-  "excerpt": "Remote SLAs define response-time expectations in async-friendly environments.",
+  "excerpt": "Remote SLAs define the expected service levels for support, IT, or operational processes across distributed teams.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "Service Level Agreements for remote teams ensure predictable communication without relying on instant replies."
+      "heading": "What Are Remote SLAs?",
+      "content": "SLAs specify response times, resolution targets, and ownership for services delivered across time zones."
     },
     {
-      "heading": "Examples",
+      "heading": "Common SLA Elements",
       "items": [
-        "Respond to async threads within 24 hours.",
-        "Daily written updates.",
-        "Clear escalation paths.",
-        "Documented blockers."
+        "Target response time",
+        "Expected resolution timeframe",
+        "Escalation pathways",
+        "Metrics for performance tracking"
+      ]
+    },
+    {
+      "heading": "Why SLAs Matter",
+      "items": [
+        "Sets clear expectations",
+        "Improves accountability",
+        "Ensures consistent service quality"
       ]
     }
   ],

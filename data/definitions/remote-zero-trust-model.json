@@ -1,19 +1,27 @@
 {
-  "title": "Remote Zero-Trust Model",
+  "title": "Remote Zero-Trust Model (Definition & Key Principles)",
   "slug": "remote-zero-trust-model",
-  "excerpt": "The zero-trust model requires continuous verification of access in remote environments.",
+  "excerpt": "The remote zero-trust model requires continuous verification for every access request, regardless of location.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A security framework where every request is authenticated, authorized, and validated regardless of location."
+      "heading": "What Is the Zero-Trust Model?",
+      "content": "Zero trust assumes no user or device is inherently trusted, requiring authentication, authorization, and validation for every action."
     },
     {
-      "heading": "Principles",
+      "heading": "Core Principles",
       "items": [
-        "Never trust, always verify.",
-        "Assume breach.",
-        "Least privilege.",
-        "Continuous monitoring."
+        "Never trust, always verify",
+        "Least-privilege access",
+        "Identity-first security controls",
+        "Continuous monitoring and analytics"
+      ]
+    },
+    {
+      "heading": "Why Zero Trust Fits Remote Work",
+      "items": [
+        "Supports distributed workforces",
+        "Reduces network-based attacks",
+        "Improves security posture without VPN dependency"
       ]
     }
   ],

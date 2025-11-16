@@ -1,19 +1,28 @@
 {
-  "title": "Remote-First",
+  "title": "Remote-First (Meaning, Principles, and How Companies Apply It)",
   "slug": "remote-first",
   "excerpt": "A remote-first company treats remote work as the default operating mode rather than an exception.",
   "sections": [
     {
       "heading": "Definition",
-      "content": "Remote-first companies are built around the assumption that work happens remotely by default, with in-office work as optional."
+      "content": "Remote-first companies are designed to operate with distributed teams as the baseline, ensuring remote employees have equal access, visibility, and opportunities."
     },
     {
-      "heading": "Key Characteristics",
+      "heading": "Core Principles",
       "items": [
-        "Meetings and collaboration are designed for remote participation.",
-        "Documentation is prioritized to reduce asynchronous dependency.",
-        "Performance is measured by outcomes instead of presence.",
-        "Hiring is location-independent."
+        "Async communication",
+        "Documentation-first culture",
+        "Equal access regardless of location",
+        "Default remote workflows"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Larger global talent pool",
+        "More flexibility",
+        "Reduced overhead",
+        "Better work–life balance"
       ]
     }
   ],

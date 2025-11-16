@@ -1,19 +1,27 @@
 {
-  "title": "Remote Postmortems",
+  "title": "Remote Postmortems (Definition & Learning Process)",
   "slug": "remote-postmortems",
-  "excerpt": "Remote postmortems analyze incidents through async documents rather than meetings.",
+  "excerpt": "Remote postmortems review incidents or failures to identify root causes and prevent future issues.",
   "sections": [
     {
-      "heading": "Definition",
-      "content": "A written reflection that examines what happened, why, and how to prevent repeats."
+      "heading": "What Are Remote Postmortems?",
+      "content": "They document what happened, why it happened, and what changes will prevent recurrence, focusing on learning rather than blame."
     },
     {
-      "heading": "Elements",
+      "heading": "Key Components",
       "items": [
-        "Timeline.",
-        "Root cause.",
-        "Lessons learned.",
-        "Action items."
+        "Incident summary and timeline",
+        "Root cause analysis",
+        "Contributing factors",
+        "Action items and owners"
+      ]
+    },
+    {
+      "heading": "Benefits",
+      "items": [
+        "Improves operational reliability",
+        "Reduces repeated failures",
+        "Encourages transparency and learning"
       ]
     }
   ],
