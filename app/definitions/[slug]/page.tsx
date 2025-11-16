@@ -5,6 +5,10 @@ import { getDefinitionBySlug, getAllDefinitions } from "@/data/definitions";
 import { definitionGuidesMap } from "@/lib/definitionGuides";
 import { getGuidesBySlugs } from "@/lib/guides";
 import { getDefinitionCategoryId } from "@/lib/definitionCategories";
+import {
+  TermTooltipProvider,
+  RemoteTerm,
+} from "@/components/knowledge/TermTooltip";
 
 type DefinitionParams = Promise<{ slug: string }>;
 
@@ -50,6 +54,21 @@ export default async function DefinitionPage({
   const baseUrl = "https://www.workanywhere.pro";
   const definitionUrl = `${baseUrl}/definitions/${def.slug}`;
   const categoryId = getDefinitionCategoryId(def);
+
+  // Build term summaries for related terms
+  const allDefinitions = getAllDefinitions();
+  const relatedTermSummaries = (def.related ?? [])
+    .map((slug) => {
+      const relatedDef = allDefinitions.find((d) => d.slug === slug);
+      if (!relatedDef) return null;
+      return {
+        slug: relatedDef.slug,
+        title: relatedDef.title,
+        excerpt: relatedDef.excerpt,
+        url: `${baseUrl}/definitions/${relatedDef.slug}`,
+      };
+    })
+    .filter((term): term is NonNullable<typeof term> => term !== null);
 
   // JSON-LD Schema: DefinedTerm
   const definedTermSchema = {
@@ -134,21 +153,20 @@ export default async function DefinitionPage({
       ))}
 
       {def.related && def.related.length > 0 && (
-        <section className="mt-10 border-t pt-6">
-          <h2 className="mb-3 text-lg font-semibold">Related Terms</h2>
-          <ul className="ml-4 list-disc">
-            {def.related.map((term) => (
-              <li key={term}>
-                <Link
-                  href={`/definitions/${term}`}
-                  className="text-primary hover:underline"
-                >
-                  {term.replace(/-/g, " ")}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TermTooltipProvider terms={relatedTermSummaries}>
+          <section className="mt-10 border-t pt-6">
+            <h2 className="mb-3 text-lg font-semibold">Related Terms</h2>
+            <ul className="ml-4 list-disc">
+              {def.related.map((term) => (
+                <li key={term}>
+                  <RemoteTerm slug={term}>
+                    {term.replace(/-/g, " ")}
+                  </RemoteTerm>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </TermTooltipProvider>
       )}
 
       {relatedGuides.length > 0 && (
