@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { isAdmin } from "@/lib/auth/isAdmin";
+import AdminLoginForm from "./AdminLoginForm";
 
 export default async function AdminLoginPage() {
   if (await isAdmin()) redirect("/admin/intelligence");
 
-  async function loginAction(formData: FormData) {
+  async function loginAction(formData: FormData): Promise<void> {
     "use server";
 
     const input = formData.get("password");
@@ -24,30 +25,14 @@ export default async function AdminLoginPage() {
       redirect("/admin/intelligence");
     }
 
-    return { error: "Invalid admin password" };
+    // If password is wrong, throw an error that will be caught by the form
+    throw new Error("Invalid admin password");
   }
 
   return (
     <div className="max-w-md mx-auto mt-20 p-8 rounded-xl border bg-neutral-900 border-neutral-700">
       <h1 className="text-xl font-semibold mb-4">Admin Login</h1>
-
-      <form action={loginAction} className="space-y-4">
-        <input
-          type="password"
-          name="password"
-          placeholder="Admin password"
-          className="w-full px-3 py-2 rounded bg-neutral-800 border border-neutral-700"
-          required
-        />
-
-        <button
-          type="submit"
-          className="w-full py-2 rounded bg-emerald-600 hover:bg-emerald-700"
-        >
-          Login
-        </button>
-      </form>
+      <AdminLoginForm loginAction={loginAction} />
     </div>
   );
 }
-
