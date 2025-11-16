@@ -3,9 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { CompanyLogo } from '../../components/company-logo';
-import { buildMetaDescription, buildOrganizationSchema } from '@/lib/seo';
+import { buildMetaDescription, buildCompanyJsonLd } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site';
-import { getCompanyLogoUrl } from '@/lib/company-utils';
 import { formatJobDate } from '@/lib/formatters';
 import { decodeHtmlEntities } from '@/lib/utils/html';
 import {
@@ -375,20 +374,16 @@ export default async function CompanyDetailPage({
       ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
       : null);
 
-  // Build Organization JSON-LD structured data
-  const siteUrl = getSiteUrl();
-  const companyLogoUrl = getCompanyLogoUrl({
-    logo_url: company.logo_url ?? null,
-  });
-
-  const organizationSchema = buildOrganizationSchema({
+  // Build enhanced Organization JSON-LD structured data with insights
+  const jsonLd = buildCompanyJsonLd({
     company: {
+      id: company.id,
       name: decodedCompanyName,
       slug: company.slug,
+      domain: company.domain ?? null,
       website_url: company.website_url ?? null,
       careers_url: company.careers_url ?? null,
       logo_url: company.logo_url ?? null,
-      domain: company.domain ?? null,
       description: company.description ?? null,
       tagline: company.tagline ?? null,
       founded_year: company.founded_year ?? null,
@@ -396,18 +391,24 @@ export default async function CompanyDetailPage({
       team_size: company.team_size ?? null,
       linkedin_url: company.linkedin_url ?? null,
     },
-    siteUrl,
-    companyLogoUrl,
+    insights: insights
+      ? {
+          remoteLevel: insights.remoteLevel,
+          hiringRegions: insights.hiringRegions,
+          hiringStatus: insights.hiringStatus,
+          totalOpenPositions: insights.totalOpenPositions,
+        }
+      : null,
   });
 
   return (
     <>
       <CompanyAnalytics companySlug={company.slug} openPositions={company.open_positions_count ?? undefined} />
-      {/* JSON-LD Organization Schema */}
+      {/* JSON-LD Organization Schema with Remote Hiring Insights */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema),
+          __html: JSON.stringify(jsonLd),
         }}
       />
       <main className="min-h-screen bg-background text-foreground">

@@ -501,6 +501,138 @@ export function buildOrganizationSchema(params: {
 }
 
 /**
+ * Region labels mapping for structured data.
+ * Maps internal region keys to human-readable labels for Schema.org.
+ */
+const REGION_LABELS: Record<string, string> = {
+  global: "Global",
+  apac: "APAC",
+  north_america: "North America",
+  europe: "Europe",
+  latin_america: "Latin America",
+  africa: "Africa",
+  middle_east: "Middle East",
+};
+
+/**
+ * Remote level labels mapping for structured data.
+ * Maps internal remote level keys to Title Case labels for Schema.org.
+ */
+const REMOTE_LEVEL_LABELS: Record<string, string> = {
+  remote_first: "Remote-first",
+  remote_friendly: "Remote-friendly",
+  hybrid: "Hybrid",
+  office_first: "Office-first",
+  unknown: "Unknown",
+};
+
+/**
+ * Builds enhanced Organization JSON-LD structured data for a company with insights.
+ * This function extends buildOrganizationSchema with remote hiring insights data.
+ *
+ * @param input - CompanyWithInsights object containing company and insights data
+ * @returns Organization JSON-LD object enriched with insights
+ */
+export function buildCompanyJsonLd(input: {
+  company: {
+    id: string;
+    name: string;
+    slug: string;
+    domain?: string | null;
+    website_url?: string | null;
+    careers_url?: string | null;
+    logo_url?: string | null;
+    description?: string | null;
+    tagline?: string | null;
+    founded_year?: number | null;
+    headquarters?: string | null;
+    team_size?: string | null;
+    linkedin_url?: string | null;
+  };
+  insights: {
+    remoteLevel?: 'remote_first' | 'remote_friendly' | 'hybrid' | 'office_first' | 'unknown';
+    hiringRegions?: string[];
+    hiringStatus?: 'active' | 'steady' | 'quiet' | 'paused' | 'unknown';
+    totalOpenPositions?: number;
+  } | null;
+}): Record<string, unknown> {
+  const { company, insights } = input;
+  const siteUrl = getSiteUrl();
+
+  // Build base Organization schema using existing helper
+  const baseSchema = buildOrganizationSchema({
+    company: {
+      name: company.name,
+      slug: company.slug,
+      website_url: company.website_url ?? null,
+      careers_url: company.careers_url ?? null,
+      logo_url: company.logo_url ?? null,
+      domain: company.domain ?? null,
+      description: company.description ?? null,
+      tagline: company.tagline ?? null,
+      founded_year: company.founded_year ?? null,
+      headquarters: company.headquarters ?? null,
+      team_size: company.team_size ?? null,
+      linkedin_url: company.linkedin_url ?? null,
+    },
+    siteUrl,
+    companyLogoUrl: null, // Will be computed in buildOrganizationSchema
+  });
+
+  // Add @id field to the Organization schema
+  const companyUrl = `${siteUrl}/companies/${company.slug}`;
+  baseSchema["@id"] = `${companyUrl}#organization`;
+
+  // Enhance with insights data if available
+  if (insights) {
+    // Add areaServed from hiring_regions
+    if (insights.hiringRegions && insights.hiringRegions.length > 0) {
+      const regionLabels = insights.hiringRegions
+        .map((r) => REGION_LABELS[r] ?? r)
+        .filter(Boolean);
+      if (regionLabels.length > 0) {
+        baseSchema.areaServed = regionLabels;
+      }
+    }
+
+    // Build additionalProperty array for insights
+    const additional: Array<Record<string, unknown>> = [];
+
+    if (insights.remoteLevel && insights.remoteLevel !== 'unknown') {
+      // Convert snake_case remote level to Title Case label
+      const remoteLevelLabel = REMOTE_LEVEL_LABELS[insights.remoteLevel] || insights.remoteLevel;
+      additional.push({
+        "@type": "PropertyValue",
+        name: "remoteLevel",
+        value: remoteLevelLabel,
+      });
+    }
+
+    if (insights.hiringStatus && insights.hiringStatus !== 'unknown') {
+      additional.push({
+        "@type": "PropertyValue",
+        name: "hiringStatus",
+        value: insights.hiringStatus,
+      });
+    }
+
+    if (typeof insights.totalOpenPositions === "number" && insights.totalOpenPositions > 0) {
+      additional.push({
+        "@type": "PropertyValue",
+        name: "totalOpenPositions",
+        value: insights.totalOpenPositions,
+      });
+    }
+
+    if (additional.length > 0) {
+      baseSchema.additionalProperty = additional;
+    }
+  }
+
+  return baseSchema;
+}
+
+/**
  * @deprecated Use buildJobPostingSchema instead. This function is kept for backward compatibility.
  */
 export function generateJobPostingJsonLd(
