@@ -72,9 +72,12 @@ export function TooltipTrigger({
     timeoutRef.current = setTimeout(() => {
       context.setIsOpen(true);
     }, context.delayDuration);
-    
-    if (React.isValidElement(children) && children.props.onMouseEnter) {
-      children.props.onMouseEnter(e);
+
+    if (React.isValidElement(children)) {
+      const childProps = children.props as Record<string, unknown>;
+      if (typeof childProps.onMouseEnter === 'function') {
+        childProps.onMouseEnter(e);
+      }
     }
   }, [context, children]);
 
@@ -83,9 +86,12 @@ export function TooltipTrigger({
       clearTimeout(timeoutRef.current);
     }
     context.setIsOpen(false);
-    
-    if (React.isValidElement(children) && children.props.onMouseLeave) {
-      children.props.onMouseLeave(e);
+
+    if (React.isValidElement(children)) {
+      const childProps = children.props as Record<string, unknown>;
+      if (typeof childProps.onMouseLeave === 'function') {
+        childProps.onMouseLeave(e);
+      }
     }
   }, [context, children]);
 
