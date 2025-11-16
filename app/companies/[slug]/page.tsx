@@ -18,6 +18,8 @@ import {
   PeopleAlsoViewedCompanies,
   type PeopleAlsoViewedCompany,
 } from '@/components/companies/people-also-viewed';
+import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/tooltip';
+import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 
 interface Job {
   id: string;
@@ -652,16 +654,24 @@ export default async function CompanyDetailPage({
         {insights && insights.skillsSnapshot.length > 0 && (
           <section className="mt-8 pt-6 border-t border-border">
             <h2 className="text-xl font-semibold mb-3">Skills & Tools You'll Use</h2>
-            <ul className="flex flex-wrap gap-2 text-xs">
-              {insights.skillsSnapshot.map((skill) => (
-                <li
-                  key={skill}
-                  className="rounded-full border border-border bg-muted/60 px-3 py-1"
-                >
-                  {skill}
-                </li>
-              ))}
-            </ul>
+            <div className="flex flex-wrap gap-2">
+              {insights.skillsSnapshot.map((skill) => {
+                const skillSlug = getSlugForSkillLabel(skill);
+                return (
+                  <Tooltip key={skill} side="top">
+                    <TooltipTrigger asChild>
+                      <Link
+                        href={`/remote-jobs/${skillSlug}`}
+                        className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
+                      >
+                        {skill}
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </div>
           </section>
         )}
 
