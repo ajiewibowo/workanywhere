@@ -1,6 +1,8 @@
 import { getAtsDashboardRows } from "@/lib/atsDashboard";
 import { Badge } from "../../components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
+import { isAdmin } from "@/lib/auth/isAdmin";
+import { redirect } from "next/navigation";
 
 function formatRelativeTime(dateString: string | null): {
   relative: string;
@@ -37,6 +39,8 @@ function getAtsProviderBadgeVariant(provider: string): "info" | "warning" | "sec
 }
 
 export default async function AtsSyncPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   const rows = await getAtsDashboardRows();
 
   return (

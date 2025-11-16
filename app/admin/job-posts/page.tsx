@@ -1,5 +1,7 @@
 import { getSupabaseAdmin } from "@/lib/supabase-client"
 import { JobPostsTable } from "./job-posts-table"
+import { isAdmin } from "@/lib/auth/isAdmin";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic"
 
@@ -20,6 +22,8 @@ interface PendingJobPost {
 }
 
 export default async function JobPostsPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   const supabase = getSupabaseAdmin()
 
   const { data: jobPosts, error } = await supabase

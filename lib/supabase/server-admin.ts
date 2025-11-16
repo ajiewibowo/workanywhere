@@ -6,3 +6,7 @@ export function createClient() {
   if (!url || !key) throw new Error("Missing Supabase env (URL or SERVICE_ROLE_KEY)");
   return createServerClient(url, key, { auth: { persistSession: false } });
 }
+
+export function createServerAdminClient() {
+  return createClient();
+}
