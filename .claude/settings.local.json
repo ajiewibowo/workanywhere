@@ -6,7 +6,8 @@
       "Bash(node update-definitions.js:*)",
       "Bash(node validate-definitions.js:*)",
       "Bash(npx next lint:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []

@@ -8,7 +8,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
-import { Tooltip } from "../../components/ui/tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
 import { buildMetaDescription, buildJobPostingSchema } from "@/lib/seo";
 import { getCompanyLogoUrl } from "@/lib/company-utils";
 import { normalizeEmploymentType, formatJobDate } from "@/lib/formatters";
@@ -772,13 +772,16 @@ export default async function JobDetailPage({
                         {displaySkills.map((skill: string, idx: number) => {
                           const skillSlug = getSlugForSkillLabel(skill);
                           return (
-                            <Tooltip key={idx} content={`Browse ${skill} jobs`} side="top">
-                              <Link
-                                href={`/remote-jobs/${skillSlug}`}
-                                className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
-                              >
-                                {skill}
-                              </Link>
+                            <Tooltip key={idx} side="top">
+                              <TooltipTrigger asChild>
+                                <Link
+                                  href={`/remote-jobs/${skillSlug}`}
+                                  className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
+                                >
+                                  {skill}
+                                </Link>
+                              </TooltipTrigger>
+                              <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
                             </Tooltip>
                           );
                         })}
