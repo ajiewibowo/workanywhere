@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
+import { sendCronDiscordLog } from "../lib/discord/cronLog";
 
 type WwrRSSItem = {
   title?: string;
@@ -94,6 +95,17 @@ export async function scrapeWWR(): Promise<void> {
 
     if (feed.items.length === 0) {
       console.log("⚠️  No jobs found in RSS feed");
+      // Send Discord log for empty result
+      await sendCronDiscordLog({
+        job: "scrape-wwr",
+        status: "success",
+        stats: {
+          fetched: 0,
+          processed: 0,
+          upserted: 0,
+        },
+        note: "No jobs found in RSS feed",
+      });
       return;
     }
 
@@ -249,6 +261,18 @@ export async function scrapeWWR(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Send Discord log
+    await sendCronDiscordLog({
+      job: "scrape-wwr",
+      status: "success",
+      stats: {
+        fetched: feed.items.length,
+        processed: jobsToUpsert.length,
+        upserted: upsertedCount,
+        failed: errorCount,
+      },
+    });
+
     // Ping Google sitemap (production only, once per run)
     if (process.env.NODE_ENV === "production") {
       try {
@@ -265,8 +289,17 @@ export async function scrapeWWR(): Promise<void> {
       }
     }
   } catch (error) {
-    console.error("❌ Unexpected error:", error);
-    throw error instanceof Error ? error : new Error(String(error));
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    console.error("❌ Unexpected error:", errorMsg);
+
+    // Send Discord log for error
+    await sendCronDiscordLog({
+      job: "scrape-wwr",
+      status: "error",
+      note: errorMsg,
+    });
+
+    throw error instanceof Error ? error : new Error(errorMsg);
   }
 }
 

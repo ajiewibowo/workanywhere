@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { makeJobChecksum } from '../lib/hash';
 import { buildJobSlug, makeSlug } from '../lib/slug';
 import { cleanDescription } from '../lib/text';
+import { sendCronDiscordLog } from '../lib/discord/cronLog';
 
 interface RemotiveJob {
   id: number;
@@ -86,6 +87,17 @@ export async function runScrapeRemotive(): Promise<void> {
 
     if (remotiveJobs.length === 0) {
       console.log('⚠️  No jobs found in API response');
+      // Send Discord log for empty result
+      await sendCronDiscordLog({
+        job: "scrape-remotive",
+        status: "success",
+        stats: {
+          fetched: 0,
+          processed: 0,
+          upserted: 0,
+        },
+        note: "No jobs found in API response",
+      });
       return;
     }
 
@@ -244,6 +256,18 @@ export async function runScrapeRemotive(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Send Discord log
+    await sendCronDiscordLog({
+      job: "scrape-remotive",
+      status: "success",
+      stats: {
+        fetched: remotiveJobs.length,
+        processed: jobs.length,
+        upserted: upsertedCount,
+        failed: errorCount,
+      },
+    });
+
     // Ping Google sitemap (production only, once per run)
     if (process.env.NODE_ENV === "production") {
       try {
@@ -260,14 +284,20 @@ export async function runScrapeRemotive(): Promise<void> {
       }
     }
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      const errorMsg = `Network error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ''}`;
-      console.error(`❌ ${errorMsg}`);
-      throw new Error(errorMsg);
-    } else {
-      console.error('❌ Unexpected error:', error);
-      throw error instanceof Error ? error : new Error(String(error));
-    }
+    const errorMsg = axios.isAxiosError(error)
+      ? `Network error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ''}`
+      : error instanceof Error ? error.message : String(error);
+
+    console.error(`❌ ${errorMsg}`);
+
+    // Send Discord log for error
+    await sendCronDiscordLog({
+      job: "scrape-remotive",
+      status: "error",
+      note: errorMsg,
+    });
+
+    throw new Error(errorMsg);
   }
 }
 

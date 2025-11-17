@@ -23,6 +23,7 @@ import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
+import { sendCronDiscordLog } from "../lib/discord/cronLog";
 
 type AtsType = "greenhouse" | "lever" | "workable" | "jobicy";
 
@@ -726,6 +727,19 @@ export async function runSyncAts(): Promise<void> {
 
   if (!atsCompanies || atsCompanies.length === 0) {
     console.log("✅ No active ATS companies found. Exiting.");
+    // Send Discord log for empty result
+    await sendCronDiscordLog({
+      job: "sync-ats",
+      status: "success",
+      stats: {
+        fetched: 0,
+        processed: 0,
+        inserted: 0,
+        updated: 0,
+        skipped: 0,
+      },
+      note: "No active ATS companies found",
+    });
     return;
   }
 
@@ -1167,6 +1181,21 @@ export async function runSyncAts(): Promise<void> {
   }
   console.log("=".repeat(50));
 
+  // Send Discord log
+  await sendCronDiscordLog({
+    job: "sync-ats",
+    status: totalErrors > 0 ? "error" : "success",
+    stats: {
+      fetched: totalFetched,
+      processed: totalProcessedThisRun,
+      inserted: totalInserted,
+      updated: totalUpdated,
+      skipped: totalSkipped,
+      failed: totalErrors,
+      maxTotal: MAX_TOTAL_JOBS_PER_RUN,
+    },
+  });
+
   // Ping Google sitemap (production only)
   if (process.env.NODE_ENV === "production") {
     try {
@@ -1190,8 +1219,17 @@ if (require.main === module) {
       console.log("\n✅ sync-ats.ts finished");
       process.exit(0);
     })
-    .catch((err) => {
-      console.error("\n❌ sync-ats.ts failed:", err);
+    .catch(async (err) => {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error("\n❌ sync-ats.ts failed:", errorMsg);
+
+      // Send Discord log for fatal error
+      await sendCronDiscordLog({
+        job: "sync-ats",
+        status: "error",
+        note: errorMsg,
+      });
+
       process.exit(1);
     });
 }

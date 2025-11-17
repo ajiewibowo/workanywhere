@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
+import { sendCronDiscordLog } from "../lib/discord/cronLog";
 
 // Supabase client will be initialized in runScrapeRemoteok()
 
@@ -122,6 +123,17 @@ export async function runScrapeRemoteok(): Promise<void> {
 
     if (!jobsRaw.length) {
       console.warn("⚠️ RemoteOK: no valid jobs found after filtering, skipping upsert");
+      // Send Discord log for empty result
+      await sendCronDiscordLog({
+        job: "scrape-remoteok",
+        status: "success",
+        stats: {
+          fetched: 0,
+          processed: 0,
+          upserted: 0,
+        },
+        note: "No valid jobs found after filtering",
+      });
       return;
     }
 
@@ -252,6 +264,18 @@ export async function runScrapeRemoteok(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Send Discord log
+    await sendCronDiscordLog({
+      job: "scrape-remoteok",
+      status: "success",
+      stats: {
+        fetched: jobsRaw.length,
+        processed: normalized.length,
+        upserted: successCount,
+        failed: errorCount,
+      },
+    });
+
     // Ping Google sitemap (production only, once per run)
     if (process.env.NODE_ENV === "production") {
       try {
@@ -270,7 +294,16 @@ export async function runScrapeRemoteok(): Promise<void> {
 
     console.log(`✅ Finished. ${normalized.length} jobs processed.`);
   } catch (err) {
-    console.error("⚠️ RemoteOK scraper failed:", err instanceof Error ? err.message : err);
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.error("⚠️ RemoteOK scraper failed:", errorMsg);
+
+    // Send Discord log for error
+    await sendCronDiscordLog({
+      job: "scrape-remoteok",
+      status: "error",
+      note: errorMsg,
+    });
+
     // Jangan throw — biar cron pipeline tetap lanjut
   }
 }
