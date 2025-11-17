@@ -26,8 +26,12 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
 
   const initial = name?.trim()?.charAt(0)?.toUpperCase() || '?';
 
+  // Normalize logoUrl: treat empty strings as null
+  const normalizedLogoUrl = logoUrl && logoUrl.trim() !== '' ? logoUrl.trim() : null;
+
   // Build fallback URLs from domain (logo.dev -> Google favicon -> DuckDuckGo)
-  const domainFallbacks = domain
+  // Hanya digunakan jika TIDAK ADA logo dari DB
+  const domainFallbacks = !normalizedLogoUrl && domain
     ? [
         `https://img.logo.dev/${domain}?token=pk_VAZ6tvAVQCOkUAyMp4LNxQ`,
         `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
@@ -36,21 +40,23 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
     : [];
 
   // Priority 1: Use logo_url if available (from database - can be data:image SVG or external URL)
-  if (logoUrl && !imageError) {
+  // SELALU render image kalau logoUrl ada dan belum error
+  // Ini termasuk fallback SVG 2 huruf dari pipeline logo-dev/favicons
+  if (normalizedLogoUrl && !imageError) {
     const containerClasses = className
       ? `flex-shrink-0 ${sizeClasses} flex items-center justify-center rounded-xl overflow-hidden bg-slate-100 shadow-sm transition-transform hover:scale-105 ${className}`
       : `flex-shrink-0 ${sizeClasses} flex items-center justify-center rounded-xl overflow-hidden bg-slate-100 shadow-sm transition-transform hover:scale-105`;
 
-    const isDataUrl = logoUrl.startsWith('data:');
-    const isHttp = logoUrl.startsWith('http://') || logoUrl.startsWith('https://');
+    const isDataUrl = normalizedLogoUrl.startsWith('data:');
+    const isHttp = normalizedLogoUrl.startsWith('http://') || normalizedLogoUrl.startsWith('https://');
 
     // Use plain <img> for external HTTP(S) URLs to avoid next/image domain restrictions
     if (isHttp) {
       return (
         <div className={containerClasses}>
           <img
-            src={logoUrl}
-            alt={name}
+            src={normalizedLogoUrl}
+            alt={`${name} logo`}
             className="h-full w-full object-contain block"
             loading="lazy"
             onError={() => setImageError(true)}
@@ -63,8 +69,8 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
     return (
       <div className={containerClasses}>
         <Image
-          src={logoUrl}
-          alt={name}
+          src={normalizedLogoUrl}
+          alt={`${name} logo`}
           width={sizeInPixels}
           height={sizeInPixels}
           className="h-full w-full object-contain block"
@@ -96,6 +102,7 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
   }
 
   // Priority 3: Fallback to monogram (single letter avatar)
+  // Hanya dipakai kalau BENAR-BENAR tidak ada logo di DB
   const monogramClasses = className
     ? `flex-shrink-0 ${sizeClasses} flex items-center justify-center bg-slate-700 text-white font-semibold rounded-xl shadow-sm ${className}`
     : `flex-shrink-0 ${sizeClasses} flex items-center justify-center bg-slate-700 text-white font-semibold rounded-xl shadow-sm`;

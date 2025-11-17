@@ -18,7 +18,11 @@ interface Job {
   id: string;
   title: string;
   company: string;
+  company_name?: string | null;
+  company_slug?: string | null;
   company_id: string | null;
+  company_logo?: string | null;
+  company_logo_url?: string | null;
   location: string;
   remote_type: string | null;
   employment_type: string | null;
@@ -66,9 +70,22 @@ export function JobList({ jobs }: JobListProps) {
       {filteredJobs.map((job, index) => {
         const snippet = buildJobCardSummary(job);
 
-        const company = job.companies;
-        const companyName = company?.name ?? job.company ?? "Unknown company";
-        const logoUrl = company?.logo_url ?? null;
+        const companyName =
+          job.company_name ??
+          job.companies?.name ??
+          job.company ??
+          "Unknown Company";
+
+        const companySlug =
+          job.company_slug ??
+          job.companies?.slug ??
+          null;
+
+        const companyLogoUrl =
+          job.company_logo_url ??
+          job.company_logo ??
+          job.companies?.logo_url ??
+          null;
 
         const formattedPostedAt = formatJobDate(job.posted_at);
 
@@ -82,16 +99,24 @@ export function JobList({ jobs }: JobListProps) {
             className="rounded-2xl border border-border bg-card p-6 hover:shadow-md hover:scale-[1.01] transition-transform"
           >
             <div className="flex items-start gap-4">
-              {/* Company Logo */}
-              {company?.slug ? (
-                <Link href={`/companies/${company.slug}`} className="shrink-0 cursor-pointer">
-                  <CompanyLogo name={companyName} logoUrl={logoUrl} size="small" />
+              {/* Company Logo - Always render */}
+              {companySlug ? (
+                <Link href={`/companies/${companySlug}`} className="shrink-0 cursor-pointer">
+                  <CompanyLogo 
+                    name={companyName} 
+                    logoUrl={companyLogoUrl} 
+                    size="small" 
+                  />
                 </Link>
-              ) : company ? (
+              ) : (
                 <div className="shrink-0">
-                  <CompanyLogo name={companyName} logoUrl={logoUrl} size="small" />
+                  <CompanyLogo 
+                    name={companyName} 
+                    logoUrl={companyLogoUrl} 
+                    size="small" 
+                  />
                 </div>
-              ) : null}
+              )}
 
               {/* Job Content */}
               <div className="flex-1 min-w-0">
@@ -117,23 +142,19 @@ export function JobList({ jobs }: JobListProps) {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {company ? (
-                        <>
-                          {company.slug ? (
-                            <Link 
-                              href={`/companies/${company.slug}`} 
-                              className="hover:underline font-medium"
-                            >
-                              {companyName}
-                            </Link>
-                          ) : (
-                            <span>{companyName}</span>
-                          )}
-                          {" • "}
-                        </>
+                      {companySlug ? (
+                        <Link
+                          href={`/companies/${companySlug}`}
+                          className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        >
+                          {companyName}
+                        </Link>
                       ) : (
-                        <>{companyName} • </>
+                        <span className="text-sm font-medium text-muted-foreground">
+                          {companyName}
+                        </span>
                       )}
+                      {" • "}
                       {job.location || "Anywhere"}
                       {formattedPostedAt && ` • ${formattedPostedAt}`}
                     </p>

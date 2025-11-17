@@ -68,3 +68,51 @@ export async function logCronToDiscord(payload: CronLogPayload) {
   }
 }
 
+export async function logEnrichSummaryToDiscord(params: {
+  mode: "cli" | "api";
+  source: string;
+  totalProcessed: number;
+  totalSuccess: number;
+  totalFailed: number;
+  durationMs: number;
+}) {
+  const webhookUrl =
+    process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
+
+  if (!webhookUrl) {
+    console.warn(
+      "[discord] DISCORD_CRON_WEBHOOK_URL or DISCORD_WEBHOOK_URL not set. Skipping Discord log."
+    );
+    return;
+  }
+
+  const { mode, source, totalProcessed, totalSuccess, totalFailed, durationMs } =
+    params;
+
+  const durationSeconds = (durationMs / 1000).toFixed(1);
+  const emoji = totalFailed === 0 ? "✅" : "⚠️";
+
+  const lines = [
+    `${emoji} [ENRICH-JOBS][${mode.toUpperCase()}] ${source}`,
+    `Processed: ${totalProcessed}`,
+    `Success: ${totalSuccess}`,
+    `Failed: ${totalFailed}`,
+    `Duration: ${durationSeconds}s`,
+  ];
+
+  const body = {
+    content: lines.join("\n"),
+  };
+
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    console.error("[discord] Failed to send Discord log", err);
+    // Don't throw - fail gracefully
+  }
+}
+

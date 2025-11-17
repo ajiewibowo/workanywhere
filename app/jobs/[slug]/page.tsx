@@ -10,7 +10,6 @@ import { NewsletterCard } from "../../components/newsletter-card";
 import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
 import { buildMetaDescription, buildJobPostingSchema } from "@/lib/seo";
-import { getCompanyLogoUrl } from "@/lib/company-utils";
 import { normalizeEmploymentType, formatJobDate } from "@/lib/formatters";
 import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
@@ -180,9 +179,36 @@ export default async function JobDetailPage({
   const { slug } = await params;
   const supabase = createServerClient();
 
+  // Fetch job with company join
   const { data, error } = await supabase
     .from("jobs")
-    .select("*, company_id, company_slug, job_summary, job_perks, skills, description_html, source_posted_at")
+    .select(`
+      *,
+      company_id,
+      company_slug,
+      job_summary,
+      job_perks,
+      skills,
+      description_html,
+      source_posted_at,
+      companies (
+        id,
+        name,
+        slug,
+        domain,
+        description,
+        remote_policy,
+        industry,
+        team_size,
+        headquarters,
+        website_url,
+        logo_url,
+        open_positions_count,
+        culture,
+        benefits,
+        company_values
+      )
+    `)
     .eq("slug", slug)
     .maybeSingle();
 
@@ -210,28 +236,10 @@ export default async function JobDetailPage({
   }
 
   const job = data as any;
-
-  // Fetch company if company_id or company_slug exists
-  let company = null;
-  if (job.company_id) {
-    const { data: companyData } = await supabase
-      .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count, culture, benefits, company_values")
-      .eq("id", job.company_id)
-      .maybeSingle();
-    
-    company = companyData;
-  } else if (job.company_slug) {
-    const { data: companyData, error: companyError } = await supabase
-      .from("companies")
-      .select("id, name, slug, domain, description, remote_policy, industry, team_size, headquarters, website_url, logo_url, open_positions_count, culture, benefits, company_values")
-      .eq("slug", job.company_slug)
-      .maybeSingle();
-    
-    if (!companyError) {
-      company = companyData;
-    }
-  }
+  
+  // Extract company from joined data
+  // Supabase join dengan .maybeSingle() returns object directly, not array
+  const company = job?.companies || null;
 
   // Fetch similar jobs
   let similarJobs: Array<{
@@ -448,12 +456,10 @@ export default async function JobDetailPage({
 
   // Generate JobPosting JSON-LD structured data
   const siteUrl = getSiteUrl();
-  const companyLogoUrl = company
-    ? getCompanyLogoUrl({
-        logo_url: company.logo_url ?? null,
-        domain: company.domain ?? null,
-      })
-    : null;
+  // Company logo priority (untuk company card dan JSON-LD):
+  // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev dari tabel jobs)
+  // 2) company.logo_url (dari relasi companies)
+  const companyLogoUrl = job.company_logo ?? company?.logo_url ?? null;
 
   const jobPostingSchema = buildJobPostingSchema({
     job: {
@@ -546,25 +552,35 @@ export default async function JobDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-8 items-start">
           {/* Left: Main Content */}
           <div className="space-y-8">
-            {/* Role Summary */}
-            {job.job_summary && (
-              <section className="space-y-2">
-                <h2 className="text-xl font-semibold">Role Summary</h2>
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                  {job.job_summary}
-                </p>
-              </section>
-            )}
+            {/* Enrichment Card - Display above Full Job Description */}
+            {(() => {
+              const hasSummary = job.job_summary && job.job_summary.trim().length > 0;
+              const hasPerks = job.job_perks && job.job_perks.trim().length > 0;
+              const hasSkills = Array.isArray(job.skills) && job.skills.length > 0;
+              const hasEnrichment = hasSummary || hasPerks || hasSkills;
 
-            {/* Benefits & Culture */}
-            {job.job_perks && (
-              <section className="space-y-2">
-                <h2 className="text-xl font-semibold">Benefits &amp; Culture</h2>
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                  {job.job_perks}
-                </p>
-              </section>
-            )}
+              return hasEnrichment ? (
+                <div className="mb-8 space-y-6 rounded-2xl border border-border bg-card/60 p-6">
+                  {hasSummary && (
+                    <section>
+                      <h2 className="text-lg font-semibold mb-2">Role Overview</h2>
+                      <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
+                        {job.job_summary}
+                      </p>
+                    </section>
+                  )}
+
+                  {hasPerks && (
+                    <section className="space-y-2">
+                      <h3 className="text-sm font-semibold">Perks &amp; Benefits</h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
+                        {job.job_perks}
+                      </p>
+                    </section>
+                  )}
+                </div>
+              ) : null;
+            })()}
 
             {/* Full Job Description */}
             {(() => {
@@ -632,6 +648,8 @@ export default async function JobDetailPage({
                     // Match homepage pattern: use companies object for logo, fallback to company string
                     const company = item.companies;
                     const companyName = company?.name ?? item.company ?? "Unknown company";
+                    // Note: similar jobs don't fetch company_logo from jobs table,
+                    // so we only use companies.logo_url here
                     const logoUrl = company?.logo_url ?? null;
 
                     return (
@@ -673,63 +691,92 @@ export default async function JobDetailPage({
           <aside className="space-y-4 lg:sticky lg:top-[96px]">
             {/* Company Card */}
             {company && (() => {
-              const companyUrl = company.website_url || (company.domain ? `https://${company.domain}` : null);
-              const shortDescription = getShortDescription(company);
-              
+              // Compute company URL and display domain (same logic as company page)
+              const companyUrl =
+                company.website_url ||
+                (company.domain ? `https://${company.domain}` : null);
+
+              const displayDomain =
+                company.domain ||
+                (company.website_url
+                  ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+                  : null);
+
               return (
-                <Card className="rounded-2xl border border-border bg-card/60 p-6 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <CompanyLogo name={company.name} logoUrl={company.logo_url} size="small" />
-                    <Link href={`/companies/${company.slug}`}>
-                      <h3 className="text-lg font-semibold text-foreground hover:underline">
+                <div className="rounded-2xl border border-border bg-card/80 p-6 space-y-4">
+                  {/* Logo and Name */}
+                  <div className="flex items-start gap-3">
+                    <CompanyLogo
+                      name={company.name ?? "Unknown Company"}
+                      logoUrl={
+                        job.company_logo ??
+                        company.logo_url ??
+                        null
+                      }
+                    />
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        href={`/companies/${company.slug}`}
+                        className="font-semibold hover:underline block"
+                      >
                         {company.name}
-                      </h3>
-                    </Link>
+                      </Link>
+                    </div>
                   </div>
-                  {shortDescription && (
+
+                  {/* Company Description - Full (not truncated) */}
+                  {company.description && (
                     <p className="text-sm text-muted-foreground whitespace-pre-line">
-                      {shortDescription}
+                      {company.description}
                     </p>
                   )}
-                  <div className="space-y-2 text-xs">
-                    {company.industry && (
-                      <div className="flex justify-between items-start gap-4">
-                        <span className="text-muted-foreground">Industry</span>
-                        <span className="text-right font-medium">{displayOrDash(company.industry)}</span>
-                      </div>
-                    )}
+
+                  {/* Industry */}
+                  {company.industry && (
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Industry</p>
+                      <p className="text-sm font-medium">
+                        {company.industry}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Remote Policy and Open Positions */}
+                  <div className="flex flex-wrap items-center gap-3">
                     {company.remote_policy && (
-                      <div className="flex justify-between items-start gap-4">
-                        <span className="text-muted-foreground">Remote Policy</span>
-                        <span className="text-right font-medium">{displayOrDash(company.remote_policy)}</span>
-                      </div>
+                      <span className="inline-block px-3 py-1 text-xs rounded-full bg-muted text-muted-foreground uppercase tracking-wide">
+                        {company.remote_policy}
+                      </span>
                     )}
-                    {company.open_positions_count !== null && company.open_positions_count !== undefined && (
-                      <div className="flex justify-between items-start gap-4">
-                        <span className="text-muted-foreground">Open Positions</span>
-                        <span className="text-right font-medium">{formatOpenPositions(company.open_positions_count)}</span>
-                      </div>
-                    )}
+                    <div className="text-sm font-medium">
+                      {formatOpenPositions(company.open_positions_count)}
+                    </div>
                   </div>
-                  <div className="mt-3 space-y-1 text-xs">
-                    {companyUrl && (
+
+                  {/* Website Links */}
+                  {companyUrl && (
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                       <a
                         href={companyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary hover:underline block"
+                        className="underline underline-offset-2"
                       >
                         Visit website
                       </a>
-                    )}
+                    </div>
+                  )}
+
+                  {/* View Company Profile Link */}
+                  <div className="pt-2 border-t border-border">
                     <Link
                       href={`/companies/${company.slug}`}
-                      className="text-primary hover:underline block"
+                      className="text-sm font-medium text-primary hover:underline"
                     >
                       View company profile →
                     </Link>
                   </div>
-                </Card>
+                </div>
               );
             })()}
 

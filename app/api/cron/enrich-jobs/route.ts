@@ -1,6 +1,7 @@
-import { runEnrichJobs } from "@/scripts/enrich-jobs";
-import { isAuthorized, runStepSafe, sendCronSummaryToDiscord, type StepResult } from "../_helpers";
+import { runEnrichJobsLoop } from "@/scripts/enrich-jobs";
+import { isAuthorized } from "../_helpers";
 import { logCronToDiscord } from "@/lib/discord-logger";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -16,25 +17,39 @@ export async function GET(req: Request) {
   await logCronToDiscord({ route, status: "START" });
 
   try {
-    const results: StepResult[] = [];
+    // Read query params
+    const { searchParams } = new URL(req.url);
+    const batchSizeParam = searchParams.get("batchSize");
+    const budgetMsParam = searchParams.get("budgetMs");
+    const sourceParam = searchParams.get("source");
 
-    const enrichResult = await runStepSafe("enrich-jobs", () => runEnrichJobs());
-    results.push(enrichResult);
+    const batchSize = batchSizeParam ? Math.min(parseInt(batchSizeParam, 10) || 50, 200) : 50;
+    const budgetMs = budgetMsParam ? parseInt(budgetMsParam, 10) || 240_000 : 240_000;
 
-    const ok = results.every((r) => r.ok);
-    const durationMs = Date.now() - startedAt;
+    const sources =
+      sourceParam && sourceParam.length > 0
+        ? [sourceParam]
+        : undefined;
 
-    // Send Discord summary regardless of success or partial failure
-    await sendCronSummaryToDiscord("cron/enrich-jobs", results);
-    await logCronToDiscord({
-      route,
-      status: "DONE",
-      meta: { durationMs, ok },
+    // Run enrichment loop
+    const summary = await runEnrichJobsLoop({
+      batchSize,
+      budgetMs,
+      sources,
     });
 
-    return new Response(JSON.stringify({ ok, results }), {
-      status: ok ? 200 : 207,
-      headers: { "Content-Type": "application/json" },
+    const ok = summary.totalFailed === 0;
+
+    // Log to Discord
+    await logCronToDiscord({
+      route,
+      status: summary.totalFailed > 0 ? "WARN" : "DONE",
+      meta: summary,
+    });
+
+    return NextResponse.json({
+      ok,
+      summary,
     });
   } catch (error: any) {
     const durationMs = Date.now() - startedAt;

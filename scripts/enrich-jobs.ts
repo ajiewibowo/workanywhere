@@ -49,8 +49,19 @@ import { stripHtml } from "../lib/html";
 
 // Configuration from environment variables
 const BATCH_SIZE = parseInt(process.env.ENRICH_JOBS_BATCH_SIZE || "25", 10);
-const MAX_JOBS_PER_RUN = parseInt(process.env.ENRICH_JOBS_MAX_PER_RUN || "200", 10);
+const MAX_JOBS_PER_RUN = parseInt(process.env.ENRICH_JOBS_MAX_PER_RUN || "100", 10);
 const CONCURRENCY = parseInt(process.env.ENRICH_JOBS_CONCURRENCY || "3", 10);
+const DEFAULT_ENRICH_JOBS_LIMIT = 50;
+
+// Sources to include in enrichment (ATS + aggregators)
+export const ENRICHMENT_SOURCES = [
+  "remotive",
+  "remoteok",
+  "wwr",
+  "ashby",
+  "greenhouse",
+  "jobicy",
+];
 
 // Global usage tracking
 let totalInput = 0;
@@ -206,9 +217,386 @@ Return ONLY valid JSON with this exact shape:
 }
 
 /**
+ * Summary object returned by runEnrichJobs
+ */
+export interface EnrichJobsSummary {
+  totalProcessed: number;
+  totalSuccess: number;
+  totalFailed: number;
+  bySource: Record<string, number>;
+  durationMs: number;
+}
+
+/**
+ * Options for running a single batch of job enrichment
+ */
+export interface EnrichJobsBatchOptions {
+  limit?: number;           // jobs per batch
+  sources?: string[];       // optional override, default ENRICHMENT_SOURCES
+}
+
+/**
+ * Result from running a single batch
+ */
+export interface EnrichJobsBatchResult {
+  processed: number;
+  success: number;
+  failed: number;
+  bySource: Record<string, number>;
+  durationMs: number;
+  hadJobs: boolean;         // true kalau ada jobs yg di-fetch
+}
+
+/**
+ * Options for running multi-batch loop
+ */
+export interface EnrichJobsLoopOptions {
+  batchSize?: number;          // default: 50 atau 100
+  source?: string[];           // optional override (CLI uses this)
+  sources?: string[];          // optional override (backward compatible)
+  maxBatches?: number;         // safety guard, default 100 misalnya
+  budgetMs?: number;           // time limit total; default 240_000 (4 menit) utk Vercel
+  logPrefix?: string;         // optional prefix for logging
+}
+
+/**
+ * Result from running multi-batch loop
+ */
+export interface EnrichJobsLoopResult {
+  totalProcessed: number;
+  totalSuccess: number;
+  totalFailed: number;
+  bySource: Record<string, number>;
+  batches: number;
+  durationMs: number;
+  doneAll: boolean;            // true kalau sudah tidak ada unenriched jobs
+  hitTimeBudget: boolean;      // true kalau berhenti karena budgetMs
+}
+
+/**
+ * Run a single batch of job enrichment
+ */
+export async function runEnrichJobsBatch(
+  options: EnrichJobsBatchOptions = {}
+): Promise<EnrichJobsBatchResult> {
+  const startTime = Date.now();
+  
+  // Validate environment variables
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const openaiKey = process.env.OPENAI_API_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    const missing = [];
+    if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+    if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
+  }
+
+  if (!openaiKey) {
+    throw new Error("Missing required environment variable: OPENAI_API_KEY");
+  }
+
+  // Initialize Supabase client with service role key
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  });
+
+  // Initialize OpenAI client
+  const openai = new OpenAI({
+    apiKey: openaiKey,
+  });
+
+  const fetchLimit = options.limit ?? DEFAULT_ENRICH_JOBS_LIMIT;
+  const sources = options.sources ?? ENRICHMENT_SOURCES;
+
+  // Fetch jobs that need enrichment
+  const { data: jobs, error } = await supabase
+    .from("jobs")
+    .select(`
+      id,
+      title,
+      company,
+      company_id,
+      company_logo,
+      location,
+      remote_type,
+      employment_type,
+      salary,
+      description,
+      description_html,
+      job_summary,
+      job_perks,
+      skills,
+      source,
+      created_at,
+      enriched_at
+    `)
+    .in("source", sources)
+    .or('job_summary.is.null,job_summary.eq."",job_perks.is.null,job_perks.eq."",skills.is.null,enriched_at.is.null')
+    .order("created_at", { ascending: true })
+    .limit(fetchLimit);
+
+  if (error) {
+    throw new Error(`Error fetching jobs: ${error.message}`);
+  }
+
+  if (!jobs || jobs.length === 0) {
+    const durationMs = Date.now() - startTime;
+    return {
+      processed: 0,
+      success: 0,
+      failed: 0,
+      bySource: {},
+      durationMs,
+      hadJobs: false,
+    };
+  }
+
+  // Filter jobs that need enrichment
+  // Note: We use the same thresholds as in the per-job loop for consistency
+  const jobsToEnrich = jobs.filter((job) => {
+    const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
+
+    // Skip if no source text available (can't enrich without description)
+    if (!sourceText || sourceText.length === 0) return false;
+
+    // Check if enrichment fields are missing or empty (same thresholds as per-job check)
+    const needsSummary = !job.job_summary || job.job_summary.trim().length < 40;
+    const needsPerks = !job.job_perks || job.job_perks.trim().length < 20;
+    const needsSkills = !job.skills || !Array.isArray(job.skills) || job.skills.length === 0;
+    const needsEnrichment = needsSummary || needsPerks || needsSkills || !job.enriched_at;
+
+    return needsEnrichment;
+  });
+
+  if (jobsToEnrich.length === 0) {
+    const durationMs = Date.now() - startTime;
+    return {
+      processed: 0,
+      success: 0,
+      failed: 0,
+      bySource: {},
+      durationMs,
+      hadJobs: true, // We had jobs but they didn't need enrichment
+    };
+  }
+
+  // Initialize counters
+  let processed = 0;
+  let success = 0;
+  let failed = 0;
+  const bySource: Record<string, number> = {};
+
+  const isDev = process.env.NODE_ENV !== "production";
+
+  // Enrich jobs with concurrency control
+  const enrichmentResults = await processWithConcurrency(
+    jobsToEnrich,
+    CONCURRENCY,
+    async (job) => {
+      // Determine what this job needs
+      const needsSummary = !job.job_summary || job.job_summary.trim().length < 40;
+      const needsPerks = !job.job_perks || job.job_perks.trim().length < 20;
+      const needsSkills = !job.skills || !Array.isArray(job.skills) || job.skills.length === 0;
+
+      // If job doesn't need anything, skip it (don't count as success or failed)
+      if (!needsSummary && !needsPerks && !needsSkills) {
+        return { success: false, job, error: "No enrichment needed", skip: true };
+      }
+
+      try {
+        if (isDev) {
+          console.log("[enrich-jobs] Enriching job", job.id, {
+            source: job.source,
+            needsSummary,
+            needsPerks,
+            needsSkills,
+          });
+        }
+
+        // Call AI enrichment helper
+        const result = await enrichJobWithAI(job, openai);
+        if (!result) {
+          return { success: false, job, error: "No description available" };
+        }
+
+        const { job: enrichedJob, enriched } = result;
+
+        // Build update payload only for fields that need enrichment AND have values
+        const updatePayload: any = {};
+
+        if (needsSummary && enriched.job_summary && enriched.job_summary.trim().length >= 40) {
+          updatePayload.job_summary = enriched.job_summary.trim();
+        }
+
+        if (needsPerks && enriched.job_perks && enriched.job_perks.trim().length >= 20) {
+          updatePayload.job_perks = enriched.job_perks.trim();
+        }
+
+        if (needsSkills && enriched.skills && Array.isArray(enriched.skills)) {
+          const cleanedSkills = enriched.skills
+            .map((s) => (typeof s === "string" ? s.trim() : ""))
+            .filter((s) => s.length > 0)
+            .filter((s, idx, arr) => arr.indexOf(s) === idx) // de-duplicate
+            .slice(0, 10); // cap at 10 items
+
+          if (cleanedSkills.length > 0) {
+            updatePayload.skills = cleanedSkills;
+          }
+        }
+
+        // If nothing to update, don't proceed
+        if (Object.keys(updatePayload).length === 0) {
+          return { success: false, job, error: "No valid enrichment data generated" };
+        }
+
+        // Always set enriched_at when we're actually writing enrichment
+        updatePayload.enriched_at = new Date().toISOString();
+
+        // Update job in Supabase
+        const { error: updateError } = await supabase
+          .from("jobs")
+          .update(updatePayload)
+          .eq("id", enrichedJob.id);
+
+        if (updateError) {
+          return { success: false, job, error: updateError.message };
+        }
+
+        // Only count as success if we actually updated something
+        if (isDev) {
+          console.log("[enrich-jobs] Updated job", job.id);
+        }
+
+        return { success: true, job: enrichedJob };
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        return { success: false, job, error: errorMessage };
+      }
+    }
+  );
+
+  // Count successes and errors (after all processing is done, no race conditions)
+  for (const result of enrichmentResults) {
+    if ((result as any).skip) {
+      // Skip jobs that didn't need enrichment (don't count as processed)
+      continue;
+    }
+
+    processed++;
+    if (result.success) {
+      success++;
+      const source = result.job.source || 'unknown';
+      bySource[source] = (bySource[source] ?? 0) + 1;
+    } else {
+      failed++;
+    }
+  }
+
+  const durationMs = Date.now() - startTime;
+
+  return {
+    processed,
+    success,
+    failed,
+    bySource,
+    durationMs,
+    hadJobs: true,
+  };
+}
+
+/**
+ * Run multiple batches of job enrichment with time budget
+ */
+export async function runEnrichJobsLoop(
+  options: EnrichJobsLoopOptions = {}
+): Promise<EnrichJobsLoopResult> {
+  const {
+    batchSize = 50,
+    source,
+    sources,
+    maxBatches = 100,
+    budgetMs = 240_000, // default aman buat Vercel
+    logPrefix = "[enrich-jobs]",
+  } = options;
+
+  // Tentukan source filter yang benar
+  // Priority: sources (backward compatible) > source (CLI) > ENRICHMENT_SOURCES (default)
+  const sourcesToUse =
+    (sources && sources.length > 0)
+      ? sources
+      : (source && source.length > 0)
+        ? source
+        : [...ENRICHMENT_SOURCES];
+
+  console.log(logPrefix, "Using sources filter:", sourcesToUse);
+
+  const start = Date.now();
+
+  let totalProcessed = 0;
+  let totalSuccess = 0;
+  let totalFailed = 0;
+  const bySource: Record<string, number> = {};
+  let batches = 0;
+  let doneAll = false;
+  let hitTimeBudget = false;
+
+  for (let i = 0; i < maxBatches; i++) {
+    const elapsed = Date.now() - start;
+    if (elapsed >= budgetMs) {
+      hitTimeBudget = true;
+      break;
+    }
+
+    const batch = await runEnrichJobsBatch({
+      limit: batchSize,
+      sources: sourcesToUse,
+    });
+
+    if (!batch.hadJobs || batch.processed === 0) {
+      doneAll = true;
+      break;
+    }
+
+    batches++;
+    totalProcessed += batch.processed;
+    totalSuccess += batch.success;
+    totalFailed += batch.failed;
+
+    for (const [source, count] of Object.entries(batch.bySource)) {
+      bySource[source] = (bySource[source] ?? 0) + count;
+    }
+
+    // Kalau batch < batchSize, kemungkinan ini batch terakhir.
+    if (batch.processed < batchSize) {
+      // Satu loop lagi akan segera return hadJobs=false,
+      // tapi kita sudah bisa asumsikan hampir habis.
+      // Biar efisien, kita break di sini.
+      doneAll = true;
+      break;
+    }
+  }
+
+  const durationMs = Date.now() - start;
+
+  return {
+    totalProcessed,
+    totalSuccess,
+    totalFailed,
+    bySource,
+    batches,
+    durationMs,
+    doneAll,
+    hitTimeBudget,
+  };
+}
+
+/**
  * Main function to run job enrichment in batches
  */
-export async function runEnrichJobs(): Promise<void> {
+export async function runEnrichJobs(): Promise<EnrichJobsSummary> {
+  const startTime = Date.now();
   // Validate environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -245,6 +633,12 @@ export async function runEnrichJobs(): Promise<void> {
   let batchNumber = 0;
   let totalSuccess = 0;
   let totalErrors = 0;
+  
+  // Track by source
+  const bySource: Record<string, number> = {};
+  ENRICHMENT_SOURCES.forEach(source => {
+    bySource[source] = 0;
+  });
 
   // Main loop: process batches until limit reached or no more jobs
   while (processed < MAX_JOBS_PER_RUN) {
@@ -255,14 +649,38 @@ export async function runEnrichJobs(): Promise<void> {
     console.log(`\n📦 Batch ${batchNumber}: Fetching up to ${fetchLimit} unenriched jobs...`);
 
     // Fetch jobs that need enrichment
-    // Include all jobs (ATS and aggregator) that are missing summary, perks, or skills
-    // Treat empty strings as unenriched
+    // Include ATS jobs (ashby, greenhouse) and aggregator jobs (remotive, remoteok, wwr, jobicy)
+    // Only process jobs that haven't been enriched yet:
+    // - job_summary is null/empty OR
+    // - job_perks is null/empty OR
+    // - skills is null/empty OR
+    // - enriched_at is null
+    // NOTE: No filters blocking ATS jobs (no is_ats, is_duplicate_of_ats filters)
     const { data: jobs, error } = await supabase
       .from("jobs")
-      .select(
-        "id, title, company, location, description, description_html, job_summary, job_perks, skills, source, created_at"
+      .select(`
+        id,
+        title,
+        company,
+        company_id,
+        company_logo,
+        location,
+        remote_type,
+        employment_type,
+        salary,
+        description,
+        description_html,
+        job_summary,
+        job_perks,
+        skills,
+        source,
+        created_at,
+        enriched_at
+      `)
+      .in("source", ENRICHMENT_SOURCES)
+      .or(
+        'job_summary.is.null,job_summary.eq."",job_perks.is.null,job_perks.eq."",skills.is.null,enriched_at.is.null'
       )
-      .or("job_summary.is.null,job_summary.eq.\"\",job_perks.is.null,job_perks.eq.\"\",skills.is.null")
       .order("created_at", { ascending: true })
       .limit(fetchLimit);
 
@@ -279,28 +697,26 @@ export async function runEnrichJobs(): Promise<void> {
     console.log(`📊 Found ${jobs.length} unenriched jobs in this batch`);
 
     // Filter jobs that need enrichment:
-    // - description or description_html is not null/empty
-    // - AND (job_summary is null OR empty OR too short (< 180 chars))
-    // - OR (job_perks is null OR empty OR too short (< 180 chars))
-    // - OR (skills is null OR empty array)
+    // - description or description_html is not null/empty (required for AI enrichment)
+    // - AND at least one of: job_summary missing, job_perks missing, skills missing, or enriched_at is null
+    // IMPORTANT: We check for MISSING enrichment, not "too short" - ATS jobs need enrichment even if description is long
     const jobsToEnrich = jobs.filter((job) => {
       const sourceText = job.description?.trim() || stripHtml(job.description_html) || "";
 
-      // Skip if no source text available
+      // Skip if no source text available (can't enrich without description)
       if (!sourceText || sourceText.length === 0) return false;
 
-      const summary = job.job_summary?.trim() ?? "";
-      const perks = job.job_perks?.trim() ?? "";
-      const skills = job.skills ?? [];
-      const summaryTooShort = summary.length < 180;
-      const perksTooShort = perks.length < 180;
-      const skillsMissing = !skills || skills.length === 0;
+      // Check if enrichment fields are missing or empty
+      const needsSummary = !job.job_summary || job.job_summary.trim().length < 80;
+      const needsPerks = !job.job_perks || job.job_perks.trim().length < 40;
+      const needsSkills = !Array.isArray(job.skills) || job.skills.length === 0;
+      const needsEnrichment = needsSummary || needsPerks || needsSkills || !job.enriched_at;
 
-      return summaryTooShort || perksTooShort || skillsMissing;
+      return needsEnrichment;
     });
 
     if (jobsToEnrich.length === 0) {
-      console.log("✨ All fetched jobs already have sufficiently long summary/perks.");
+      console.log("✨ All fetched jobs already have complete enrichment (summary, perks, skills).");
       // If we got fewer jobs than requested, we've reached the end
       if (jobs.length < fetchLimit) {
         console.log("✅ Reached end of unenriched jobs queue.");
@@ -375,6 +791,16 @@ export async function runEnrichJobs(): Promise<void> {
     totalSuccess += batchSuccess;
     totalErrors += batchErrors;
     processed += jobsToEnrich.length;
+    
+    // Track by source - only count successfully enriched jobs
+    enrichmentResults
+      .filter((r) => r.success)
+      .forEach((result) => {
+        const source = result.job.source || 'unknown';
+        if (ENRICHMENT_SOURCES.includes(source)) {
+          bySource[source] = (bySource[source] || 0) + 1;
+        }
+      });
 
     console.log(
       `\n📊 Batch ${batchNumber} complete: ${batchSuccess} succeeded, ${batchErrors} failed`
@@ -394,11 +820,7 @@ export async function runEnrichJobs(): Promise<void> {
     }
   }
 
-  // Final summary
-  console.log(`\n✨ Enrichment run complete!`);
-  console.log(`   ✅ Successfully enriched: ${totalSuccess}`);
-  console.log(`   ❌ Errors: ${totalErrors}`);
-  console.log(`   📊 Total processed: ${processed}`);
+  const durationMs = Date.now() - startTime;
 
   // Display cost summary
   if (enrichedCount > 0) {
@@ -443,13 +865,35 @@ export async function runEnrichJobs(): Promise<void> {
       console.error("Error pinging Google sitemap:", err);
     }
   }
+
+  // Final summary
+  console.log(`\n✨ Enrichment run complete!`);
+  console.log(`   ✅ Successfully enriched: ${totalSuccess}`);
+  console.log(`   ❌ Errors: ${totalErrors}`);
+  console.log(`   📊 Total processed: ${processed}`);
+  console.log(`   📊 By source:`);
+  Object.entries(bySource).forEach(([source, count]) => {
+    if (count > 0) {
+      console.log(`      - ${source}: ${count}`);
+    }
+  });
+
+  // Return summary for Discord logging
+  return {
+    totalProcessed: processed,
+    totalSuccess,
+    totalFailed: totalErrors,
+    bySource,
+    durationMs,
+  };
 }
 
 // CLI entrypoint
 if (require.main === module) {
   runEnrichJobs()
-    .then(() => {
+    .then((summary) => {
       console.log("✅ enrich:jobs finished.");
+      console.log("Summary:", JSON.stringify(summary, null, 2));
       process.exit(0);
     })
     .catch((err) => {

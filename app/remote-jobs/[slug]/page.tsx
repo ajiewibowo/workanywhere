@@ -89,11 +89,18 @@ export default async function RemoteJobsBySlugPage({
   // Combine all filters
   const allFilters = [...titleFilters, ...skillsFilters];
 
-  // Build base query - select all fields needed for JobList
+  // Build base query - select all fields needed for JobList with company join
   let query = supabase
     .from("jobs")
     .select(
-      "id, slug, title, company, company_id, location, remote_type, employment_type, salary, description, job_summary, skills, source, source_url, apply_url, posted_at, created_at, is_ats, is_duplicate_of_ats"
+      `id, slug, title, company, company_id, location, remote_type, employment_type, salary, description, job_summary, skills, source, source_url, apply_url, posted_at, created_at, is_ats, is_duplicate_of_ats,
+      companies (
+        id,
+        name,
+        slug,
+        domain,
+        logo_url
+      )`
     )
     .not("slug", "is", null)
     .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false");
@@ -112,64 +119,25 @@ export default async function RemoteJobsBySlugPage({
 
   if (error) {
     console.error(`[remote-jobs] Error fetching jobs for ${slug}:`, error);
+    if (process.env.NODE_ENV !== "production") {
+      throw error;
+    }
   }
 
-  // Fetch companies for matching
-  const { data: companies } = await supabase
-    .from("companies")
-    .select("id, name, slug, domain, logo_url");
-
-  // Define company type explicitly
-  type Company = {
-    id: string;
-    name: string;
-    slug: string;
-    domain: string | null;
-    logo_url: string | null;
-  };
-
-  // Build company lookup maps
-  const companiesById: Record<string, Company> = {};
-  const companiesByName: Record<string, Company> = {};
-  
-  // Helper to normalize company name (remove common suffixes)
-  const normalizeCompanyName = (name: string): string => {
-    return name
-      .toLowerCase()
-      .replace(/\s+(inc|llc|ltd|limited|co|corporation|corp)\.?$/gi, "")
-      .trim();
-  };
-  
-  if (companies) {
-    companies.forEach((company) => {
-      if (company.id) {
-        companiesById[company.id] = company;
-      }
-      if (company.name) {
-        const normalizedName = normalizeCompanyName(company.name);
-        companiesByName[normalizedName] = company;
-      }
-    });
-  }
-
-  // Match jobs with companies
+  // Extract company from joined data (companies is an array from Supabase join)
   const validJobs = (jobRows || [])
-    .filter((job) => job.slug !== null && job.slug !== undefined)
-    .map((job) => {
-      let matchedCompany = null;
-      
-      // Try company_id match first
-      if (job.company_id && companiesById[job.company_id]) {
-        matchedCompany = companiesById[job.company_id];
-      } else if (job.company) {
-        // Fallback to name-based matching
-        const normalizedJobCompany = normalizeCompanyName(job.company);
-        matchedCompany = companiesByName[normalizedJobCompany] ?? null;
-      }
+    .filter((job: any) => job.slug !== null && job.slug !== undefined)
+    .map((job: any) => {
+      const company = Array.isArray(job.companies) && job.companies.length > 0 
+        ? job.companies[0] 
+        : null;
 
       return {
         ...job,
-        companies: matchedCompany,
+        companies: company,
+        // Populate derived fields from companies relation
+        company_name: company?.name ?? job.company_name ?? null,
+        company_logo_url: company?.logo_url ?? job.company_logo_url ?? null,
       };
     });
 

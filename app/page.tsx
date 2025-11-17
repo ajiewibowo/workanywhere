@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { JobFilters } from './components/job-filters';
+// Homepage / menggunakan komponen JobList dari app/components/job-list.tsx
 import { JobList } from './components/job-list';
 import { getJobs, PAGE_SIZE, type Job } from '@/lib/jobs';
 import { buildPagination } from '@/lib/pagination';

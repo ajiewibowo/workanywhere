@@ -17,7 +17,11 @@ interface JobRow {
   id: string;
   title: string;
   company: string;
+  company_name?: string;
+  company_slug?: string;
   company_id: string | null;
+  company_logo?: string | null;
+  company_logo_url?: string | null;
   location: string;
   remote_type: string | null;
   employment_type: string | null;
@@ -37,6 +41,11 @@ interface JobRow {
 
 export interface Job extends JobRow {
   companies: Company | null;
+  // Normalized fields from mapping
+  company_name?: string | null;
+  company_slug?: string | null;
+  company_logo?: string | null;
+  company_logo_url?: string | null;
 }
 
 // Constants
@@ -83,7 +92,7 @@ export async function getJobs({
     const cutoffAggregator = subDays(now, 90); // 3 months for aggregator jobs
     const cutoffAts = subDays(now, 180); // 6 months for ATS jobs
 
-    // Fetch jobs with pagination
+    // Fetch jobs with pagination and company join
     let query = supabase
       .from("jobs")
       .select(
@@ -92,6 +101,7 @@ export async function getJobs({
         title,
         company,
         company_id,
+        company_logo,
         location,
         remote_type,
         employment_type,
@@ -107,7 +117,14 @@ export async function getJobs({
         created_at,
         is_ats,
         is_duplicate_of_ats,
-        source_posted_at
+        source_posted_at,
+        companies (
+          id,
+          name,
+          slug,
+          domain,
+          logo_url
+        )
       `,
         { count: "exact" }
       )
@@ -157,7 +174,10 @@ export async function getJobs({
     const { data: jobRows, error, count } = await query;
 
     if (error) {
-      console.error("Error fetching jobs:", error);
+      console.error("[getJobs] Supabase error", error);
+      if (process.env.NODE_ENV !== "production") {
+        throw error;
+      }
       return { jobs: [], count: 0 };
     }
 
@@ -165,55 +185,26 @@ export async function getJobs({
       return { jobs: [], count: count || 0 };
     }
 
-    // Fetch all companies from the database
-    const { data: companies, error: companiesError } = await supabase
-      .from("companies")
-      .select("id, name, slug, domain, logo_url");
-
-    if (companiesError) {
-      console.error("Error fetching companies:", companiesError);
-    }
-
-    // Build ID-based lookup map (priority)
-    const companiesById: Record<string, Company> = {};
-    if (companies?.length) {
-      companies.forEach((company) => {
-        if (company.id) {
-          companiesById[company.id] = company;
-        }
-      });
-    }
-
-    // Build name-based lookup map with normalized company names (fallback)
-    const companiesByName: Record<string, Company> = {};
-    if (companies?.length) {
-      companies.forEach((company) => {
-        if (company.name) {
-          const normalizedName = normalizeCompanyName(company.name);
-          companiesByName[normalizedName] = company;
-        }
-      });
-    }
-
-    // Match each job with its company
-    // Priority: company_id match, then name-based match
-    const jobs: Job[] = jobRows.map((job) => {
-      let matchedCompany: Company | null = null;
-      
-      // First try company_id match (highest priority)
-      if (job.company_id && companiesById[job.company_id]) {
-        matchedCompany = companiesById[job.company_id];
-      } else if (job.company) {
-        // Fallback to name-based matching
-        const normalizedJobCompany = normalizeCompanyName(job.company);
-        matchedCompany = normalizedJobCompany
-          ? companiesByName[normalizedJobCompany] ?? null
-          : null;
-      }
+    // Extract company from joined data (Supabase returns single object for one-to-many joins)
+    const jobs: Job[] = jobRows.map((job: any) => {
+      const company = job.companies ?? null;
 
       return {
         ...job,
-        companies: matchedCompany,
+        companies: company,
+        // Populate derived fields from companies relation
+        company_name: company?.name ?? job.company ?? null,
+        company_slug: company?.slug ?? null,
+        company_logo: job.company_logo ?? null,
+        // PRIORITAS logo:
+        // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev)
+        // 2) company_logo_url (kalau ada di jobs)
+        // 3) companies.logo_url
+        company_logo_url:
+          job.company_logo ??
+          job.company_logo_url ??
+          company?.logo_url ??
+          null,
       };
     });
 
@@ -250,7 +241,7 @@ export async function getJobsByKeywords(
     // Combine all filters
     const allFilters = [...titleFilters, ...skillsFilters];
 
-    // Build query
+    // Build query with company join
     let query = supabase
       .from("jobs")
       .select(
@@ -259,6 +250,7 @@ export async function getJobsByKeywords(
         title,
         company,
         company_id,
+        company_logo,
         location,
         remote_type,
         employment_type,
@@ -273,7 +265,14 @@ export async function getJobsByKeywords(
         posted_at,
         created_at,
         is_ats,
-        is_duplicate_of_ats
+        is_duplicate_of_ats,
+        companies (
+          id,
+          name,
+          slug,
+          domain,
+          logo_url
+        )
       `
       )
       .not("slug", "is", null)
@@ -292,7 +291,10 @@ export async function getJobsByKeywords(
     const { data: jobRows, error } = await query;
 
     if (error) {
-      console.error("Error fetching jobs by keywords:", error);
+      console.error("[getJobsByKeywords] Supabase error", error);
+      if (process.env.NODE_ENV !== "production") {
+        throw error;
+      }
       return [];
     }
 
@@ -300,45 +302,26 @@ export async function getJobsByKeywords(
       return [];
     }
 
-    // Fetch companies for matching
-    const { data: companies } = await supabase
-      .from("companies")
-      .select("id, name, slug, domain, logo_url");
-
-    // Build company lookup maps
-    const companiesById: Record<string, Company> = {};
-    const companiesByName: Record<string, Company> = {};
-
-    if (companies?.length) {
-      companies.forEach((company) => {
-        if (company.id) {
-          companiesById[company.id] = company;
-        }
-        if (company.name) {
-          const normalizedName = normalizeCompanyName(company.name);
-          companiesByName[normalizedName] = company;
-        }
-      });
-    }
-
-    // Match jobs with companies
-    const jobs: Job[] = jobRows.map((job) => {
-      let matchedCompany: Company | null = null;
-
-      // First try company_id match
-      if (job.company_id && companiesById[job.company_id]) {
-        matchedCompany = companiesById[job.company_id];
-      } else if (job.company) {
-        // Fallback to name-based matching
-        const normalizedJobCompany = normalizeCompanyName(job.company);
-        matchedCompany = normalizedJobCompany
-          ? companiesByName[normalizedJobCompany] ?? null
-          : null;
-      }
+    // Extract company from joined data (Supabase returns single object for one-to-many joins)
+    const jobs: Job[] = jobRows.map((job: any) => {
+      const company = job.companies ?? null;
 
       return {
         ...job,
-        companies: matchedCompany,
+        companies: company,
+        // Populate derived fields from companies relation
+        company_name: company?.name ?? job.company ?? null,
+        company_slug: company?.slug ?? null,
+        company_logo: job.company_logo ?? null,
+        // PRIORITAS logo:
+        // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev)
+        // 2) company_logo_url (kalau ada di jobs)
+        // 3) companies.logo_url
+        company_logo_url:
+          job.company_logo ??
+          job.company_logo_url ??
+          company?.logo_url ??
+          null,
       };
     });
 
