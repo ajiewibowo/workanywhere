@@ -274,6 +274,7 @@ async function processCompanyLogoRecheck(
       updated_at: string;
     } = {
       logo_source: finalSource === 'none' ? null : finalSource,
+      logo_status: newLogo ? 'ok' : 'failed',
       logo_checked_at: checkedAt,
       updated_at: checkedAt,
     };
@@ -281,16 +282,12 @@ async function processCompanyLogoRecheck(
     if (newLogo) {
       // Logo found (remotive/google/generated) - update with new logo
       updateData.logo_url = newLogo;
-      updateData.logo_status = 'ok';
       // Ensure logo_source matches the provider
       if (finalSource === 'fallback') {
         updateData.logo_source = 'generated';
       } else {
         updateData.logo_source = finalSource;
       }
-    } else {
-      // No logo found and fallback generation also failed - mark as failed
-      updateData.logo_status = 'failed';
     }
 
     // Decide if we should write to database
