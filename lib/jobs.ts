@@ -17,8 +17,8 @@ interface JobRow {
   id: string;
   title: string;
   company: string;
-  company_name?: string;
-  company_slug?: string;
+  company_name?: string | null;
+  company_slug?: string | null;
   company_id: string | null;
   company_logo?: string | null;
   company_logo_url?: string | null;

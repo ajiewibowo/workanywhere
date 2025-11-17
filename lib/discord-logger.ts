@@ -2,7 +2,7 @@
 
 export type CronLogPayload = {
   route: string;
-  status: "START" | "DONE" | "NOOP" | "ERROR";
+  status: "START" | "DONE" | "NOOP" | "ERROR" | "WARN";
   env?: string | null;
   meta?: Record<string, any>;
   errorMessage?: string;
