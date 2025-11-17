@@ -130,13 +130,20 @@ export default async function RemoteJobsBySlugPage({
     .map((job: any) => {
       const company = Array.isArray(job.companies) && job.companies.length > 0 
         ? job.companies[0] 
-        : null;
+        : (job.companies || null);
 
       return {
         ...job,
+        company: company ? {
+          id: company.id,
+          name: company.name,
+          slug: company.slug,
+          logo_url: company.logo_url,
+        } : null,
         companies: company,
         // Populate derived fields from companies relation
         company_name: company?.name ?? job.company_name ?? null,
+        company_slug: company?.slug ?? null,
         company_logo_url: company?.logo_url ?? job.company_logo_url ?? null,
       };
     });

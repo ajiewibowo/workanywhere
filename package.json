@@ -51,9 +51,11 @@
     "ai:articles": "tsx scripts/ai-articles.ts"
   },
   "dependencies": {
+    "@radix-ui/react-avatar": "^1.1.11",
     "@supabase/supabase-js": "^2.79.0",
     "axios": "^1.13.2",
     "cheerio": "^1.1.2",
+    "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "dotenv": "^17.2.3",
     "framer-motion": "^12.23.24",
@@ -77,6 +79,7 @@
     "sonner": "^2.0.7",
     "stripe": "^19.3.0",
     "syllable": "^5.0.1",
+    "tailwind-merge": "^3.4.0",
     "tldts": "^7.0.17",
     "zod": "^4.1.12"
   },

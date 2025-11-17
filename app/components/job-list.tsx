@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
-import { CompanyLogo } from './company-logo';
+import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
 
 interface Company {
   id: string;
@@ -17,7 +17,12 @@ interface Company {
 interface Job {
   id: string;
   title: string;
-  company: string;
+  company: string | {
+    id: string;
+    name: string;
+    slug: string;
+    logo_url: string | null;
+  } | null;
   company_name?: string | null;
   company_slug?: string | null;
   company_id: string | null;
@@ -70,22 +75,29 @@ export function JobList({ jobs }: JobListProps) {
       {filteredJobs.map((job, index) => {
         const snippet = buildJobCardSummary(job);
 
+        // Extract company data - support both old format (string) and new format (object)
+        const companyData = typeof job.company === 'object' && job.company !== null
+          ? job.company
+          : job.companies;
+
         const companyName =
+          companyData?.name ??
           job.company_name ??
-          job.companies?.name ??
-          job.company ??
+          (typeof job.company === 'string' ? job.company : null) ??
           "Unknown Company";
 
         const companySlug =
+          companyData?.slug ??
           job.company_slug ??
-          job.companies?.slug ??
           null;
 
         const companyLogoUrl =
+          companyData?.logo_url ??
           job.company_logo_url ??
           job.company_logo ??
-          job.companies?.logo_url ??
           null;
+
+        const initials = companyName?.[0]?.toUpperCase() ?? "?";
 
         const formattedPostedAt = formatJobDate(job.posted_at);
 
@@ -102,19 +114,23 @@ export function JobList({ jobs }: JobListProps) {
               {/* Company Logo - Always render */}
               {companySlug ? (
                 <Link href={`/companies/${companySlug}`} className="shrink-0 cursor-pointer">
-                  <CompanyLogo 
-                    name={companyName} 
-                    logoUrl={companyLogoUrl} 
-                    size="small" 
-                  />
+                  <Avatar className="h-10 w-10">
+                    {companyLogoUrl ? (
+                      <AvatarImage src={companyLogoUrl} alt={`${companyName} logo`} />
+                    ) : (
+                      <AvatarFallback>{initials}</AvatarFallback>
+                    )}
+                  </Avatar>
                 </Link>
               ) : (
                 <div className="shrink-0">
-                  <CompanyLogo 
-                    name={companyName} 
-                    logoUrl={companyLogoUrl} 
-                    size="small" 
-                  />
+                  <Avatar className="h-10 w-10">
+                    {companyLogoUrl ? (
+                      <AvatarImage src={companyLogoUrl} alt={`${companyName} logo`} />
+                    ) : (
+                      <AvatarFallback>{initials}</AvatarFallback>
+                    )}
+                  </Avatar>
                 </div>
               )}
 
