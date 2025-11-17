@@ -256,10 +256,13 @@ export async function runScrapeRemotive(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Determine status based on errors
+    const status: "success" | "warning" = errorCount === 0 ? "success" : "warning";
+
     // Send Discord log
     await sendCronDiscordLog({
       job: "scrape-remotive",
-      status: "success",
+      status,
       stats: {
         fetched: remotiveJobs.length,
         processed: jobs.length,

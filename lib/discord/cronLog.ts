@@ -1,9 +1,11 @@
 // lib/discord/cronLog.ts
 // Helper untuk mengirim Discord logs dari ingestion jobs (scrape scripts)
 
+export type CronStatus = "success" | "warning" | "error";
+
 export async function sendCronDiscordLog(payload: {
   job: string;
-  status: "success" | "error";
+  status: CronStatus;
   stats?: Record<string, any>;
   note?: string;
 }) {
@@ -17,7 +19,13 @@ export async function sendCronDiscordLog(payload: {
     return;
   }
 
-  const emoji = payload.status === "success" ? "✅" : "❌";
+  const emojiMap: Record<CronStatus, string> = {
+    success: "✅",
+    warning: "⚠️",
+    error: "❌",
+  };
+
+  const emoji = emojiMap[payload.status];
   const lines = [`${emoji} **${payload.job}**`];
 
   if (payload.stats && Object.keys(payload.stats).length > 0) {

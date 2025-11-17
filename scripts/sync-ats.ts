@@ -751,6 +751,7 @@ export async function runSyncAts(): Promise<void> {
   let totalUpdated = 0;
   let totalSkipped = 0;
   let totalErrors = 0;
+  let duplicateKeyErrors = 0; // Track duplicate key errors separately
   let totalProcessedThisRun = 0;
 
   // Process each ATS company
@@ -945,6 +946,7 @@ export async function runSyncAts(): Promise<void> {
             if (insertError) {
               // If conflict (shouldn't happen with our checks, but handle gracefully)
               if (insertError.code === "23505") {
+                duplicateKeyErrors++;
                 skipped++;
               } else {
                 throw insertError;
@@ -957,11 +959,23 @@ export async function runSyncAts(): Promise<void> {
           // Rate limiting: small delay between jobs
           await sleep(200);
         } catch (error) {
-          console.error(
-            `  ❌ Error processing job "${job.title}":`,
-            error instanceof Error ? error.message : error
-          );
-          totalErrors++;
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          const errorCode = (error as any)?.code;
+          
+          // Check if this is a duplicate key error (23505)
+          if (errorCode === "23505" || errorMessage.includes("duplicate key") || errorMessage.includes("23505")) {
+            duplicateKeyErrors++;
+            skipped++; // Count as skipped since it's non-fatal
+            console.warn(
+              `  ⚠️  Duplicate key error for job "${job.title}": ${errorMessage}`
+            );
+          } else {
+            console.error(
+              `  ❌ Error processing job "${job.title}":`,
+              errorMessage
+            );
+            totalErrors++;
+          }
         }
       }
 
@@ -1136,6 +1150,7 @@ export async function runSyncAts(): Promise<void> {
 
                 if (insertError) {
                   if (insertError.code === "23505") {
+                    duplicateKeyErrors++;
                     skipped++;
                   } else {
                     throw insertError;
@@ -1147,11 +1162,23 @@ export async function runSyncAts(): Promise<void> {
 
               await sleep(200);
             } catch (error) {
-              console.error(
-                `  ❌ Error processing Jobicy job "${job.title}":`,
-                error instanceof Error ? error.message : error
-              );
-              totalErrors++;
+              const errorMessage = error instanceof Error ? error.message : String(error);
+              const errorCode = (error as any)?.code;
+              
+              // Check if this is a duplicate key error (23505)
+              if (errorCode === "23505" || errorMessage.includes("duplicate key") || errorMessage.includes("23505")) {
+                duplicateKeyErrors++;
+                skipped++; // Count as skipped since it's non-fatal
+                console.warn(
+                  `  ⚠️  Duplicate key error for Jobicy job "${job.title}": ${errorMessage}`
+                );
+              } else {
+                console.error(
+                  `  ❌ Error processing Jobicy job "${job.title}":`,
+                  errorMessage
+                );
+                totalErrors++;
+              }
             }
           }
 
@@ -1176,15 +1203,34 @@ export async function runSyncAts(): Promise<void> {
   console.log(`   🔄 Updated: ${totalUpdated}`);
   console.log(`   ⏭️  Skipped: ${totalSkipped}`);
   console.log(`   📈 Total ATS jobs processed this run: ${totalProcessedThisRun} (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN})`);
+  if (duplicateKeyErrors > 0) {
+    console.log(`   ⚠️  Duplicate key errors (non-fatal): ${duplicateKeyErrors}`);
+  }
   if (totalErrors > 0) {
-    console.log(`   ❌ Errors: ${totalErrors}`);
+    console.log(`   ❌ Fatal errors: ${totalErrors}`);
   }
   console.log("=".repeat(50));
+
+  // Determine status:
+  // - success: no errors at all (no fatal errors, no duplicate key errors)
+  // - warning: only duplicate key errors (non-fatal), no fatal errors
+  // - error: there are fatal errors (regardless of duplicate key errors)
+  let status: "success" | "warning" | "error";
+  if (totalErrors > 0) {
+    // There are fatal errors
+    status = "error";
+  } else if (duplicateKeyErrors > 0) {
+    // Only duplicate key errors (non-fatal), no fatal errors
+    status = "warning";
+  } else {
+    // No errors at all
+    status = "success";
+  }
 
   // Send Discord log
   await sendCronDiscordLog({
     job: "sync-ats",
-    status: totalErrors > 0 ? "error" : "success",
+    status,
     stats: {
       fetched: totalFetched,
       processed: totalProcessedThisRun,
@@ -1192,6 +1238,7 @@ export async function runSyncAts(): Promise<void> {
       updated: totalUpdated,
       skipped: totalSkipped,
       failed: totalErrors,
+      duplicateKeyErrors: duplicateKeyErrors > 0 ? duplicateKeyErrors : undefined,
       maxTotal: MAX_TOTAL_JOBS_PER_RUN,
     },
   });

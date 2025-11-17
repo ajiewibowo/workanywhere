@@ -261,10 +261,13 @@ export async function scrapeWWR(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Determine status based on errors
+    const status: "success" | "warning" = errorCount === 0 ? "success" : "warning";
+
     // Send Discord log
     await sendCronDiscordLog({
       job: "scrape-wwr",
-      status: "success",
+      status,
       stats: {
         fetched: feed.items.length,
         processed: jobsToUpsert.length,

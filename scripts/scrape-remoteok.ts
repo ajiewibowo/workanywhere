@@ -264,10 +264,13 @@ export async function runScrapeRemoteok(): Promise<void> {
       console.log(`⚠️  ${errorCount} jobs failed to upsert.`);
     }
 
+    // Determine status based on errors
+    const status: "success" | "warning" = errorCount === 0 ? "success" : "warning";
+
     // Send Discord log
     await sendCronDiscordLog({
       job: "scrape-remoteok",
-      status: "success",
+      status,
       stats: {
         fetched: jobsRaw.length,
         processed: normalized.length,
