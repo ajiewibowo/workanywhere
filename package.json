@@ -35,8 +35,12 @@
     "sync:remotive-companies": "tsx scripts/sync-remotive-companies-from-jobs.ts",
     "sync:wwr-companies": "tsx scripts/sync-wwr-companies-from-jobs.ts",
     "recalc:open-positions": "tsx scripts/recalc-open-positions.ts",
+    "recalc:company-insights": "tsx scripts/recalc-company-insights.ts",
     "test:ashby": "tsx scripts/test-ashby-keys.ts",
-    "retry:company-logos": "tsx scripts/retry-company-logos.ts"
+    "retry:company-logos": "tsx scripts/retry-company-logos.ts",
+    "dedup": "tsx scripts/dedup.ts",
+    "enrich": "tsx scripts/enrich.ts",
+    "health": "tsx scripts/health.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.79.0",
