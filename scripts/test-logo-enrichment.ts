@@ -4,7 +4,7 @@
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
-import { getCompanyLogoUrl, normalizeDomain, shouldUpdateLogo, isLogoDevUrl } from "@/lib/media/logo";
+import { getCompanyLogoUrl, normalizeDomain, shouldUpdateLogo } from "@/lib/media/logo";
 
 async function testLogoEnrichment() {
   console.log("🧪 Testing Logo Enrichment Utility\n");
@@ -28,28 +28,29 @@ async function testLogoEnrichment() {
     console.log(`   ${String(domain).padEnd(40)} → ${normalized}`);
   });
 
-  // Test 2: Logo.dev URL detection
-  console.log("\n2️⃣  Testing logo.dev URL detection:");
+  // Test 2: Logo source detection (logo.dev pipeline removed)
+  console.log("\n2️⃣  Testing logo source detection:");
   const testUrls = [
-    "https://logo.dev/domains/example.com",
-    "https://other-cdn.com/logo.png",
+    "https://www.google.com/s2/favicons?domain=example.com&sz=128",
+    "https://remotive.com/job/123/logo",
+    "data:image/svg+xml;base64,...",
     "",
     null,
   ];
 
   testUrls.forEach((url) => {
-    const isLogoDev = isLogoDevUrl(url);
-    console.log(`   ${String(url).padEnd(45)} → ${isLogoDev}`);
+    const source = url ? (url.includes('remotive.com') ? 'remotive' : url.includes('google.com') ? 'google' : url.startsWith('data:') ? 'fallback' : 'none') : 'none';
+    console.log(`   ${String(url).padEnd(45)} → ${source}`);
   });
 
   // Test 3: Should update logo logic
   console.log("\n3️⃣  Testing should update logo logic:");
   const updateTests = [
-    { current: null, new: "https://logo.dev/domains/example.com", expected: true },
-    { current: "", new: "https://logo.dev/domains/example.com", expected: true },
-    { current: "https://other-cdn.com/logo.png", new: "https://logo.dev/domains/example.com", expected: true },
-    { current: "https://logo.dev/domains/example.com", new: "https://logo.dev/domains/example.com", expected: false },
-    { current: "https://logo.dev/domains/example.com", new: null, expected: false },
+    { current: null, new: "https://www.google.com/s2/favicons?domain=example.com&sz=128", expected: true },
+    { current: "", new: "https://www.google.com/s2/favicons?domain=example.com&sz=128", expected: true },
+    { current: "data:image/svg+xml;base64,...", new: "https://www.google.com/s2/favicons?domain=example.com&sz=128", expected: true },
+    { current: "https://www.google.com/s2/favicons?domain=example.com&sz=128", new: "https://www.google.com/s2/favicons?domain=example.com&sz=128", expected: false },
+    { current: "https://www.google.com/s2/favicons?domain=example.com&sz=128", new: null, expected: false },
   ];
 
   updateTests.forEach(({ current, new: newUrl, expected }, idx) => {
@@ -70,7 +71,7 @@ async function testLogoEnrichment() {
     try {
       console.log(`\n   Testing: ${domain}`);
       const result = await getCompanyLogoUrl(domain);
-      console.log(`   → Result: ${result.source === 'logo.dev' ? '✅' : '⚠️ '} ${result.source}`);
+      console.log(`   → Result: ${result.source !== 'none' ? '✅' : '⚠️ '} ${result.source}`);
       if (result.url) {
         console.log(`   → URL: ${result.url}`);
       } else {

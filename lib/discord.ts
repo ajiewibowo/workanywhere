@@ -17,3 +17,18 @@ export async function postDiscord(webhook: string | undefined, content: string) 
   }
 }
 
+/**
+ * Send Discord message using default webhook
+ * Wrapper around postDiscord for convenience
+ */
+export async function sendDiscordMessage(content: string) {
+  const webhookUrl =
+    process.env.DISCORD_CRON_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
+
+  if (!webhookUrl) {
+    console.warn('[discord] DISCORD_CRON_WEBHOOK_URL or DISCORD_WEBHOOK_URL not set, skipping Discord message');
+    return { skipped: true };
+  }
+
+  return postDiscord(webhookUrl, content);
+}

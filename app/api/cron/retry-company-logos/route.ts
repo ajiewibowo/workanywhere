@@ -1,8 +1,10 @@
 // app/api/cron/retry-company-logos/route.ts
-// Force recheck endpoint to re-fetch company logos
+// Logo Pipeline V3: Force recheck endpoint to re-fetch company logos
 // - GET params: ids (comma-separated UUIDs) OR names (comma-separated)
-// - Re-parses domain via parseHost, inferHostFromName, or inferCompanyHostFromJobUrls
-// - Calls getCompanyLogoUrl with no-downgrade rule
+// - Only processes companies with valid domain and status 'pending'/'failed'
+// - Skips: 'ok', 'blocked', 'no-domain'
+// - Provider priority: Remotive -> Google -> Fallback SVG
+// - Updates logo_url, logo_source, logo_status, logo_checked_at
 // - Discord logs: START and DONE with counts
 //
 // Example usage:
@@ -12,7 +14,7 @@
 // Re-run for specific companies by id:
 //   /api/cron/retry-company-logos?secret=YOUR_SECRET&ids=uuid1,uuid2
 //
-// Backfill all companies with null logo_url:
+// Backfill all companies with pending/failed status:
 //   /api/cron/retry-company-logos?secret=YOUR_SECRET&backfillNulls=true&limit=100
 
 import { createClient } from "@/lib/supabase/server-admin";
@@ -20,6 +22,7 @@ import { isAuthorized } from "../_helpers";
 import { logCronToDiscord } from "@/lib/discord-logger";
 import { getCompanyLogoUrl, shouldUpdateLogo, getLogoSource, type LogoSource } from "@/lib/media/logo";
 import { parseHost, inferHostFromName, inferCompanyHostFromJobUrls } from "@/lib/utils/domain";
+import { generateAndPersistFallbackLogo } from "@/lib/logos/generateAndPersistFallbackLogo";
 import pMap from "p-map";
 
 export const runtime = "nodejs";
@@ -94,6 +97,8 @@ type Company = {
   name: string;
   domain: string | null;
   logo_url: string | null;
+  logo_source: string | null;
+  logo_status: string | null;
   linkedin_url: string | null;
   careers_url: string | null;
   website_url: string | null;
@@ -168,7 +173,36 @@ async function reparseDomain(
 }
 
 /**
+ * Check if company has remotive logo from jobs
+ */
+async function getRemotiveLogoFromJobs(
+  companyId: string,
+  supabase: ReturnType<typeof createClient>
+): Promise<string | null> {
+  try {
+    const { data: jobs } = await supabase
+      .from('jobs')
+      .select('company_logo')
+      .eq('company_id', companyId)
+      .eq('source', 'remotive')
+      .not('company_logo', 'is', null)
+      .limit(1);
+
+    if (jobs && jobs.length > 0) {
+      const logoUrl = jobs[0].company_logo;
+      if (logoUrl && typeof logoUrl === 'string' && logoUrl.includes('remotive.com')) {
+        return logoUrl;
+      }
+    }
+  } catch (error) {
+    // Silently fail
+  }
+  return null;
+}
+
+/**
  * Process a single company logo recheck
+ * Logo Pipeline V3: Remotive -> Google -> Fallback
  */
 async function processCompanyLogoRecheck(
   company: Company,
@@ -187,28 +221,110 @@ async function processCompanyLogoRecheck(
   };
 
   try {
-    // Re-parse domain (may be null for companies without URLs)
-    const domain = await reparseDomain(company, supabase);
-    result.domain = domain;
+    // Early domain validation - Logo Pipeline V3
+    if (!company.domain || company.domain.trim() === '') {
+      // Generate fallback SVG for companies with no domain
+      const fallbackResult = await generateAndPersistFallbackLogo({
+        supabase,
+        companyId: company.id,
+        companyName: company.name,
+      });
 
-    // Even if domain is null, we still attempt logo generation
-    // The getCompanyLogoUrl function will use company.name for fallback SVG generation
-    // Pass an empty string as domain if null - this will trigger the fallback path
+      if (fallbackResult.ok) {
+        result.success = true;
+        result.logoUrl = fallbackResult.logoUrl || null;
+        result.source = 'fallback';
+        return result;
+      } else {
+        // If fallback generation fails, mark as no-domain
+        await supabase
+          .from('companies')
+          .update({
+            logo_status: 'no-domain',
+            logo_checked_at: new Date().toISOString(),
+          })
+          .eq('id', company.id);
+        result.error = `fallback-failed: ${fallbackResult.error}`;
+        return result;
+      }
+    }
+
+    // Validate domain using parseHost
+    const validatedDomain = parseHost(company.domain);
+    if (!validatedDomain) {
+      // Domain is blocked or invalid - update status to 'blocked'
+      await supabase
+        .from('companies')
+        .update({
+          logo_status: 'blocked',
+          logo_checked_at: new Date().toISOString(),
+        })
+        .eq('id', company.id);
+      result.error = 'skip(blocked-domain): domain is blocked or invalid';
+      return result;
+    }
+
+    result.domain = validatedDomain;
+
+    // Logo Pipeline V3: Check for remotive logo from jobs first
+    const remotiveLogo = await getRemotiveLogoFromJobs(company.id, supabase);
+    const currentLogoUrl = remotiveLogo || company.logo_url;
+
+    // Fetch logo using Logo Pipeline V3 provider sequence
     const logoResult = await getCompanyLogoUrl(
-      domain || '', // Empty string triggers parseHost failure, which then uses name for fallback
-      company.logo_url,
+      validatedDomain,
+      currentLogoUrl,
       company.name
     );
     result.source = logoResult.source;
 
     // Normalize current and new logo URLs
     const currentLogo = company.logo_url && company.logo_url.trim() !== '' ? company.logo_url : null;
-    const newLogo = logoResult?.url && logoResult.source !== 'none' ? logoResult.url : null;
+    let newLogo = logoResult?.url && logoResult.source !== 'none' ? logoResult.url : null;
+    let finalSource: LogoSource = logoResult.source;
 
-    // If no new logo found, mark as failed
-    if (!newLogo) {
-      result.error = 'No logo found';
-      return result;
+    // If all providers failed, generate fallback SVG
+    if (!newLogo && logoResult.source === 'none') {
+      const fallbackResult = await generateAndPersistFallbackLogo({
+        supabase,
+        companyId: company.id,
+        companyName: company.name,
+      });
+
+      if (fallbackResult.ok && fallbackResult.logoUrl) {
+        newLogo = fallbackResult.logoUrl;
+        finalSource = 'fallback';
+        result.source = 'fallback';
+      }
+    }
+
+    // Prepare update data
+    const checkedAt = new Date().toISOString();
+    let updateData: {
+      logo_url?: string | null;
+      logo_source: string | null;
+      logo_status: string;
+      logo_checked_at: string;
+      updated_at: string;
+    } = {
+      logo_source: finalSource === 'none' ? null : (finalSource === 'fallback' ? 'generated' : finalSource),
+      logo_checked_at: checkedAt,
+      updated_at: checkedAt,
+    };
+
+    if (newLogo) {
+      // Logo found (remotive/google/generated) - update with new logo
+      updateData.logo_url = newLogo;
+      updateData.logo_status = 'ok';
+      // Ensure logo_source matches the provider
+      if (finalSource === 'fallback') {
+        updateData.logo_source = 'generated';
+      } else {
+        updateData.logo_source = finalSource;
+      }
+    } else {
+      // No logo found and fallback generation also failed - mark as failed
+      updateData.logo_status = 'failed';
     }
 
     // Decide if we should write to database
@@ -217,21 +333,24 @@ async function processCompanyLogoRecheck(
     if (!currentLogo) {
       // Never had a logo → always write
       shouldWrite = true;
-    } else {
+    } else if (newLogo) {
       // Already has logo → use no-downgrade rule
       if (shouldUpdateLogo(currentLogo, newLogo)) {
+        shouldWrite = true;
+      }
+    } else {
+      // No new logo found, but we should still update status and checked_at
+      // Only update if status is different or checked_at is null
+      if (company.logo_status !== 'failed' || !company.logo_status) {
         shouldWrite = true;
       }
     }
 
     if (shouldWrite) {
-      // Update company logo_url
+      // Update company with logo V2 fields
       const { error: updateError } = await supabase
         .from('companies')
-        .update({
-          logo_url: newLogo,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', company.id);
 
       if (updateError) {
@@ -240,11 +359,15 @@ async function processCompanyLogoRecheck(
       }
 
       result.success = true;
-      result.logoUrl = newLogo;
+      result.logoUrl = newLogo || null;
       return result;
     } else {
-      // Skip because of downgrade
-      result.error = `skip(downgrade): current=${previousSource} new=${result.source}`;
+      // Skip because of downgrade or no change needed
+      if (newLogo) {
+        result.error = `skip(downgrade): current=${previousSource} new=${result.source}`;
+      } else {
+        result.error = 'skip(no-change): status already up to date';
+      }
       return result;
     }
   } catch (error) {
@@ -286,13 +409,18 @@ export async function GET(request: Request) {
     let companies: Company[] = [];
 
     if (backfillNulls) {
-      // Backfill mode: automatically select companies with null logo_url
-      const { data: nullLogoCompanies, error: fetchError } = await supabase
+      // Logo Pipeline V3: Backfill mode - select companies with valid domain and status 'pending'/'failed' (or null for backward compatibility)
+      // Skip: 'ok', 'blocked', 'no-domain'
+      let query = supabase
         .from('companies')
-        .select('id, name, domain, logo_url, linkedin_url, careers_url, website_url')
-        .is('logo_url', null)
+        .select('id, name, domain, logo_url, logo_source, logo_status, linkedin_url, careers_url, website_url')
+        .not('domain', 'is', null)
+        .neq('domain', '')
+        .or('logo_status.is.null,logo_status.eq.pending,logo_status.eq.failed')
         .order('created_at', { ascending: true }) // Process oldest first
         .limit(limit);
+
+      const { data: nullLogoCompanies, error: fetchError } = await query;
 
       if (fetchError) {
         throw new Error(`Failed to fetch companies with null logo_url: ${fetchError.message}`);
@@ -359,10 +487,10 @@ export async function GET(request: Request) {
         companyIds = companiesFromNames.map(c => c.id);
       }
 
-      // Fetch companies by ids
+      // Fetch companies by ids (Logo V2: include logo_status fields)
       const { data: fetchedCompanies, error: fetchError } = await supabase
         .from('companies')
-        .select('id, name, domain, logo_url, linkedin_url, careers_url, website_url')
+        .select('id, name, domain, logo_url, logo_source, logo_status, linkedin_url, careers_url, website_url')
         .in('id', companyIds)
         .limit(limit);
 
@@ -405,7 +533,10 @@ export async function GET(request: Request) {
 
     // Calculate summary
     const processed = results.length;
-    const updated = results.filter(r => r.success).length;
+    const updated = results.filter(r => r.success && r.source !== 'fallback').length;
+    const remotiveOk = results.filter(r => r.success && r.source === 'remotive').length;
+    const googleOk = results.filter(r => r.success && r.source === 'google').length;
+    const fallbackGenerated = results.filter(r => r.success && r.source === 'fallback').length;
     const skipped = results.filter(r => !r.success && r.error?.startsWith('skip(downgrade)')).length;
     const failed = results.filter(r => !r.success && !r.error?.startsWith('skip(downgrade)')).length;
 
@@ -439,6 +570,9 @@ export async function GET(request: Request) {
       meta: {
         processed,
         updated,
+        remotiveOk,
+        googleOk,
+        fallbackGenerated,
         skipped,
         failed,
         durationMs,
@@ -450,6 +584,9 @@ export async function GET(request: Request) {
         ok: true,
         processed,
         updated,
+        remotiveOk,
+        googleOk,
+        fallbackGenerated,
         skipped,
         failed,
         durationMs,

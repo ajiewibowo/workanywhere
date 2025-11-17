@@ -1,7 +1,7 @@
 /**
  * Get company logo URL from database
  * Returns logo_url if available, otherwise null
- * No client-side logo.dev/favicon fallback - database is the single source of truth
+ * No client-side logo fallback - database is the single source of truth (Logo Pipeline V3)
  *
  * @param company - Company object with logo_url (domain is ignored but kept for backward compatibility)
  */

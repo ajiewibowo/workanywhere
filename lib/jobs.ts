@@ -197,7 +197,7 @@ export async function getJobs({
         company_slug: company?.slug ?? null,
         company_logo: job.company_logo ?? null,
         // PRIORITAS logo:
-        // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev)
+        // 1) job.company_logo (Logo Pipeline V3: remotive/google/fallback)
         // 2) company_logo_url (kalau ada di jobs)
         // 3) companies.logo_url
         company_logo_url:
@@ -314,7 +314,7 @@ export async function getJobsByKeywords(
         company_slug: company?.slug ?? null,
         company_logo: job.company_logo ?? null,
         // PRIORITAS logo:
-        // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev)
+        // 1) job.company_logo (Logo Pipeline V3: remotive/google/fallback)
         // 2) company_logo_url (kalau ada di jobs)
         // 3) companies.logo_url
         company_logo_url:

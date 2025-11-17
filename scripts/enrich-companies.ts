@@ -14,7 +14,7 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
-import { getCompanyLogoUrl, shouldUpdateLogo, isLogoDevUrl, getLogoSource } from "@/lib/media/logo";
+import { getCompanyLogoUrl, shouldUpdateLogo, getLogoSource } from "@/lib/media/logo";
 import { inferCompanyHostFromJobUrls, parseHost, normalizeHost, isBlockedHost, inferHostFromName } from "@/lib/utils/domain";
 
 // Batch configuration
@@ -442,9 +442,9 @@ Return ONLY valid JSON with this exact shape:
       const domainForLogo = updatePayload.domain || company.domain;
 
       // Enrich logo if company has a valid domain and needs logo update
-      // Only call logo.dev if parseHost returns a valid domain (not blocked)
-      // Check if we should fetch: current logo is empty or not from logo.dev
-      const shouldFetchLogo = !company.logo_url || company.logo_url.trim() === '' || !isLogoDevUrl(company.logo_url);
+      // Check if we should fetch: current logo is empty or missing
+      // Note: logo.dev pipeline has been removed, so we no longer check for logo.dev URLs
+      const shouldFetchLogo = !company.logo_url || company.logo_url.trim() === '';
       const parsedDomainForLogo = domainForLogo ? parseHost(domainForLogo) : null;
 
       if (parsedDomainForLogo && shouldFetchLogo) {

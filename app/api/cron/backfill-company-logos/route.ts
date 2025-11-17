@@ -1,5 +1,5 @@
 // app/api/cron/backfill-company-logos/route.ts
-// One-off backfill route to enrich company logos using logo.dev
+// One-off backfill route to enrich company logos using Logo Pipeline V3
 // - Processes companies with empty/missing logo_url in batches of 25
 // - Respects 240s time budget
 // - Self-chains with cursor if more rows remain

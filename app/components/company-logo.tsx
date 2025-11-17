@@ -29,19 +29,17 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
   // Normalize logoUrl: treat empty strings as null
   const normalizedLogoUrl = logoUrl && logoUrl.trim() !== '' ? logoUrl.trim() : null;
 
-  // Build fallback URLs from domain (logo.dev -> Google favicon -> DuckDuckGo)
-  // Hanya digunakan jika TIDAK ADA logo dari DB
+  // Build fallback URLs from domain (Google favicon only)
+  // Logo Pipeline V3: Only used if NO logo from DB
   const domainFallbacks = !normalizedLogoUrl && domain
     ? [
-        `https://img.logo.dev/${domain}?token=pk_VAZ6tvAVQCOkUAyMp4LNxQ`,
         `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
-        `https://icons.duckduckgo.com/ip3/${domain}.ico`,
       ]
     : [];
 
   // Priority 1: Use logo_url if available (from database - can be data:image SVG or external URL)
-  // SELALU render image kalau logoUrl ada dan belum error
-  // Ini termasuk fallback SVG 2 huruf dari pipeline logo-dev/favicons
+  // Always render image if logoUrl exists and hasn't errored
+  // Includes fallback SVG 2 letters from Logo Pipeline V3
   if (normalizedLogoUrl && !imageError) {
     const containerClasses = className
       ? `flex-shrink-0 ${sizeClasses} flex items-center justify-center rounded-xl overflow-hidden bg-slate-100 shadow-sm transition-transform hover:scale-105 ${className}`
@@ -81,7 +79,7 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
     );
   }
 
-  // Priority 2: Try domain-based fallback URLs (logo.dev -> Google -> DuckDuckGo)
+  // Priority 2: Try domain-based fallback URLs (Google favicon only)
   if (domainFallbacks.length > 0 && fallbackIndex < domainFallbacks.length) {
     const currentFallbackUrl = domainFallbacks[fallbackIndex];
     const containerClasses = className

@@ -1,13 +1,12 @@
 // lib/media/logo.ts
-// Utility for fetching company logos from logo.dev with timeout and validation
+// Logo Pipeline V3: Efficient logo fetching with remotive priority
+// Utility for fetching company logos with timeout and validation
 
 import { parseHost } from "@/lib/utils/domain";
 
 const FETCH_TIMEOUT_MS = 5000;
-const MAX_RETRIES = 2;
-const RETRY_DELAY_MS = 1000;
 
-export type LogoSource = 'logo.dev' | 'google' | 'duckduckgo' | 'generated' | 'none';
+export type LogoSource = 'remotive' | 'google' | 'fallback' | 'none';
 
 export type LogoResult = {
   url: string | null;
@@ -194,33 +193,23 @@ async function fetchImageMetadata(url: string, timeoutMs: number = FETCH_TIMEOUT
 }
 
 /**
- * Attempt to fetch logo with exponential backoff retry
+ * Check if a logo URL is from remotive
  */
-async function fetchWithRetry(url: string, attempt: number = 0): Promise<boolean> {
-  const isValid = await fetchImageOk(url);
-
-  if (isValid || attempt >= MAX_RETRIES) {
-    return isValid;
-  }
-
-  // Exponential backoff: 1s, 2s, 4s
-  const delay = RETRY_DELAY_MS * Math.pow(2, attempt);
-  await new Promise(resolve => setTimeout(resolve, delay));
-
-  return fetchWithRetry(url, attempt + 1);
+function isRemotiveLogo(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return url.includes("remotive.com") && url.includes("/job/") && url.includes("/logo");
 }
 
 /**
- * Get company logo URL with smart fallback logic
+ * Get company logo URL with Logo Pipeline V3 fallback logic
  * Priority order:
- * 1. DuckDuckGo icons (primary)
- * 2. Google favicons (fallback)
- * 3. logo.dev (when both DDG and Google fail)
- * 4. Generated SVG (when all external providers fail)
+ * 1. Remotive-hosted logos (if current logo_url matches remotive pattern)
+ * 2. Google S2 favicon (with >500 bytes validation)
+ * 3. Generated SVG fallback (when all external providers fail)
  *
  * Fallback rules:
- * - logo.dev is ONLY used when BOTH duckduckgo_logo and google_logo are null
- * - logo.dev image must be > 4 KB and valid format (svg, png, ico)
+ * - Remotive logos are trusted if logo_url matches remotive.com/job/.../logo pattern
+ * - Google favicons must be >500 bytes and valid MIME type (image/png or image/x-icon)
  * - Generated SVG is used as absolute last resort when all providers fail
  * - Generated SVG requires at least a name or domain to create initials
  *
@@ -231,7 +220,7 @@ export async function getCompanyLogoUrl(
   currentLogoUrl?: string | null,
   name?: string | null
 ): Promise<LogoResult> {
-  // Guard: never fetch logo if parseHost returns null (blocked/invalid)
+  // Early domain validation
   const parsedDomain = parseHost(domain);
   if (!parsedDomain) {
     console.log(`[logo] Skipped logo fetch - blocked/invalid domain: ${domain}`);
@@ -239,8 +228,8 @@ export async function getCompanyLogoUrl(
     const trimmedName = name?.trim();
     if (trimmedName) {
       const dataUrl = buildFallbackDataUrl(trimmedName);
-      console.log(`[logo] Generated fallback SVG for: ${trimmedName}`);
-      return { url: dataUrl, source: 'generated' };
+      console.log(`[logo] fallback SVG: ${trimmedName}`);
+      return { url: dataUrl, source: 'fallback' };
     }
     return { url: null, source: 'none' };
   }
@@ -253,99 +242,51 @@ export async function getCompanyLogoUrl(
     const trimmedName = name?.trim();
     if (trimmedName) {
       const dataUrl = buildFallbackDataUrl(trimmedName);
-      console.log(`[logo] Generated fallback SVG for: ${trimmedName}`);
-      return { url: dataUrl, source: 'generated' };
+      console.log(`[logo] fallback SVG: ${trimmedName}`);
+      return { url: dataUrl, source: 'fallback' };
     }
     return { url: null, source: 'none' };
   }
 
-  // Build provider URLs
+  // Priority 1: Check if current logo is from remotive
+  if (currentLogoUrl && isRemotiveLogo(currentLogoUrl)) {
+    // Validate remotive logo is still accessible
+    const remotiveMetadata = await fetchImageMetadata(currentLogoUrl);
+    if (remotiveMetadata.ok) {
+      console.log(`[logo] remotive success: ${normalized}`);
+      return { url: currentLogoUrl, source: 'remotive' };
+    }
+  }
+
+  // Priority 2: Try Google S2 favicon with size validation
   const googleUrl = `https://www.google.com/s2/favicons?domain=${normalized}&sz=128`;
-  const ddgUrl = `https://icons.duckduckgo.com/ip3/${normalized}.ico`;
+  const googleMetadata = await fetchImageMetadata(googleUrl);
 
-  // Fetch metadata from both providers
-  const [googleMetadata, ddgMetadata] = await Promise.all([
-    fetchImageMetadata(googleUrl),
-    fetchImageMetadata(ddgUrl),
-  ]);
+  if (googleMetadata.ok) {
+    // Validate: must be >500 bytes and valid MIME type
+    const MIN_SIZE_BYTES = 500;
+    const isValidMime = googleMetadata.contentType.toLowerCase().includes("image/png") ||
+                        googleMetadata.contentType.toLowerCase().includes("image/x-icon");
 
-  // Priority 1: Try DuckDuckGo
-  if (ddgMetadata.ok) {
-    const ddgIsPngOrIco = ddgMetadata.contentType.toLowerCase().includes('png') ||
-                          ddgMetadata.contentType.toLowerCase().includes('ico') ||
-                          ddgMetadata.contentType.toLowerCase().includes('x-icon');
-
-    if (ddgIsPngOrIco && ddgMetadata.size > 0) {
-      console.log(`[logo] DuckDuckGo success: ${normalized} | ${ddgMetadata.size} bytes | ${ddgMetadata.contentType}`);
-      return { url: ddgUrl, source: 'duckduckgo' };
+    if (googleMetadata.size > MIN_SIZE_BYTES && isValidMime) {
+      console.log(`[logo] google success: ${normalized} | ${googleMetadata.size} bytes | ${googleMetadata.contentType}`);
+      return { url: googleUrl, source: 'google' };
+    } else {
+      if (googleMetadata.size <= MIN_SIZE_BYTES) {
+        console.log(`[logo] google rejected: too small (${googleMetadata.size} bytes)`);
+      }
+      if (!isValidMime) {
+        console.log(`[logo] google rejected: invalid mime (${googleMetadata.contentType})`);
+      }
     }
   }
 
-  // Priority 2: Try Google
-  if (googleMetadata.ok && googleMetadata.size > 0) {
-    console.log(`[logo] Google success: ${normalized} | ${googleMetadata.size} bytes | ${googleMetadata.contentType}`);
-    return { url: googleUrl, source: 'google' };
-  }
-
-  // Priority 3: Try logo.dev as FINAL fallback (only when both DDG and Google failed)
-  console.log(`[logo] Fallback to logo.dev triggered: DDG=${ddgMetadata.ok} Google=${googleMetadata.ok}`);
-
-  const apiKey = process.env.LOGO_DEV_API_KEY || '';
-  const logoDevCandidates: string[] = [];
-
-  // If we have an API key, try the authenticated endpoint
-  if (apiKey) {
-    logoDevCandidates.push(`https://img.logo.dev/${normalized}?token=${apiKey}`);
-  }
-
-  // Try public endpoints
-  logoDevCandidates.push(
-    `https://logo.dev/${normalized}`,
-    `https://img.logo.dev/${normalized}`
-  );
-
-  // Try each logo.dev candidate
-  for (const candidate of logoDevCandidates) {
-    try {
-      const logoDevMetadata = await fetchImageMetadata(candidate);
-
-      // Validate: must be ok, > 4KB, and acceptable format
-      if (!logoDevMetadata.ok) {
-        console.log(`[logo] logo.dev skipped - request failed: ${candidate}`);
-        continue;
-      }
-
-      const MIN_SIZE = 4 * 1024; // 4 KB
-      if (logoDevMetadata.size <= MIN_SIZE) {
-        console.log(`[logo] logo.dev skipped - file too small (${logoDevMetadata.size} bytes < ${MIN_SIZE} bytes): ${candidate}`);
-        continue;
-      }
-
-      const contentType = logoDevMetadata.contentType.toLowerCase();
-      const isAcceptableFormat = contentType.includes('svg') ||
-                                 contentType.includes('png') ||
-                                 contentType.includes('ico') ||
-                                 contentType.includes('x-icon');
-
-      if (!isAcceptableFormat) {
-        console.log(`[logo] logo.dev skipped - unacceptable format (${logoDevMetadata.contentType}): ${candidate}`);
-        continue;
-      }
-
-      console.log(`[logo] logo.dev success: ${normalized} | ${logoDevMetadata.size} bytes | ${logoDevMetadata.contentType}`);
-      return { url: candidate, source: 'logo.dev' };
-    } catch (error) {
-      console.log(`[logo] logo.dev error: ${candidate} - ${error instanceof Error ? error.message : String(error)}`);
-      // Continue to next candidate silently
-    }
-  }
-
-  // Priority 4: Generate SVG fallback (only if we have a name or domain)
+  // Priority 3: Generate SVG fallback (only if we have a name or domain)
   const baseForFallback = name?.trim() || normalized || null;
   if (baseForFallback) {
     const dataUrl = buildFallbackDataUrl(baseForFallback, normalized);
-    console.log(`[logo] Generated fallback SVG for: ${baseForFallback}`);
-    return { url: dataUrl, source: 'generated' };
+    console.log(`[logo] fallback SVG: ${baseForFallback}`);
+    return { url: dataUrl, source: 'fallback' };
   }
 
   // Truly hopeless: no name, no domain, no URL
@@ -354,35 +295,51 @@ export async function getCompanyLogoUrl(
 }
 
 /**
- * Check if a logo URL is from logo.dev
- */
-export function isLogoDevUrl(url: string | null | undefined): boolean {
-  if (!url) return false;
-  return url.includes('logo.dev');
-}
-
-/**
  * Get source from logo URL
  */
 export function getLogoSource(url: string | null | undefined): LogoSource {
   if (!url) return 'none';
-  if (url.startsWith('data:image/svg+xml;base64,')) return 'generated';
-  if (url.includes('logo.dev')) return 'logo.dev';
+  if (url.startsWith('data:image/svg+xml;base64,')) return 'fallback';
+  if (url.includes('remotive.com') && url.includes('/job/') && url.includes('/logo')) return 'remotive';
   if (url.includes('google.com/s2/favicons')) return 'google';
-  if (url.includes('icons.duckduckgo.com')) return 'duckduckgo';
   return 'none';
 }
 
 /**
+ * Infer logo_source value for database from logo URL
+ * Returns database-compatible values: 'google' | 'remotive' | 'generated' | null
+ */
+export function inferLogoSourceFromUrl(url: string | null): 'google' | 'remotive' | 'generated' | null {
+  if (!url) return null;
+
+  // Remotive
+  if (url.includes('remotive.com') && url.includes('/job/') && url.includes('/logo')) {
+    return 'remotive';
+  }
+
+  // Google favicon
+  if (url.startsWith('https://www.google.com/s2/favicons') || url.includes('google.com/s2/favicons')) {
+    return 'google';
+  }
+
+  // Fallback SVG data URL
+  if (url.startsWith('data:image/svg+xml;base64,')) {
+    return 'generated';
+  }
+
+  // Unknown / legacy
+  return null;
+}
+
+/**
  * Provider hierarchy ranks (higher is better)
- * logo.dev (3) > duckduckgo (2) > google (1) > generated (0) > none (-1)
+ * remotive (3) > google (2) > fallback (1) > none (0)
  */
 const LOGO_SOURCE_RANK: Record<LogoSource, number> = {
-  'logo.dev': 3,
-  'duckduckgo': 2,
-  'google': 1,
-  'generated': 0,
-  'none': -1,
+  'remotive': 3,
+  'google': 2,
+  'fallback': 1,
+  'none': 0,
 };
 
 /**
@@ -392,16 +349,14 @@ const LOGO_SOURCE_RANK: Record<LogoSource, number> = {
  * - upgrading is allowed based on provider hierarchy
  *
  * Provider hierarchy (best to worst):
- * 1. logo.dev (SVG, highest quality)
- * 2. duckduckgo (PNG/ICO)
- * 3. google (favicon)
- * 4. generated (SVG fallback)
+ * 1. remotive (hosted logos, highest quality)
+ * 2. google (favicon)
+ * 3. fallback (SVG generated)
  *
  * Upgrade rules:
- * - Always allow: generated → google/duckduckgo/logo.dev
- * - Always allow: google → duckduckgo, google → logo.dev
- * - Always allow: duckduckgo → logo.dev
- * - Never allow downgrades: logo.dev → anything, duckduckgo → google/generated, google → generated
+ * - Always allow: fallback → google/remotive
+ * - Always allow: google → remotive
+ * - Never allow downgrades: remotive → anything, google → fallback
  */
 export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newLogoUrl: string | null): boolean {
   // No new logo to set
