@@ -40,7 +40,15 @@
     "retry:company-logos": "tsx scripts/retry-company-logos.ts",
     "dedup": "tsx scripts/dedup.ts",
     "enrich": "tsx scripts/enrich.ts",
-    "health": "tsx scripts/health.ts"
+    "health": "tsx scripts/health.ts",
+    "daily": "tsx scripts/daily.ts",
+    "weekly": "tsx scripts/weekly.ts",
+    "check:index-status": "tsx scripts/check-index-status.ts",
+    "discord:daily-report": "tsx scripts/discord-daily-report.ts",
+    "backfill:company-logos": "tsx scripts/backfill-company-logos.ts",
+    "cleanup:old-jobs": "tsx scripts/cleanup-old-jobs.ts",
+    "seo:weekly": "tsx scripts/seo-weekly.ts",
+    "ai:articles": "tsx scripts/ai-articles.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.79.0",
