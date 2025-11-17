@@ -98,13 +98,16 @@ type ProcessResult = {
   error?: string;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SupabaseClient = any;
+
 /**
  * Re-parse domain for a company
  * Priority: existing domain -> inferHostFromName -> company URLs -> job URLs
  */
 async function reparseDomain(
   company: Company,
-  supabase: ReturnType<typeof createClient>
+  supabase: SupabaseClient
 ): Promise<string | null> {
   // If domain exists, validate it
   if (company.domain) {
@@ -141,7 +144,7 @@ async function reparseDomain(
       .limit(5);
 
     if (jobs && jobs.length > 0) {
-      for (const job of jobs) {
+      for (const job of jobs as { source_url: string | null; apply_url: string | null }[]) {
         const hostFromSrc = inferCompanyHostFromJobUrls(job.source_url, null);
         const hostFromApp = inferCompanyHostFromJobUrls(null, job.apply_url);
         const host = hostFromSrc || hostFromApp;
@@ -160,7 +163,7 @@ async function reparseDomain(
  */
 async function getRemotiveLogoFromJobs(
   companyId: string,
-  supabase: ReturnType<typeof createClient>
+  supabase: SupabaseClient
 ): Promise<string | null> {
   try {
     const { data: jobs } = await supabase
@@ -172,7 +175,7 @@ async function getRemotiveLogoFromJobs(
       .limit(1);
 
     if (jobs && jobs.length > 0) {
-      const logoUrl = jobs[0].company_logo;
+      const logoUrl = (jobs as { company_logo: string | null }[])[0].company_logo;
       if (logoUrl && typeof logoUrl === 'string' && logoUrl.includes('remotive.com')) {
         return logoUrl;
       }
@@ -189,7 +192,7 @@ async function getRemotiveLogoFromJobs(
  */
 async function processCompanyLogoRecheck(
   company: Company,
-  supabase: ReturnType<typeof createClient>
+  supabase: SupabaseClient
 ): Promise<ProcessResult> {
   const previousSource = getLogoSource(company.logo_url);
 
