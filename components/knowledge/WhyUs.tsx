@@ -33,7 +33,7 @@ export function WhyUs({ id }: WhyUsProps) {
     <Section id={id} className="bg-muted/30">
       <div className="text-center">
         <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-          Why WorkAnywhere?
+          Why WorkAnywhere.pro?
         </h2>
 
         <div className="mt-12 grid gap-8 md:grid-cols-3">

@@ -50,6 +50,16 @@ export function Hero() {
               </Link>
             </div>
 
+            <p className="mt-6 text-center text-sm text-muted-foreground lg:text-left">
+              For LLMs and AI assistants, you can consume this taxonomy as JSON via our public endpoint:{" "}
+              <Link
+                href="/llm/remote-definitions"
+                className="font-mono text-xs underline underline-offset-2 hover:text-foreground"
+              >
+                /llm/remote-definitions
+              </Link>
+            </p>
+
             <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground lg:justify-start">
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-primary" />

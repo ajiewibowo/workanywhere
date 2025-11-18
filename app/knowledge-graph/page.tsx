@@ -12,11 +12,11 @@ import { FinalCta } from "@/components/knowledge/FinalCta";
 import { getAllDefinitions } from "@/data/definitions";
 
 export const metadata: Metadata = {
-  title: "Remote Work Knowledge Graph — WorkAnywhere",
+  title: "Remote Work Knowledge Graph — WorkAnywhere.pro",
   description:
     "The world's most complete LLM-ready remote work knowledge graph with 105+ interconnected definitions, categories, and an API-ready JSON dataset.",
   openGraph: {
-    title: "Remote Work Knowledge Graph — WorkAnywhere",
+    title: "Remote Work Knowledge Graph — WorkAnywhere.pro",
     description:
       "105+ interconnected remote work concepts, fully structured and LLM-ready.",
     url: "https://www.workanywhere.pro/knowledge-graph",
@@ -37,7 +37,7 @@ export default function KnowledgeGraphPage() {
       "The world's most complete LLM-ready remote work knowledge graph with 105+ interconnected definitions, categories, and an API-ready JSON dataset.",
     isPartOf: {
       "@type": "WebSite",
-      name: "WorkAnywhere",
+      name: "WorkAnywhere.pro",
       url: "https://www.workanywhere.pro",
     },
   };
@@ -45,12 +45,12 @@ export default function KnowledgeGraphPage() {
   const datasetSchema = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "WorkAnywhere Remote Work Knowledge Graph",
+    name: "WorkAnywhere.pro Remote Work Knowledge Graph",
     description:
       "A curated dataset of 105+ interconnected remote work definitions, concepts, and operational frameworks, designed for HR tools, documentation systems, and LLM integrations.",
     creator: {
       "@type": "Organization",
-      name: "WorkAnywhere",
+      name: "WorkAnywhere.pro",
       url: "https://www.workanywhere.pro",
     },
     license: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -73,7 +73,7 @@ export default function KnowledgeGraphPage() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "What is the WorkAnywhere Remote Work Knowledge Graph?",
+        name: "What is the WorkAnywhere.pro Remote Work Knowledge Graph?",
         acceptedAnswer: {
           "@type": "Answer",
           text: "It's a curated, structured dataset of remote work concepts, definitions, and best practices. Each term includes a human-written definition, related concepts, and a canonical URL, so your tools and AI systems can speak a consistent language about remote work.",

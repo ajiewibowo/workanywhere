@@ -12,7 +12,7 @@ interface FaqProps {
 
 const faqs = [
   {
-    question: "What is the WorkAnywhere Remote Work Knowledge Graph?",
+    question: "What is the WorkAnywhere.pro Remote Work Knowledge Graph?",
     answer:
       "It's a curated, structured dataset of remote work concepts, definitions, and best practices. Each term includes a human-written definition, related concepts, and a canonical URL, so your tools and AI systems can speak a consistent language about remote work.",
   },

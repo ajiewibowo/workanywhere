@@ -8,6 +8,7 @@ import {
   DefinitionCategoryId,
 } from "@/lib/definitionCategories";
 import { Card } from "@/app/components/ui/card";
+import { getSiteUrl } from "@/lib/site";
 
 const baseUrl = "https://www.workanywhere.pro";
 
@@ -72,13 +73,13 @@ export default function DefinitionsPage() {
   const definitionsWebPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Remote Work Definitions — WorkAnywhere",
+    name: "Remote Work Definitions — WorkAnywhere.pro",
     url: `${baseUrl}/definitions`,
     description:
-      "Browse a structured set of remote work and async work definitions from the WorkAnywhere Knowledge Graph.",
+      "Browse a structured set of remote work and async work definitions from the WorkAnywhere.pro Knowledge Graph.",
     isPartOf: {
       "@type": "WebSite",
-      name: "WorkAnywhere",
+      name: "WorkAnywhere.pro",
       url: baseUrl,
     },
   };
@@ -87,13 +88,13 @@ export default function DefinitionsPage() {
   const definedTermSetSchema = {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "WorkAnywhere Remote Work Definitions",
+    name: "WorkAnywhere.pro Remote Work Definitions",
     url: `${baseUrl}/definitions`,
     description:
-      "A curated glossary of remote work, async work, and distributed team concepts from WorkAnywhere.",
+      "A curated glossary of remote work, async work, and distributed team concepts from WorkAnywhere.pro.",
     creator: {
       "@type": "Organization",
-      name: "WorkAnywhere",
+      name: "WorkAnywhere.pro",
       url: baseUrl,
     },
     hasDefinedTerm: definitions.map((def) => ({
@@ -143,7 +144,7 @@ export default function DefinitionsPage() {
               Remote Work Knowledge Graph
             </h2>
             <p className="text-sm text-muted-foreground">
-              All definitions on this page are part of the WorkAnywhere Remote Work Knowledge Graph — a structured dataset for HR tools, documentation, and LLM integrations.
+              All definitions on this page are part of the WorkAnywhere.pro Remote Work Knowledge Graph — a structured dataset for HR tools, documentation, and LLM integrations.
             </p>
           </div>
           <Link
@@ -194,6 +195,24 @@ export default function DefinitionsPage() {
           </section>
         );
       })}
+
+      <section className="mt-12 border-t pt-8">
+        <h2 className="mb-2 text-lg font-semibold">
+          LLM & API access
+        </h2>
+        <p className="mb-2 text-sm text-muted-foreground">
+          Want to use this remote work taxonomy inside your AI assistant, HR product, or documentation system? WorkAnywhere.pro exposes the same definitions as a lightweight JSON feed.
+        </p>
+        <p className="text-sm">
+          Public endpoint:{" "}
+          <Link
+            href="/llm/remote-definitions"
+            className="font-mono text-xs underline underline-offset-2 hover:text-foreground"
+          >
+            {getSiteUrl()}/llm/remote-definitions
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

@@ -24,7 +24,7 @@ export function FinalCta({ id }: FinalCtaProps) {
             Explore Definitions
           </Link>
           <Link
-            href="/api/llm/definitions-feed"
+            href="/llm/remote-definitions"
             onClick={() => trackCta("final_integrate_api")}
             className="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-background px-8 text-base font-semibold text-foreground transition-colors hover:bg-muted"
           >

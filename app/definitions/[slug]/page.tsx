@@ -81,7 +81,7 @@ export default async function DefinitionPage({
     inDefinedTermSet: `${baseUrl}/definitions`,
     creator: {
       "@type": "Organization",
-      name: "WorkAnywhere",
+      name: "WorkAnywhere.pro",
       url: baseUrl,
     },
     ...(categoryId && {

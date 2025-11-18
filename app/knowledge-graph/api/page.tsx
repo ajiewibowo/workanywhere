@@ -2,11 +2,11 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Remote Work Knowledge Graph API — WorkAnywhere",
+  title: "Remote Work Knowledge Graph API — WorkAnywhere.pro",
   description:
-    "API documentation for the WorkAnywhere Remote Work Knowledge Graph. Access 105+ interconnected remote work definitions via a structured JSON endpoint.",
+    "API documentation for the WorkAnywhere.pro Remote Work Knowledge Graph. Access 105+ interconnected remote work definitions via a structured JSON endpoint.",
   openGraph: {
-    title: "Remote Work Knowledge Graph API — WorkAnywhere",
+    title: "Remote Work Knowledge Graph API — WorkAnywhere.pro",
     description:
       "API documentation for accessing 105+ interconnected remote work definitions.",
     url: "https://www.workanywhere.pro/knowledge-graph/api",
@@ -16,39 +16,45 @@ export const metadata: Metadata = {
 
 const codeExample = `async function fetchDefinitions() {
   const res = await fetch(
-    "https://www.workanywhere.pro/api/llm/definitions-feed"
+    "https://www.workanywhere.pro/llm/remote-definitions"
   );
   if (!res.ok) throw new Error("Failed to fetch definitions");
   const data = await res.json();
-  console.log(data.itemCount, "definitions loaded");
+  console.log(data.meta.itemCount, "definitions loaded");
   return data.items;
 }`;
 
 const dataModelExample = `{
-  "itemCount": 105,
-  "generatedAt": "2025-01-01T12:00:00.000Z",
+  "meta": {
+    "dataset": "workanywhere-remote-definitions",
+    "version": "2025-01-01",
+    "generatedAt": "2025-01-01T12:00:00.000Z",
+    "itemCount": 105,
+    "docsUrl": "https://www.workanywhere.pro/definitions"
+  },
   "items": [
     {
-      "title": "Async Communication",
       "slug": "async-communication",
+      "name": "Async Communication",
       "url": "https://www.workanywhere.pro/definitions/async-communication",
-      "excerpt": "...",
-      "categoryId": "async",
-      "sections": [ /* ... */ ],
-      "relatedTerms": [ /* ... */ ]
+      "shortSummary": "...",
+      "category": "async",
+      "categoryLabel": "Async Work",
+      "type": "definition",
+      "language": "en"
     }
   ]
 }`;
 
 const tooltipExample = `type Definition = {
   slug: string;
-  title: string;
-  excerpt: string;
+  name: string;
+  shortSummary: string;
 };
 
 async function loadDefinitions() {
   const res = await fetch(
-    "https://www.workanywhere.pro/api/llm/definitions-feed"
+    "https://www.workanywhere.pro/llm/remote-definitions"
   );
   if (!res.ok) throw new Error("Failed to fetch definitions");
   const data = await res.json();
@@ -57,8 +63,8 @@ async function loadDefinitions() {
   for (const item of data.items) {
     map.set(item.slug, {
       slug: item.slug,
-      title: item.title,
-      excerpt: item.excerpt,
+      name: item.name,
+      shortSummary: item.shortSummary,
     });
   }
   return map;
@@ -76,7 +82,7 @@ export default function KnowledgeGraphApiPage() {
         </h1>
 
         <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-          The WorkAnywhere Remote Work Knowledge Graph API gives you structured
+          The WorkAnywhere.pro Remote Work Knowledge Graph API gives you structured
           access to 105+ interconnected remote work concepts. You can use this
           endpoint to power glossaries, inline tooltips, documentation systems,
           HR tools, and LLM/RAG integrations.
@@ -124,7 +130,7 @@ export default function KnowledgeGraphApiPage() {
                   GET
                 </span>
                 <code className="text-foreground">
-                  /api/llm/definitions-feed
+                  /llm/remote-definitions
                 </code>
               </div>
               <div className="mt-3 text-muted-foreground">
@@ -152,12 +158,8 @@ export default function KnowledgeGraphApiPage() {
           </div>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>
-              <code className="font-mono text-foreground">itemCount</code> —
-              Total number of definitions in the feed.
-            </li>
-            <li>
-              <code className="font-mono text-foreground">generatedAt</code> —
-              ISO timestamp for when this snapshot was built.
+              <code className="font-mono text-foreground">meta</code> —
+              Metadata object containing dataset info, version, generatedAt timestamp, itemCount, and docsUrl.
             </li>
             <li>
               <code className="font-mono text-foreground">items</code> — Array
@@ -178,18 +180,18 @@ export default function KnowledgeGraphApiPage() {
           <dl className="mt-4 space-y-4">
             <div>
               <dt className="font-mono text-sm font-semibold text-foreground">
-                title
-              </dt>
-              <dd className="mt-1 text-sm text-muted-foreground">
-                The human-readable name of the definition.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-sm font-semibold text-foreground">
                 slug
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
                 URL-friendly identifier (used in /definitions/[slug]).
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-sm font-semibold text-foreground">
+                name
+              </dt>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                The human-readable name of the definition.
               </dd>
             </div>
             <div>
@@ -202,15 +204,15 @@ export default function KnowledgeGraphApiPage() {
             </div>
             <div>
               <dt className="font-mono text-sm font-semibold text-foreground">
-                excerpt
+                shortSummary
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
-                Short summary description.
+                Short summary description extracted from the definition content.
               </dd>
             </div>
             <div>
               <dt className="font-mono text-sm font-semibold text-foreground">
-                categoryId
+                category
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
                 Internal category key (e.g. &quot;async&quot;, &quot;hr&quot;,
@@ -219,32 +221,26 @@ export default function KnowledgeGraphApiPage() {
             </div>
             <div>
               <dt className="font-mono text-sm font-semibold text-foreground">
-                sections
+                categoryLabel
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
-                Array of structured content blocks:
-                <ul className="mt-2 ml-4 list-disc space-y-1">
-                  <li>
-                    <code className="text-xs">heading</code> — Section heading
-                    (e.g. &quot;What It Means&quot;, &quot;Benefits&quot;).
-                  </li>
-                  <li>
-                    <code className="text-xs">content</code> — Optional
-                    rich-text paragraph.
-                  </li>
-                  <li>
-                    <code className="text-xs">items</code> — Optional list of
-                    bullet points.
-                  </li>
-                </ul>
+                Human-readable category label (e.g. &quot;Async Work&quot;, &quot;HR & Hiring&quot;).
               </dd>
             </div>
             <div>
               <dt className="font-mono text-sm font-semibold text-foreground">
-                relatedTerms
+                type
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
-                Array of slugs for related definitions.
+                Type identifier, always &quot;definition&quot; for this dataset.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-sm font-semibold text-foreground">
+                language
+              </dt>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                Language code, currently &quot;en&quot; for English.
               </dd>
             </div>
             <div>
@@ -252,7 +248,15 @@ export default function KnowledgeGraphApiPage() {
                 lastUpdated
               </dt>
               <dd className="mt-1 text-sm text-muted-foreground">
-                Optional ISO timestamp for last content update.
+                Optional ISO timestamp (YYYY-MM-DD format) for last content update.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-sm font-semibold text-foreground">
+                aliases
+              </dt>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                Array of alternative names or terms for this definition (currently empty).
               </dd>
             </div>
           </dl>
@@ -374,7 +378,7 @@ export default function KnowledgeGraphApiPage() {
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              href="/api/llm/definitions-feed"
+              href="/llm/remote-definitions"
               className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Open JSON Feed

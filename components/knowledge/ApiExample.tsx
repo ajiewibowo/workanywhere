@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Section, trackCta } from "./Section";
+import { getSiteUrl } from "@/lib/site";
 
 interface ApiExampleProps {
   id?: string;
@@ -22,6 +23,9 @@ const jsonExample = `{
 }`;
 
 export function ApiExample({ id }: ApiExampleProps) {
+  const baseUrl = getSiteUrl();
+  const llmDefinitionsUrl = `${baseUrl}/llm/remote-definitions`;
+
   return (
     <Section id={id}>
       <div className="text-center">
@@ -37,7 +41,7 @@ export function ApiExample({ id }: ApiExampleProps) {
             <div className="h-3 w-3 rounded-full bg-yellow-500/50" />
             <div className="h-3 w-3 rounded-full bg-green-500/50" />
             <span className="ml-2 text-sm text-muted-foreground">
-              api/llm/definitions-feed
+              /llm/remote-definitions
             </span>
           </div>
           <div className="overflow-x-auto p-4">
@@ -47,9 +51,16 @@ export function ApiExample({ id }: ApiExampleProps) {
           </div>
         </div>
 
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          Public LLM-ready definitions feed:{" "}
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+            {llmDefinitionsUrl}
+          </code>
+        </p>
+
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
-            href="/api/llm/definitions-feed"
+            href="/llm/remote-definitions"
             onClick={() => trackCta("api_try_api")}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
