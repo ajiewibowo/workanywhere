@@ -7,7 +7,7 @@ import { parseHost } from "@/lib/utils/domain";
 export interface FetchLogoResult {
   ok: boolean;
   url?: string;
-  provider?: "remotive" | "google" | "generated";
+  provider?: "remotive" | "google" | "duckduckgo" | "generated";
   status?: "ok" | "blocked" | "no-domain" | "failed";
 }
 
@@ -135,6 +135,30 @@ export async function fetchLogoForDomain(
         if (!isValidMime) {
           console.log(`[logo] google rejected: invalid mime (${metadata.contentType})`);
         }
+      }
+    }
+  } catch (err) {
+    // Continue to next provider
+  }
+
+  // Priority 3: Try DuckDuckGo icon
+  try {
+    const duckduckgoUrl = `https://icons.duckduckgo.com/ip3/${clean}.ico`;
+    const metadata = await fetchImageMetadata(duckduckgoUrl);
+    
+    if (metadata.ok) {
+      // Validate: must be >100 bytes (DuckDuckGo icons are usually smaller than Google)
+      const MIN_SIZE_BYTES = 100;
+      if (metadata.size > MIN_SIZE_BYTES) {
+        console.log(`[logo] duckduckgo success: ${clean} | ${metadata.size} bytes | ${metadata.contentType}`);
+        return {
+          ok: true,
+          url: duckduckgoUrl,
+          provider: "duckduckgo",
+          status: "ok",
+        };
+      } else {
+        console.log(`[logo] duckduckgo rejected: too small (${metadata.size} bytes)`);
       }
     }
   } catch (err) {
