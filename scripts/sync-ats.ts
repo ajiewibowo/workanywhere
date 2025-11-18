@@ -664,6 +664,32 @@ async function resolveCompanyId(
   return (data as { id: string } | null)?.id || null;
 }
 
+// Helper: Update last sync metadata for an ATS company
+async function updateAtsCompanyLastSync(opts: {
+  atsCompanyId: string;
+  jobsProcessed: number;
+  errorMessage?: string | null;
+  supabase: any;
+}): Promise<void> {
+  const { atsCompanyId, jobsProcessed, errorMessage, supabase: supabaseClient } = opts;
+
+  const { error } = await supabaseClient
+    .from("ats_companies")
+    .update({
+      last_synced_at: new Date().toISOString(),
+      last_sync_jobs_count: jobsProcessed,
+      last_sync_error: errorMessage ?? null,
+    })
+    .eq("id", atsCompanyId);
+
+  if (error) {
+    console.error(
+      `[ATS] Failed to update last sync meta for ats_company ${atsCompanyId}:`,
+      error.message
+    );
+  }
+}
+
 // Mark aggregator jobs as duplicates when there's a matching ATS job
 // Matching logic: same company_id + same title (case-insensitive) + same location (case-insensitive)
 async function markAggregatorDuplicatesForAtsJobs(
@@ -866,6 +892,12 @@ export async function runSyncAts(): Promise<void> {
       );
       break;
     }
+    
+    let inserted = 0;
+    let updated = 0;
+    let skipped = 0;
+    let errorMessage: string | null = null;
+
     try {
       console.log(
         `\n🏢 Processing: ${atsCompany.company_name} (${atsCompany.ats_type})`
@@ -908,6 +940,13 @@ export async function runSyncAts(): Promise<void> {
 
       if (normalizedJobs.length === 0) {
         console.log("  ✅ No jobs to process");
+        const processedThisCompany = inserted + updated + skipped;
+        await updateAtsCompanyLastSync({
+          atsCompanyId: atsCompany.id,
+          jobsProcessed: processedThisCompany,
+          errorMessage: null,
+          supabase,
+        });
         continue;
       }
 
@@ -935,16 +974,20 @@ export async function runSyncAts(): Promise<void> {
         console.error(
           `  ❌ Failed to ensure company for ${atsCompany.company_name}, skipping jobs`
         );
+        errorMessage = `Failed to ensure company for ${atsCompany.company_name}`;
+        const processedThisCompany = inserted + updated + skipped;
+        await updateAtsCompanyLastSync({
+          atsCompanyId: atsCompany.id,
+          jobsProcessed: processedThisCompany,
+          errorMessage,
+          supabase,
+        });
         continue;
       }
 
       const companyId = supabaseCompany.id;
 
       // Upsert jobs
-      let inserted = 0;
-      let updated = 0;
-      let skipped = 0;
-
       for (const job of jobsToProcess) {
         try {
           // Generate slug and checksum
@@ -1086,7 +1129,7 @@ export async function runSyncAts(): Promise<void> {
 
       // Log per-company results with format matching legacy sync-ashby.ts for Ashby
       if (atsCompany.ats_type === "ashby") {
-        console.log(`[ATS:Ashby] ${atsCompany.company_name} — inserted=${inserted} updated=${updated} skipped=${skipped}`);
+        console.log(`[ATS:${atsCompany.ats_type}] ${atsCompany.company_name} — inserted=${inserted} updated=${updated} skipped=${skipped}`);
       } else {
         console.log(`  ✅ Processed: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
       }
@@ -1096,6 +1139,15 @@ export async function runSyncAts(): Promise<void> {
       totalSkipped += skipped;
       totalProcessedThisRun += jobsToProcess.length;
 
+      // Update last sync metadata
+      const processedThisCompany = inserted + updated + skipped;
+      await updateAtsCompanyLastSync({
+        atsCompanyId: atsCompany.id,
+        jobsProcessed: processedThisCompany,
+        errorMessage: null,
+        supabase,
+      });
+
       // Rate limiting: delay between companies
       await sleep(500);
     } catch (error) {
@@ -1103,7 +1155,17 @@ export async function runSyncAts(): Promise<void> {
         `❌ Error processing ATS company ${atsCompany.company_name}:`,
         error instanceof Error ? error.message : error
       );
+      errorMessage = error instanceof Error ? error.message : "Unknown error during ATS sync";
       totalErrors++;
+      
+      // Update last sync metadata with error
+      const processedThisCompany = inserted + updated + skipped;
+      await updateAtsCompanyLastSync({
+        atsCompanyId: atsCompany.id,
+        jobsProcessed: processedThisCompany,
+        errorMessage,
+        supabase,
+      });
       // Continue to next company
     }
   }

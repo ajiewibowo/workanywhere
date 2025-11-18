@@ -163,6 +163,12 @@ export default async function AtsSyncPage() {
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     Jobs
                   </th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Last sync
+                  </th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Jobs (last)
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -172,7 +178,14 @@ export default async function AtsSyncPage() {
                     className="hover:bg-muted/30 transition-colors"
                   >
                     <td className="px-4 py-3 text-sm font-medium text-foreground">
-                      {company.company_name}
+                      <div>
+                        {company.company_name}
+                        {company.last_sync_error && (
+                          <p className="mt-1 text-[10px] text-amber-400 line-clamp-1">
+                            Last error: {company.last_sync_error}
+                          </p>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-sm text-muted-foreground">
                       {company.company_domain || "—"}
@@ -220,6 +233,26 @@ export default async function AtsSyncPage() {
                     </td>
                     <td className="px-4 py-3 text-sm font-medium text-foreground">
                       {company.total_jobs.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right text-muted-foreground whitespace-nowrap">
+                      {company.last_synced_at ? (
+                        <span>
+                          {new Date(company.last_synced_at).toLocaleString("en-US", {
+                            year: "2-digit",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      ) : (
+                        <span className="italic text-muted-foreground/60">never</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right">
+                      {typeof company.last_sync_jobs_count === "number"
+                        ? company.last_sync_jobs_count.toLocaleString()
+                        : "—"}
                     </td>
                   </tr>
                 ))}

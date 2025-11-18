@@ -130,6 +130,9 @@ export interface UnifiedAtsCompanyRow {
   ashby_confidence: string | null;
   ashby_n_jobs: number | null;
   total_jobs: number; // count of ATS jobs from jobs table
+  last_synced_at: string | null; // ISO string from timestamptz
+  last_sync_jobs_count: number | null;
+  last_sync_error: string | null;
 }
 
 export interface UnifiedAtsSummaryByType {
@@ -163,7 +166,7 @@ export async function getUnifiedAtsDashboardData(): Promise<UnifiedAtsDashboardD
   const { data: atsCompanies, error: companiesError } = await supabase
     .from("ats_companies")
     .select(
-      "id, ats_type, company_name, company_domain, is_active, health_status, supabase_company_id, ashby_confidence, ashby_n_jobs"
+      "id, ats_type, company_name, company_domain, is_active, health_status, supabase_company_id, ashby_confidence, ashby_n_jobs, last_synced_at, last_sync_jobs_count, last_sync_error"
     )
     .order("ats_type", { ascending: true })
     .order("company_name", { ascending: true });
@@ -231,6 +234,9 @@ export async function getUnifiedAtsDashboardData(): Promise<UnifiedAtsDashboardD
       ashby_confidence: company.ashby_confidence || null,
       ashby_n_jobs: company.ashby_n_jobs || null,
       total_jobs: jobCount,
+      last_synced_at: company.last_synced_at || null,
+      last_sync_jobs_count: company.last_sync_jobs_count || null,
+      last_sync_error: company.last_sync_error || null,
     };
   });
 
@@ -268,8 +274,20 @@ export async function getUnifiedAtsDashboardData(): Promise<UnifiedAtsDashboardD
     a.ats_type.localeCompare(b.ats_type)
   );
 
+  // Sort companies by last_synced_at DESC (nulls at bottom)
+  const companiesSorted = [...companyRows].sort((a, b) => {
+    if (!a.last_synced_at && !b.last_synced_at) return 0;
+    if (!a.last_synced_at) return 1; // a null -> put at bottom
+    if (!b.last_synced_at) return -1; // b null -> put at bottom
+
+    const aTime = new Date(a.last_synced_at).getTime();
+    const bTime = new Date(b.last_synced_at).getTime();
+
+    return bTime - aTime; // newest at top
+  });
+
   return {
-    companies: companyRows,
+    companies: companiesSorted,
     summaryByType,
   };
 }
