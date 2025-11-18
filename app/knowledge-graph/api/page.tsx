@@ -141,6 +141,56 @@ export default function KnowledgeGraphApiPage() {
           </div>
         </section>
 
+        {/* Remote Companies Dataset Section */}
+        <section id="companies-dataset" className="mt-12 space-y-4">
+          <h2 className="text-xl font-semibold text-foreground">
+            Remote Companies Dataset
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            In addition to remote work definitions, WorkAnywhere.pro also exposes a dataset of top remote companies with open roles, remote-level classification, and basic metadata.
+          </p>
+          <div className="rounded-md border bg-muted px-4 py-3 text-sm font-mono">
+            GET /llm/top-remote-companies
+          </div>
+          <p className="text-sm text-muted-foreground">
+            This endpoint returns up to 200 companies, sorted by open roles, including fields like{" "}
+            <code className="font-mono text-foreground">name</code>, <code className="font-mono text-foreground">slug</code>, <code className="font-mono text-foreground">url</code>,{" "}
+            <code className="font-mono text-foreground">websiteUrl</code>, <code className="font-mono text-foreground">logoUrl</code>,{" "}
+            <code className="font-mono text-foreground">openRoles</code>, <code className="font-mono text-foreground">primaryLocation</code>,{" "}
+            <code className="font-mono text-foreground">remoteLevel</code>, <code className="font-mono text-foreground">categories</code>,{" "}
+            <code className="font-mono text-foreground">lastJobSeenAt</code>, and <code className="font-mono text-foreground">language</code>.
+          </p>
+          <div className="mt-4 overflow-hidden rounded-xl border border-border bg-muted">
+            <div className="overflow-x-auto p-4">
+              <pre className="text-sm leading-relaxed text-foreground">
+                <code>{`{
+  "meta": {
+    "dataset": "workanywhere-remote-companies",
+    "itemCount": 200,
+    "docsUrl": "https://www.workanywhere.pro/companies"
+  },
+  "items": [
+    {
+      "slug": "stripe",
+      "name": "Stripe",
+      "url": "https://www.workanywhere.pro/companies/stripe",
+      "websiteUrl": "https://stripe.com",
+      "logoUrl": "...",
+      "openRoles": 532,
+      "primaryLocation": "San Francisco, CA",
+      "remoteLevel": "remote-friendly",
+      "categories": ["Financial Technology"],
+      "lastJobSeenAt": "2025-11-15",
+      "language": "en",
+      "type": "company"
+    }
+  ]
+}`}</code>
+              </pre>
+            </div>
+          </div>
+        </section>
+
         {/* Data model at a glance */}
         <section className="mt-12">
           <h2 className="text-2xl font-semibold text-foreground">

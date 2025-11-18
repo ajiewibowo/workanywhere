@@ -4,6 +4,15 @@ import { getSupabaseAdmin } from "@/lib/supabase-client";
 import { isAuthorized } from "../_helpers";
 import { postDiscord } from "@/lib/discord";
 import { getDiscordJobFeedDailySummary } from "@/lib/discordFeeds";
+import { getLlmFeedHealth } from "@/lib/llmFeeds";
+
+const formatUtcDateTime = (iso: string): string => {
+  const d = new Date(iso);
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(
+    d.getUTCDate()
+  )} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+};
 
 export const runtime = "nodejs";
 
@@ -48,6 +57,9 @@ export async function GET(req: Request) {
     // Get Discord job feed summary
     const feedSummary = await getDiscordJobFeedDailySummary();
 
+    // Get LLM feed health
+    const llmHealth = await getLlmFeedHealth();
+
     // Build Discord feed block
     let discordFeedBlock = "📊 Discord Job Feed – `all-jobs` (last 24h, UTC)\n";
 
@@ -79,6 +91,11 @@ export async function GET(req: Request) {
         .join("\n");
     }
 
+    const llmStatusLine =
+      llmHealth.status === "healthy"
+        ? "Status: ✅ Healthy"
+        : "Status: ⚠️ Degraded – check LLM feeds";
+
     const message = [
       `📅 **Daily SEO Report — ${new Date().toISOString().split("T")[0]}**`,
       `✅ Indexed: ${today.indexed}`,
@@ -91,6 +108,12 @@ export async function GET(req: Request) {
         : `➖ No change since yesterday`,
       "",
       discordFeedBlock,
+      "",
+      `🧠 LLM Feed Health`,
+      `• Definitions: ${llmHealth.definitionsCount} items`,
+      `• Remote companies: ${llmHealth.companiesCount} items`,
+      `• Generated at: ${formatUtcDateTime(llmHealth.generatedAt)}`,
+      llmStatusLine,
     ].join("\n");
 
     const durationMs = Date.now() - startedAt;
