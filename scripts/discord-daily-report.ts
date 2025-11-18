@@ -8,6 +8,7 @@ dotenv.config({ path: ".env.local" });
 import { getSupabaseAdmin } from "@/lib/supabase-client";
 import { postDiscord } from "@/lib/discord";
 import { sendCronDiscordLog } from "@/lib/discord/cronLog";
+import { getDiscordJobFeedDailySummary } from "@/lib/discordFeeds";
 
 async function main() {
   const jobName = "discord-daily-report";
@@ -49,6 +50,40 @@ async function main() {
 
     const diff = today.indexed - yesterday.indexed;
 
+    // Get Discord job feed summary
+    const feedSummary = await getDiscordJobFeedDailySummary();
+
+    // Build Discord feed block
+    let discordFeedBlock = "📊 Discord Job Feed – `all-jobs` (last 24h, UTC)\n";
+
+    if (!feedSummary.hasData) {
+      discordFeedBlock += "• No runs logged in the last 24 hours.\n";
+    } else {
+      const statusEmoji = feedSummary.errorsCount === 0 ? "✅" : "⚠️";
+
+      const lastRunAtFormatted = new Date(feedSummary.lastRunAt).toISOString().replace("T", " ").substring(0, 19) + " UTC";
+      const lastJobSyncedAtFormatted = feedSummary.lastJobSyncedAt
+        ? new Date(feedSummary.lastJobSyncedAt).toISOString().replace("T", " ").substring(0, 19) + " UTC"
+        : null;
+
+      discordFeedBlock += [
+        `• Runs: ${feedSummary.runsCount} (errors: ${feedSummary.errorsCount})`,
+        `• Jobs posted: ${feedSummary.jobsPostedTotal}`,
+        `• Last run: ${lastRunAtFormatted}`,
+        lastJobSyncedAtFormatted
+          ? `• Last job synced up to: ${lastJobSyncedAtFormatted}`
+          : null,
+        "",
+        `Status: ${statusEmoji} ${
+          feedSummary.errorsCount === 0
+            ? "Healthy"
+            : "Degraded – check logs for failed Discord posts"
+        }`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
+
     const message = [
       `📅 **Daily SEO Report — ${new Date().toISOString().split("T")[0]}**`,
       `✅ Indexed: ${today.indexed}`,
@@ -59,6 +94,8 @@ async function main() {
         : diff < 0
         ? `📉 Trend: ${diff} indexed change`
         : `➖ No change since yesterday`,
+      "",
+      discordFeedBlock,
     ].join("\n");
 
     const durationMs = Date.now() - startedAt;

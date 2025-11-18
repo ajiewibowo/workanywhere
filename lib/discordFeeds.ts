@@ -90,3 +90,46 @@ export async function getNewJobsSince(
     }));
 }
 
+/**
+ * Get daily summary of Discord job feed runs for the last 24 hours
+ * Used for daily Discord reports
+ */
+export async function getDiscordJobFeedDailySummary() {
+  const supabase = getSupabaseAdmin();
+  const now = new Date();
+  const since = new Date(now.getTime() - 24 * 60 * 60 * 1000); // last 24h, UTC
+
+  const { data, error } = await supabase
+    .from("discord_job_feed_runs")
+    .select("run_at, jobs_found, jobs_posted, errors, ok, last_posted_at")
+    .eq("feed_name", "all")
+    .gte("run_at", since.toISOString())
+    .order("run_at", { ascending: true });
+
+  if (error || !data || data.length === 0) {
+    return {
+      hasData: false,
+    };
+  }
+
+  const runs = data;
+  const runsCount = runs.length;
+  const errorsCount = runs.filter((r) => r.errors > 0 || !r.ok).length;
+  const jobsPostedTotal = runs.reduce((sum, r) => sum + (r.jobs_posted ?? 0), 0);
+  const lastRunAt = runs[runs.length - 1].run_at;
+  const lastJobSyncedAt =
+    runs
+      .map((r) => r.last_posted_at)
+      .filter(Boolean)
+      .slice(-1)[0] ?? null;
+
+  return {
+    hasData: true,
+    runsCount,
+    errorsCount,
+    jobsPostedTotal,
+    lastRunAt,
+    lastJobSyncedAt,
+  };
+}
+

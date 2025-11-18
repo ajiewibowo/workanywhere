@@ -49,15 +49,38 @@ async function main() {
 
     // Get new jobs since last_posted_at
     const jobs = await getNewJobsSince(config.lastPostedAt, 50);
+    const jobsFound = jobs.length;
+
+    // Track counters for logging
+    let jobsPosted = 0;
+    let errors = 0;
+    let lastPostedAt = config.lastPostedAt;
+
     if (!jobs.length) {
       console.log(`[${jobName}] No new jobs to post.`);
+      
+      // Log run even when no jobs found
+      const supabase = getSupabaseAdmin();
+      await supabase.from("discord_job_feed_runs").insert({
+        feed_name: "all",
+        jobs_found: 0,
+        jobs_posted: 0,
+        errors: 0,
+        ok: true,
+        last_posted_at: lastPostedAt,
+      });
+
+      console.log(`[${jobName}] Run log:`, {
+        jobsFound: 0,
+        jobsPosted: 0,
+        errors: 0,
+        ok: true,
+      });
+
       return;
     }
 
     console.log(`[${jobName}] Found ${jobs.length} new jobs to post.`);
-
-    // Track the latest posted_at to update after all jobs are sent
-    let lastPostedAt = config.lastPostedAt;
 
     // Post each job to Discord
     for (const job of jobs) {
@@ -65,11 +88,13 @@ async function main() {
       const result = await postDiscord(config.webhookUrl, message);
 
       if (!result.ok && !result.skipped) {
+        errors++;
         console.error(
           `[${jobName}] Failed to post job ${job.id} (${job.title})`
         );
         // Continue with other jobs even if one fails
-      } else {
+      } else if (result.ok) {
+        jobsPosted++;
         console.log(`[${jobName}] Posted: ${job.title} at ${job.company}`);
       }
 
@@ -98,16 +123,45 @@ async function main() {
       throw updateError;
     }
 
+    // Log run to discord_job_feed_runs
+    const { error: logError } = await supabase
+      .from("discord_job_feed_runs")
+      .insert({
+        feed_name: "all",
+        jobs_found: jobsFound,
+        jobs_posted: jobsPosted,
+        errors: errors,
+        ok: errors === 0,
+        last_posted_at: lastPostedAt,
+      });
+
+    if (logError) {
+      console.error(
+        `[${jobName}] Failed to log run to discord_job_feed_runs:`,
+        logError
+      );
+      // Don't throw - logging failure shouldn't break the main flow
+    }
+
     const durationMs = Date.now() - startedAt;
 
     console.log(`\n[${jobName}] ──────────────────────────────────────`);
     console.log(`[${jobName}] ✅ Summary:`);
-    console.log(`[${jobName}]   Jobs posted: ${jobs.length}`);
+    console.log(`[${jobName}]   Jobs found: ${jobsFound}`);
+    console.log(`[${jobName}]   Jobs posted: ${jobsPosted}`);
+    console.log(`[${jobName}]   Errors: ${errors}`);
     console.log(`[${jobName}]   Updated last_posted_at to: ${lastPostedAt}`);
     console.log(
       `[${jobName}]   Duration: ${durationMs}ms (${(durationMs / 1000).toFixed(1)}s)`
     );
     console.log(`[${jobName}] ──────────────────────────────────────`);
+
+    console.log(`[${jobName}] Run log:`, {
+      jobsFound,
+      jobsPosted,
+      errors,
+      ok: errors === 0,
+    });
 
     console.log(`[${jobName}] ✅ All steps completed successfully`);
   } catch (error: any) {
