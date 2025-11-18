@@ -1,15 +1,17 @@
 import { getAllDefinitions } from "@/data/definitions";
+import { allGuides } from "@/data/guides";
 import { getSupabaseAdmin } from "@/lib/supabase-client";
 
 export type LlmFeedHealth = {
   definitionsCount: number;
-  companiesCount: number;
-  generatedAt: string; // ISO string
+  remoteCompaniesCount: number;
+  guidesCount: number;
+  generatedAtUtc: string; // ISO string
   status: "healthy" | "degraded";
 };
 
 export async function getLlmFeedHealth(): Promise<LlmFeedHealth> {
-  const generatedAt = new Date().toISOString();
+  const generatedAtUtc = new Date().toISOString();
 
   // Definitions
   const definitions = getAllDefinitions();
@@ -23,17 +25,23 @@ export async function getLlmFeedHealth(): Promise<LlmFeedHealth> {
     .select("company_id", { count: "exact", head: true })
     .gt("total_open_positions", 0);
 
-  const companiesCount = companiesCountRaw ?? 0;
+  const remoteCompaniesCount = companiesCountRaw ?? 0;
 
-  // Simple health rule:
-  // - healthy if both > 0
+  // Guides: get count from allGuides
+  const guidesCount = allGuides.length ?? 0;
+
+  // Health rule:
+  // - healthy if all three > 0
   const status: "healthy" | "degraded" =
-    definitionsCount > 0 && companiesCount > 0 ? "healthy" : "degraded";
+    definitionsCount > 0 && remoteCompaniesCount > 0 && guidesCount > 0
+      ? "healthy"
+      : "degraded";
 
   return {
     definitionsCount,
-    companiesCount,
-    generatedAt,
+    remoteCompaniesCount,
+    guidesCount,
+    generatedAtUtc,
     status,
   };
 }

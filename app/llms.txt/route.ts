@@ -27,6 +27,7 @@ export async function GET() {
     "# LLM-optimized JSON endpoints",
     `LLM-Endpoint: ${baseUrl}/llm/remote-definitions`,
     `LLM-Endpoint: ${baseUrl}/llm/top-remote-companies`,
+    `LLM-Endpoint: ${baseUrl}/llm/remote-guides`,
     "",
   ].join("\n");
 

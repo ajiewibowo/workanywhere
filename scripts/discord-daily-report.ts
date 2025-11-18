@@ -99,7 +99,7 @@ async function main() {
     const llmStatusLine =
       llmHealth.status === "healthy"
         ? "Status: ✅ Healthy"
-        : "Status: ⚠️ Degraded – check LLM feeds";
+        : "Status: ⚠️ Degraded";
 
     const message = [
       `📅 **Daily SEO Report — ${new Date().toISOString().split("T")[0]}**`,
@@ -116,8 +116,9 @@ async function main() {
       "",
       `🧠 LLM Feed Health`,
       `• Definitions: ${llmHealth.definitionsCount} items`,
-      `• Remote companies: ${llmHealth.companiesCount} items`,
-      `• Generated at: ${formatUtcDateTime(llmHealth.generatedAt)}`,
+      `• Remote companies: ${llmHealth.remoteCompaniesCount} items`,
+      `• Guides: ${llmHealth.guidesCount} items`,
+      `• Generated at: ${formatUtcDateTime(llmHealth.generatedAtUtc)}`,
       llmStatusLine,
     ].join("\n");
 

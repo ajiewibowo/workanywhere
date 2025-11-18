@@ -191,6 +191,25 @@ export default function KnowledgeGraphApiPage() {
           </div>
         </section>
 
+        {/* Remote Guides Dataset Section */}
+        <section id="guides-dataset" className="mt-12 space-y-4">
+          <h3 className="text-lg font-semibold text-foreground">
+            Remote Guides Dataset
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            In addition to definitions and companies, WorkAnywhere.pro also exposes a dataset of 45+ remote work guides covering job search, interviews, compensation, and remote work lifestyle.
+          </p>
+          <div className="rounded-md border bg-muted px-4 py-3 text-sm font-mono">
+            GET /llm/remote-guides
+          </div>
+          <p className="text-sm text-muted-foreground">
+            This endpoint returns all available guides, including fields like{" "}
+            <code className="font-mono text-foreground">slug</code>, <code className="font-mono text-foreground">name</code>, <code className="font-mono text-foreground">url</code>,{" "}
+            <code className="font-mono text-foreground">shortSummary</code>, <code className="font-mono text-foreground">category</code>, <code className="font-mono text-foreground">categoryLabel</code>,{" "}
+            <code className="font-mono text-foreground">tags</code>, <code className="font-mono text-foreground">language</code>, and <code className="font-mono text-foreground">type</code>.
+          </p>
+        </section>
+
         {/* Data model at a glance */}
         <section className="mt-12">
           <h2 className="text-2xl font-semibold text-foreground">
@@ -416,6 +435,119 @@ export default function KnowledgeGraphApiPage() {
               systems.
             </li>
           </ul>
+        </section>
+
+        {/* Quick integration examples */}
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold text-foreground">
+            Quick integration examples
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Here are simple copy-paste snippets to start consuming the WorkAnywhere.pro LLM feeds inside your AI assistant, HR tool, or documentation system.
+          </p>
+
+          {/* Definitions feed example */}
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold text-foreground mb-2">
+              Remote work definitions (LLM grounding)
+            </h3>
+            <div className="overflow-hidden rounded-xl border border-border bg-muted">
+              <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3">
+                <div className="h-3 w-3 rounded-full bg-red-500/50" />
+                <div className="h-3 w-3 rounded-full bg-yellow-500/50" />
+                <div className="h-3 w-3 rounded-full bg-green-500/50" />
+                <span className="ml-2 text-sm text-muted-foreground">
+                  fetch-definitions.ts
+                </span>
+              </div>
+              <div className="overflow-x-auto p-4">
+                <pre className="text-sm leading-relaxed text-foreground">
+                  <code>{`const res = await fetch("https://www.workanywhere.pro/llm/remote-definitions");
+const data = await res.json();
+
+// Example: map into your vector store or RAG pipeline
+const records = data.items.map((item) => ({
+  id: item.slug,
+  text: item.shortSummary,
+  url: item.url,
+  metadata: {
+    category: item.category,
+    categoryLabel: item.categoryLabel,
+    type: item.type,
+    language: item.language,
+  },
+}));`}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
+
+          {/* Companies feed example */}
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold text-foreground mb-2">
+              Top remote companies with open roles
+            </h3>
+            <div className="overflow-hidden rounded-xl border border-border bg-muted">
+              <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3">
+                <div className="h-3 w-3 rounded-full bg-red-500/50" />
+                <div className="h-3 w-3 rounded-full bg-yellow-500/50" />
+                <div className="h-3 w-3 rounded-full bg-green-500/50" />
+                <span className="ml-2 text-sm text-muted-foreground">
+                  fetch-companies.ts
+                </span>
+              </div>
+              <div className="overflow-x-auto p-4">
+                <pre className="text-sm leading-relaxed text-foreground">
+                  <code>{`const res = await fetch("https://www.workanywhere.pro/llm/top-remote-companies");
+const data = await res.json();
+
+const companies = data.items.map((company) => ({
+  id: company.slug,
+  name: company.name,
+  url: company.url,
+  logo: company.logoUrl,
+  openRoles: company.openRoles,
+  remoteLevel: company.remoteLevel,
+  categories: company.categories,
+  lastJobSeenAt: company.lastJobSeenAt,
+}));`}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
+
+          {/* Guides feed example */}
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold text-foreground mb-2">
+              Remote work guides (job search, interviews, lifestyle)
+            </h3>
+            <div className="overflow-hidden rounded-xl border border-border bg-muted">
+              <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3">
+                <div className="h-3 w-3 rounded-full bg-red-500/50" />
+                <div className="h-3 w-3 rounded-full bg-yellow-500/50" />
+                <div className="h-3 w-3 rounded-full bg-green-500/50" />
+                <span className="ml-2 text-sm text-muted-foreground">
+                  fetch-guides.ts
+                </span>
+              </div>
+              <div className="overflow-x-auto p-4">
+                <pre className="text-sm leading-relaxed text-foreground">
+                  <code>{`const res = await fetch("https://www.workanywhere.pro/llm/remote-guides");
+const data = await res.json();
+
+const guides = data.items.map((guide) => ({
+  id: guide.slug,
+  title: guide.name,
+  url: guide.url,
+  summary: guide.shortSummary,
+  tags: guide.tags,
+  category: guide.category,
+  categoryLabel: guide.categoryLabel,
+}));`}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Try the JSON Feed Section */}
