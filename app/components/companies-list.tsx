@@ -51,9 +51,9 @@ export function CompaniesList({ companies }: CompaniesListProps) {
     if (searchQuery.trim()) {
       params.set('q', searchQuery.trim());
     }
-    // Reset to page 1 when searching
-    params.set('page', '1');
-    router.push(`/companies?${params.toString()}`);
+    // Reset to page 1 when searching (no page param needed, /companies is page 1)
+    const queryString = params.toString();
+    router.push(queryString ? `/companies?${queryString}` : '/companies');
   };
 
   return (

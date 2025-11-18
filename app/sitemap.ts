@@ -3,6 +3,8 @@ import { getSiteUrl } from "@/lib/site";
 import { createServerClient } from "@/lib/supabase/server";
 import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
 import { allGuides } from "@/data/guides";
+import { getJobs, PAGE_SIZE } from "@/lib/jobs";
+import { getCompanies, PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/app/companies/_components/companies-root-page";
 
 export const runtime = "nodejs";
 
@@ -86,6 +88,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 1.0,
   });
+
+  // Add pagination pages for homepage
+  try {
+    const { count } = await getJobs({ page: 1 });
+    const totalPages = Math.ceil(count / PAGE_SIZE);
+    
+    // Add pages from 2 to totalPages (page 1 is already added as homepage)
+    for (let p = 2; p <= totalPages; p++) {
+      routes.push({
+        url: `${baseUrl}/page/${p}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.7,
+      });
+    }
+  } catch (error) {
+    console.error("[sitemap] Error fetching jobs count for pagination:", error);
+  }
+
+  // Add pagination pages for companies
+  try {
+    const { count } = await getCompanies(1);
+    const totalCompaniesPages = Math.ceil(count / COMPANIES_PAGE_SIZE);
+    
+    // Add pages from 2 to totalCompaniesPages (page 1 is already added as /companies)
+    for (let p = 2; p <= totalCompaniesPages; p++) {
+      routes.push({
+        url: `${baseUrl}/companies/page/${p}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.7,
+      });
+    }
+  } catch (error) {
+    console.error("[sitemap] Error fetching companies count for pagination:", error);
+  }
 
   // Static routes
   const staticRoutes: MetadataRoute.Sitemap = [

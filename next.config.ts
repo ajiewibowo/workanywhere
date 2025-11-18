@@ -72,6 +72,18 @@ const nextConfig: NextConfig = {
         destination: "https://www.workanywhere.pro/:path*",
         permanent: true,
       },
+      // Redirect /page/1 to / (query params will be preserved automatically)
+      {
+        source: "/page/1",
+        destination: "/",
+        permanent: true,
+      },
+      // Redirect /companies/page/1 to /companies (query params will be preserved automatically)
+      {
+        source: "/companies/page/1",
+        destination: "/companies",
+        permanent: true,
+      },
     ];
   },
 };

@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { Rss, Twitter } from "lucide-react";
 import { SKILL_PAGES } from "@/lib/config/skill-pages";
+import { FOOTER_SKILL_CONFIG } from "@/lib/skillFooterConfig";
+import { getTopSkillsForFooter } from "@/lib/skills";
 
 const categoryPages = SKILL_PAGES.filter((p) => p.kind === "category");
-const skillPages = SKILL_PAGES.filter((p) => p.kind === "skill");
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const currentYear = new Date().getFullYear();
+  
+  // Fetch top skills dynamically based on job counts
+  const skills = await getTopSkillsForFooter(FOOTER_SKILL_CONFIG, 20);
 
   return (
     <footer className="border-t border-border bg-background text-muted-foreground">
@@ -155,13 +159,13 @@ export function SiteFooter() {
               Browse by skills
             </h3>
             <ul className="mt-3 space-y-2 text-sm">
-              {skillPages.map((page) => (
-                <li key={page.slug}>
+              {skills.map((skill) => (
+                <li key={skill.slug}>
                   <Link
-                    href={`/remote-jobs/${page.slug}`}
+                    href={`/remote-jobs/${skill.slug}`}
                     className="hover:text-foreground transition-colors duration-150"
                   >
-                    {page.label}
+                    {skill.label}
                   </Link>
                 </li>
               ))}
