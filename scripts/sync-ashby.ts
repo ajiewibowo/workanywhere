@@ -1,4 +1,16 @@
-// Usage:
+// ============================================================================
+// ⚠️  DEPRECATED: This script is deprecated and no longer used.
+// ============================================================================
+// Ashby ATS sync has been migrated to the unified ATS pipeline in sync-ats.ts.
+// All Ashby companies should now be configured in the ats_companies table with
+// ats_type = 'ashby' and will be processed automatically by sync-ats.ts.
+//
+// To sync Ashby jobs, use: npm run sync:ats
+//
+// This file is kept for reference only and should not be executed.
+// ============================================================================
+//
+// Legacy usage (deprecated):
 // 1) Ensure env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 // 2) Run: npm run tsx scripts/sync-ashby.ts
 //

@@ -25,7 +25,7 @@ import { cleanDescription } from "../lib/text";
 import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
 
-type AtsType = "greenhouse" | "lever" | "workable" | "jobicy";
+type AtsType = "greenhouse" | "lever" | "workable" | "jobicy" | "ashby";
 
 interface AtsCompany {
   id: string;
@@ -108,6 +108,21 @@ interface JobicyJob {
 
 interface JobicyResponse {
   jobs: JobicyJob[];
+}
+
+interface AshbyJob {
+  id: string;
+  title: string;
+  descriptionHtml?: string;
+  descriptionPlain?: string;
+  location?: { name: string };
+  jobUrl: string;
+  publishedAt: string;
+}
+
+interface AshbyResponse {
+  jobs?: AshbyJob[];
+  error?: string;
 }
 
 // Helper: Sleep for rate limiting
@@ -360,6 +375,93 @@ async function fetchWorkableJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
     return normalized;
   } catch (error) {
     throw new Error(`Workable RSS error: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+// Fetch Ashby jobs (JSON API)
+async function fetchAshbyJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
+  console.log(`  📡 Fetching from: ${baseUrl}`);
+
+  try {
+    const response = await axios.get<AshbyResponse>(baseUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; WorkAnywhere/1.0)",
+        Accept: "application/json",
+      },
+      timeout: 30000,
+    });
+
+    // Validate response structure
+    if (!response.data) {
+      throw new Error("Invalid Ashby API response: missing data");
+    }
+
+    // Skip if error response
+    if (response.data.error) {
+      throw new Error(`Ashby API error: ${response.data.error}`);
+    }
+
+    // Ashby API returns jobs directly in response.data.jobs
+    const jobs = response.data.jobs;
+    
+    if (!jobs || !Array.isArray(jobs)) {
+      throw new Error("Invalid Ashby API response: expected jobs array");
+    }
+
+    const normalized: NormalizedAtsJob[] = [];
+
+    for (const job of jobs) {
+      if (!job.title || !job.jobUrl) {
+        console.warn(`  ⚠️  Skipping Ashby job (missing title or jobUrl)`);
+        continue;
+      }
+
+      const locationName = job.location?.name || null;
+      const location = locationName ? decodeHtmlEntities(locationName) : "Remote";
+      const remotePolicy = locationName?.toLowerCase().includes("remote")
+        ? "remote"
+        : locationName?.toLowerCase().includes("hybrid")
+        ? "hybrid"
+        : null;
+
+      const rawContent = job.descriptionHtml || job.descriptionPlain || "";
+      // Decode HTML entities FIRST before sanitizing
+      const decodedContent = decodeHtmlEntities(rawContent);
+      const sanitizedHtml = sanitizeJobHtml(decodedContent);
+      const descriptionText = sanitizedHtml
+        ? cleanDescription(stripHtml(sanitizedHtml))
+        : cleanDescription(job.descriptionPlain || "");
+
+      const postedAt = parseDate(job.publishedAt);
+
+      normalized.push({
+        source: "ashby",
+        source_job_id: job.id,
+        source_url: job.jobUrl,
+        title: decodeHtmlEntities(job.title.trim()),
+        company_name: "", // Will be set from ats_companies.company_name
+        location,
+        remote_policy: remotePolicy,
+        description_html: sanitizedHtml || null,
+        description_text: descriptionText,
+        posted_at: postedAt,
+        employment_type: null,
+      });
+    }
+
+    return normalized;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      // Handle 404 gracefully (company may have removed their job board)
+      if (error.response?.status === 404) {
+        console.warn(`  ⚠️  Ashby API returned 404, skipping`);
+        return [];
+      }
+      throw new Error(
+        `Ashby API error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ""}`
+      );
+    }
+    throw error;
   }
 }
 
@@ -782,6 +884,9 @@ export async function runSyncAts(): Promise<void> {
         case "workable":
           normalizedJobs = await fetchWorkableJobs(atsCompany.base_url);
           break;
+        case "ashby":
+          normalizedJobs = await fetchAshbyJobs(atsCompany.base_url);
+          break;
         case "jobicy":
           // Jobicy is handled globally, skip per-company processing
           console.log("  ⏭️  Skipping Jobicy (handled globally)");
@@ -979,7 +1084,12 @@ export async function runSyncAts(): Promise<void> {
         }
       }
 
-      console.log(`  ✅ Processed: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
+      // Log per-company results with format matching legacy sync-ashby.ts for Ashby
+      if (atsCompany.ats_type === "ashby") {
+        console.log(`[ATS:Ashby] ${atsCompany.company_name} — inserted=${inserted} updated=${updated} skipped=${skipped}`);
+      } else {
+        console.log(`  ✅ Processed: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
+      }
 
       totalInserted += inserted;
       totalUpdated += updated;
