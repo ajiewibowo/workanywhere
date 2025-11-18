@@ -9,12 +9,14 @@ import { runEnrichCompanies } from "@/scripts/enrich-companies";
 import { runEnrichCompanyDomains } from "@/scripts/enrich-company-domains";
 import { runSyncCompanyLogos } from "@/scripts/sync-company-logos-from-jobs";
 import { runRecalcOpenPositions } from "@/scripts/recalc-open-positions";
+import { runSyncNonAtsCompanies } from "@/scripts/sync-non-ats-companies-from-jobs";
 import { runStepSafe, runPingSitemap, sendCronSummaryToDiscord, type StepResult } from "@/app/api/cron/_helpers";
 import { sendCronDiscordLog } from "@/lib/discord/cronLog";
 
 // /api/cron/enrich → company enrichment + logos + recalc + sitemap (no job enrichment)
 async function runEnrichPipeline(): Promise<StepResult[]> {
   const steps = [
+    ["sync-non-ats-companies", runSyncNonAtsCompanies], // Backfill companies from non-ATS jobs first
     ["enrich-companies", () => runEnrichCompanies().then(() => {})],
     ["enrich-company-domains", runEnrichCompanyDomains],
     ["sync-company-logos", runSyncCompanyLogos],

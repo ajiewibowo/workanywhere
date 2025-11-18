@@ -49,7 +49,7 @@ export async function generateMetadata({
     const supabase = createServerClient();
     const { data: job, error } = await supabase
       .from("jobs")
-      .select("id, slug, title, location, job_summary, company_id, company_slug")
+      .select("id, slug, title, location, job_summary, company_id, company_slug, company")
       .eq("slug", slug)
       .maybeSingle();
 
@@ -81,7 +81,7 @@ export async function generateMetadata({
       };
     }
 
-    // Fetch company name only (logo_url and domain no longer needed for OG image)
+    // Fetch company name with fallback: joined company > jobs.company text field
     let companyName = "WorkAnywhere.pro";
     if (job.company_id) {
       const { data: companyData } = await supabase
@@ -101,6 +101,10 @@ export async function generateMetadata({
       if (companyData?.name) {
         companyName = companyData.name;
       }
+    }
+    // Fallback to jobs.company text field if no joined company found
+    if (companyName === "WorkAnywhere.pro" && job.company?.trim()) {
+      companyName = job.company.trim();
     }
 
     const location = job.location || "Remote";
@@ -240,6 +244,11 @@ export default async function JobDetailPage({
   // Extract company from joined data
   // Supabase join dengan .maybeSingle() returns object directly, not array
   const company = job?.companies || null;
+
+  // Derive company display name and slug with fallback logic
+  // Priority: joined company object > jobs.company text field
+  const displayCompanyName = company?.name?.trim() || job.company?.trim() || null;
+  const displayCompanySlug = company?.slug || job.company_slug || null;
 
   // Fetch similar jobs
   let similarJobs: Array<{
@@ -532,6 +541,21 @@ export default async function JobDetailPage({
               </div>
             )}
           </div>
+          {/* Company Name - Always shown with fallback */}
+          {displayCompanyName && (
+            <div className="text-sm text-muted-foreground">
+              {displayCompanySlug ? (
+                <Link 
+                  href={`/companies/${displayCompanySlug}`} 
+                  className="font-medium hover:underline transition-colors"
+                >
+                  {displayCompanyName}
+                </Link>
+              ) : (
+                <span className="font-medium">{displayCompanyName}</span>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {job.remote_type && (
               <Badge variant="success">{job.remote_type}</Badge>
