@@ -45,6 +45,7 @@
     "weekly": "tsx scripts/weekly.ts",
     "check:index-status": "tsx scripts/check-index-status.ts",
     "discord:daily-report": "tsx scripts/discord-daily-report.ts",
+    "discord:all-jobs": "tsx scripts/post-discord-all-jobs.ts",
     "backfill:company-logos": "tsx scripts/backfill-company-logos.ts",
     "cleanup:old-jobs": "tsx scripts/cleanup-old-jobs.ts",
     "seo:weekly": "tsx scripts/seo-weekly.ts",
