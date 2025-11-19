@@ -68,3 +68,11 @@ export function formatJobDate(dateString: string | null | undefined): string | n
   });
 }
 
+export function formatNumber(num: number): string {
+  return num.toLocaleString("en-US");
+}
+
+export function formatPercentage(num: number, decimals: number = 1): string {
+  return `${(num * 100).toFixed(decimals)}%`;
+}
+
