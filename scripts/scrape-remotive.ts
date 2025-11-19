@@ -157,12 +157,17 @@ export async function runScrapeRemotive(): Promise<void> {
       const companySlug = makeSlug(company);
 
       // Extract and validate company logo URL
+      // Skip remotive.com URLs - let Logo Auto-Fixer handle those
       let companyLogo: string | null = null;
       const rawLogoUrl = job.company_logo;
       if (rawLogoUrl && typeof rawLogoUrl === 'string') {
         const trimmedLogo = rawLogoUrl.trim();
         if (trimmedLogo && (trimmedLogo.startsWith('http://') || trimmedLogo.startsWith('https://'))) {
-          companyLogo = trimmedLogo;
+          // Don't set company_logo if it's from remotive.com
+          const logoLower = trimmedLogo.toLowerCase();
+          if (!logoLower.includes('remotive.com')) {
+            companyLogo = trimmedLogo;
+          }
         }
       }
 

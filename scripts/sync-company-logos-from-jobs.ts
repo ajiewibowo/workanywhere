@@ -40,6 +40,20 @@ function normalizeName(value: string | null | undefined): string | null {
   return trimmed.toLowerCase();
 }
 
+/**
+ * Check if a logo URL is from a trusted source
+ * Rejects remotive.com URLs - let Logo Auto-Fixer handle those
+ */
+function isTrustedLogoSource(url: string | null | undefined): boolean {
+  if (!url || typeof url !== "string") return false;
+  const urlLower = url.toLowerCase().trim();
+  // Reject remotive.com URLs
+  if (urlLower.includes("remotive.com")) {
+    return false;
+  }
+  return true;
+}
+
 export async function runSyncCompanyLogos(): Promise<void> {
   const startTime = Date.now();
 
@@ -186,6 +200,11 @@ export async function runSyncCompanyLogos(): Promise<void> {
 
     // Skip if job doesn't have a logo URL
     if (!logoUrl || typeof logoUrl !== "string" || logoUrl.trim() === "") {
+      continue;
+    }
+
+    // Skip remotive.com logo URLs - let Logo Auto-Fixer handle those
+    if (!isTrustedLogoSource(logoUrl)) {
       continue;
     }
 
