@@ -7,9 +7,9 @@ export const runtime = "nodejs";
 
 export async function GET(
   req: Request,
-  context: { params: Promise<{ slug: string }> }
+  { params }: { params: Promise<Record<string, string>> }
 ) {
-  const { slug } = await context.params;
+  const { slug } = await params;
   const supabase = createServerClient();
 
   // Fetch job by slug with company join (for Ashby URL building)

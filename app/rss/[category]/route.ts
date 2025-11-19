@@ -16,12 +16,12 @@ export const runtime = "nodejs";
 
 export async function GET(
   req: NextRequest,
-  context: { params: Promise<{ category: string }> }
+  { params }: { params: Promise<Record<string, string>> }
 ) {
   const startTime = Date.now();
   const buildDate = new Date();
   const siteUrl = getSiteUrl();
-  const { category } = await context.params;
+  const { category } = await params;
 
   // Get category config or return empty feed for unknown categories
   const categoryConfig = getCategoryFilter(category);

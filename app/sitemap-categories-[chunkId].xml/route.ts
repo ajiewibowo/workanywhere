@@ -10,11 +10,11 @@ export const runtime = "nodejs";
 
 export async function GET(
   _req: Request,
-  context: { params: Promise<{ chunkId: string }> }
+  { params }: { params: Promise<Record<string, string>> }
 ) {
   const baseUrl = getSiteUrl();
   const lastmod = new Date().toISOString();
-  const { chunkId } = await context.params;
+  const { chunkId } = await params;
 
   // Parse chunk ID (should be a number like "2", "3", etc.)
   const chunkIndex = parseInt(chunkId, 10);

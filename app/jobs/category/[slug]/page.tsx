@@ -66,6 +66,11 @@ export default async function CategoryPage({ params }: PageProps) {
   const human = humanizeCategorySlug(slug);
   const pageTitle = buildCategoryTitle(slug);
 
+  // Filter jobs with valid slugs for JSON-LD
+  const validJobs = (jobs || []).filter((job): job is typeof job & { slug: string } =>
+    job.slug !== null && job.slug !== undefined
+  );
+
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
       <header className="mb-8">
@@ -83,7 +88,7 @@ export default async function CategoryPage({ params }: PageProps) {
         )}
       </header>
 
-      <CategoryItemListJsonLd slug={slug} jobs={jobs || []} />
+      <CategoryItemListJsonLd slug={slug} jobs={validJobs} />
 
       {/* Reuse komponen list yang sudah ada di project */}
       <section>

@@ -193,7 +193,6 @@ export function inferJobCategoriesFromTitle(title: string): string[] {
     "non-tech": "non-tech",
     "ai ": "ai",
     "ml ": "ml",
-    "cloud": "cloud",
     "web developer": "web-development",
     "front-end developer": "web-development",
     "creative": "creative",

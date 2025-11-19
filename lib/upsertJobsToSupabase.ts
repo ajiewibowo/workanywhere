@@ -56,13 +56,7 @@ export async function upsertJobsToSupabase(
       const companySlug = makeSlug(job.company_name);
 
       // Infer categories from job title
-      const rawTitle =
-        job.title ??
-        job.jobTitle ??
-        job.positionTitle ??
-        job.name ??
-        job.role ??
-        "";
+      const rawTitle = job.title || "";
 
       const inferredCategories = inferJobCategoriesFromTitle(rawTitle);
       const categories =
