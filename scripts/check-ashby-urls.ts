@@ -47,7 +47,9 @@ async function main() {
     // Get Ashby job ID (prefer ashby_id, fallback to source_job_id)
     const ashbyId = job.ashby_id || job.source_job_id;
     // Get Ashby slug (prefer job.ats_key, fallback to company.ats_key)
-    const ashbySlug = job.ats_key || job.company?.ats_key;
+    // Note: company is typed as array by Supabase, but it's actually a single object or null
+    const company = Array.isArray(job.company) ? job.company[0] : job.company;
+    const ashbySlug = job.ats_key || company?.ats_key;
     
     if (!ashbySlug || !ashbyId) {
       console.log(`⚠️  Skipping ${job.title} - missing ats_key or ashby_id`);

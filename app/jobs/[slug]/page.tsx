@@ -248,10 +248,11 @@ export default async function JobDetailPage({
   }
 
   const job = data as any;
-  
+
   // Extract company from joined data
   // Supabase join dengan .maybeSingle() returns object directly, not array
-  const company = job?.companies || null;
+  // Note: companies is typed as array by Supabase, but it's actually a single object or null
+  const company = Array.isArray(job?.companies) ? job.companies[0] : job?.companies || null;
 
   // Derive company display name and slug with fallback logic
   // Priority: joined company object > jobs.company text field

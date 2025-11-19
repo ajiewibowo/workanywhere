@@ -74,7 +74,8 @@ export async function GET(
 
   // Build apply URL using buildApplyUrl() for Ashby jobs
   // This ensures we use ats_key instead of company_slug
-  const company = job.companies || null;
+  // Note: companies is typed as array by Supabase, but it's actually a single object or null
+  const company = Array.isArray(job.companies) ? job.companies[0] : job.companies;
   const targetUrl = buildApplyUrl({
     ats_provider: job.ats_provider || company?.ats_provider,
     source: job.source,
