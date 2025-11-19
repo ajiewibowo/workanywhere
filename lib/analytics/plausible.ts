@@ -324,13 +324,13 @@ export async function getPlausibleInsightsSummary(
 
     // Handle different possible response structures
     const totalVisitors =
-      aggregateData.results?.visitors?.value ||
-      aggregateData.results?.visitors ||
-      0;
+      (typeof aggregateData.results?.visitors === 'object'
+        ? aggregateData.results.visitors.value
+        : aggregateData.results?.visitors) || 0;
     const totalPageviews =
-      aggregateData.results?.pageviews?.value ||
-      aggregateData.results?.pageviews ||
-      0;
+      (typeof aggregateData.results?.pageviews === 'object'
+        ? aggregateData.results.pageviews.value
+        : aggregateData.results?.pageviews) || 0;
     const ctr = totalVisitors > 0 ? jobClickUniques / totalVisitors : 0;
 
     // Process top sources
