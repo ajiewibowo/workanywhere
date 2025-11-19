@@ -59,9 +59,10 @@ async function main() {
   // Fetch 300 random open Ashby jobs
   const { data: jobs, error } = await supabase
     .from('jobs')
-    .select('id, slug, company_slug, source, source_job_id, status, title')
+    .select('id, slug, company_slug, source, source_job_id, is_closed, closed_at, title')
     .eq('source', 'ashby')
-    .eq('status', 'open')
+    .eq('is_ats', true)
+    .eq('is_closed', false)
     .order('created_at', { ascending: false })
     .limit(300)
 
@@ -94,7 +95,11 @@ async function main() {
       // Mark job as closed
       const { error: updateErr } = await supabase
         .from('jobs')
-        .update({ status: 'closed', updated_at: new Date().toISOString() })
+        .update({
+          is_closed: true,
+          closed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', job.id)
 
       if (updateErr) {
