@@ -51,7 +51,8 @@
     "logos:autofix": "tsx scripts/refresh-company-logos-cli.ts",
     "cleanup:old-jobs": "tsx scripts/cleanup-old-jobs.ts",
     "seo:weekly": "tsx scripts/seo-weekly.ts",
-    "ai:articles": "tsx scripts/ai-articles.ts"
+    "ai:articles": "tsx scripts/ai-articles.ts",
+    "insights:weekly-digest": "tsx scripts/insights-weekly-digest.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",

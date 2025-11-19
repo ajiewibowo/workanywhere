@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/app/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/app/components/ui/card";
 import { Badge } from "@/app/components/ui/badge";
 import { isAdmin } from "@/lib/auth/isAdmin";
 import { redirect } from "next/navigation";
@@ -13,6 +13,8 @@ import { VisitorsTimeseriesChart } from "@/components/admin/insights/VisitorsTim
 import { JobClicksTimeseriesChart } from "@/components/admin/insights/JobClicksTimeseriesChart";
 import { AiReferralsBarChart } from "@/components/admin/insights/AiReferralsBarChart";
 import { TopPagesBarChart } from "@/components/admin/insights/TopPagesBarChart";
+import { getInsightsSummary } from "@/lib/analytics/insightsSummary";
+import { generateInsightsNarrative } from "@/lib/analytics/insightsNarrator";
 
 export const dynamic = "force-dynamic";
 
@@ -61,13 +63,13 @@ function getAISourceBadgeVariant(source: string): "default" | "secondary" | "out
 function getPeriodLabel(period: PlausiblePeriod): string {
   switch (period) {
     case "24h":
-      return "Last 24 hours";
+      return "last 24 hours";
     case "7d":
-      return "Last 7 days";
+      return "last 7 days";
     case "30d":
-      return "Last 30 days";
+      return "last 30 days";
     default:
-      return "Last 7 days";
+      return "last 7 days";
   }
 }
 
@@ -92,13 +94,24 @@ export default async function AdminInsightsPage({
 
   let insightsData;
   let timeseriesData;
+  let insightsSummary;
+  let summaryText: string | null = null;
   let error: string | null = null;
 
   try {
-    [insightsData, timeseriesData] = await Promise.all([
+    [insightsData, timeseriesData, insightsSummary] = await Promise.all([
       getPlausibleInsightsSummary(activePeriod),
       getPlausibleInsightsTimeseries(activePeriod),
+      getInsightsSummary(activePeriod).catch((err) => {
+        console.warn("Failed to load insights summary:", err);
+        return null;
+      }),
     ]);
+
+    // Generate narrative if summary is available
+    if (insightsSummary) {
+      summaryText = generateInsightsNarrative(insightsSummary);
+    }
   } catch (err) {
     error =
       err instanceof Error
@@ -164,6 +177,23 @@ export default async function AdminInsightsPage({
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">{error}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* AI Insights Summary Card */}
+      {summaryText && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>AI Insights Summary</CardTitle>
+            <CardDescription>
+              Automatic insights for {rangeLabel}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm leading-relaxed whitespace-pre-line">
+              {summaryText}
+            </p>
           </CardContent>
         </Card>
       )}
