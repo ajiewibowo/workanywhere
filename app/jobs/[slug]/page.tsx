@@ -18,7 +18,6 @@ import { getSiteUrl } from "@/lib/site";
 import JobAnalytics from "./client";
 import { ApplyButton } from "@/components/job-apply-button";
 import { getJobLogoUrl } from "@/lib/logo-utils";
-import { buildApplyUrl } from "@/lib/jobs/buildApplyUrl";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -258,19 +257,6 @@ export default async function JobDetailPage({
   // Priority: joined company object > jobs.company text field
   const displayCompanyName = company?.name?.trim() || job.company?.trim() || null;
   const displayCompanySlug = company?.slug || job.company_slug || null;
-
-  // Build apply URL using buildApplyUrl() for Ashby jobs
-  // This ensures we use ats_key instead of company_slug
-  const finalApplyUrl = buildApplyUrl({
-    ats_provider: job.ats_provider || company?.ats_provider,
-    source: job.source,
-    ashby_id: job.ashby_id,
-    source_job_id: job.source_job_id,
-    ats_key: job.ats_key,
-    company_ats_key: company?.ats_key,
-    company_slug: job.company_slug,
-    apply_url: job.apply_url,
-  });
 
   // Fetch similar jobs
   let similarJobs: Array<{
@@ -668,8 +654,8 @@ export default async function JobDetailPage({
               );
             })()}
 
-            {/* Apply Button */}
-            {job.apply_url && (
+            {/* Apply Section */}
+            {job.apply_url ? (
               <div className="mt-8">
                 <ApplyButton
                   jobSlug={job.slug}
@@ -677,6 +663,10 @@ export default async function JobDetailPage({
                 >
                   Apply on original site
                 </ApplyButton>
+              </div>
+            ) : (
+              <div className="mt-8 p-4 rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground">
+                This position is no longer accepting applications.
               </div>
             )}
 

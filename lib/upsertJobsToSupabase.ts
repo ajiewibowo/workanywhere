@@ -16,6 +16,7 @@ interface JobToUpsert {
   apply_url: string;
   posted_at: Date | null;
   source_job_id?: string | null;
+  ats_key?: string | null; // For Ashby jobs: store company.ats_key in jobs.ats_key
 }
 
 /**
@@ -54,7 +55,7 @@ export async function upsertJobsToSupabase(
       const companySlug = makeSlug(job.company_name);
 
       // Build job payload
-      const jobPayload = {
+      const jobPayload: any = {
         title: job.title,
         company: job.company_name,
         company_id: job.company_id,
@@ -77,6 +78,11 @@ export async function upsertJobsToSupabase(
         is_ats: true,
         source_job_id: job.source_job_id || null,
       };
+
+      // Add ats_key if provided (for Ashby jobs)
+      if (job.ats_key !== undefined) {
+        jobPayload.ats_key = job.ats_key;
+      }
 
       // Check for existing job by (source, source_job_id) if available
       let existingJobId: string | null = null;

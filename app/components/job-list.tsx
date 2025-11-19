@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
-import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
 import { getJobLogoUrl } from '@/lib/logo-utils';
+import { CompanyLogo } from './company-logo';
 
 interface Company {
   id: string;
@@ -95,8 +95,6 @@ export function JobList({ jobs }: JobListProps) {
         // Use getJobLogoUrl for consistent logo priority: companies.logo_url > sanitized job.company_logo > Google favicon
         const companyLogoUrl = getJobLogoUrl(job, companyData);
 
-        const initials = companyName?.[0]?.toUpperCase() ?? "?";
-
         const formattedPostedAt = formatJobDate(job.posted_at);
 
         return (
@@ -112,23 +110,21 @@ export function JobList({ jobs }: JobListProps) {
               {/* Company Logo - Always render */}
               {companySlug ? (
                 <Link href={`/companies/${companySlug}`} className="shrink-0 cursor-pointer">
-                  <Avatar className="h-10 w-10">
-                    {companyLogoUrl ? (
-                      <AvatarImage src={companyLogoUrl} alt={`${companyName} logo`} />
-                    ) : (
-                      <AvatarFallback>{initials}</AvatarFallback>
-                    )}
-                  </Avatar>
+                  <CompanyLogo
+                    name={companyName}
+                    logoUrl={companyLogoUrl}
+                    domain={companyData?.domain}
+                    size="small"
+                  />
                 </Link>
               ) : (
                 <div className="shrink-0">
-                  <Avatar className="h-10 w-10">
-                    {companyLogoUrl ? (
-                      <AvatarImage src={companyLogoUrl} alt={`${companyName} logo`} />
-                    ) : (
-                      <AvatarFallback>{initials}</AvatarFallback>
-                    )}
-                  </Avatar>
+                  <CompanyLogo
+                    name={companyName}
+                    logoUrl={companyLogoUrl}
+                    domain={companyData?.domain}
+                    size="small"
+                  />
                 </div>
               )}
 

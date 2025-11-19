@@ -56,10 +56,21 @@ async function main() {
   const startedAt = Date.now()
   await discord('🔎 **Ashby URL Checker** — START')
 
-  // Fetch 300 random open Ashby jobs
+  // Fetch 300 random open Ashby jobs with company ats_key
   const { data: jobs, error } = await supabase
     .from('jobs')
-    .select('id, slug, company_slug, source, source_job_id, is_closed, closed_at, title')
+    .select(`
+      id,
+      slug,
+      title,
+      source,
+      source_job_id,
+      is_closed,
+      closed_at,
+      ats_key,
+      company_slug,
+      companies!inner(ats_key)
+    `)
     .eq('source', 'ashby')
     .eq('is_ats', true)
     .eq('is_closed', false)
@@ -79,14 +90,17 @@ async function main() {
   for (const job of jobs!) {
     checked++
 
-    // Build Ashby URL
-    const companySlug = job.company_slug
-    if (!companySlug || !job.source_job_id) {
+    // Build Ashby URL using ats_key with fallback to company_slug
+    // Priority: job.ats_key > company.ats_key > company_slug
+    const company = Array.isArray(job.companies) ? job.companies[0] : job.companies
+    const atsKey = job.ats_key || company?.ats_key || job.company_slug
+    
+    if (!atsKey || !job.source_job_id) {
       failed++
       continue
     }
 
-    const url = `https://jobs.ashbyhq.com/${companySlug}/${job.source_job_id}`
+    const url = `https://jobs.ashbyhq.com/${atsKey}/${job.source_job_id}`
 
     const status = await checkAshbyUrl(url)
     if (status === 200) {

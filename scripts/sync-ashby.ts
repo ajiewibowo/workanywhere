@@ -171,6 +171,7 @@ export async function runSyncAshby(): Promise<void> {
             apply_url: j.jobUrl,
             posted_at: j.publishedAt ? new Date(j.publishedAt) : null,
             source_job_id: j.id,
+            ats_key: company.ats_key, // Store company.ats_key in jobs.ats_key for Ashby jobs
           };
         });
 

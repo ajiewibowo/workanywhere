@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { logJobClick } from "@/lib/analytics-utils";
 import { buildApplyUrl } from "@/lib/jobs/buildApplyUrl";
@@ -30,7 +30,7 @@ export async function GET(
 
   if (error || !job) {
     console.error("[out] Job not found for slug:", slug, error?.message);
-    return NextResponse.json({ error: "Job not found" }, { status: 404 });
+    return redirect("/jobs");
   }
 
   const url = new URL(req.url);
@@ -72,27 +72,28 @@ export async function GET(
     console.error("[out] Failed to send Plausible event:", err);
   });
 
-  // Build apply URL using buildApplyUrl() for Ashby jobs
-  // This ensures we use ats_key instead of company_slug
-  // Note: companies is typed as array by Supabase, but it's actually a single object or null
-  const company = Array.isArray(job.companies) ? job.companies[0] : job.companies;
-  const targetUrl = buildApplyUrl({
-    ats_provider: job.ats_provider || company?.ats_provider,
-    source: job.source,
-    ashby_id: job.ashby_id,
-    source_job_id: job.source_job_id,
-    ats_key: job.ats_key,
-    company_ats_key: company?.ats_key,
-    company_slug: job.company_slug,
-    apply_url: job.apply_url,
-  });
+  // PRIORITY 1: use apply_url from DB
+  let applyUrl = job.apply_url as string | null;
 
-  if (!targetUrl) {
-    return NextResponse.json(
-      { error: "Job has no apply_url configured" },
-      { status: 400 }
-    );
+  // PRIORITY 2: fallback to buildApplyUrl()
+  if (!applyUrl) {
+    const company = Array.isArray(job.companies) ? job.companies[0] : job.companies;
+    applyUrl = buildApplyUrl({
+      ats_provider: job.ats_provider || company?.ats_provider,
+      source: job.source,
+      ashby_id: job.ashby_id,
+      source_job_id: job.source_job_id,
+      ats_key: job.ats_key,
+      company_ats_key: company?.ats_key,
+      company_slug: job.company_slug,
+      apply_url: job.apply_url,
+    });
   }
 
-  return NextResponse.redirect(targetUrl, 302);
+  // If still no valid URL, gracefully fallback
+  if (!applyUrl) {
+    return redirect(`/jobs/${slug}`);
+  }
+
+  return redirect(applyUrl);
 }

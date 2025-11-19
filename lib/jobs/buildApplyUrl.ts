@@ -8,13 +8,18 @@ export interface JobWithCompany {
   source?: string | null; // jobs.source column (e.g., 'ashby')
   ashby_id?: string | null;
   source_job_id?: string | null;
-  ats_key?: string | null;
-  company_ats_key?: string | null;
+  ats_key?: string | null; // jobs.ats_key column
+  company_ats_key?: string | null; // companies.ats_key from joined query
   company_slug?: string | null;
-  apply_url: string;
+  apply_url?: string | null;
 }
 
-export function buildApplyUrl(job: JobWithCompany): string {
+export function buildApplyUrl(job: JobWithCompany): string | null {
+  // If apply_url is null, return null
+  if (!job.apply_url) {
+    return null;
+  }
+
   // Determine if this is an Ashby job (check both ats_provider and source)
   const isAshby = job.ats_provider === 'ashby' || job.source === 'ashby';
   
@@ -29,16 +34,15 @@ export function buildApplyUrl(job: JobWithCompany): string {
     return job.apply_url;
   }
 
-  // 🆕 FIX: Always use ats_key for Ashby URL
-  const ashbySlug =
-    job.ats_key ||
-    job.company_ats_key || // fallback if joined query has ats_key alias
-    job.company_slug;       // last fallback (still better than nothing)
+  // Priority: company.ats_key > job.ats_key > company_slug (fallback)
+  // If company.ats_key exists → ALWAYS use it
+  // If ats_key is NULL → fallback to company_slug (temporary)
+  const atsKey = job.company_ats_key || job.ats_key || job.company_slug;
 
-  if (!ashbySlug) {
+  if (!atsKey) {
     return job.apply_url;
   }
 
-  return `https://jobs.ashbyhq.com/${ashbySlug}/${ashbyId}`;
+  return `https://jobs.ashbyhq.com/${atsKey}/${ashbyId}`;
 }
 

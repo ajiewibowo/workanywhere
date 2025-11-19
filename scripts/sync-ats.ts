@@ -987,6 +987,17 @@ export async function runSyncAts(): Promise<void> {
 
       const companyId = supabaseCompany.id;
 
+      // For Ashby jobs, fetch company.ats_key to store in jobs.ats_key
+      let companyAtsKey: string | null = null;
+      if (atsCompany.ats_type === "ashby") {
+        const { data: companyData } = await supabase
+          .from("companies")
+          .select("ats_key")
+          .eq("id", companyId)
+          .single();
+        companyAtsKey = companyData?.ats_key || null;
+      }
+
       // Upsert jobs
       for (const job of jobsToProcess) {
         try {
@@ -1038,6 +1049,11 @@ export async function runSyncAts(): Promise<void> {
           // Add source_job_id if available
           if (job.source_job_id) {
             jobPayload.source_job_id = job.source_job_id;
+          }
+
+          // Add ats_key for Ashby jobs (store company.ats_key in jobs.ats_key)
+          if (atsCompany.ats_type === "ashby" && companyAtsKey) {
+            jobPayload.ats_key = companyAtsKey;
           }
 
           // Check for existing job by (source, source_job_id) if available
