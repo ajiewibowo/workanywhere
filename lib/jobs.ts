@@ -313,3 +313,90 @@ export async function getJobsByKeywords(
   }
 }
 
+/**
+ * Get jobs filtered by category slug (uses categories array column)
+ * Useful for category pages
+ */
+export async function getJobsByCategory(
+  categorySlug: string,
+  limit: number = 100
+): Promise<{ jobs: Job[]; count: number }> {
+  try {
+    const supabase = createServerClient();
+
+    // Build query with company join
+    let query = supabase
+      .from("jobs")
+      .select(
+        `
+        id,
+        title,
+        company,
+        company_id,
+        company_logo,
+        location,
+        remote_type,
+        employment_type,
+        salary,
+        description,
+        job_summary,
+        skills,
+        slug,
+        source,
+        source_url,
+        apply_url,
+        posted_at,
+        created_at,
+        is_ats,
+        is_duplicate_of_ats,
+        companies (
+          id,
+          name,
+          slug,
+          domain,
+          logo_url
+        )
+      `,
+        { count: "exact" }
+      )
+      .not("slug", "is", null)
+      .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false")
+      // Filter by category using array containment
+      .contains("categories", [categorySlug])
+      .order("posted_at", { ascending: false, nullsFirst: false })
+      .limit(limit);
+
+    const { data: jobRows, error, count } = await query;
+
+    if (error) {
+      console.error("[getJobsByCategory] Supabase error", error);
+      if (process.env.NODE_ENV !== "production") {
+        throw error;
+      }
+      return { jobs: [], count: 0 };
+    }
+
+    if (!jobRows || jobRows.length === 0) {
+      return { jobs: [], count: count || 0 };
+    }
+
+    // Extract company from joined data (Supabase returns single object for one-to-many joins)
+    const jobs: Job[] = jobRows.map((job: any) => {
+      const company = job.companies ?? null;
+
+      return {
+        ...job,
+        companies: company,
+        // Populate derived fields from companies relation
+        company_name: company?.name ?? job.company ?? null,
+        company_slug: company?.slug ?? null,
+        company_logo: job.company_logo ?? null,
+      };
+    });
+
+    return { jobs, count: count || 0 };
+  } catch (error) {
+    console.error("Error fetching jobs by category:", error);
+    return { jobs: [], count: 0 };
+  }
+}

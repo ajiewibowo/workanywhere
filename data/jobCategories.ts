@@ -1,0 +1,125 @@
+// data/jobCategories.ts
+
+export const JOB_CATEGORIES: string[] = [
+  "software-engineer",
+  "frontend-developer",
+  "backend-developer",
+  "fullstack-developer",
+  "mobile-developer",
+  "ios-developer",
+  "android-developer",
+  "devops-engineer",
+  "cloud-engineer",
+  "data-scientist",
+  "data-analyst",
+  "machine-learning-engineer",
+  "ai-engineer",
+  "qa-engineer",
+  "automation-engineer",
+  "cybersecurity",
+  "security-engineer",
+  "network-engineer",
+  "game-developer",
+  "blockchain-developer",
+  "web3-engineer",
+
+  "product-manager",
+  "project-manager",
+  "scrum-master",
+  "business-analyst",
+
+  "ui-ux-designer",
+  "graphic-designer",
+  "product-designer",
+  "motion-designer",
+
+  "marketing",
+  "seo-specialist",
+  "content-writer",
+  "copywriter",
+  "social-media-manager",
+  "brand-manager",
+  "email-marketing",
+  "affiliate-marketing",
+
+  "customer-support",
+  "customer-success",
+  "technical-support",
+  "virtual-assistant",
+
+  "sales",
+  "account-manager",
+  "sales-development-representative",
+  "business-development",
+
+  "finance",
+  "accounting",
+  "bookkeeper",
+  "financial-analyst",
+
+  "human-resources",
+  "talent-acquisition",
+  "recruiter",
+  "hr-manager",
+
+  "operations",
+  "chief-of-staff",
+  "office-manager",
+
+  "legal",
+  "paralegal",
+  "compliance",
+
+  "healthcare",
+  "medical-writer",
+  "clinical-research",
+  "nurse",
+
+  "education",
+  "teacher",
+  "online-tutor",
+  "curriculum-designer",
+
+  "writer",
+  "editor",
+  "translator",
+  "localization",
+
+  "engineering",
+  "mechanical-engineer",
+  "electrical-engineer",
+  "civil-engineer",
+
+  "architecture",
+  "interior-designer",
+
+  "supply-chain",
+  "logistics",
+  "procurement",
+
+  "no-experience",
+  "entry-level",
+  "junior",
+  "senior",
+
+  "part-time",
+  "full-time",
+  "contract",
+  "internship",
+
+  "remote-europe",
+  "remote-usa",
+  "remote-asia",
+  "remote-latin-america",
+
+  "non-tech",
+  "ai",
+  "ml",
+  "cloud",
+  "web-development",
+  "creative",
+  "management",
+  "startup",
+  "saas",
+];
+

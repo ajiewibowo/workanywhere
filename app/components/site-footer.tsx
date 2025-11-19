@@ -17,34 +17,69 @@ export async function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
         {/* Main Grid - 4 columns on desktop, 1 column on mobile */}
         <div className="grid gap-10 md:grid-cols-4">
-          {/* Column 1 - Brand / Tagline */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-foreground">
-                WorkAnywhere.pro
-              </span>
+          {/* Column 1 - Top Categories, Guides, Tools */}
+          <div>
+            {/* Top remote job categories */}
+            <div>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground">
+                Top remote job categories
+              </h3>
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                <li>
+                  <Link
+                    href="/jobs/category/engineering"
+                    className="hover:text-foreground transition-colors duration-150"
+                  >
+                    Remote Engineering Jobs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/jobs/category/product-manager"
+                    className="hover:text-foreground transition-colors duration-150"
+                  >
+                    Remote Product Manager Jobs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/jobs/category/customer-support"
+                    className="hover:text-foreground transition-colors duration-150"
+                  >
+                    Remote Customer Support Jobs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/jobs/category/sales"
+                    className="hover:text-foreground transition-colors duration-150"
+                  >
+                    Remote Sales Jobs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/jobs/category/marketing"
+                    className="hover:text-foreground transition-colors duration-150"
+                  >
+                    Remote Marketing Jobs
+                  </Link>
+                </li>
+              </ul>
             </div>
-            <p className="text-sm">
-              Remote jobs for people who work without borders. <br />
-              Build your career — from anywhere.
-            </p>
-            <p className="text-xs italic text-muted-foreground">
-              &ldquo;Work isn&apos;t a place anymore — it&apos;s freedom.&rdquo;
-              <br />
-              <span className="not-italic">— Ajie Wibowo, founder</span>
-            </p>
 
-            <div className="mt-4 space-y-3 text-sm">
+            {/* Guides and Tools */}
+            <div className="mt-6 space-y-4 text-sm">
               <div>
                 <h3 className="mb-1 font-semibold text-foreground">Guides</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li>
-                    <Link href="/guides" className="hover:underline">
+                    <Link href="/guides" className="hover:text-foreground transition-colors duration-150">
                       All guides
                     </Link>
                   </li>
                   <li className="flex items-center justify-between gap-2">
-                    <Link href="/guides/best-remote-job-boards" className="hover:underline">
+                    <Link href="/guides/best-remote-job-boards" className="hover:text-foreground transition-colors duration-150">
                       Best Remote Job Boards in 2025
                     </Link>
                     <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
@@ -52,7 +87,7 @@ export async function SiteFooter() {
                     </span>
                   </li>
                   <li className="flex items-center justify-between gap-2">
-                    <Link href="/guides/how-to-find-remote-jobs" className="hover:underline">
+                    <Link href="/guides/how-to-find-remote-jobs" className="hover:text-foreground transition-colors duration-150">
                       How to Find Remote Jobs Effectively
                     </Link>
                     <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
@@ -62,7 +97,7 @@ export async function SiteFooter() {
                   <li className="flex items-center justify-between gap-2">
                     <Link
                       href="/guides/remote-software-engineer-jobs"
-                      className="hover:underline"
+                      className="hover:text-foreground transition-colors duration-150"
                     >
                       Remote Software Engineer Jobs: A Practical Guide
                     </Link>
@@ -77,17 +112,17 @@ export async function SiteFooter() {
                 <h3 className="mb-1 font-semibold text-foreground">Tools</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li>
-                    <Link href="/tools/remote-savings-calculator" className="hover:underline">
+                    <Link href="/tools/remote-savings-calculator" className="hover:text-foreground transition-colors duration-150">
                       Remote Savings Calculator
                     </Link>
                   </li>
                   <li>
-                    <Link href="/tools/time-zone-overlap" className="hover:underline">
+                    <Link href="/tools/time-zone-overlap" className="hover:text-foreground transition-colors duration-150">
                       Time Zone Overlap Calculator
                     </Link>
                   </li>
                   <li className="flex items-center justify-between gap-2">
-                    <Link href="/knowledge-graph" className="hover:underline">
+                    <Link href="/knowledge-graph" className="hover:text-foreground transition-colors duration-150">
                       Remote Work Knowledge Graph
                     </Link>
                     <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
@@ -95,7 +130,7 @@ export async function SiteFooter() {
                     </span>
                   </li>
                   <li>
-                    <Link href="/knowledge-graph/api" className="hover:underline">
+                    <Link href="/knowledge-graph/api" className="hover:text-foreground transition-colors duration-150">
                       Knowledge Graph API
                     </Link>
                   </li>
@@ -225,6 +260,24 @@ export async function SiteFooter() {
                   🔥 HOT
                 </span>
               </Link>
+            </div>
+
+            {/* Brand / Tagline */}
+            <div className="mt-8 space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold tracking-tight text-foreground">
+                  WorkAnywhere.pro
+                </span>
+              </div>
+              <p className="text-sm">
+                Remote jobs for people who work without borders. <br />
+                Build your career — from anywhere.
+              </p>
+              <p className="text-xs italic text-muted-foreground">
+                &ldquo;Work isn&apos;t a place anymore — it&apos;s freedom.&rdquo;
+                <br />
+                <span className="not-italic">— Ajie Wibowo, founder</span>
+              </p>
             </div>
           </div>
         </div>

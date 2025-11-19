@@ -24,6 +24,7 @@ import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
+import { inferJobCategoriesFromTitle } from "../lib/jobs/classifyCategory";
 
 type AtsType = "greenhouse" | "lever" | "workable" | "jobicy" | "ashby";
 
@@ -1022,6 +1023,22 @@ export async function runSyncAts(): Promise<void> {
 
           const companySlug = makeSlug(job.company_name);
 
+          // Infer categories from job title
+          const rawTitle =
+            job.title ??
+            job.jobTitle ??
+            job.positionTitle ??
+            job.name ??
+            job.role ??
+            "";
+
+          const inferredCategories = inferJobCategoriesFromTitle(rawTitle);
+          const categories =
+            inferredCategories.length > 0 ? inferredCategories : null;
+
+          // Log category inference
+          console.log("[ATS] inferred categories:", rawTitle, "=>", categories);
+
           // Build job payload
           const jobPayload: any = {
             title: job.title,
@@ -1044,6 +1061,7 @@ export async function runSyncAts(): Promise<void> {
             description_html: job.description_html || null,
             company_slug: companySlug,
             is_ats: true,
+            categories,
           };
 
           // Add source_job_id if available

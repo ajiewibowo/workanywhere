@@ -5,6 +5,8 @@ import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
 import { allGuides } from "@/data/guides";
 import { getJobs, PAGE_SIZE } from "@/lib/jobs";
 import { getCompanies, PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/app/companies/_components/companies-root-page";
+import { JOB_CATEGORIES } from "@/data/jobCategories";
+import { getChunkingInfo, MAX_URLS_PER_SITEMAP, getChunkFilename } from "@/lib/sitemap-chunking";
 
 export const runtime = "nodejs";
 
@@ -312,6 +314,58 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push(...categoryRoutes);
   } catch (error) {
     console.error("[sitemap] Error fetching categories:", error);
+  }
+
+  // Add job category pages (/jobs/category/[slug])
+  try {
+    const jobCategoryRoutes: MetadataRoute.Sitemap = JOB_CATEGORIES.map((slug) => ({
+      url: `${baseUrl}/jobs/category/${slug}`,
+      lastModified: now,
+      changeFrequency: "hourly" as const,
+      priority: 0.8,
+    }));
+    routes.push(...jobCategoryRoutes);
+  } catch (error) {
+    console.error("[sitemap] Error adding job category routes:", error);
+  }
+
+  // Add category sitemap entry (sitemap index reference)
+  // Automatically includes chunked sitemaps if categories exceed 10k
+  try {
+    const { needsChunking, chunkCount } = getChunkingInfo(
+      JOB_CATEGORIES.length,
+      MAX_URLS_PER_SITEMAP
+    );
+
+    if (needsChunking) {
+      // Add all chunked sitemaps
+      for (let i = 1; i <= chunkCount; i++) {
+        const chunkFilename = getChunkFilename("sitemap-categories", i);
+        routes.push({
+          url: `${baseUrl}/${chunkFilename}`,
+          lastModified: now,
+          changeFrequency: "daily" as const,
+          priority: 0.7,
+        });
+      }
+    } else {
+      // Single sitemap (current state)
+      routes.push({
+        url: `${baseUrl}/sitemap-categories.xml`,
+        lastModified: now,
+        changeFrequency: "daily" as const,
+        priority: 0.7,
+      });
+    }
+  } catch (error) {
+    console.error("[sitemap] Error adding category sitemap entries:", error);
+    // Fallback to single sitemap
+    routes.push({
+      url: `${baseUrl}/sitemap-categories.xml`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    });
   }
 
   return routes;

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { makeJobChecksum } from "../lib/hash";
+import { inferJobCategoriesFromTitle } from "./jobs/classifyCategory";
 
 interface JobToUpsert {
   title: string;
@@ -54,6 +55,22 @@ export async function upsertJobsToSupabase(
 
       const companySlug = makeSlug(job.company_name);
 
+      // Infer categories from job title
+      const rawTitle =
+        job.title ??
+        job.jobTitle ??
+        job.positionTitle ??
+        job.name ??
+        job.role ??
+        "";
+
+      const inferredCategories = inferJobCategoriesFromTitle(rawTitle);
+      const categories =
+        inferredCategories.length > 0 ? inferredCategories : null;
+
+      // Log category inference
+      console.log("[ATS] inferred categories:", rawTitle, "=>", categories);
+
       // Build job payload
       const jobPayload: any = {
         title: job.title,
@@ -77,6 +94,7 @@ export async function upsertJobsToSupabase(
         company_slug: companySlug,
         is_ats: true,
         source_job_id: job.source_job_id || null,
+        categories,
       };
 
       // Add ats_key if provided (for Ashby jobs)
