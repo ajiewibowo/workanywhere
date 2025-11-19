@@ -22,6 +22,7 @@ interface Job {
     id: string;
     name: string;
     slug: string;
+    domain?: string | null;
     logo_url: string | null;
   } | null;
   company_name?: string | null;
