@@ -43,6 +43,7 @@ interface Job {
   created_at: string;
   is_ats: boolean;
   is_duplicate_of_ats: boolean;
+  ats_provider: string | null;
   companies: Company | null;
 }
 
