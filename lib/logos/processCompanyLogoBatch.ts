@@ -33,6 +33,19 @@ type ProcessResult = {
 };
 
 /**
+ * Extract domain from a URL string
+ * Uses parseHost for consistent normalization (eTLD+1 extraction, www removal, etc.)
+ */
+function getDomainFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return parseHost(url) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Process a single company logo recheck
  * Simplified: Use Google favicon API directly for companies with domain
  */
@@ -144,14 +157,14 @@ export async function processCompanyLogoBatch(
   // - Only companies with domain IS NOT NULL
   // - Include if: logo_url IS NULL, logo_url = '', logo_source IS NULL, logo_source = 'generated',
   //   logo_url ILIKE 'data:image/svg+xml;base64,%', logo_url ILIKE 'https://remotive.com/%',
-  //   or logo_status = 'no-domain'
+  //   logo_status = 'no-domain', or logo_source = 'google' (for domain mismatch detection)
   // - Order by logo_checked_at ASC NULLS FIRST
   // Note: We fetch a broader set and filter in memory due to Supabase JS client limitations
   const { data: companies, error: fetchError } = await supabase
     .from('companies')
     .select('id, name, domain, logo_url, logo_source, logo_status, linkedin_url, careers_url, website_url')
     .not('domain', 'is', null)
-    .or('logo_url.is.null,logo_source.is.null,logo_source.eq.generated,logo_status.eq.no-domain')
+    .or('logo_url.is.null,logo_source.is.null,logo_source.eq.generated,logo_status.eq.no-domain,logo_source.eq.google')
     .order('logo_checked_at', { ascending: true, nullsFirst: true })
     .limit(limit * 2); // Fetch more to account for filtering
 
@@ -193,23 +206,24 @@ export async function processCompanyLogoBatch(
   // - logo_url ILIKE 'data:image/svg+xml;base64,%'
   // - logo_url ILIKE 'https://remotive.com/%'
   // - logo_status = 'no-domain'
+  // - logo_source = 'google' AND favicon domain ≠ company.domain (domain mismatch)
   const filteredCompanies = companies.filter((company) => {
-    // Check logo_status first
+    // 1) Selalu perbaiki status 'no-domain'
     if (company.logo_status === 'no-domain') {
       return true;
     }
-    
-    // Check logo_source
+
+    // 2) Source kosong atau generated → perlu diperbaiki
     if (!company.logo_source || company.logo_source === 'generated') {
       return true;
     }
-    
-    // Check logo_url conditions
+
+    // 3) logo_url kosong → perlu diperbaiki
     if (!company.logo_url || company.logo_url === '') {
       return true;
     }
-    
-    // Check ILIKE patterns
+
+    // 4) Data URL / remotive.com → perlu diperbaiki
     const logoUrlLower = company.logo_url.toLowerCase();
     if (
       logoUrlLower.startsWith('data:image/svg+xml;base64,') ||
@@ -217,7 +231,19 @@ export async function processCompanyLogoBatch(
     ) {
       return true;
     }
-    
+
+    // 5) Favicon-domain mismatch → contoh: domain=0x.org tapi favicon xinhuanet.com
+    if (company.domain && company.logo_url && company.logo_source === 'google') {
+      const faviconDomain = getDomainFromUrl(company.logo_url);
+      const companyDomain = parseHost(company.domain) ?? company.domain.toLowerCase().replace(/^www\./, '');
+      if (faviconDomain && faviconDomain !== companyDomain) {
+        console.log(
+          `[logo-fix] domain mismatch detected for ${company.name} (${company.id}): company.domain=${companyDomain}, faviconDomain=${faviconDomain}`
+        );
+        return true;
+      }
+    }
+
     return false;
   }).slice(0, limit); // Limit to requested batch size
 

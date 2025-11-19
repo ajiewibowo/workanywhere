@@ -483,7 +483,7 @@ export default async function CompanyDetailPage({
                     {displayDomain ?? "Visit website"}
                   </a>
                 )}
-                {company.careers_url && (
+                {!companyUrl && company.careers_url && (
                   <a
                     href={company.careers_url}
                     target="_blank"

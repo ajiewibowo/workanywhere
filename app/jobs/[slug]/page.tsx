@@ -17,6 +17,8 @@ import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 import { getSiteUrl } from "@/lib/site";
 import JobAnalytics from "./client";
 import { ApplyButton } from "@/components/job-apply-button";
+import { getJobLogoUrl } from "@/lib/logo-utils";
+import { buildApplyUrl } from "@/lib/jobs/buildApplyUrl";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -188,8 +190,12 @@ export default async function JobDetailPage({
     .from("jobs")
     .select(`
       *,
+      id, slug, title, apply_url, posted_at,
+      source, source_job_id,
+      ats_provider, ashby_id, ats_key,
       company_id,
       company_slug,
+      company_logo,
       job_summary,
       job_perks,
       skills,
@@ -210,7 +216,9 @@ export default async function JobDetailPage({
         open_positions_count,
         culture,
         benefits,
-        company_values
+        company_values,
+        ats_provider,
+        ats_key
       )
     `)
     .eq("slug", slug)
@@ -249,6 +257,19 @@ export default async function JobDetailPage({
   // Priority: joined company object > jobs.company text field
   const displayCompanyName = company?.name?.trim() || job.company?.trim() || null;
   const displayCompanySlug = company?.slug || job.company_slug || null;
+
+  // Build apply URL using buildApplyUrl() for Ashby jobs
+  // This ensures we use ats_key instead of company_slug
+  const finalApplyUrl = buildApplyUrl({
+    ats_provider: job.ats_provider || company?.ats_provider,
+    source: job.source,
+    ashby_id: job.ashby_id,
+    source_job_id: job.source_job_id,
+    ats_key: job.ats_key,
+    company_ats_key: company?.ats_key,
+    company_slug: job.company_slug,
+    apply_url: job.apply_url,
+  });
 
   // Fetch similar jobs
   let similarJobs: Array<{
@@ -465,10 +486,11 @@ export default async function JobDetailPage({
 
   // Generate JobPosting JSON-LD structured data
   const siteUrl = getSiteUrl();
-  // Company logo priority (untuk company card dan JSON-LD):
-  // 1) job.company_logo (pipeline favicon/duckduckgo/logo.dev dari tabel jobs)
-  // 2) company.logo_url (dari relasi companies)
-  const companyLogoUrl = job.company_logo ?? company?.logo_url ?? null;
+  // Company logo priority (for company card and JSON-LD):
+  // 1) company.logo_url (from companies table - highest priority)
+  // 2) job.company_logo (sanitized - no Remotive)
+  // 3) Google favicon from domain
+  const companyLogoUrl = getJobLogoUrl(job, company);
 
   const jobPostingSchema = buildJobPostingSchema({
     job: {
@@ -672,9 +694,11 @@ export default async function JobDetailPage({
                     // Match homepage pattern: use companies object for logo, fallback to company string
                     const company = item.companies;
                     const companyName = company?.name ?? item.company ?? "Unknown company";
-                    // Note: similar jobs don't fetch company_logo from jobs table,
-                    // so we only use companies.logo_url here
-                    const logoUrl = company?.logo_url ?? null;
+                    // Use getJobLogoUrl for consistent logo priority (companies.logo_url > Google favicon)
+                    const logoUrl = getJobLogoUrl(
+                      { company_logo: null }, // Similar jobs don't fetch company_logo from jobs table
+                      company
+                    );
 
                     return (
                       <Link
@@ -686,6 +710,7 @@ export default async function JobDetailPage({
                           <CompanyLogo
                             name={companyName}
                             logoUrl={logoUrl}
+                            domain={company?.domain}
                             size="small"
                           />
                           <div>
@@ -726,17 +751,18 @@ export default async function JobDetailPage({
                   ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
                   : null);
 
+              // Get logo URL with correct priority: companies.logo_url > sanitized job.company_logo > Google favicon
+              const logoUrl = getJobLogoUrl(job, company);
+
               return (
                 <div className="rounded-2xl border border-border bg-card/80 p-6 space-y-4">
                   {/* Logo and Name */}
                   <div className="flex items-start gap-3">
                     <CompanyLogo
                       name={company.name ?? "Unknown Company"}
-                      logoUrl={
-                        job.company_logo ??
-                        company.logo_url ??
-                        null
-                      }
+                      logoUrl={logoUrl}
+                      domain={company.domain}
+                      className="h-16 w-16 rounded-xl"
                     />
                     <div className="flex-1 min-w-0">
                       <Link

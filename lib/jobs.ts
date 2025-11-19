@@ -21,7 +21,6 @@ interface JobRow {
   company_slug?: string | null;
   company_id: string | null;
   company_logo?: string | null;
-  company_logo_url?: string | null;
   location: string;
   remote_type: string | null;
   employment_type: string | null;
@@ -45,7 +44,6 @@ export interface Job extends JobRow {
   company_name?: string | null;
   company_slug?: string | null;
   company_logo?: string | null;
-  company_logo_url?: string | null;
 }
 
 // Constants
@@ -196,15 +194,6 @@ export async function getJobs({
         company_name: company?.name ?? job.company ?? null,
         company_slug: company?.slug ?? null,
         company_logo: job.company_logo ?? null,
-        // PRIORITAS logo:
-        // 1) job.company_logo (Logo Pipeline V3: remotive/google/fallback)
-        // 2) company_logo_url (kalau ada di jobs)
-        // 3) companies.logo_url
-        company_logo_url:
-          job.company_logo ??
-          job.company_logo_url ??
-          company?.logo_url ??
-          null,
       };
     });
 
@@ -313,15 +302,6 @@ export async function getJobsByKeywords(
         company_name: company?.name ?? job.company ?? null,
         company_slug: company?.slug ?? null,
         company_logo: job.company_logo ?? null,
-        // PRIORITAS logo:
-        // 1) job.company_logo (Logo Pipeline V3: remotive/google/fallback)
-        // 2) company_logo_url (kalau ada di jobs)
-        // 3) companies.logo_url
-        company_logo_url:
-          job.company_logo ??
-          job.company_logo_url ??
-          company?.logo_url ??
-          null,
       };
     });
 

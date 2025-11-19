@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
 import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
+import { getJobLogoUrl } from '@/lib/logo-utils';
 
 interface Company {
   id: string;
@@ -27,7 +28,6 @@ interface Job {
   company_slug?: string | null;
   company_id: string | null;
   company_logo?: string | null;
-  company_logo_url?: string | null;
   location: string;
   remote_type: string | null;
   employment_type: string | null;
@@ -91,11 +91,8 @@ export function JobList({ jobs }: JobListProps) {
           job.company_slug ??
           null;
 
-        const companyLogoUrl =
-          companyData?.logo_url ??
-          job.company_logo_url ??
-          job.company_logo ??
-          null;
+        // Use getJobLogoUrl for consistent logo priority: companies.logo_url > sanitized job.company_logo > Google favicon
+        const companyLogoUrl = getJobLogoUrl(job, companyData);
 
         const initials = companyName?.[0]?.toUpperCase() ?? "?";
 

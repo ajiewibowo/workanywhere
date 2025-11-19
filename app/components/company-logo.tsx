@@ -27,7 +27,11 @@ export function CompanyLogo({ name, logoUrl, domain, className, size = 'small' }
   const initial = name?.trim()?.charAt(0)?.toUpperCase() || '?';
 
   // Normalize logoUrl: treat empty strings as null
-  const normalizedLogoUrl = logoUrl && logoUrl.trim() !== '' ? logoUrl.trim() : null;
+  // Also filter out Remotive URLs (broken due to Cloudflare)
+  let normalizedLogoUrl = logoUrl && logoUrl.trim() !== '' ? logoUrl.trim() : null;
+  if (normalizedLogoUrl && normalizedLogoUrl.toLowerCase().includes('remotive.com')) {
+    normalizedLogoUrl = null;
+  }
 
   // Build fallback URLs from domain (Google favicon only)
   // Logo Pipeline V3: Only used if NO logo from DB

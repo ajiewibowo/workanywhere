@@ -15,10 +15,9 @@ import { createClient } from "@supabase/supabase-js";
 interface Job {
   id: string;
   company: string | null;
-  // Try common logo column names - adjust if your schema uses a different name
+  // Use company_logo column (standard column name)
   company_logo?: string | null;
   logo?: string | null;
-  company_logo_url?: string | null;
 }
 
 interface Company {
@@ -112,8 +111,8 @@ export async function runSyncCompanyLogos(): Promise<void> {
   // ==========================================
   console.log("\n📋 Fetching jobs...");
   
-  // Try to fetch jobs with common logo column names
-  // Start with company_logo, fallback to logo, then company_logo_url
+  // Try to fetch jobs with logo column
+  // Start with company_logo, fallback to logo
   let jobs: Job[] | null = null;
   let logoColumnName: string | null = null;
   const attemptedColumns: string[] = [];
@@ -128,7 +127,7 @@ export async function runSyncCompanyLogos(): Promise<void> {
     jobs = jobsWithCompanyLogo as Job[];
     logoColumnName = "company_logo";
   } else {
-    // Try logo
+    // Try logo as fallback
     attemptedColumns.push("logo");
     const { data: jobsWithLogo, error: err2 } = await supabase
       .from("jobs")
@@ -138,26 +137,15 @@ export async function runSyncCompanyLogos(): Promise<void> {
       jobs = jobsWithLogo as Job[];
       logoColumnName = "logo";
     } else {
-      // Try company_logo_url
-      attemptedColumns.push("company_logo_url");
-      const { data: jobsWithCompanyLogoUrl, error: err3 } = await supabase
-        .from("jobs")
-        .select("id, company, company_logo_url");
-
-      if (!err3 && jobsWithCompanyLogoUrl) {
-        jobs = jobsWithCompanyLogoUrl as Job[];
-        logoColumnName = "company_logo_url";
-      } else {
-        // All attempts failed
-        console.error("❌ Error: Could not find a logo column in the jobs table.");
-        console.error(`   Attempted columns: ${attemptedColumns.join(", ")}`);
-        console.error("\n💡 Solution:");
-        console.error("   1. Run the migration: supabase-jobs-company-logo-migration.sql");
-        console.error("   2. This will add the 'company_logo' column to your jobs table");
-        console.error("   3. Then update your scrapers to populate company_logo when scraping jobs");
-        console.error("   4. Finally, run this sync script again");
-        throw new Error(`Could not find a logo column in the jobs table. Attempted columns: ${attemptedColumns.join(", ")}`);
-      }
+      // All attempts failed
+      console.error("❌ Error: Could not find a logo column in the jobs table.");
+      console.error(`   Attempted columns: ${attemptedColumns.join(", ")}`);
+      console.error("\n💡 Solution:");
+      console.error("   1. Run the migration: supabase-jobs-company-logo-migration.sql");
+      console.error("   2. This will add the 'company_logo' column to your jobs table");
+      console.error("   3. Then update your scrapers to populate company_logo when scraping jobs");
+      console.error("   4. Finally, run this sync script again");
+      throw new Error(`Could not find a logo column in the jobs table. Attempted columns: ${attemptedColumns.join(", ")}`);
     }
   }
 
@@ -194,8 +182,6 @@ export async function runSyncCompanyLogos(): Promise<void> {
       ? job.company_logo
       : logoColumnName === "logo"
       ? job.logo
-      : logoColumnName === "company_logo_url"
-      ? job.company_logo_url
       : null;
 
     // Skip if job doesn't have a logo URL

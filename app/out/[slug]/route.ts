@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { logJobClick } from "@/lib/analytics-utils";
+import { buildApplyUrl } from "@/lib/jobs/buildApplyUrl";
 
 export const runtime = "nodejs";
 
@@ -11,10 +12,19 @@ export async function GET(
   const { slug } = await context.params;
   const supabase = createServerClient();
 
-  // Fetch job by slug (only what we need)
+  // Fetch job by slug with company join (for Ashby URL building)
   const { data: job, error } = await supabase
     .from("jobs")
-    .select("id, slug, apply_url")
+    .select(`
+      id, slug, apply_url,
+      source, source_job_id,
+      ats_provider, ashby_id, ats_key, company_slug,
+      companies (
+        id,
+        ats_provider,
+        ats_key
+      )
+    `)
     .eq("slug", slug)
     .single();
 
@@ -62,8 +72,20 @@ export async function GET(
     console.error("[out] Failed to send Plausible event:", err);
   });
 
-  // Finally redirect to original apply URL
-  const targetUrl = job.apply_url;
+  // Build apply URL using buildApplyUrl() for Ashby jobs
+  // This ensures we use ats_key instead of company_slug
+  const company = job.companies || null;
+  const targetUrl = buildApplyUrl({
+    ats_provider: job.ats_provider || company?.ats_provider,
+    source: job.source,
+    ashby_id: job.ashby_id,
+    source_job_id: job.source_job_id,
+    ats_key: job.ats_key,
+    company_ats_key: company?.ats_key,
+    company_slug: job.company_slug,
+    apply_url: job.apply_url,
+  });
+
   if (!targetUrl) {
     return NextResponse.json(
       { error: "Job has no apply_url configured" },

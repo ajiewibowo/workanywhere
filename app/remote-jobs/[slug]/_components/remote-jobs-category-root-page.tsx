@@ -64,7 +64,7 @@ export async function RemoteJobsCategoryRootPage({
   let query = supabase
     .from("jobs")
     .select(
-      `id, slug, title, company, company_id, location, remote_type, employment_type, salary, description, job_summary, skills, source, source_url, apply_url, posted_at, created_at, is_ats, is_duplicate_of_ats,
+      `id, slug, title, company, company_id, company_logo, location, remote_type, employment_type, salary, description, job_summary, skills, source, source_url, apply_url, posted_at, created_at, is_ats, is_duplicate_of_ats,
       companies (
         id,
         name,
@@ -120,7 +120,7 @@ export async function RemoteJobsCategoryRootPage({
         // Populate derived fields from companies relation
         company_name: company?.name ?? job.company_name ?? null,
         company_slug: company?.slug ?? null,
-        company_logo_url: company?.logo_url ?? job.company_logo_url ?? null,
+        company_logo: job.company_logo ?? null,
       };
     });
 

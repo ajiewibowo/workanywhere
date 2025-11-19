@@ -52,7 +52,8 @@
     "cleanup:old-jobs": "tsx scripts/cleanup-old-jobs.ts",
     "seo:weekly": "tsx scripts/seo-weekly.ts",
     "ai:articles": "tsx scripts/ai-articles.ts",
-    "insights:weekly-digest": "tsx scripts/insights-weekly-digest.ts"
+    "insights:weekly-digest": "tsx scripts/insights-weekly-digest.ts",
+    "check:ashby": "tsx scripts/check-ashby-urls.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
