@@ -3,6 +3,7 @@ import { getSiteUrl } from "@/lib/site";
 import { createServerClient } from "@/lib/supabase/server";
 import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
 import { allGuides } from "@/data/guides";
+import { getAllGuides } from "@/lib/guides/getAllGuides";
 import { getJobs, PAGE_SIZE } from "@/lib/jobs";
 import { getCompanies, PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/app/companies/_components/companies-root-page";
 import { JOB_CATEGORIES } from "@/data/jobCategories";
@@ -222,7 +223,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   routes.push(...staticRoutes);
 
-  // Add guide pages
+  // Add guide pages from JSON
   const guideRoutes: MetadataRoute.Sitemap = allGuides.map((guide) => ({
     url: `${baseUrl}/guides/${guide.slug}`,
     lastModified: now,
@@ -230,6 +231,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
   routes.push(...guideRoutes);
+
+  // Add MDX-only guides (those not in JSON)
+  try {
+    const mdxGuides = await getAllGuides();
+    const jsonGuideSlugs = new Set(allGuides.map((guide) => guide.slug));
+    const mdxOnlyRoutes: MetadataRoute.Sitemap = mdxGuides
+      .filter((guide) => !jsonGuideSlugs.has(guide.frontmatter.slug))
+      .map((guide) => ({
+        url: `${baseUrl}/guides/${guide.frontmatter.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      }));
+    routes.push(...mdxOnlyRoutes);
+  } catch (error) {
+    console.error("[sitemap] Error fetching MDX guides:", error);
+  }
 
   // Fetch jobs for dynamic job pages
   try {

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { allGuides, guidesBySlug } from "@/data/guides";
+import { getAllGuides } from "@/lib/guides/getAllGuides";
+import GuidesIndexClient from "./GuidesIndexClient";
 
 const baseUrl = "https://www.workanywhere.pro";
 
@@ -228,9 +230,25 @@ function groupGuidesByCategory() {
   return ordered;
 }
 
-export default function GuidesIndexPage() {
+export default async function GuidesIndexPage() {
   const grouped = groupGuidesByCategory();
   const featured = getFeaturedGuides();
+
+  // Fetch all MDX guides
+  const allMdxGuides = await getAllGuides();
+
+  // Sort by updatedAt (desc), fallback to publishedAt, fallback to title
+  const sortedMdxGuides = allMdxGuides.sort((a, b) => {
+    const dateA = a.frontmatter.updatedAt || a.frontmatter.publishedAt || "";
+    const dateB = b.frontmatter.updatedAt || b.frontmatter.publishedAt || "";
+
+    if (dateA && dateB) {
+      return new Date(dateB).getTime() - new Date(dateA).getTime();
+    }
+
+    // Fallback to alphabetical by title
+    return a.frontmatter.title.localeCompare(b.frontmatter.title);
+  });
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 lg:py-16">
@@ -348,6 +366,10 @@ export default function GuidesIndexPage() {
           </section>
         ))}
       </div>
+
+      {sortedMdxGuides.length > 0 && (
+        <GuidesIndexClient guides={sortedMdxGuides} />
+      )}
     </main>
   );
 }

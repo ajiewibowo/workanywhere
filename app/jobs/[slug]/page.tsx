@@ -18,6 +18,7 @@ import { getSiteUrl } from "@/lib/site";
 import JobAnalytics from "./client";
 import { ApplyButton } from "@/components/job-apply-button";
 import { getJobLogoUrl } from "@/lib/logo-utils";
+import { humanizeCategorySlug } from "@/lib/jobs/categoryHelpers";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -723,6 +724,28 @@ export default async function JobDetailPage({
                     );
                   })}
                 </div>
+              </section>
+            )}
+
+            {/* Related Categories Section */}
+            {job.categories && Array.isArray(job.categories) && job.categories.length > 0 && (
+              <section className="mt-12 space-y-4">
+                <h2 className="text-lg font-semibold">Browse more jobs in:</h2>
+                <ul className="flex flex-col gap-2">
+                  {job.categories.map((categorySlug: string) => {
+                    const displayName = `${humanizeCategorySlug(categorySlug)} Jobs`;
+                    return (
+                      <li key={categorySlug}>
+                        <Link
+                          href={`/jobs/category/${categorySlug}`}
+                          className="text-blue-400 hover:text-blue-300 underline"
+                        >
+                          {displayName}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </section>
             )}
           </div>
