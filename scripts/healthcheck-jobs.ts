@@ -1,11 +1,16 @@
-// scripts/healthcheck-jobs.ts
-// Job detail page healthcheck script
-// Usage: tsx scripts/healthcheck-jobs.ts or npm run healthcheck:jobs
+// scripts/healthcheck-jobs.ts (v2)
+// Job detail healthcheck - detects:
+// - HTTP errors (404, 500, etc.)
+// - Timeouts
+// - 200 OK but "job not found" page rendered
+//
+// Usage:
+//   pnpm healthcheck:jobs
+//   tsx scripts/healthcheck-jobs.ts
 
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
-// Known-good job slugs to test (edit these as needed)
 const TEST_SLUGS = [
   "solution-engineer-expansion-melbourne-snowflake-remote",
   "business-systems-architect-financial-systems-stripe-Bengaluru",
@@ -14,7 +19,18 @@ const TEST_SLUGS = [
   "manager-fraud-operations-ramp-remote",
 ];
 
-const TIMEOUT_MS = 10000; // 10 seconds
+const TIMEOUT_MS = 10000;
+
+// Marker to detect a “not found” job page even with HTTP 200
+const NOT_FOUND_MARKERS = [
+  "Job not found",
+  "This job is no longer available",
+  "We couldn't find this job",
+  "Sorry, this job does not exist",
+  "Expired job posting",
+  "No job found",
+  // Tambahin marker spesifik dari WA.pro kalau perlu
+];
 
 interface HealthCheckResult {
   slug: string;
@@ -33,29 +49,44 @@ async function checkJobPage(slug: string): Promise<HealthCheckResult> {
 
     const response = await fetch(url, {
       signal: controller.signal,
-      // Add redirect: 'follow' to handle redirects properly
       redirect: "follow",
     });
 
     clearTimeout(timeoutId);
 
-    const success = response.ok; // 200-299 status codes
+    const status = response.status;
+    const statusText = response.statusText;
+    let bodyText = "";
+
+    try {
+      bodyText = await response.text();
+    } catch {
+      // body read failed is fine, treat empty as normal
+      bodyText = "";
+    }
+
+    const httpSuccess = response.ok; // 200-299
+    const bodyIndicatesNotFound = NOT_FOUND_MARKERS.some((m) =>
+      bodyText.includes(m)
+    );
+
+    const success = httpSuccess && !bodyIndicatesNotFound;
 
     return {
       slug,
-      status: response.status,
-      statusText: response.statusText,
+      status,
+      statusText: bodyIndicatesNotFound
+        ? "Job Not Found (200)"
+        : statusText,
       success,
+      error: bodyIndicatesNotFound ? "Job page exists but shows Not Found" : undefined,
     };
-  } catch (error: unknown) {
-    let errorMessage = "Unknown error";
+  } catch (err: unknown) {
+    let msg = "Unknown error";
 
-    if (error instanceof Error) {
-      if (error.name === "AbortError") {
-        errorMessage = `Timeout after ${TIMEOUT_MS}ms`;
-      } else {
-        errorMessage = error.message;
-      }
+    if (err instanceof Error) {
+      if (err.name === "AbortError") msg = `Timeout after ${TIMEOUT_MS}ms`;
+      else msg = err.message;
     }
 
     return {
@@ -63,94 +94,76 @@ async function checkJobPage(slug: string): Promise<HealthCheckResult> {
       status: null,
       statusText: "ERROR",
       success: false,
-      error: errorMessage,
+      error: msg,
     };
   }
 }
 
-async function sendDiscordAlert(failedResults: HealthCheckResult[]): Promise<void> {
+async function sendDiscordAlert(failed: HealthCheckResult[]): Promise<void> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
 
   if (!webhookUrl) {
-    console.log("ℹ️  DISCORD_WEBHOOK_URL not configured, skipping Discord alert");
+    console.log("ℹ️ DISCORD_WEBHOOK_URL not configured — skipping alert");
     return;
   }
 
-  const failureDetails = failedResults
-    .map((result) => {
-      const statusInfo = result.status
-        ? `Status ${result.status}`
-        : result.error || "Request failed";
-      return `• \`${result.slug}\` → ${statusInfo}`;
+  const details = failed
+    .map((r) => {
+      const info = r.status ? `Status ${r.status}` : r.error || "Failed";
+      return `• \`${r.slug}\` → ${info}`;
     })
     .join("\n");
 
-  const message = {
-    content: `🚨 **Job Detail Healthcheck FAILED**\n\n**Failed pages (${failedResults.length}/${TEST_SLUGS.length}):**\n${failureDetails}\n\nPlease investigate the job detail pages immediately.`,
+  const payload = {
+    content: `🚨 **Job Detail Healthcheck FAILED**\n\n**Failed pages (${failed.length}/${TEST_SLUGS.length}):**\n${details}\n\nPlease investigate.`,
   };
 
   try {
-    const response = await fetch(webhookUrl, {
+    const res = await fetch(webhookUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(message),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
-      console.error(`Failed to send Discord alert: ${response.status} ${response.statusText}`);
+    if (!res.ok) {
+      console.error(
+        `❌ Failed to send Discord alert: ${res.status} ${res.statusText}`
+      );
     } else {
-      console.log("✅ Discord alert sent successfully");
+      console.log("✅ Discord alert sent");
     }
-  } catch (error) {
-    console.error("Failed to send Discord alert:", error);
+  } catch (err) {
+    console.error("❌ Discord webhook error:", err);
   }
 }
 
-async function runHealthcheck(): Promise<void> {
+async function run() {
   console.log(`Starting healthcheck for ${TEST_SLUGS.length} job pages...\n`);
 
-  const results = await Promise.all(TEST_SLUGS.map((slug) => checkJobPage(slug)));
+  const results = await Promise.all(TEST_SLUGS.map(checkJobPage));
 
-  const healthyResults = results.filter((r) => r.success);
-  const failedResults = results.filter((r) => !r.success);
-
-  // Print individual results
-  results.forEach((result) => {
-    const icon = result.success ? "✅" : "❌";
-    const statusInfo = result.status
-      ? `${result.status} ${result.statusText}`
-      : result.error || "Request failed";
-    console.log(`${icon} ${result.slug} → ${statusInfo}`);
+  results.forEach((r) => {
+    const icon = r.success ? "✅" : "❌";
+    const info = r.status ? `${r.status} ${r.statusText}` : r.error;
+    console.log(`${icon} ${r.slug} → ${info}`);
   });
 
-  console.log(""); // Empty line
+  console.log("");
 
-  // Summary
-  if (failedResults.length === 0) {
-    console.log(`✅ HEALTHCHECK OK: ${healthyResults.length}/${TEST_SLUGS.length} job pages returned 200`);
+  const failed = results.filter((r) => !r.success);
+  const ok = results.length - failed.length;
+
+  if (failed.length === 0) {
+    console.log(`✅ HEALTHCHECK OK: ${ok}/${TEST_SLUGS.length} pages healthy`);
     process.exit(0);
-  } else {
-    console.error(`❌ HEALTHCHECK ERROR: ${failedResults.length}/${TEST_SLUGS.length} job pages failed`);
-    console.error("\nFailed slugs:");
-    failedResults.forEach((result) => {
-      const statusInfo = result.status
-        ? `Status ${result.status}`
-        : result.error || "Request failed";
-      console.error(`  - ${result.slug} (${statusInfo})`);
-    });
-
-    // Send Discord alert
-    await sendDiscordAlert(failedResults);
-
-    process.exit(1);
   }
+
+  console.error(`❌ HEALTHCHECK ERROR: ${failed.length}/${TEST_SLUGS.length} pages unhealthy`);
+  await sendDiscordAlert(failed);
+  process.exit(1);
 }
 
-// Run the healthcheck
-runHealthcheck().catch((err) => {
-  console.error("ERROR: Unexpected error during healthcheck");
-  console.error(err);
+run().catch((err) => {
+  console.error("Unexpected error:", err);
   process.exit(1);
 });
