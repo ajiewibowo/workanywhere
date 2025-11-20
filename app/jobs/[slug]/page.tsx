@@ -49,11 +49,46 @@ export async function generateMetadata({
 
   try {
     const supabase = createServerClient();
-    const { data: job, error } = await supabase
-      .from("jobs")
-      .select("id, slug, title, location, job_summary, company_id, company_slug, company")
-      .eq("slug", slug)
-      .maybeSingle();
+    let job: any = null;
+    let error: any = null;
+
+    try {
+      const result = await supabase
+        .from("jobs")
+        .select("id, slug, title, location, job_summary, company_id, company_slug, company")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      job = result.data;
+      error = result.error;
+    } catch (err: unknown) {
+      // Classify the error
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      const errorCode = (err as any)?.code;
+
+      // Check if this is a schema error (missing column)
+      const isSchemaError =
+        errorCode === "42703" || // PostgreSQL error code for "column does not exist"
+        (errorMessage.toLowerCase().includes("column") &&
+          errorMessage.toLowerCase().includes("does not exist"));
+
+      if (isSchemaError) {
+        console.error(
+          `❌ SCHEMA_ERROR: Missing column in jobs table while generating metadata for slug: ${slug}`
+        );
+        console.error(`Error details: ${errorMessage}`);
+        console.error(`Error code: ${errorCode || "N/A"}`);
+
+        // Re-throw to trigger outer catch block
+        throw new Error(
+          `Database schema error: A required column is missing from the jobs table.`
+        );
+      }
+
+      // For other errors, log and re-throw
+      console.error(`Error generating metadata for slug ${slug}:`, err);
+      throw err;
+    }
 
     if (error || !job) {
       // Build dynamic OG image URL even for error case
@@ -186,43 +221,78 @@ export default async function JobDetailPage({
   const supabase = createServerClient();
 
   // Fetch job with company join
-  const { data, error } = await supabase
-    .from("jobs")
-    .select(`
-      *,
-      id, slug, title, apply_url, posted_at,
-      source, source_job_id,
-      ats_provider, ashby_id, ats_key,
-      company_id,
-      company_slug,
-      company_logo,
-      job_summary,
-      job_perks,
-      skills,
-      description_html,
-      source_posted_at,
-      companies (
-        id,
-        name,
-        slug,
-        domain,
-        description,
-        remote_policy,
-        industry,
-        team_size,
-        headquarters,
-        website_url,
-        logo_url,
-        open_positions_count,
-        culture,
-        benefits,
-        company_values,
-        ats_provider,
-        ats_key
-      )
-    `)
-    .eq("slug", slug)
-    .maybeSingle();
+  let data: any = null;
+  let error: any = null;
+
+  try {
+    const result = await supabase
+      .from("jobs")
+      .select(`
+        *,
+        id, slug, title, apply_url, posted_at,
+        source, source_job_id,
+        ats_provider, ashby_id, ats_key,
+        company_id,
+        company_slug,
+        company_logo,
+        job_summary,
+        job_perks,
+        skills,
+        description_html,
+        source_posted_at,
+        companies (
+          id,
+          name,
+          slug,
+          domain,
+          description,
+          remote_policy,
+          industry,
+          team_size,
+          headquarters,
+          website_url,
+          logo_url,
+          open_positions_count,
+          culture,
+          benefits,
+          company_values,
+          ats_provider,
+          ats_key
+        )
+      `)
+      .eq("slug", slug)
+      .maybeSingle();
+
+    data = result.data;
+    error = result.error;
+  } catch (err: unknown) {
+    // Classify the error
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    const errorCode = (err as any)?.code;
+
+    // Check if this is a schema error (missing column)
+    const isSchemaError =
+      errorCode === "42703" || // PostgreSQL error code for "column does not exist"
+      (errorMessage.toLowerCase().includes("column") &&
+        errorMessage.toLowerCase().includes("does not exist"));
+
+    if (isSchemaError) {
+      console.error(
+        `❌ SCHEMA_ERROR: Missing column in jobs table while fetching job by slug: ${slug}`
+      );
+      console.error(`Error details: ${errorMessage}`);
+      console.error(`Error code: ${errorCode || "N/A"}`);
+
+      // Re-throw to show 500 error instead of "Job not found"
+      throw new Error(
+        `Database schema error: A required column is missing from the jobs table. Please contact support.`
+      );
+    }
+
+    // For other errors, log and re-throw
+    console.error(`Error fetching job by slug ${slug}:`, err);
+    throw err;
+  }
 
   if (error) {
     console.error(error);
