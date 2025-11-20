@@ -1,14 +1,40 @@
 // scripts/check-db-schema.ts
-// DB schema guard for the jobs table
-// Usage: tsx scripts/check-db-schema.ts or npm run check:schema
+//
+// FINAL VERSION — 100% Compatible with Supabase
+// Uses RPC get_jobs_columns() instead of information_schema or exec_sql()
+// Clean, stable, and safe.
+//
+// Required columns for the jobs table:
+// - id
+// - slug
+// - title
+// - company_id
+// - company_name
+// - company_domain
+// - ats_provider
+// - ashby_id
+// - ats_key
+//
 
-import * as dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
-
+import "dotenv/config";
 import { createClient } from "@supabase/supabase-js";
 
-// Define required columns for the jobs table
-const REQUIRED_COLUMNS = [
+// ---- Load ENV ----
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
+  console.error("❌ Missing Supabase env vars. Check .env.local.");
+  process.exit(1);
+}
+
+// ---- Supabase client ----
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+  auth: { persistSession: false },
+});
+
+// ---- Columns we expect to exist ----
+const requiredColumns = [
   "id",
   "slug",
   "title",
@@ -18,81 +44,47 @@ const REQUIRED_COLUMNS = [
   "ats_provider",
   "ashby_id",
   "ats_key",
-] as const;
+];
 
-async function checkDbSchema(): Promise<void> {
-  const supabaseUrl =
-    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// ---- Main Function ----
+async function main() {
+  console.log("🔍 Checking Supabase jobs schema...");
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    console.error(
-      "ERROR: Missing Supabase env vars. Please check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local"
-    );
-    process.exit(1);
-  }
-
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
-
-  // Query information_schema to get actual columns in the jobs table
-  const { data: columns, error } = await supabase
-    .from("information_schema.columns")
-    .select("column_name")
-    .eq("table_schema", "public")
-    .eq("table_name", "jobs");
+  // Use RPC function: get_jobs_columns()
+  const { data, error } = await supabase.rpc("get_jobs_columns");
 
   if (error) {
-    console.error("ERROR: Failed to query schema information");
-    console.error(`Details: ${error.message}`);
+    console.error("❌ ERROR: Failed to query schema information");
+    console.error("Details:", error.message || error);
     process.exit(1);
   }
 
-  if (!columns || columns.length === 0) {
-    console.error("ERROR: Could not find 'jobs' table in public schema");
-    process.exit(1);
-  }
+  const existingColumns =
+    (data as { column_name: string }[] | null | undefined)?.map(
+      (c) => c.column_name
+    ) || [];
 
-  // Extract column names from the result
-  const existingColumns = new Set(
-    columns.map((col: { column_name: string }) => col.column_name)
+  // Compare required vs existing
+  const missing = requiredColumns.filter(
+    (col) => !existingColumns.includes(col)
   );
 
-  // Check for missing required columns
-  const missingColumns: string[] = [];
-  for (const requiredColumn of REQUIRED_COLUMNS) {
-    if (!existingColumns.has(requiredColumn)) {
-      missingColumns.push(requiredColumn);
-    }
-  }
-
-  // Report results
-  if (missingColumns.length > 0) {
-    console.error("❌ SCHEMA ERROR: Missing required columns in 'jobs' table");
-    console.error("Missing columns:");
-    missingColumns.forEach((col) => {
-      console.error(`  - ${col}`);
-    });
+  if (missing.length > 0) {
     console.error(
-      `\nFound ${existingColumns.size} columns, expected at least ${REQUIRED_COLUMNS.length} required columns.`
+      `❌ SCHEMA ERROR: Missing ${missing.length} required column(s) in 'jobs' table:`
     );
+    console.error("Missing:", missing.join(", "));
     process.exit(1);
   }
 
-  console.log("✅ SCHEMA OK: All required columns present in 'jobs' table");
   console.log(
-    `Verified ${REQUIRED_COLUMNS.length} required columns out of ${existingColumns.size} total columns.`
+    `✅ SCHEMA OK: All required columns present in 'jobs' table. Verified ${requiredColumns.length} required columns.`
   );
   process.exit(0);
 }
 
-// Run the check
-checkDbSchema().catch((err) => {
-  console.error("ERROR: Unexpected error during schema check");
-  console.error(err);
+// Run it
+main().catch((err) => {
+  console.error("❌ Unexpected error running schema guard:", err);
   process.exit(1);
 });
