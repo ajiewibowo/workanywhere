@@ -1,23 +1,21 @@
 // scripts/check-db-schema.ts
 //
-// SCHEMA GUARD v3 — FINAL VERSION
+// SCHEMA GUARD v4 — with Discord alert
 // 100% MATCHES ACTUAL 'jobs' TABLE FROM SUPABASE
 //
-// What this script does:
-// - Loads .env.local safely
-// - Connects with service role key
-// - Calls RPC get_jobs_columns() (must exist on Supabase)
-// - Verifies actual columns against REQUIRED core columns
-// - Prints missing columns clearly
-// - Exits with code 0 (OK) or 1 (FAIL)
+// - Load .env.local
+// - Connect with service role key
+// - Call RPC get_jobs_columns()
+// - Check required columns
+// - On error/missing: log + send Discord alert + exit 1
+// - On success: print OK + exit 0
 //
 
 import dotenv from "dotenv";
 import { createClient } from "@supabase/supabase-js";
+import os from "os";
 
-// -----------------------------------------
-// 1. Load env from .env.local explicitly
-// -----------------------------------------
+// Explicitly load .env.local
 dotenv.config({ path: ".env.local" });
 
 // Prefer NEXT_PUBLIC_SUPABASE_URL → fallback to SUPABASE_URL
@@ -28,9 +26,29 @@ const SUPABASE_URL =
 const SUPABASE_SERVICE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
 
-// Debug print ONLY if missing
+// Discord webhook for schema errors
+// Prioritas: DISCORD_SCHEMA_WEBHOOK_URL → fallback ke DISCORD_WEBHOOK_URL
+const DISCORD_WEBHOOK_URL =
+  process.env.DISCORD_SCHEMA_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
+
+// --- Helper: send alert to Discord (best-effort) ---
+async function sendDiscordAlert(message: string) {
+  if (!DISCORD_WEBHOOK_URL) return;
+
+  try {
+    await fetch(DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: message }),
+    });
+  } catch (err) {
+    console.error("⚠️ Failed to send Discord alert:", err);
+  }
+}
+
 if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
-  console.error("❌ Missing Supabase env vars for schema guard.");
+  const msg = "❌ Missing Supabase env vars for schema guard.";
+  console.error(msg);
   console.error("Loaded ENV values:", {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     SUPABASE_URL: process.env.SUPABASE_URL,
@@ -41,20 +59,23 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
       ? "***present***"
       : undefined,
   });
-  process.exit(1);
+
+  // Kirim Discord alert juga
+  sendDiscordAlert(
+    [
+      "🚨 SCHEMA ERROR (jobs): missing Supabase env vars",
+      `Host: \`${os.hostname()}\``,
+      `ENV: \`${process.env.NODE_ENV || "unknown"}\``,
+    ].join("\n")
+  ).finally(() => process.exit(1));
 }
 
-// -----------------------------------------
-// 2. Create Supabase client
-// -----------------------------------------
+// Supabase client
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { persistSession: false },
 });
 
-// -----------------------------------------
-// 3. FACT-BASED required columns for jobs table
-//    (Based 100% on your actual database schema dump)
-// -----------------------------------------
+// FACT-BASED required columns (dari schema nyata yang lu kirim)
 const requiredColumns = [
   "id",
   "title",
@@ -80,26 +101,24 @@ const requiredColumns = [
   "closed_at",
 ];
 
-// These fields exist in your DB but SHOULD NOT be required
-// because different pipelines may omit them:
-//   description, description_html, category, tags, company_slug,
-//   company_logo, job_summary, job_perks, enriched_at, remote_type,
-//   employment_type, salary, scraped_at, skills, categories
-//
-// We only guard REQUIRED core fields used by the system.
-
-// -----------------------------------------
-// 4. Main check() function
-// -----------------------------------------
 async function main() {
   console.log("🔍 Checking 'jobs' table schema against required columns...");
 
-  // Using RPC get_jobs_columns() created earlier
   const { data, error } = await supabase.rpc("get_jobs_columns");
 
   if (error) {
     console.error("❌ ERROR: Failed to query schema information");
     console.error("Details:", error.message || error);
+
+    await sendDiscordAlert(
+      [
+        "🚨 SCHEMA ERROR (jobs): failed to query schema via `get_jobs_columns()`",
+        `Host: \`${os.hostname()}\``,
+        `ENV: \`${process.env.NODE_ENV || "unknown"}\``,
+        `Details: \`${error.message || String(error)}\``,
+      ].join("\n")
+    );
+
     process.exit(1);
   }
 
@@ -120,6 +139,16 @@ async function main() {
     console.error(
       "\nFix immediately to avoid ingestion/runtime errors.\n"
     );
+
+    await sendDiscordAlert(
+      [
+        "🚨 SCHEMA ERROR (jobs): missing required column(s)",
+        `Host: \`${os.hostname()}\``,
+        `ENV: \`${process.env.NODE_ENV || "unknown"}\``,
+        `Missing: \`${missing.join(", ")}\``,
+      ].join("\n")
+    );
+
     process.exit(1);
   }
 
@@ -129,10 +158,14 @@ async function main() {
   process.exit(0);
 }
 
-// -----------------------------------------
-// Run schema guard
-// -----------------------------------------
 main().catch((err) => {
   console.error("❌ Unexpected error in schema guard:", err);
-  process.exit(1);
+  sendDiscordAlert(
+    [
+      "🚨 SCHEMA ERROR (jobs): unexpected error in schema guard",
+      `Host: \`${os.hostname()}\``,
+      `ENV: \`${process.env.NODE_ENV || "unknown"}\``,
+      `Error: \`${String(err)}\``,
+    ].join("\n")
+  ).finally(() => process.exit(1));
 });
