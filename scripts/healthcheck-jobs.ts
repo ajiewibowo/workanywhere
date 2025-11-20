@@ -7,11 +7,11 @@ dotenv.config({ path: ".env.local" });
 
 // Known-good job slugs to test (edit these as needed)
 const TEST_SLUGS = [
-  "senior-software-engineer-remote",
-  "product-manager-growth",
-  "frontend-developer-react",
-  "backend-engineer-python",
-  "fullstack-engineer-typescript",
+  "solution-engineer-expansion-melbourne-snowflake-remote",
+  "business-systems-architect-financial-systems-stripe-Bengaluru",
+  "expert-government-affairs-policy-remote-remote-emea",
+  "growth-marketing-manager-creator-affiliate-figma-san-francisco-ca-new-york-ny-united-states",
+  "manager-fraud-operations-ramp-remote",
 ];
 
 const TIMEOUT_MS = 10000; // 10 seconds
