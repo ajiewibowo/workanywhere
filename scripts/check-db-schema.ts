@@ -70,8 +70,8 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
   ).finally(() => process.exit(1));
 }
 
-// Supabase client
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+// Supabase client (already validated above)
+const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_KEY!, {
   auth: { persistSession: false },
 });
 

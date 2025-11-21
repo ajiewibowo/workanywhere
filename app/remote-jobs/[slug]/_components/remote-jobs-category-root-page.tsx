@@ -17,11 +17,10 @@ import {
 import { getTopCompaniesForCategory } from "@/lib/getTopCompaniesForCategory";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { CompanyLogo } from "@/app/components/company-logo";
-import { buildPagination } from "@/lib/pagination";
+import { buildPagination, DEFAULT_CATEGORY_PAGE_SIZE, getRangeForPage } from "@/lib/pagination";
 
-// PAGE_SIZE: Small in dev for easy testing, normal in production
-export const CATEGORY_PAGE_SIZE =
-  process.env.NODE_ENV === "development" ? 3 : 20;
+// Use shared page size constant
+export const CATEGORY_PAGE_SIZE = DEFAULT_CATEGORY_PAGE_SIZE;
 
 interface RemoteJobsCategoryRootPageProps {
   slug: string;
@@ -82,9 +81,8 @@ export async function RemoteJobsCategoryRootPage({
     query = query.or(allFilters.join(","));
   }
 
-  // Calculate pagination
-  const from = (page - 1) * CATEGORY_PAGE_SIZE;
-  const to = from + CATEGORY_PAGE_SIZE - 1;
+  // Calculate pagination using shared helper
+  const { from, to } = getRangeForPage(page, CATEGORY_PAGE_SIZE);
 
   // Order and paginate
   query = query
