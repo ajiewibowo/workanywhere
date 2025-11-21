@@ -41,7 +41,8 @@
       "Bash(pnpm dev:*)",
       "Bash(timeout 60 bash -c 'start=$(date +%s); response=$(curl -s http://localhost:3000/sitemap-categories.xml); end=$(date +%s); echo \"\"Time taken: $((end - start)) seconds\"\"; echo \"\"\"\"; echo \"\"First 100 lines:\"\"; echo \"\"$response\"\" | head -100; echo \"\"\"\"; echo \"\"...\"\"; echo \"\"\"\"; echo \"\"Last 20 lines:\"\"; echo \"\"$response\"\" | tail -20; echo \"\"\"\"; echo \"\"Total URLs:\"\"; echo \"\"$response\"\" | grep -c \"\"<loc>\"\" || echo \"\"0\"\"')",
       "Bash(timeout 120 bash:*)",
-      "Bash(timeout 60 bash -c 'start=$(date +%s); response=$(curl -s http://localhost:3000/sitemap-remote-jobs.xml); end=$(date +%s); echo \"\"Time taken: $((end - start)) seconds\"\"; echo \"\"\"\"; echo \"\"First 150 lines:\"\"; echo \"\"$response\"\" | head -150; echo \"\"\"\"; echo \"\"...\"\"; echo \"\"\"\"; echo \"\"Last 30 lines:\"\"; echo \"\"$response\"\" | tail -30; echo \"\"\"\"; echo \"\"Total URLs:\"\"; echo \"\"$response\"\" | grep -c \"\"<loc>\"\" || echo \"\"0\"\"')"
+      "Bash(timeout 60 bash -c 'start=$(date +%s); response=$(curl -s http://localhost:3000/sitemap-remote-jobs.xml); end=$(date +%s); echo \"\"Time taken: $((end - start)) seconds\"\"; echo \"\"\"\"; echo \"\"First 150 lines:\"\"; echo \"\"$response\"\" | head -150; echo \"\"\"\"; echo \"\"...\"\"; echo \"\"\"\"; echo \"\"Last 30 lines:\"\"; echo \"\"$response\"\" | tail -30; echo \"\"\"\"; echo \"\"Total URLs:\"\"; echo \"\"$response\"\" | grep -c \"\"<loc>\"\" || echo \"\"0\"\"')",
+      "Bash(npm run lint:*)"
     ],
     "deny": [],
     "ask": []

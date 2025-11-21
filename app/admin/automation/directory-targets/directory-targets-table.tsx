@@ -1,87 +1,156 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Badge } from "@/app/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
+import { ExternalLink, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import Link from "next/link";
 import type { AutomationDirectoryTarget } from "../types";
+import { ListingCheckUrlEditor } from "./listing-check-url-editor";
+import { ListingCheckStrategyEditor } from "./listing-check-strategy-editor";
+import { ModeEditor } from "./mode-editor";
 
 interface DirectoryTargetsTableProps {
   targets: AutomationDirectoryTarget[];
 }
 
-function formatRelativeTime(dateString: string | null): {
-  relative: string;
-  absolute: string;
-} {
-  if (!dateString) {
-    return { relative: "—", absolute: "" };
+type SortField = "name" | "mode" | "active" | "submit_url" | "listing_url" | "last_submitted_at" | "listing_status";
+type SortDirection = "asc" | "desc" | null;
+
+function renderListingStatusBadge(status: string | null) {
+  const normalized = status?.toLowerCase();
+
+  switch (normalized) {
+    case "listed":
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
+          listed
+        </span>
+      );
+    case "not_found":
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/20">
+          not found
+        </span>
+      );
+    case "error":
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/20">
+          error
+        </span>
+      );
+    default:
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-500/20 text-slate-300/80 border border-slate-500/30">
+          unknown
+        </span>
+      );
   }
-
-  try {
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) {
-      return { relative: "—", absolute: "" };
-    }
-
-    const relative = formatDistanceToNow(date, { addSuffix: true });
-    const absolute = date.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    return { relative, absolute };
-  } catch {
-    return { relative: "—", absolute: "" };
-  }
 }
 
-function getModeBadgeVariant(mode: string): "success" | "warning" {
-  return mode === "auto" ? "success" : "warning";
-}
+function SortableHeader({
+  label,
+  field,
+  currentSort,
+  currentDirection,
+  onSort,
+}: {
+  label: string;
+  field: SortField;
+  currentSort: SortField | null;
+  currentDirection: SortDirection;
+  onSort: (field: SortField) => void;
+}) {
+  const isActive = currentSort === field;
 
-function getSubmitStatusBadgeVariant(
-  status: string | null
-): "success" | "secondary" | "warning" | "default" {
-  if (!status) return "secondary";
-  const normalized = status.toLowerCase();
-  if (normalized === "success") return "success";
-  if (normalized === "error") return "default";
-  if (normalized === "manual-only" || normalized === "skipped") return "warning";
-  return "secondary";
-}
-
-function getListingStatusBadgeVariant(
-  status: string | null
-): "success" | "secondary" | "warning" | "default" {
-  if (!status) return "secondary";
-  const normalized = status.toLowerCase();
-  if (normalized === "listed") return "success";
-  if (normalized === "not-found") return "default";
-  if (normalized === "error") return "warning";
-  if (normalized === "skipped") return "secondary";
-  return "secondary";
-}
-
-function truncateUrl(url: string, maxLength: number = 40): string {
-  if (url.length <= maxLength) return url;
-  return url.substring(0, maxLength - 3) + "...";
-}
-
-function copyToClipboard(text: string) {
-  navigator.clipboard.writeText(text);
+  return (
+    <button
+      type="button"
+      className="flex items-center gap-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
+      onClick={() => onSort(field)}
+    >
+      {label}
+      {isActive && currentDirection === "asc" && (
+        <ArrowUp className="h-3 w-3" />
+      )}
+      {isActive && currentDirection === "desc" && (
+        <ArrowDown className="h-3 w-3" />
+      )}
+      {!isActive && <ArrowUpDown className="h-3 w-3 opacity-50" />}
+    </button>
+  );
 }
 
 export function DirectoryTargetsTable({ targets }: DirectoryTargetsTableProps) {
-  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [sortField, setSortField] = useState<SortField | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection>(null);
 
-  const handleCopy = (url: string) => {
-    copyToClipboard(url);
-    setCopiedUrl(url);
-    setTimeout(() => setCopiedUrl(null), 2000);
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      // Cycle through: asc -> desc -> null
+      if (sortDirection === "asc") {
+        setSortDirection("desc");
+      } else if (sortDirection === "desc") {
+        setSortDirection(null);
+        setSortField(null);
+      } else {
+        setSortDirection("asc");
+      }
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
   };
+
+  const sortedTargets = useMemo(() => {
+    if (!sortField || !sortDirection) {
+      return targets;
+    }
+
+    return [...targets].sort((a, b) => {
+      let aVal: any;
+      let bVal: any;
+
+      switch (sortField) {
+        case "name":
+          aVal = a.name.toLowerCase();
+          bVal = b.name.toLowerCase();
+          break;
+        case "mode":
+          aVal = a.mode;
+          bVal = b.mode;
+          break;
+        case "active":
+          aVal = a.active ? 1 : 0;
+          bVal = b.active ? 1 : 0;
+          break;
+        case "submit_url":
+          aVal = a.submit_url?.toLowerCase() || "";
+          bVal = b.submit_url?.toLowerCase() || "";
+          break;
+        case "listing_url":
+          aVal = a.listing_url?.toLowerCase() || "";
+          bVal = b.listing_url?.toLowerCase() || "";
+          break;
+        case "last_submitted_at":
+          aVal = a.last_submitted_at ? new Date(a.last_submitted_at).getTime() : 0;
+          bVal = b.last_submitted_at ? new Date(b.last_submitted_at).getTime() : 0;
+          break;
+        case "listing_status":
+          // Priority: listed > not_found > error > unknown/null
+          const statusPriority = { listed: 3, not_found: 2, error: 1, unknown: 0 };
+          aVal = statusPriority[a.listing_status as keyof typeof statusPriority] ?? 0;
+          bVal = statusPriority[b.listing_status as keyof typeof statusPriority] ?? 0;
+          break;
+        default:
+          return 0;
+      }
+
+      if (aVal < bVal) return sortDirection === "asc" ? -1 : 1;
+      if (aVal > bVal) return sortDirection === "asc" ? 1 : -1;
+      return 0;
+    });
+  }, [targets, sortField, sortDirection]);
 
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden">
@@ -89,59 +158,106 @@ export function DirectoryTargetsTable({ targets }: DirectoryTargetsTableProps) {
         <table className="w-full">
           <thead className="bg-muted/50 border-b border-border">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Name
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Name"
+                  field="name"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Slug
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Mode"
+                  field="mode"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Mode
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Active"
+                  field="active"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Active
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Submit URL"
+                  field="submit_url"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Submit URL
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Listing URL"
+                  field="listing_url"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Listing URL
+              <th className="px-4 py-3 text-left">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Check URL
+                </span>
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Last Submit
+              <th className="px-4 py-3 text-left">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Check Mode
+                </span>
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Last Listing Check
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Last Submit"
+                  field="last_submitted_at"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
+              </th>
+              <th className="px-4 py-3 text-left">
+                <SortableHeader
+                  label="Listing"
+                  field="listing_status"
+                  currentSort={sortField}
+                  currentDirection={sortDirection}
+                  onSort={handleSort}
+                />
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {targets.map((target) => {
-              const submitTime = formatRelativeTime(target.last_submitted_at);
-              const listingCheckTime = formatRelativeTime(
-                target.last_listing_check_at
-              );
-
+            {sortedTargets.map((target) => {
               return (
                 <tr
                   key={target.id}
                   className="hover:bg-muted/30 transition-colors"
                 >
-                  {/* Name */}
-                  <td className="px-4 py-3 text-sm font-medium text-foreground">
-                    {target.name}
-                  </td>
-
-                  {/* Slug */}
-                  <td className="px-4 py-3 text-sm text-muted-foreground font-mono">
-                    {target.slug}
+                  {/* Name + Slug */}
+                  <td className="px-4 py-3 text-sm">
+                    <div className="flex flex-col">
+                      <span className="font-medium text-slate-50 text-sm">
+                        {target.name}
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        {target.slug}
+                      </span>
+                    </div>
                   </td>
 
                   {/* Mode */}
                   <td className="px-4 py-3 text-sm">
-                    <Badge variant={getModeBadgeVariant(target.mode)}>
-                      {target.mode}
-                    </Badge>
+                    <ModeEditor
+                      id={target.id}
+                      mode={target.mode ?? "auto"}
+                    />
                   </td>
 
                   {/* Active */}
@@ -155,209 +271,100 @@ export function DirectoryTargetsTable({ targets }: DirectoryTargetsTableProps) {
 
                   {/* Submit URL */}
                   <td className="px-4 py-3 text-sm">
-                    <div className="flex items-center gap-2">
-                      <a
+                    <div className="flex items-center gap-1 max-w-[260px]">
+                      <span className="truncate text-xs text-slate-200">
+                        {target.submit_url}
+                      </span>
+                      <Link
                         href={target.submit_url}
                         target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-500 hover:underline"
+                        rel="noreferrer"
+                        className="inline-flex items-center text-slate-400 hover:text-slate-100 flex-shrink-0"
                         title={target.submit_url}
                       >
-                        {truncateUrl(target.submit_url)}
-                      </a>
-                      <button
-                        onClick={() => handleCopy(target.submit_url)}
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        title="Copy URL"
-                      >
-                        {copiedUrl === target.submit_url ? (
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M5 13l4 4L19 7"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                      <a
-                        href={target.submit_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        title="Open in new tab"
-                      >
-                        <svg
-                          className="w-4 h-4"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
-                      </a>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
                     </div>
                   </td>
 
                   {/* Listing URL */}
                   <td className="px-4 py-3 text-sm">
                     {target.listing_url ? (
-                      <div className="flex items-center gap-2">
-                        <a
+                      <div className="flex items-center gap-1 max-w-[260px]">
+                        <span className="truncate text-xs text-slate-200">
+                          {target.listing_url}
+                        </span>
+                        <Link
                           href={target.listing_url}
                           target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-emerald-500 hover:underline"
+                          rel="noreferrer"
+                          className="inline-flex items-center text-slate-400 hover:text-slate-100 flex-shrink-0"
                           title={target.listing_url}
                         >
-                          {truncateUrl(target.listing_url)}
-                        </a>
-                        <button
-                          onClick={() => handleCopy(target.listing_url!)}
-                          className="text-muted-foreground hover:text-foreground transition-colors"
-                          title="Copy URL"
-                        >
-                          {copiedUrl === target.listing_url ? (
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
-                          ) : (
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                              />
-                            </svg>
-                          )}
-                        </button>
-                        <a
-                          href={target.listing_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-muted-foreground hover:text-foreground transition-colors"
-                          title="Open in new tab"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                            />
-                          </svg>
-                        </a>
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-xs text-slate-500">—</span>
                     )}
+                  </td>
+
+                  {/* Check URL */}
+                  <td className="px-4 py-3 text-sm">
+                    <ListingCheckUrlEditor
+                      id={target.id}
+                      listing_check_url={target.listing_check_url}
+                    />
+                  </td>
+
+                  {/* Check Mode */}
+                  <td className="px-4 py-3 text-sm">
+                    <ListingCheckStrategyEditor
+                      id={target.id}
+                      listing_check_strategy={target.listing_check_strategy}
+                      listing_check_selector={target.listing_check_selector}
+                    />
                   </td>
 
                   {/* Last Submit */}
                   <td className="px-4 py-3 text-sm">
-                    <div className="flex flex-col gap-1">
-                      {target.last_submitted_at ? (
-                        <>
-                          <div className="flex items-center gap-2">
-                            <span className="text-foreground">
-                              {submitTime.relative}
-                            </span>
-                            {target.last_submit_status && (
-                              <Badge
-                                variant={getSubmitStatusBadgeVariant(
-                                  target.last_submit_status
-                                )}
-                              >
-                                {target.last_submit_status}
-                              </Badge>
-                            )}
-                          </div>
-                          {submitTime.absolute && (
-                            <span className="text-xs text-muted-foreground">
-                              {submitTime.absolute}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </div>
+                    {target.last_submitted_at ? (
+                      <div className="flex flex-col gap-0.5 text-xs">
+                        <span className="text-slate-100">
+                          {formatDistanceToNow(new Date(target.last_submitted_at), {
+                            addSuffix: true,
+                          })}
+                        </span>
+                        {target.last_submit_status && (
+                          <span className="text-[11px] uppercase tracking-wide text-emerald-300">
+                            {target.last_submit_status}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-500">—</span>
+                    )}
                   </td>
 
-                  {/* Last Listing Check */}
+                  {/* Listing (Status + Last Check) */}
                   <td className="px-4 py-3 text-sm">
                     <div className="flex flex-col gap-1">
-                      {target.last_listing_check_at ? (
-                        <>
-                          <div className="flex items-center gap-2">
-                            <span className="text-foreground">
-                              {listingCheckTime.relative}
-                            </span>
-                            {target.last_listing_status && (
-                              <Badge
-                                variant={getListingStatusBadgeVariant(
-                                  target.last_listing_status
-                                )}
-                              >
-                                {target.last_listing_status}
-                              </Badge>
-                            )}
-                          </div>
-                          {listingCheckTime.absolute && (
-                            <span className="text-xs text-muted-foreground">
-                              {listingCheckTime.absolute}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                      {renderListingStatusBadge(target.listing_status)}
+                      <span className="text-[11px] text-slate-400">
+                        {target.last_listing_check_at
+                          ? formatDistanceToNow(
+                              new Date(target.last_listing_check_at),
+                              { addSuffix: true }
+                            )
+                          : "never checked"}
+                      </span>
+                      {target.listing_error_count !== null &&
+                        target.listing_error_count > 0 && (
+                          <span className="text-[11px] text-rose-400">
+                            {target.listing_error_count} error
+                            {target.listing_error_count > 1 ? "s" : ""}
+                          </span>
+                        )}
                     </div>
                   </td>
                 </tr>

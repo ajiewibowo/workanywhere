@@ -12,7 +12,12 @@ export interface AutomationDirectoryTarget {
   last_submit_status: string | null;
   last_submit_message: string | null;
   last_listing_check_at: string | null;
-  last_listing_status: string | null;
+  last_listing_check_status: string | null;
+  listing_status: 'listed' | 'not_found' | 'error' | 'unknown' | null;
+  listing_error_count: number | null;
+  listing_check_url: string | null;
+  listing_check_strategy: "text" | "selector" | null;
+  listing_check_selector: string | null;
   created_at: string;
   updated_at: string;
 }

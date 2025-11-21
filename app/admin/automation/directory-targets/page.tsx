@@ -34,6 +34,15 @@ export default async function DirectoryTargetsPage() {
   const activeManualCount = directoryTargets.filter(
     (t) => t.active && t.mode === "manual"
   ).length;
+  const listedCount = directoryTargets.filter(
+    (t) => t.listing_status === "listed"
+  ).length;
+  const notFoundCount = directoryTargets.filter(
+    (t) => t.listing_status === "not_found"
+  ).length;
+  const errorCount = directoryTargets.filter(
+    (t) => t.listing_status === "error"
+  ).length;
 
   // Find most recent submit and listing check
   const lastSubmit = directoryTargets
@@ -77,7 +86,7 @@ export default async function DirectoryTargetsPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-8 gap-4">
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">Total Directories</CardTitle>
@@ -89,7 +98,7 @@ export default async function DirectoryTargetsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Active Auto Mode</CardTitle>
+            <CardTitle className="text-sm">Active Auto</CardTitle>
           </CardHeader>
           <CardContent className="text-3xl font-semibold text-emerald-500">
             {activeAutoCount}
@@ -98,7 +107,7 @@ export default async function DirectoryTargetsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Active Manual Mode</CardTitle>
+            <CardTitle className="text-sm">Active Manual</CardTitle>
           </CardHeader>
           <CardContent className="text-3xl font-semibold text-amber-500">
             {activeManualCount}
@@ -107,7 +116,34 @@ export default async function DirectoryTargetsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Last Submit Run</CardTitle>
+            <CardTitle className="text-sm">Listed</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-semibold text-emerald-400">
+            {listedCount}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Not Found</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-semibold text-amber-400">
+            {notFoundCount}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Errors</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-semibold text-rose-400">
+            {errorCount}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Last Submit</CardTitle>
           </CardHeader>
           <CardContent className="text-base font-medium text-muted-foreground">
             {formatLastActivity(lastSubmit)}
@@ -116,7 +152,7 @@ export default async function DirectoryTargetsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Last Listing Check</CardTitle>
+            <CardTitle className="text-sm">Last Check</CardTitle>
           </CardHeader>
           <CardContent className="text-base font-medium text-muted-foreground">
             {formatLastActivity(lastListingCheck)}
