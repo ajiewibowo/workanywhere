@@ -12,6 +12,7 @@ import {
   type Company,
   type CompanyInsights,
 } from '@/lib/companies/getCompanyWithInsights';
+import { getCompanyJobCount } from '@/lib/companies/getCompanyJobCount';
 import CompanyAnalytics from './client';
 import {
   PeopleAlsoViewedCompanies,
@@ -360,6 +361,13 @@ export default async function CompanyDetailPage({
     ? await getRelatedCompaniesByIndustry(company.industry, company.id)
     : [];
 
+  // Get real-time job count using COUNT(*) query
+  // Fallback to insights if query fails
+  const realJobCount = await getCompanyJobCount(
+    company.id,
+    insights?.totalOpenPositions ?? company.open_positions_count ?? undefined
+  );
+
   // Decode HTML entities in company name (e.g., "&amp;" → "&")
   const decodedCompanyName = decodeHtmlEntities(company.name);
 
@@ -403,7 +411,7 @@ export default async function CompanyDetailPage({
 
   return (
     <>
-      <CompanyAnalytics companySlug={company.slug} openPositions={company.open_positions_count ?? undefined} />
+      <CompanyAnalytics companySlug={company.slug} openPositions={realJobCount} />
       {/* JSON-LD Organization Schema with Remote Hiring Insights */}
       <script
         type="application/ld+json"
@@ -467,7 +475,7 @@ export default async function CompanyDetailPage({
                   </span>
                 )}
                 <div className="text-sm font-medium">
-                  {formatOpenPositions(company.open_positions_count)}
+                  {formatOpenPositions(realJobCount)}
                 </div>
               </div>
 
@@ -542,15 +550,14 @@ export default async function CompanyDetailPage({
                   {(() => {
                     const regionsLabel = formatHiringRegions(insights.hiringRegions);
                     const remoteLevelLabel = getRemoteLevelLabel(insights.remoteLevel)?.toLowerCase() || 'flexible';
-                    const totalOpenRoles = insights.totalOpenPositions;
-                    
+
                     let text = `${company.name} hires remote teams`;
                     if (regionsLabel) {
                       text += ` across ${regionsLabel}`;
                     }
                     text += ` with a ${remoteLevelLabel} approach to remote work.`;
-                    if (totalOpenRoles > 0) {
-                      text += ` They currently list ${totalOpenRoles} remote position${totalOpenRoles !== 1 ? 's' : ''} on WorkAnywhere.pro.`;
+                    if (realJobCount > 0) {
+                      text += ` They currently have ${realJobCount} remote position${realJobCount !== 1 ? 's' : ''} listed on WorkAnywhere.pro.`;
                     }
                     return text;
                   })()}
@@ -576,11 +583,9 @@ export default async function CompanyDetailPage({
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Total open roles:</span>
+                  <span className="text-muted-foreground">Remote roles on WA.pro:</span>
                   <span className="font-medium">
-                    {insights.totalOpenPositions > 0
-                      ? insights.totalOpenPositions
-                      : company.open_positions_count ?? 0}
+                    {realJobCount}
                   </span>
                 </div>
               </div>

@@ -1,0 +1,569 @@
+// scripts/integrity-checker.ts
+//
+// DATA INTEGRITY CHECKER — for WorkAnywhere.pro worker
+//
+// Purpose: Check integrity of data across companies, jobs, and company_insights tables
+// Usage:
+//   - Manual: pnpm integrity:check
+//   - Cron (VPS): 0 2 * * * cd /opt/workanywhere-worker/workanywhere && pnpm integrity:check >> logs/integrity-check.log 2>&1
+//
+// Environment variables required:
+//   - SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL)
+//   - SUPABASE_SERVICE_ROLE_KEY
+//   - DISCORD_WEBHOOK_INTEGRITY (optional, falls back to DISCORD_WEBHOOK_URL)
+//
+// Exit codes:
+//   - 0: Success (no errors, warnings are OK)
+//   - 1: Errors found (severity "error" issues detected)
+//
+
+import "dotenv/config";
+import { createClient } from "@supabase/supabase-js";
+
+// ============================================================================
+// Types
+// ============================================================================
+
+type IssueSeverity = "info" | "warn" | "error";
+
+type IssueType =
+  | "job_count_mismatch"
+  | "insights_missing"
+  | "insights_mismatch"
+  | "orphan_jobs_null_company"
+  | "orphan_jobs_invalid_company";
+
+interface Issue {
+  type: IssueType;
+  severity: IssueSeverity;
+  message: string;
+  meta?: Record<string, any>;
+}
+
+interface Company {
+  id: string;
+  name: string;
+  open_positions_count: number | null;
+}
+
+interface CompanyInsight {
+  company_id: string;
+  total_open_positions: number;
+}
+
+// ============================================================================
+// Environment Setup
+// ============================================================================
+
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+const DISCORD_WEBHOOK_URL =
+  process.env.DISCORD_WEBHOOK_INTEGRITY || process.env.DISCORD_WEBHOOK_URL;
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
+  console.error("❌ Missing required environment variables:");
+  console.error("   - SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL)");
+  console.error("   - SUPABASE_SERVICE_ROLE_KEY");
+  process.exit(1);
+}
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+  auth: { persistSession: false },
+});
+
+// ============================================================================
+// Check Functions
+// ============================================================================
+
+/**
+ * Check for job count mismatches between companies.open_positions_count
+ * and actual COUNT(*) from jobs table.
+ *
+ * Reports ERROR if difference > 5.
+ */
+async function checkJobCountMismatch(): Promise<Issue[]> {
+  const issues: Issue[] = [];
+
+  try {
+    // Fetch all companies with open_positions_count
+    const { data: companies, error: companiesError } = await supabase
+      .from("companies")
+      .select("id, name, open_positions_count");
+
+    if (companiesError) {
+      issues.push({
+        type: "job_count_mismatch",
+        severity: "error",
+        message: `Failed to fetch companies: ${companiesError.message}`,
+      });
+      return issues;
+    }
+
+    if (!companies || companies.length === 0) {
+      return issues;
+    }
+
+    // For each company, count actual jobs
+    // Batch them in chunks to avoid overwhelming the database
+    const CHUNK_SIZE = 100;
+    for (let i = 0; i < companies.length; i += CHUNK_SIZE) {
+      const chunk = companies.slice(i, i + CHUNK_SIZE);
+      const companyIds = chunk.map((c) => c.id);
+
+      // Get actual job counts for this chunk
+      const { data: jobCounts, error: jobCountsError } = await supabase
+        .from("jobs")
+        .select("company_id")
+        .in("company_id", companyIds)
+        .not("company_id", "is", null);
+
+      if (jobCountsError) {
+        issues.push({
+          type: "job_count_mismatch",
+          severity: "error",
+          message: `Failed to fetch job counts: ${jobCountsError.message}`,
+        });
+        continue;
+      }
+
+      // Count jobs per company_id
+      const actualCounts = new Map<string, number>();
+      if (jobCounts) {
+        for (const job of jobCounts) {
+          const count = actualCounts.get(job.company_id) || 0;
+          actualCounts.set(job.company_id, count + 1);
+        }
+      }
+
+      // Compare with companies.open_positions_count
+      for (const company of chunk) {
+        const actualCount = actualCounts.get(company.id) || 0;
+        const storedCount = company.open_positions_count || 0;
+        const diff = Math.abs(actualCount - storedCount);
+
+        if (diff > 5) {
+          issues.push({
+            type: "job_count_mismatch",
+            severity: "error",
+            message: `Company "${company.name}" has ${storedCount} in open_positions_count but ${actualCount} actual jobs (diff: ${diff})`,
+            meta: {
+              company_id: company.id,
+              company_name: company.name,
+              stored_count: storedCount,
+              actual_count: actualCount,
+              difference: diff,
+            },
+          });
+        }
+      }
+    }
+  } catch (err: any) {
+    issues.push({
+      type: "job_count_mismatch",
+      severity: "error",
+      message: `Unexpected error in checkJobCountMismatch: ${err.message || String(err)}`,
+    });
+  }
+
+  return issues;
+}
+
+/**
+ * Check for insights mismatches:
+ * 1. Companies with no company_insights row (WARN)
+ * 2. Companies where company_insights.total_open_positions != actual job count (ERROR)
+ */
+async function checkInsightsMismatch(): Promise<Issue[]> {
+  const issues: Issue[] = [];
+
+  try {
+    // Fetch all companies
+    const { data: companies, error: companiesError } = await supabase
+      .from("companies")
+      .select("id, name, open_positions_count");
+
+    if (companiesError) {
+      issues.push({
+        type: "insights_mismatch",
+        severity: "error",
+        message: `Failed to fetch companies: ${companiesError.message}`,
+      });
+      return issues;
+    }
+
+    if (!companies || companies.length === 0) {
+      return issues;
+    }
+
+    // Fetch all company_insights
+    const { data: insights, error: insightsError } = await supabase
+      .from("company_insights")
+      .select("company_id, total_open_positions");
+
+    if (insightsError) {
+      issues.push({
+        type: "insights_mismatch",
+        severity: "error",
+        message: `Failed to fetch company_insights: ${insightsError.message}`,
+      });
+      return issues;
+    }
+
+    // Build map of company_id -> insight
+    const insightsMap = new Map<string, CompanyInsight>();
+    if (insights) {
+      for (const insight of insights) {
+        insightsMap.set(insight.company_id, insight);
+      }
+    }
+
+    // Check each company in chunks
+    const CHUNK_SIZE = 100;
+    for (let i = 0; i < companies.length; i += CHUNK_SIZE) {
+      const chunk = companies.slice(i, i + CHUNK_SIZE);
+      const companyIds = chunk.map((c) => c.id);
+
+      // Get actual job counts for this chunk
+      const { data: jobCounts, error: jobCountsError } = await supabase
+        .from("jobs")
+        .select("company_id")
+        .in("company_id", companyIds)
+        .not("company_id", "is", null);
+
+      if (jobCountsError) {
+        issues.push({
+          type: "insights_mismatch",
+          severity: "error",
+          message: `Failed to fetch job counts: ${jobCountsError.message}`,
+        });
+        continue;
+      }
+
+      // Count jobs per company_id
+      const actualCounts = new Map<string, number>();
+      if (jobCounts) {
+        for (const job of jobCounts) {
+          const count = actualCounts.get(job.company_id) || 0;
+          actualCounts.set(job.company_id, count + 1);
+        }
+      }
+
+      // Check each company
+      for (const company of chunk) {
+        const insight = insightsMap.get(company.id);
+        const actualCount = actualCounts.get(company.id) || 0;
+
+        // Check if insights row is missing
+        if (!insight) {
+          // Only warn if company has jobs
+          if (actualCount > 0) {
+            issues.push({
+              type: "insights_missing",
+              severity: "warn",
+              message: `Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
+              meta: {
+                company_id: company.id,
+                company_name: company.name,
+                actual_count: actualCount,
+              },
+            });
+          }
+          continue;
+        }
+
+        // Check if insight total_open_positions matches actual count
+        const insightCount = insight.total_open_positions;
+        if (insightCount !== actualCount) {
+          issues.push({
+            type: "insights_mismatch",
+            severity: "error",
+            message: `Company "${company.name}" has ${insightCount} in company_insights.total_open_positions but ${actualCount} actual jobs`,
+            meta: {
+              company_id: company.id,
+              company_name: company.name,
+              insight_count: insightCount,
+              actual_count: actualCount,
+              difference: Math.abs(insightCount - actualCount),
+            },
+          });
+        }
+      }
+    }
+  } catch (err: any) {
+    issues.push({
+      type: "insights_mismatch",
+      severity: "error",
+      message: `Unexpected error in checkInsightsMismatch: ${err.message || String(err)}`,
+    });
+  }
+
+  return issues;
+}
+
+/**
+ * Check for orphan jobs:
+ * 1. Jobs with company_id = NULL (ERROR)
+ * 2. Jobs with company_id that doesn't exist in companies table (ERROR)
+ */
+async function checkOrphanJobs(): Promise<Issue[]> {
+  const issues: Issue[] = [];
+
+  try {
+    // Check for jobs with NULL company_id
+    const { count: nullCompanyCount, error: nullCountError } = await supabase
+      .from("jobs")
+      .select("*", { count: "exact", head: true })
+      .is("company_id", null);
+
+    if (nullCountError) {
+      issues.push({
+        type: "orphan_jobs_null_company",
+        severity: "error",
+        message: `Failed to count jobs with NULL company_id: ${nullCountError.message}`,
+      });
+    } else if (nullCompanyCount && nullCompanyCount > 0) {
+      issues.push({
+        type: "orphan_jobs_null_company",
+        severity: "error",
+        message: `Found ${nullCompanyCount} jobs with NULL company_id`,
+        meta: {
+          count: nullCompanyCount,
+        },
+      });
+    }
+
+    // Check for jobs with invalid company_id (company doesn't exist)
+    // Strategy: Get all unique company_ids from jobs, then check if they exist in companies
+    const { data: jobCompanyIds, error: jobCompanyIdsError } = await supabase
+      .from("jobs")
+      .select("company_id")
+      .not("company_id", "is", null);
+
+    if (jobCompanyIdsError) {
+      issues.push({
+        type: "orphan_jobs_invalid_company",
+        severity: "error",
+        message: `Failed to fetch job company_ids: ${jobCompanyIdsError.message}`,
+      });
+      return issues;
+    }
+
+    if (!jobCompanyIds || jobCompanyIds.length === 0) {
+      return issues;
+    }
+
+    // Get unique company_ids from jobs
+    const uniqueJobCompanyIds = Array.from(
+      new Set(jobCompanyIds.map((j) => j.company_id))
+    );
+
+    // Get all company ids from companies table
+    const { data: companies, error: companiesError } = await supabase
+      .from("companies")
+      .select("id");
+
+    if (companiesError) {
+      issues.push({
+        type: "orphan_jobs_invalid_company",
+        severity: "error",
+        message: `Failed to fetch company ids: ${companiesError.message}`,
+      });
+      return issues;
+    }
+
+    const validCompanyIds = new Set(companies?.map((c) => c.id) || []);
+
+    // Find orphan company_ids (exist in jobs but not in companies)
+    const orphanCompanyIds = uniqueJobCompanyIds.filter(
+      (id) => !validCompanyIds.has(id)
+    );
+
+    if (orphanCompanyIds.length > 0) {
+      // Count jobs for each orphan company_id
+      for (const orphanId of orphanCompanyIds) {
+        const { count: orphanJobCount, error: orphanCountError } = await supabase
+          .from("jobs")
+          .select("*", { count: "exact", head: true })
+          .eq("company_id", orphanId);
+
+        if (!orphanCountError && orphanJobCount) {
+          issues.push({
+            type: "orphan_jobs_invalid_company",
+            severity: "error",
+            message: `Found ${orphanJobCount} jobs with invalid company_id "${orphanId}" (company doesn't exist)`,
+            meta: {
+              company_id: orphanId,
+              job_count: orphanJobCount,
+            },
+          });
+        }
+      }
+    }
+  } catch (err: any) {
+    issues.push({
+      type: "orphan_jobs_invalid_company",
+      severity: "error",
+      message: `Unexpected error in checkOrphanJobs: ${err.message || String(err)}`,
+    });
+  }
+
+  return issues;
+}
+
+// ============================================================================
+// Reporting Functions
+// ============================================================================
+
+/**
+ * Summarize issues into a human-readable report
+ */
+function summarizeIssues(issues: Issue[]): string {
+  const errorCount = issues.filter((i) => i.severity === "error").length;
+  const warnCount = issues.filter((i) => i.severity === "warn").length;
+  const infoCount = issues.filter((i) => i.severity === "info").length;
+  const totalCount = issues.length;
+
+  if (totalCount === 0) {
+    return "✅ Integrity check passed. No issues found.";
+  }
+
+  // Build header
+  let summary = "";
+  if (errorCount > 0) {
+    summary += `🟥 Integrity check found ${totalCount} issue(s) (errors: ${errorCount}, warnings: ${warnCount})\n\n`;
+  } else if (warnCount > 0) {
+    summary += `🟨 Integrity check found ${totalCount} issue(s) (warnings: ${warnCount})\n\n`;
+  } else {
+    summary += `ℹ️ Integrity check found ${totalCount} issue(s) (info: ${infoCount})\n\n`;
+  }
+
+  // List issues (max 20)
+  const MAX_ISSUES_TO_SHOW = 20;
+  const issuesToShow = issues.slice(0, MAX_ISSUES_TO_SHOW);
+
+  for (const issue of issuesToShow) {
+    const icon =
+      issue.severity === "error" ? "❌" : issue.severity === "warn" ? "⚠️" : "ℹ️";
+    const severityLabel = issue.severity.toUpperCase();
+    summary += `${icon} [${severityLabel}] ${issue.message}\n`;
+  }
+
+  if (issues.length > MAX_ISSUES_TO_SHOW) {
+    const remaining = issues.length - MAX_ISSUES_TO_SHOW;
+    summary += `\n... and ${remaining} more issue(s).\n`;
+  }
+
+  return summary.trim();
+}
+
+/**
+ * Send Discord report via webhook
+ */
+async function sendDiscordReport(
+  summaryText: string,
+  issues: Issue[]
+): Promise<void> {
+  if (!DISCORD_WEBHOOK_URL) {
+    console.warn(
+      "⚠️ No Discord webhook URL configured (DISCORD_WEBHOOK_INTEGRITY or DISCORD_WEBHOOK_URL)"
+    );
+    return;
+  }
+
+  try {
+    const errorCount = issues.filter((i) => i.severity === "error").length;
+    const warnCount = issues.filter((i) => i.severity === "warn").length;
+
+    // Build Discord message
+    let discordMessage = `**Data Integrity Check Report**\n\n`;
+    discordMessage += `Timestamp: \`${new Date().toISOString()}\`\n`;
+    discordMessage += `Total issues: **${issues.length}**\n`;
+    discordMessage += `Errors: **${errorCount}** | Warnings: **${warnCount}**\n\n`;
+
+    // Add summary (truncate if too long for Discord)
+    const MAX_DISCORD_LENGTH = 1900; // Discord limit is 2000, keep some margin
+    if (summaryText.length > MAX_DISCORD_LENGTH) {
+      discordMessage += summaryText.substring(0, MAX_DISCORD_LENGTH);
+      discordMessage += "\n\n... (truncated)";
+    } else {
+      discordMessage += summaryText;
+    }
+
+    const response = await fetch(DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: discordMessage }),
+    });
+
+    if (!response.ok) {
+      console.error(
+        `❌ Failed to send Discord alert: ${response.status} ${response.statusText}`
+      );
+    } else {
+      console.log("✅ Discord report sent successfully");
+    }
+  } catch (err: any) {
+    console.error(
+      `❌ Error sending Discord report: ${err.message || String(err)}`
+    );
+  }
+}
+
+// ============================================================================
+// Main Function
+// ============================================================================
+
+async function main(): Promise<void> {
+  const startTime = Date.now();
+  console.log(`🔍 Starting integrity check at ${new Date().toISOString()}\n`);
+
+  // Run all checks in parallel
+  const [jobCountIssues, insightsIssues, orphanIssues] = await Promise.all([
+    checkJobCountMismatch(),
+    checkInsightsMismatch(),
+    checkOrphanJobs(),
+  ]);
+
+  // Combine all issues
+  const allIssues: Issue[] = [
+    ...jobCountIssues,
+    ...insightsIssues,
+    ...orphanIssues,
+  ];
+
+  // Generate summary
+  const summary = summarizeIssues(allIssues);
+
+  // Log to console
+  console.log("\n" + "=".repeat(70));
+  console.log(summary);
+  console.log("=".repeat(70));
+
+  // Send Discord report
+  await sendDiscordReport(summary, allIssues);
+
+  // Calculate duration
+  const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+  console.log(`\n⏱️ Integrity check completed in ${duration}s`);
+
+  // Set exit code based on error count
+  const errorCount = allIssues.filter((i) => i.severity === "error").length;
+  if (errorCount > 0) {
+    console.log(`\n❌ Exiting with code 1 (${errorCount} errors found)`);
+    process.exitCode = 1;
+  } else {
+    console.log("\n✅ Exiting with code 0 (no errors)");
+    process.exitCode = 0;
+  }
+}
+
+// ============================================================================
+// Entry Point
+// ============================================================================
+
+main().catch((err) => {
+  console.error("❌ Fatal error in integrity checker:", err);
+  process.exitCode = 1;
+});

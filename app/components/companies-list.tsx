@@ -81,6 +81,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {companies.map((company, index) => {
+            // Use open_positions_count from company_insights (already mapped in server component)
             const openPositions = company.open_positions_count ?? 0;
             return (
               <motion.div

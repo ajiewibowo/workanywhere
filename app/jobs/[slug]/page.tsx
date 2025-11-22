@@ -638,6 +638,81 @@ export default async function JobDetailPage({
     );
   }
 
+  // Remote Company Insights helper
+  interface RemoteCompanyInsights {
+    headquarters?: string;
+    typicalHours?: string;
+    hiresIn?: string;
+    teamStyle?: string;
+  }
+
+  function buildRemoteCompanyInsights(company: any, job: any): RemoteCompanyInsights {
+    const insights: RemoteCompanyInsights = {};
+
+    // 1) Headquarters
+    // Parse headquarters field which may be in format "City, Country" or just "Country"
+    if (company.headquarters) {
+      insights.headquarters = company.headquarters;
+    } else if (company.remote_policy?.toLowerCase().includes("remote")) {
+      insights.headquarters = "Distributed / remote-first";
+    }
+
+    // 2) Hires in
+    // Use location, remote_region, or region fields
+    const regionSource = job.location ?? job.remote_region ?? job.region ?? null;
+
+    if (regionSource) {
+      const v = regionSource.toLowerCase();
+      if (v.includes("world") || v.includes("global") || v.includes("anywhere")) {
+        insights.hiresIn = "Global";
+      } else if (v.includes("north america") || v.includes("united states") || v.includes("us only") || v === "united states" || v === "usa") {
+        insights.hiresIn = "US / North America";
+      } else if (v.includes("europe") || v.includes("emea") || v.includes("eu only")) {
+        insights.hiresIn = "Europe / EMEA";
+      } else if (v.includes("apac") || v.includes("asia") || v.includes("asia-pacific")) {
+        insights.hiresIn = "APAC";
+      }
+    }
+
+    // 3) Typical working hours
+    // Use headquarters to approximate timezone
+    const headquarters = company.headquarters?.toLowerCase();
+    if (headquarters) {
+      if (["united states", "canada", "usa", "san francisco", "new york", "austin", "seattle", "denver"].some((c) => headquarters.includes(c))) {
+        insights.typicalHours = "Roughly US business hours";
+      } else if (
+        ["united kingdom", "germany", "france", "netherlands", "spain", "europe", "london", "berlin", "paris", "amsterdam"].some(
+          (c) => headquarters.includes(c)
+        )
+      ) {
+        insights.typicalHours = "Roughly European business hours";
+      } else if (["singapore", "japan", "australia", "new zealand", "asia", "sydney", "tokyo"].some((c) =>
+        headquarters.includes(c)
+      )) {
+        insights.typicalHours = "Roughly APAC business hours";
+      }
+    }
+
+    if (!insights.typicalHours && insights.hiresIn === "Global" && company.remote_policy?.toLowerCase().includes("remote")) {
+      insights.typicalHours = "Flexible / varies by team";
+    }
+
+    // 4) Team style
+    // Derive from remote flags
+    const remotePolicy = company.remote_policy?.toLowerCase() ?? "";
+    const remoteType = job.remote_type?.toLowerCase() ?? "";
+
+    if (remotePolicy.includes("fully remote") || (remoteType.includes("remote") && insights.hiresIn === "Global")) {
+      insights.teamStyle = "Async-ish, remote-first";
+    } else if (remotePolicy.includes("hybrid") || remoteType.includes("hybrid")) {
+      insights.teamStyle = "Hybrid with regular meetings";
+    } else if ((remotePolicy.includes("remote") || remoteType.includes("remote")) && insights.hiresIn && insights.hiresIn !== "Global") {
+      insights.teamStyle = "Remote, but timezone-sensitive";
+    }
+
+    return insights;
+  }
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JobAnalytics jobSlug={job.slug} companySlug={job.company_slug || company?.slug} source={job.source} />
@@ -866,6 +941,10 @@ export default async function JobDetailPage({
               // Get logo URL with correct priority: companies.logo_url > sanitized job.company_logo > Google favicon
               const logoUrl = getJobLogoUrl(job, company);
 
+              // Build remote company insights
+              const insights = buildRemoteCompanyInsights(company, job);
+              const hasInsights = !!(insights.headquarters || insights.typicalHours || insights.hiresIn || insights.teamStyle);
+
               return (
                 <div className="rounded-2xl border border-border bg-card/80 p-6 space-y-4">
                   {/* Logo and Name */}
@@ -883,6 +962,11 @@ export default async function JobDetailPage({
                       >
                         {company.name}
                       </Link>
+                      {displayDomain && (
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {displayDomain}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -915,17 +999,38 @@ export default async function JobDetailPage({
                     </div>
                   </div>
 
-                  {/* Website Links */}
-                  {companyUrl && (
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                      <a
-                        href={companyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                      >
-                        Visit website
-                      </a>
+                  {/* About this company (remote-wise) */}
+                  {hasInsights && (
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-semibold text-foreground">
+                        About this company (remote-wise)
+                      </h3>
+                      <dl className="space-y-1 text-xs text-muted-foreground">
+                        {insights.headquarters && (
+                          <div className="flex gap-1">
+                            <dt className="font-medium text-foreground">Headquarters:</dt>
+                            <dd>{insights.headquarters}</dd>
+                          </div>
+                        )}
+                        {insights.typicalHours && (
+                          <div className="flex gap-1">
+                            <dt className="font-medium text-foreground">Typical working hours:</dt>
+                            <dd>{insights.typicalHours}</dd>
+                          </div>
+                        )}
+                        {insights.hiresIn && (
+                          <div className="flex gap-1">
+                            <dt className="font-medium text-foreground">Hires in:</dt>
+                            <dd>{insights.hiresIn}</dd>
+                          </div>
+                        )}
+                        {insights.teamStyle && (
+                          <div className="flex gap-1">
+                            <dt className="font-medium text-foreground">Team style:</dt>
+                            <dd>{insights.teamStyle}</dd>
+                          </div>
+                        )}
+                      </dl>
                     </div>
                   )}
 

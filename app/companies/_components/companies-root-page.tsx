@@ -3,6 +3,7 @@ import { CompaniesList } from '../../components/companies-list';
 import { NewsletterSection } from '../../components/newsletter-section';
 import { buildPagination } from '@/lib/pagination';
 import { createServerClient } from '@/lib/supabase/server';
+import { getCompanyJobCountsBatch } from '@/lib/companies/getCompanyJobCount';
 
 interface Company {
   id: string;
@@ -74,16 +75,22 @@ export async function getCompanies(page: number = 1, search?: string): Promise<{
       return { companies: [], count: count || 0 };
     }
 
+    // Get real-time job counts for all companies using batch query
+    const companyIds = companiesData.map((c: any) => c.id);
+    const jobCounts = await getCompanyJobCountsBatch(companyIds);
+
     // Transform and sort the data
     // Handle the nested company_insights structure
     const companiesWithInsights = companiesData.map((company: any) => {
-      const insights = Array.isArray(company.company_insights) 
-        ? company.company_insights[0] 
+      const insights = Array.isArray(company.company_insights)
+        ? company.company_insights[0]
         : company.company_insights;
-      
-      const totalOpenPositions = insights?.total_open_positions ?? 0;
+
+      // Use real-time job count from COUNT(*) query
+      // Fallback to insights if batch query failed
+      const realJobCount = jobCounts.get(company.id) ?? insights?.total_open_positions ?? 0;
       const lastJobPostedAt = insights?.last_job_posted_at ?? null;
-      
+
       return {
         id: company.id,
         name: company.name,
@@ -93,11 +100,11 @@ export async function getCompanies(page: number = 1, search?: string): Promise<{
         remote_policy: company.remote_policy,
         industry: company.industry,
         team_size: company.team_size,
-        open_positions_count: totalOpenPositions,
+        open_positions_count: realJobCount,
         // Store raw values for sorting
         _sortKey: {
-          hasOpenRoles: totalOpenPositions > 0,
-          totalOpenPositions,
+          hasOpenRoles: realJobCount > 0,
+          totalOpenPositions: realJobCount,
           lastJobPostedAt: lastJobPostedAt ? new Date(lastJobPostedAt).getTime() : 0,
         },
       };

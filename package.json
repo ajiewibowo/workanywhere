@@ -56,7 +56,8 @@
     "insights:weekly-digest": "tsx scripts/insights-weekly-digest.ts",
     "check:ashby": "tsx scripts/check-ashby-urls.ts",
     "check:schema": "tsx scripts/check-db-schema.ts",
-    "healthcheck:jobs": "tsx scripts/healthcheck-jobs.ts"
+    "healthcheck:jobs": "tsx scripts/healthcheck-jobs.ts",
+    "integrity:check": "tsx scripts/integrity-checker.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
