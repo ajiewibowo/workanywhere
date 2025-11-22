@@ -17,8 +17,12 @@
 //   - 1: Errors found (severity "error" issues detected)
 //
 
-import "dotenv/config";
+import * as dotenv from "dotenv";
 import { createClient } from "@supabase/supabase-js";
+
+// Load .env.local first, then fallback to .env
+dotenv.config({ path: ".env.local" });
+dotenv.config(); // fallback ke .env
 
 // ============================================================================
 // Types
