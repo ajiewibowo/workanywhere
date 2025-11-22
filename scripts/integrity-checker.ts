@@ -455,6 +455,9 @@ async function checkOrphanJobs(): Promise<Issue[]> {
 
 /**
  * Summarize issues into a human-readable report
+ *
+ * Issues are sorted by severity (error first, then warn, then info)
+ * to ensure critical errors are always visible at the top of the summary.
  */
 function summarizeIssues(issues: Issue[]): string {
   const errorCount = issues.filter((i) => i.severity === "error").length;
@@ -476,9 +479,21 @@ function summarizeIssues(issues: Issue[]): string {
     summary += `ℹ️ Integrity check found ${totalCount} issue(s) (info: ${infoCount})\n\n`;
   }
 
-  // List issues (max 20)
-  const MAX_ISSUES_TO_SHOW = 20;
-  const issuesToShow = issues.slice(0, MAX_ISSUES_TO_SHOW);
+  // Sort issues by severity: error=0, warn=1, info=2
+  // This ensures errors always appear at the top of the summary
+  const severityOrder: Record<IssueSeverity, number> = {
+    error: 0,
+    warn: 1,
+    info: 2,
+  };
+
+  const sortedIssues = [...issues].sort((a, b) => {
+    return severityOrder[a.severity] - severityOrder[b.severity];
+  });
+
+  // List issues (max 50, increased from 20)
+  const MAX_ISSUES_TO_SHOW = 50;
+  const issuesToShow = sortedIssues.slice(0, MAX_ISSUES_TO_SHOW);
 
   for (const issue of issuesToShow) {
     const icon =
@@ -487,8 +502,8 @@ function summarizeIssues(issues: Issue[]): string {
     summary += `${icon} [${severityLabel}] ${issue.message}\n`;
   }
 
-  if (issues.length > MAX_ISSUES_TO_SHOW) {
-    const remaining = issues.length - MAX_ISSUES_TO_SHOW;
+  if (sortedIssues.length > MAX_ISSUES_TO_SHOW) {
+    const remaining = sortedIssues.length - MAX_ISSUES_TO_SHOW;
     summary += `\n... and ${remaining} more issue(s).\n`;
   }
 
