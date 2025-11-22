@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 
-const { createClient } = require('@supabase/supabase-js');
+import { createClient } from '@supabase/supabase-js';
+import * as dotenv from 'dotenv';
+
+// Load environment variables
+dotenv.config({ path: '.env.local' });
 
 // Environment variables udah available karena di-run dari app directory
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -117,8 +121,4 @@ async function monitorAICosts() {
 }
 
 // Run if called directly
-if (require.main === module) {
-  monitorAICosts();
-}
-
-module.exports = { monitorAICosts };
+monitorAICosts();
