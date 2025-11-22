@@ -818,6 +818,9 @@ function summarizeIssues(issues: Issue[]): string {
 
 /**
  * Send Discord report via webhook
+ *
+ * Discord has a 2000 character limit for message content.
+ * If the summary is too long, it will be truncated with a notice.
  */
 async function sendDiscordReport(
   summaryText: string,
@@ -834,31 +837,50 @@ async function sendDiscordReport(
     const errorCount = issues.filter((i) => i.severity === "error").length;
     const warnCount = issues.filter((i) => i.severity === "warn").length;
 
-    // Build Discord message
+    // Build Discord message header
     let discordMessage = `**Data Integrity Check Report**\n\n`;
     discordMessage += `Timestamp: \`${new Date().toISOString()}\`\n`;
     discordMessage += `Total issues: **${issues.length}**\n`;
     discordMessage += `Errors: **${errorCount}** | Warnings: **${warnCount}**\n\n`;
 
-    // Add summary (truncate if too long for Discord)
-    const MAX_DISCORD_LENGTH = 1900; // Discord limit is 2000, keep some margin
-    if (summaryText.length > MAX_DISCORD_LENGTH) {
-      discordMessage += summaryText.substring(0, MAX_DISCORD_LENGTH);
-      discordMessage += "\n\n... (truncated)";
+    // Discord content limit is 2000 characters
+    // Keep margin for header + footer + truncation notice
+    const DISCORD_MAX_CONTENT_LENGTH = 1900;
+    const headerLength = discordMessage.length;
+    const truncationNotice = "\n\n... (truncated Discord report, full summary is available in logs)";
+    const availableSpace = DISCORD_MAX_CONTENT_LENGTH - headerLength - truncationNotice.length;
+
+    // Add summary with truncation if needed
+    if (summaryText.length > availableSpace) {
+      const truncatedSummary = summaryText.substring(0, availableSpace);
+      discordMessage += truncatedSummary + truncationNotice;
+      console.log(`⚠️ Discord message truncated (${summaryText.length} → ${truncatedSummary.length} chars)`);
     } else {
       discordMessage += summaryText;
     }
 
+    // Ensure final message doesn't exceed limit
+    if (discordMessage.length > 2000) {
+      discordMessage = discordMessage.substring(0, 1950) + "\n\n... (content too long, truncated)";
+      console.warn(`⚠️ Discord message still too long after truncation, applying hard limit`);
+    }
+
+    const payload = { content: discordMessage };
+
     const response = await fetch(DISCORD_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: discordMessage }),
+      body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
-      console.error(
-        `❌ Failed to send Discord alert: ${response.status} ${response.statusText}`
-      );
+      // Enhanced error logging for debugging
+      const responseText = await response.text().catch(() => "(unable to read response body)");
+      console.error(`❌ Failed to send Discord alert:`);
+      console.error(`   Status: ${response.status} ${response.statusText}`);
+      console.error(`   Response body: ${responseText}`);
+      console.error(`   Message length: ${discordMessage.length} characters`);
+      console.error(`   Payload preview: ${discordMessage.substring(0, 200)}...`);
     } else {
       console.log("✅ Discord report sent successfully");
     }
