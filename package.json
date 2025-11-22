@@ -52,6 +52,7 @@
     "cleanup:old-jobs": "tsx scripts/cleanup-old-jobs.ts",
     "seo:weekly": "tsx scripts/seo-weekly.ts",
     "ai:articles": "tsx scripts/ai-articles.ts",
+    "ab:test": "tsx scripts/ab-test-deepseek-openai.ts",
     "insights:weekly-digest": "tsx scripts/insights-weekly-digest.ts",
     "check:ashby": "tsx scripts/check-ashby-urls.ts",
     "check:schema": "tsx scripts/check-db-schema.ts",

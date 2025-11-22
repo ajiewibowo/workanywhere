@@ -16,6 +16,17 @@ import { createClient } from "@supabase/supabase-js";
 import OpenAI from "openai";
 import { getCompanyLogoUrl, shouldUpdateLogo, getLogoSource } from "@/lib/media/logo";
 import { inferCompanyHostFromJobUrls, parseHost, normalizeHost, isBlockedHost, inferHostFromName } from "@/lib/utils/domain";
+import { estimateCost, compareProviderCosts, type TokenUsage } from "../lib/ai/cost";
+import { 
+  getDefaultProvider, 
+  type AIProvider, 
+  createClientFromEnv, 
+  selectHybridProvider, 
+  getAlternateProvider,
+  getProviderApiKey,
+  getHybridConfig 
+} from "../lib/ai/provider";
+import { getModelForUseCase } from "../lib/ai/config";
 
 // Batch configuration
 const BATCH_SIZE = 10; // Per-batch size for cost/control
@@ -48,7 +59,18 @@ function cleanValue(v: string | null | undefined): string | null {
   return trimmed;
 }
 
-const model = "gpt-4o-mini";
+const provider: AIProvider = getDefaultProvider();
+const model = getModelForUseCase("enrichment");
+
+// Hybrid provider tracking
+interface ProviderMetrics {
+  primary: { success: number; failed: number; cost: number };
+  fallback: { success: number; failed: number; cost: number };
+}
+const providerMetrics: Record<AIProvider, ProviderMetrics> = {
+  deepseek: { primary: { success: 0, failed: 0, cost: 0 }, fallback: { success: 0, failed: 0, cost: 0 } },
+  openai: { primary: { success: 0, failed: 0, cost: 0 }, fallback: { success: 0, failed: 0, cost: 0 } },
+};
 
 type EnrichBatchResult = {
   enrichedCount: number;
@@ -270,42 +292,126 @@ Return ONLY valid JSON with this exact shape:
   "benefits": string | null,
   "tagline": string | null}`;
 
-      // Call OpenAI API with gpt-4o-mini for cost optimization
-      const response = await openai.chat.completions.create({
-        model: model,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.7,
-      });
+      // Hybrid routing: try primary provider first, fallback to alternate if it fails
+      const hybridConfig = getHybridConfig();
+      let usedProvider: AIProvider;
+      let usedFallback = false;
+      let response: OpenAI.Chat.Completions.ChatCompletion;
+
+      if (hybridConfig.enabled) {
+        const { provider: primaryProvider } = selectHybridProvider();
+        const alternateProvider = getAlternateProvider(primaryProvider);
+        
+        try {
+          // Try primary provider
+          const primaryKey = getProviderApiKey(primaryProvider);
+          if (!primaryKey) {
+            throw new Error(`Missing API key for ${primaryProvider}`);
+          }
+          
+          console.log(`🤖 [Company ${company.name}] Using ${primaryProvider.toUpperCase()} (primary)`);
+          const primaryClient = createClientFromEnv(primaryProvider);
+          const primaryModel = getModelForUseCase("enrichment", primaryProvider);
+          
+          response = await (primaryClient as any).chat.completions.create({
+            model: primaryModel,
+            messages: [
+              {
+                role: "system",
+                content: "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
+              },
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+            response_format: { type: "json_object" },
+            temperature: 0.7,
+          });
+          
+          usedProvider = primaryProvider;
+        } catch (primaryError: any) {
+          // Fallback to alternate provider
+          console.warn(`⚠️  [Company ${company.name}] ${primaryProvider.toUpperCase()} failed: ${primaryError?.message || 'Unknown error'}. Falling back to ${alternateProvider.toUpperCase()}`);
+          
+          const alternateKey = getProviderApiKey(alternateProvider);
+          if (!alternateKey) {
+            throw new Error(`Both providers failed. Primary (${primaryProvider}): ${primaryError?.message}. Fallback (${alternateProvider}): Missing API key`);
+          }
+          
+          const alternateClient = createClientFromEnv(alternateProvider);
+          const alternateModel = getModelForUseCase("enrichment", alternateProvider);
+          
+          response = await (alternateClient as any).chat.completions.create({
+            model: alternateModel,
+            messages: [
+              {
+                role: "system",
+                content: "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
+              },
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+            response_format: { type: "json_object" },
+            temperature: 0.7,
+          });
+          
+          usedProvider = alternateProvider;
+          usedFallback = true;
+        }
+      } else {
+        // Non-hybrid mode: use default provider
+        usedProvider = getDefaultProvider();
+        const client = openai || createClientFromEnv(usedProvider);
+        const usedModel = getModelForUseCase("enrichment", usedProvider);
+        
+        response = await (client as any).chat.completions.create({
+          model: usedModel,
+          messages: [
+            {
+              role: "system",
+              content: "You are a helpful assistant that returns only valid JSON without any additional text or formatting.",
+            },
+            {
+              role: "user",
+              content: prompt,
+            },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.7,
+        });
+      }
 
       // Track usage and cost
       const usage = response.usage;
+      let costData: { input: number; output: number; total: number; cost: number } | undefined;
+      
       if (usage) {
         const input = usage.prompt_tokens || 0;
         const output = usage.completion_tokens || 0;
-        const total = input + output;
+        const total = usage.total_tokens || input + output;
 
-        const priceIn = model.includes("mini") ? 0.00015 : 0.005;   // per 1K input
-        const priceOut = model.includes("mini") ? 0.0006 : 0.015;   // per 1K output
+        const cost = estimateCost({ inTokens: input, outTokens: output, provider: usedProvider });
+        costData = { input, output, total, cost };
 
         batchInputTokens += input;
         batchOutputTokens += output;
         batchEnrichedCount++;
 
-        const cost = ((input * priceIn) + (output * priceOut)) / 1000;
+        // Track provider metrics
+        if (usedFallback) {
+          providerMetrics[usedProvider].fallback.success++;
+          providerMetrics[usedProvider].fallback.cost += cost;
+        } else {
+          providerMetrics[usedProvider].primary.success++;
+          providerMetrics[usedProvider].primary.cost += cost;
+        }
 
+        const fallbackLabel = usedFallback ? " (fallback)" : "";
         console.log(`📊 Tokens → in: ${input}, out: ${output}, total: ${total}`);
-        console.log(`💰 Est. cost: ~$${cost.toFixed(5)} USD`);
+        console.log(`💰 Est. cost: ~$${cost.toFixed(5)} USD (${usedProvider.toUpperCase()}${fallbackLabel})`);
         console.log("─────────────────────────────");
       }
 
@@ -438,6 +544,27 @@ Return ONLY valid JSON with this exact shape:
       console.log(`✅ Updated company: ${company.name}`);
       successCount++;
 
+      // Save cost data to database
+      if (costData) {
+        try {
+          await supabase.from("ai_usage_costs").insert({
+            provider: usedProvider,
+            model,
+            input_tokens: costData.input,
+            output_tokens: costData.output,
+            total_tokens: costData.total,
+            cost_usd: costData.cost,
+            record_id: company.id,
+            record_type: "company",
+            script_name: "enrich-companies",
+            used_fallback: usedFallback,
+          });
+        } catch (costError) {
+          // Log but don't fail the enrichment if cost saving fails
+          console.warn(`⚠️  Failed to save cost data for company ${company.id}:`, costError);
+        }
+      }
+
       // Determine the domain to use for logo fetching (existing or newly inferred)
       const domainForLogo = updatePayload.domain || company.domain;
 
@@ -498,9 +625,7 @@ Return ONLY valid JSON with this exact shape:
   console.log(`   ✅ Successfully enriched: ${successCount}`);
   console.log(`   ❌ Errors: ${errorCount}\n`);
 
-  const priceIn = model.includes("mini") ? 0.00015 : 0.005;
-  const priceOut = model.includes("mini") ? 0.0006 : 0.015;
-  const estCostUsd = ((batchInputTokens * priceIn) + (batchOutputTokens * priceOut)) / 1000;
+  const estCostUsd = estimateCost({ inTokens: batchInputTokens, outTokens: batchOutputTokens, provider });
 
   return {
     enrichedCount: batchEnrichedCount,
@@ -587,18 +712,54 @@ export async function runEnrichCompanies(): Promise<EnrichCompaniesSummary> {
 
   const durationMs = Date.now() - startedAt;
 
-  // Display final summary
+  // Display final summary with comparison
   if (totalEnriched > 0) {
+    const hybridConfig = getHybridConfig();
+    
     console.log("\n==============================================");
     console.log(`🏁 Total enriched this run: ${totalEnriched}`);
     console.log(`🏁 Total skipped as decent: ${totalSkipped}`);
     console.log(`🏁 Input tokens: ${totalInputTokens}`);
     console.log(`🏁 Output tokens: ${totalOutputTokens}`);
-    console.log(`💸 Total estimated cost: ~$${totalCostUsd.toFixed(4)} USD`);
+    console.log(`💸 Total cost: ~$${totalCostUsd.toFixed(5)} USD`);
+    
+    // Display hybrid provider metrics
+    if (hybridConfig.enabled) {
+      console.log(`\n📊 Hybrid Provider Metrics:`);
+      for (const [prov, metrics] of Object.entries(providerMetrics) as [AIProvider, ProviderMetrics][]) {
+        const totalSuccess = metrics.primary.success + metrics.fallback.success;
+        const totalFailed = metrics.primary.failed + metrics.fallback.failed;
+        const totalCost = metrics.primary.cost + metrics.fallback.cost;
+        const fallbackRate = totalSuccess > 0 
+          ? ((metrics.fallback.success / totalSuccess) * 100).toFixed(1)
+          : "0.0";
+        
+        if (totalSuccess > 0 || totalFailed > 0) {
+          console.log(`   ${prov.toUpperCase()}:`);
+          console.log(`      Primary: ${metrics.primary.success} success, ${metrics.primary.failed} failed, $${metrics.primary.cost.toFixed(5)}`);
+          console.log(`      Fallback: ${metrics.fallback.success} success, ${metrics.fallback.failed} failed, $${metrics.fallback.cost.toFixed(5)}`);
+          console.log(`      Fallback rate: ${fallbackRate}%`);
+        }
+      }
+    }
+    
+    // Compare with other provider
+    const otherProvider: AIProvider = provider === "openai" ? "deepseek" : "openai";
+    const comparison = compareProviderCosts(totalInputTokens, totalOutputTokens, provider, otherProvider);
+    
+    if (comparison.savings !== 0) {
+      const savingsSign = comparison.savings > 0 ? "saved" : "more expensive";
+      const savingsAbs = Math.abs(comparison.savings);
+      console.log(`\n📊 Cost Comparison (if using single provider):`);
+      console.log(`   ${provider.toUpperCase()}: $${comparison.cost1.toFixed(5)}`);
+      console.log(`   ${otherProvider.toUpperCase()}: $${comparison.cost2.toFixed(5)}`);
+      console.log(`   💰 ${savingsSign}: $${savingsAbs.toFixed(5)} (${comparison.savingsPercentage}%)`);
+    }
+    
     console.log(`⏱️  Duration: ${durationMs}ms`);
     console.log("==============================================");
 
-    // Save summary to Supabase
+    // Save summary to Supabase (keep backward compatibility with openai_usage_logs)
     try {
       await supabase.from("openai_usage_logs").insert({
         model,
