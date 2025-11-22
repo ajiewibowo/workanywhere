@@ -4,6 +4,7 @@ import {
   remoteJobsConfig,
 } from "@/lib/remoteJobsConfig";
 import { buildCanonical } from "@/lib/seo";
+import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
 import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 
 export const revalidate = 3600; // ISR: revalidate every hour
@@ -21,11 +22,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const config = getRemoteJobsConfigOrFallback(slug);
+  const tierSConfig = getTierSCategoryConfig(slug);
 
-  const title = `${config.label} Remote Jobs | WorkAnywhere.pro`;
-  const description =
-    config.description ||
-    `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
+  // Use Tier S metadata if available, otherwise fallback to existing logic
+  const title = tierSConfig
+    ? `${tierSConfig.title} | WorkAnywhere.pro`
+    : `${config.label} Remote Jobs | WorkAnywhere.pro`;
+  const description = tierSConfig
+    ? tierSConfig.intent
+    : config.description ||
+      `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
   const url = buildCanonical(`/remote-jobs/${slug}`);
 
   return {

@@ -6,6 +6,7 @@ import { ShieldCheck } from 'lucide-react';
 import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
 import { getJobLogoUrl } from '@/lib/logo-utils';
 import { CompanyLogo } from './company-logo';
+import { getWorkStyleBadges, type WorkStyleBadgeId } from '@/lib/work-style-badges';
 
 interface Company {
   id: string;
@@ -67,6 +68,33 @@ function buildJobCardSummary(job: Job): string {
 
   if (text.length <= 220) return text;
   return text.slice(0, 220).trimEnd() + "…";
+}
+
+/**
+ * Get badge styling classes based on badge type
+ */
+function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
+  const baseClasses = "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal";
+
+  switch (badgeId) {
+    case "remote_first":
+      // Cyan/teal for remote-first culture (distinct from green ATS badge)
+      return `${baseClasses} bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20`;
+    case "global_hiring":
+      // Blue-ish for global hiring
+      return `${baseClasses} bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20`;
+    case "no_timezone_overlap":
+      // Amber for timezone flexibility
+      return `${baseClasses} bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20`;
+    case "async_friendly":
+      // Purple-ish for async work
+      return `${baseClasses} bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20`;
+    case "salary":
+      // Outlined subtle for salary
+      return `${baseClasses} bg-muted/40 text-muted-foreground border border-border`;
+    default:
+      return `${baseClasses} bg-muted/40 text-muted-foreground border border-border`;
+  }
 }
 
 export function JobList({ jobs }: JobListProps) {
@@ -175,6 +203,29 @@ export function JobList({ jobs }: JobListProps) {
                         {snippet}
                       </p>
                     )}
+
+                    {/* Work-style badges - below description */}
+                    {(() => {
+                      const workStyleBadges = getWorkStyleBadges({
+                        location: job.location,
+                        remote_type: job.remote_type,
+                        is_ats: job.is_ats,
+                        salary: job.salary,
+                      });
+
+                      return workStyleBadges.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {workStyleBadges.map((badge) => (
+                            <span
+                              key={badge.id}
+                              className={getBadgeClasses(badge.id)}
+                            >
+                              {badge.label}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null;
+                    })()}
 
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
                       {job.remote_type && (

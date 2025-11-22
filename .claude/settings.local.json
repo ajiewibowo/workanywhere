@@ -45,7 +45,9 @@
       "Bash(npm run lint:*)",
       "Bash(node test-wa-jobs-count.mjs:*)",
       "Bash(del test-wa-jobs-count.mjs)",
-      "Bash(del test-wa-jobs-count.ts)"
+      "Bash(del test-wa-jobs-count.ts)",
+      "Bash(timeout 30 bash:*)",
+      "Bash(timeout 5 bash:*)"
     ],
     "deny": [],
     "ask": []

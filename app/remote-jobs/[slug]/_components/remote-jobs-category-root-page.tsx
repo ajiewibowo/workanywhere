@@ -4,6 +4,7 @@ import {
   getRemoteJobsConfigOrFallback,
   remoteJobsConfig,
 } from "@/lib/remoteJobsConfig";
+import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
 import { createServerClient } from "@/lib/supabase/server";
 import {
   getRelatedSlugs,
@@ -40,6 +41,7 @@ export async function RemoteJobsCategoryRootPage({
   page,
 }: RemoteJobsCategoryRootPageProps) {
   const config = getRemoteJobsConfigOrFallback(slug);
+  const tierSConfig = getTierSCategoryConfig(slug);
 
   const supabase = createServerClient();
 
@@ -128,8 +130,10 @@ export async function RemoteJobsCategoryRootPage({
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `${config.label} Remote Jobs`,
-    description: config.description || `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide.`,
+    name: tierSConfig ? tierSConfig.title : `${config.label} Remote Jobs`,
+    description: tierSConfig
+      ? tierSConfig.intent
+      : config.description || `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide.`,
     itemListElement: validJobs.map((job, index) => ({
       "@type": "ListItem",
       position: (page - 1) * CATEGORY_PAGE_SIZE + index + 1,
@@ -227,22 +231,39 @@ export async function RemoteJobsCategoryRootPage({
       <main className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3 text-center mb-8">
           <h1 className="text-3xl font-bold tracking-tight">
-            {config.label} Remote Jobs
+            {tierSConfig ? tierSConfig.title : `${config.label} Remote Jobs`}
           </h1>
-          <p className="text-muted-foreground mt-2">
-            {config.description ||
-              `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`}
-          </p>
+          {tierSConfig && tierSConfig.shortIntro && (
+            <p className="text-muted-foreground mt-2">
+              {tierSConfig.shortIntro}
+            </p>
+          )}
+          {!tierSConfig && (
+            <p className="text-muted-foreground mt-2">
+              {config.description ||
+                `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`}
+            </p>
+          )}
         </header>
 
         {/* About this category - SEO intro */}
         <section className="mb-8 rounded-lg border border-border bg-muted/30 p-6">
           <h2 className="text-lg font-semibold mb-2">About {config.label} Remote Jobs</h2>
-          <p className="text-sm text-muted-foreground">
-            {config.type === "skill"
-              ? `Remote ${config.label} jobs are in high demand as companies worldwide embrace distributed teams. Whether you're a ${config.label.toLowerCase()} specialist or looking to break into the field, these remote positions offer flexibility, competitive compensation, and opportunities to work with innovative companies from anywhere.`
-              : `Remote ${config.label.toLowerCase()} roles span various industries and company sizes. These positions offer the flexibility to work from anywhere while building meaningful careers. Whether you're experienced or just starting out, remote ${config.label.toLowerCase()} jobs provide opportunities to grow your skills and work with teams that value remote-first culture.`}
-          </p>
+          {tierSConfig?.longIntro && tierSConfig.longIntro.length > 0 ? (
+            <div className="space-y-3">
+              {tierSConfig.longIntro.map((paragraph, index) => (
+                <p key={index} className="text-sm text-muted-foreground">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {config.type === "skill"
+                ? `Remote ${config.label} jobs are in high demand as companies worldwide embrace distributed teams. Whether you're a ${config.label.toLowerCase()} specialist or looking to break into the field, these remote positions offer flexibility, competitive compensation, and opportunities to work with innovative companies from anywhere.`
+                : `Remote ${config.label.toLowerCase()} roles span various industries and company sizes. These positions offer the flexibility to work from anywhere while building meaningful careers. Whether you're experienced or just starting out, remote ${config.label.toLowerCase()} jobs provide opportunities to grow your skills and work with teams that value remote-first culture.`}
+            </p>
+          )}
         </section>
 
         {/* Top companies hiring for this category */}

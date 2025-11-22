@@ -22,7 +22,7 @@ import { humanizeCategorySlug } from "@/lib/jobs/categoryHelpers";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
-  
+
   const base = companyName
     ? `${jobTitle} at ${companyName} – Remote${location ? ` (${location})` : ""} | ${brand}`
     : `${jobTitle} – Remote${location ? ` (${location})` : ""} | ${brand}`;
@@ -36,6 +36,44 @@ function buildJobTitle(jobTitle: string, companyName: string | null, location: s
   const minimal = `${jobTitle} | ${brand}`;
   // As a final fallback, just hard-truncate to 60 chars.
   return minimal.length <= 60 ? minimal : minimal.slice(0, 60);
+}
+
+/**
+ * Formats salary data into a human-readable string.
+ * Returns null if salary data is incomplete or missing.
+ */
+function formatSalary(job: any): string | null {
+  const min = typeof job.salary_min === "number" ? job.salary_min : null;
+  const max = typeof job.salary_max === "number" ? job.salary_max : null;
+  const currency = job.salary_currency?.trim() || null;
+  const period = job.salary_period?.trim() || null;
+
+  // If no currency or no salary values, return null
+  if (!currency || (!min && !max)) {
+    return null;
+  }
+
+  // Format currency symbol
+  const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : currency === "GBP" ? "£" : currency;
+
+  // Format the range or single value
+  let salaryText = "";
+  if (min && max) {
+    // Format range: "$80k–$120k"
+    const minFormatted = min >= 1000 ? `${Math.round(min / 1000)}k` : min.toString();
+    const maxFormatted = max >= 1000 ? `${Math.round(max / 1000)}k` : max.toString();
+    salaryText = `${currencySymbol}${minFormatted}–${currencySymbol}${maxFormatted}`;
+  } else if (min) {
+    // Only min: "$80k+"
+    const minFormatted = min >= 1000 ? `${Math.round(min / 1000)}k` : min.toString();
+    salaryText = `${currencySymbol}${minFormatted}+`;
+  } else if (max) {
+    // Only max: "up to $120k"
+    const maxFormatted = max >= 1000 ? `${Math.round(max / 1000)}k` : max.toString();
+    salaryText = `up to ${currencySymbol}${maxFormatted}`;
+  }
+
+  return salaryText;
 }
 
 export async function generateMetadata({
@@ -611,48 +649,35 @@ export default async function JobDetailPage({
           ← Back to jobs
         </Link>
 
-        {/* Job Title + Meta */}
-        <div className="space-y-4">
-          <div className="flex items-start gap-3 flex-wrap">
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-              {job.title}
-            </h1>
-            {job.is_ats && (
-              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                <ShieldCheck className="h-3 w-3" />
-                This listing is synced directly from the company ATS.
-              </div>
-            )}
-          </div>
-          {/* Company Name - Always shown with fallback */}
-          {displayCompanyName && (
-            <div className="text-sm text-muted-foreground">
-              {displayCompanySlug ? (
-                <Link 
-                  href={`/companies/${displayCompanySlug}`} 
-                  className="font-medium hover:underline transition-colors"
-                >
-                  {displayCompanyName}
-                </Link>
-              ) : (
-                <span className="font-medium">{displayCompanyName}</span>
-              )}
+        {/* Job Header */}
+        <div className="space-y-3">
+          {/* Title */}
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+            {job.title}
+          </h1>
+
+          {/* ATS Badge (existing green banner) */}
+          {job.is_ats && (
+            <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
+              <ShieldCheck className="h-3 w-3" />
+              This listing is synced directly from the company ATS.
             </div>
           )}
-          <div className="flex flex-wrap gap-2">
-            {job.remote_type && (
-              <Badge variant="success">{job.remote_type}</Badge>
-            )}
-            {normalizeEmploymentType(job.employment_type) && (
-              <Badge variant="outline">{normalizeEmploymentType(job.employment_type)}</Badge>
-            )}
-            {job.location && (
-              <Badge variant="outline">{job.location}</Badge>
-            )}
-            {job.salary && (
-              <Badge variant="info">{job.salary}</Badge>
-            )}
-          </div>
+
+          {/* Salary Line */}
+          {(() => {
+            const salaryText = formatSalary(job);
+            if (!salaryText) return null;
+
+            return (
+              <p className="text-sm text-muted-foreground">
+                {salaryText}
+                {job.salary_period && (
+                  <> / {job.salary_period.toLowerCase()}</>
+                )}
+              </p>
+            );
+          })()}
         </div>
 
         {/* 2-column layout: main content + sidebar */}
