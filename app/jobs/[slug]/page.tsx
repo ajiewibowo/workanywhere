@@ -572,6 +572,9 @@ export default async function JobDetailPage({
       salary_max: job.salary_max ?? null,
       salary_currency: job.salary_currency ?? null,
       salary_period: job.salary_period ?? null,
+      categories: job.categories ?? null,
+      category: job.category ?? null,
+      skills: job.skills ?? null,
     },
     company: company
       ? {

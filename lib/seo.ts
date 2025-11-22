@@ -222,10 +222,11 @@ function inferApplicantLocationRequirements(job: any): any {
 }
 
 /**
- * Builds baseSalary JSON-LD from job salary data.
+ * Builds estimatedSalary JSON-LD from job salary data.
+ * Google recommends using estimatedSalary for JobPosting schema.
  * Returns undefined if salary data is not available or incomplete.
  */
-function buildBaseSalary(job: any): any | undefined {
+function buildEstimatedSalary(job: any): any | undefined {
   // Extract salary values
   const min = typeof job.salary_min === "number" ? job.salary_min : undefined;
   const max = typeof job.salary_max === "number" ? job.salary_max : undefined;
@@ -270,12 +271,63 @@ function buildBaseSalary(job: any): any | undefined {
     return undefined;
   }
 
-  // Construct baseSalary object
+  // Construct estimatedSalary object
   return {
     "@type": "MonetaryAmount",
     currency,
     value,
   };
+}
+
+/**
+ * Builds occupationalCategory from job category or categories data.
+ * Maps internal category slugs to human-readable category names.
+ * Returns undefined if no category info is available.
+ */
+function buildOccupationalCategory(job: any): string | undefined {
+  // Priority: categories array (first item) > category field
+  if (job.categories && Array.isArray(job.categories) && job.categories.length > 0) {
+    const categorySlug = job.categories[0];
+    return humanizeCategorySlug(categorySlug);
+  }
+
+  if (job.category && typeof job.category === "string") {
+    return job.category;
+  }
+
+  return undefined;
+}
+
+/**
+ * Helper function to humanize category slugs (imported from lib/jobs/categoryHelpers).
+ * This is a placeholder - the actual implementation is in the imported function.
+ * Maps slugs like "software-development" to "Software Development".
+ */
+function humanizeCategorySlug(slug: string): string {
+  // Convert kebab-case to Title Case
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+/**
+ * Builds skills array from job skills data.
+ * Returns undefined if no skills are available.
+ * Limits to max 15 skills to keep JSON-LD reasonable.
+ */
+function buildJobSkills(job: any): string[] | undefined {
+  // Use skills array if available
+  if (job.skills && Array.isArray(job.skills) && job.skills.length > 0) {
+    // Filter out empty/null values and limit to 15
+    const validSkills = job.skills
+      .filter((skill: any) => typeof skill === "string" && skill.trim().length > 0)
+      .slice(0, 15);
+
+    return validSkills.length > 0 ? validSkills : undefined;
+  }
+
+  return undefined;
 }
 
 /**
@@ -310,6 +362,9 @@ export function buildJobPostingSchema(params: {
     salary_max?: number | null;
     salary_currency?: string | null;
     salary_period?: string | null;
+    categories?: string[] | null;
+    category?: string | null;
+    skills?: string[] | null;
   };
   company?: {
     name: string;
@@ -414,10 +469,22 @@ export function buildJobPostingSchema(params: {
     schema.applicantLocationRequirements = applicantLocationRequirements;
   }
 
-  // Add baseSalary if salary data exists
-  const baseSalary = buildBaseSalary(job);
-  if (baseSalary) {
-    schema.baseSalary = baseSalary;
+  // Add estimatedSalary if salary data exists
+  const estimatedSalary = buildEstimatedSalary(job);
+  if (estimatedSalary) {
+    schema.estimatedSalary = estimatedSalary;
+  }
+
+  // Add occupationalCategory if category data exists
+  const occupationalCategory = buildOccupationalCategory(job);
+  if (occupationalCategory) {
+    schema.occupationalCategory = occupationalCategory;
+  }
+
+  // Add skills if available
+  const skills = buildJobSkills(job);
+  if (skills && skills.length > 0) {
+    schema.skills = skills;
   }
 
   return schema;
