@@ -810,7 +810,7 @@ export default async function JobDetailPage({
                     return (
                       <li key={categorySlug}>
                         <Link
-                          href={`/jobs/category/${categorySlug}`}
+                          href={`/remote-jobs/${categorySlug}`}
                           className="text-blue-400 hover:text-blue-300 underline"
                         >
                           {displayName}

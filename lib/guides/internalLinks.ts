@@ -55,7 +55,7 @@ export async function resolveInternalLinks(keywords: string[]): Promise<
     const categorySlug = keyword.toLowerCase().replace(/\s+/g, "-");
     links.push({
       keyword,
-      url: `/jobs/category/${categorySlug}`,
+      url: `/remote-jobs/${categorySlug}`,
       type: "category",
     });
   }

@@ -84,6 +84,18 @@ const nextConfig: NextConfig = {
         destination: "/companies",
         permanent: true,
       },
+      // Redirect old /jobs/category/:slug to new /remote-jobs/:slug
+      {
+        source: "/jobs/category/:slug",
+        destination: "/remote-jobs/:slug",
+        permanent: true,
+      },
+      // Redirect old /jobs/category/:slug/page/:page to new /remote-jobs/:slug/page/:page
+      {
+        source: "/jobs/category/:slug/page/:page",
+        destination: "/remote-jobs/:slug/page/:page",
+        permanent: true,
+      },
     ];
   },
 };

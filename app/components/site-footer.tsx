@@ -27,7 +27,7 @@ export async function SiteFooter() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 <li>
                   <Link
-                    href="/jobs/category/engineering"
+                    href="/remote-jobs/engineering"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Engineering Jobs
@@ -35,7 +35,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs/category/product-manager"
+                    href="/remote-jobs/product-manager"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Product Manager Jobs
@@ -43,7 +43,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs/category/customer-support"
+                    href="/remote-jobs/customer-support"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Customer Support Jobs
@@ -51,7 +51,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs/category/sales"
+                    href="/remote-jobs/sales"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Sales Jobs
@@ -59,7 +59,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs/category/marketing"
+                    href="/remote-jobs/marketing"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Marketing Jobs
