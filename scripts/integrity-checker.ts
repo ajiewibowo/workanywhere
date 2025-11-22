@@ -16,6 +16,21 @@
 //   - 0: Success (no errors, warnings are OK)
 //   - 1: Errors found (severity "error" issues detected)
 //
+// ============================================================================
+// IMPORTANT: JOB COUNT FILTER SYNCHRONIZATION
+// ============================================================================
+// This script must use the EXACT SAME job count filters as:
+//   - lib/recalc-open-positions.ts (line 21-24)
+//   - lib/companies/recalcCompanyInsights.ts (line 517-521)
+//
+// Current job count definition:
+//   - Jobs with company_id IS NOT NULL
+//   - NO other filters (no is_active, deleted_at, is_public, etc.)
+//
+// If you change the job count logic in recalc scripts, you MUST update
+// this integrity checker as well, otherwise it will report false positives.
+// ============================================================================
+//
 
 import * as dotenv from "dotenv";
 import { createClient } from "@supabase/supabase-js";
@@ -85,6 +100,14 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
  * Check for job count mismatches between companies.open_positions_count
  * and actual COUNT(*) from jobs table.
  *
+ * IMPORTANT: Job count filters must stay in sync with:
+ *   - lib/recalc-open-positions.ts (line 21-24)
+ *   - lib/companies/recalcCompanyInsights.ts (line 517-521)
+ *
+ * Current filter definition:
+ *   - Jobs with company_id IS NOT NULL
+ *   - NO other filters (no is_active, deleted_at, is_public, etc.)
+ *
  * Reports ERROR if difference > 5.
  */
 async function checkJobCountMismatch(): Promise<Issue[]> {
@@ -117,6 +140,7 @@ async function checkJobCountMismatch(): Promise<Issue[]> {
       const companyIds = chunk.map((c) => c.id);
 
       // Get actual job counts for this chunk
+      // IMPORTANT: Use same filter as recalc-open-positions.ts
       const { data: jobCounts, error: jobCountsError } = await supabase
         .from("jobs")
         .select("company_id")
@@ -178,6 +202,14 @@ async function checkJobCountMismatch(): Promise<Issue[]> {
  * Check for insights mismatches:
  * 1. Companies with no company_insights row (WARN)
  * 2. Companies where company_insights.total_open_positions != actual job count (ERROR)
+ *
+ * IMPORTANT: Job count filters must stay in sync with:
+ *   - lib/recalc-open-positions.ts (line 21-24)
+ *   - lib/companies/recalcCompanyInsights.ts (line 517-521)
+ *
+ * Current filter definition:
+ *   - Jobs with company_id IS NOT NULL
+ *   - NO other filters (no is_active, deleted_at, is_public, etc.)
  */
 async function checkInsightsMismatch(): Promise<Issue[]> {
   const issues: Issue[] = [];
@@ -230,6 +262,7 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
       const companyIds = chunk.map((c) => c.id);
 
       // Get actual job counts for this chunk
+      // IMPORTANT: Use same filter as recalcCompanyInsights.ts
       const { data: jobCounts, error: jobCountsError } = await supabase
         .from("jobs")
         .select("company_id")
