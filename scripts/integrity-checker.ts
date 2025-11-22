@@ -50,7 +50,19 @@ type IssueType =
   | "insights_missing"
   | "insights_mismatch"
   | "orphan_jobs_null_company"
-  | "orphan_jobs_invalid_company";
+  | "orphan_jobs_invalid_company"
+  // ATS Health
+  | "ats_stale_sync"
+  | "ats_never_synced"
+  | "ats_drop_to_zero"
+  | "ats_job_count_mismatch"
+  | "ats_health_query_error"
+  // Volume Anomalies
+  | "volume_zero_jobs_24h"
+  | "volume_low_jobs_24h"
+  | "volume_zero_by_source"
+  | "volume_low_by_source"
+  | "volume_query_error";
 
 interface Issue {
   type: IssueType;
@@ -449,6 +461,300 @@ async function checkOrphanJobs(): Promise<Issue[]> {
   return issues;
 }
 
+/**
+ * Check ATS (Applicant Tracking System) health
+ *
+ * Monitors sync status and job counts for ATS companies to detect:
+ * - Stale syncs (not synced for > 48 hours)
+ * - Never synced active ATS companies
+ * - Sudden drops to zero jobs
+ * - Significant job count mismatches
+ */
+async function checkAtsHealth(): Promise<Issue[]> {
+  const issues: Issue[] = [];
+
+  // Thresholds (adjust as needed)
+  const STALE_SYNC_HOURS = 48; // ERROR if active ATS not synced for 48h
+  const DROP_MIN_PREVIOUS_COUNT = 10; // ERROR if had >=10 jobs, now 0
+  const MISMATCH_THRESHOLD = 0.5; // WARN if job count differs by >50%
+
+  try {
+    // Fetch all ATS companies with sync metadata
+    const { data: atsCompanies, error: atsError } = await supabase
+      .from("ats_companies")
+      .select("id, company_name, ats_type, is_active, supabase_company_id, last_synced_at, last_sync_jobs_count");
+
+    if (atsError) {
+      issues.push({
+        type: "ats_health_query_error",
+        severity: "error",
+        message: `Failed to fetch ATS companies: ${atsError.message}`,
+      });
+      return issues;
+    }
+
+    if (!atsCompanies || atsCompanies.length === 0) {
+      // No ATS companies configured - not an error, just skip
+      return issues;
+    }
+
+    // Get current job counts for all ATS companies
+    const companyIds = atsCompanies
+      .map((ats) => ats.supabase_company_id)
+      .filter((id): id is string => id !== null);
+
+    const { data: jobCounts, error: jobCountsError } = await supabase
+      .from("jobs")
+      .select("company_id")
+      .in("company_id", companyIds)
+      .not("company_id", "is", null);
+
+    if (jobCountsError) {
+      issues.push({
+        type: "ats_health_query_error",
+        severity: "error",
+        message: `Failed to fetch job counts: ${jobCountsError.message}`,
+      });
+      return issues;
+    }
+
+    // Count jobs per company_id
+    const currentCounts = new Map<string, number>();
+    if (jobCounts) {
+      for (const job of jobCounts) {
+        const count = currentCounts.get(job.company_id) || 0;
+        currentCounts.set(job.company_id, count + 1);
+      }
+    }
+
+    // Check each ATS company
+    const now = new Date();
+    const staleThreshold = new Date(now.getTime() - STALE_SYNC_HOURS * 60 * 60 * 1000);
+
+    for (const ats of atsCompanies) {
+      // Skip inactive ATS companies
+      if (!ats.is_active) {
+        continue;
+      }
+
+      const currentJobCount = ats.supabase_company_id
+        ? currentCounts.get(ats.supabase_company_id) || 0
+        : 0;
+      const lastSyncJobCount = ats.last_sync_jobs_count || 0;
+      const lastSyncedAt = ats.last_synced_at ? new Date(ats.last_synced_at) : null;
+
+      // Check 1: Never synced
+      if (!lastSyncedAt) {
+        issues.push({
+          type: "ats_never_synced",
+          severity: "warn",
+          message: `ATS company "${ats.company_name}" (${ats.ats_type}) has never been synced`,
+          meta: {
+            ats_company_id: ats.id,
+            company_name: ats.company_name,
+            ats_type: ats.ats_type,
+          },
+        });
+        continue;
+      }
+
+      // Check 2: Stale sync (not synced for > STALE_SYNC_HOURS)
+      if (lastSyncedAt < staleThreshold) {
+        const hoursSinceSync = Math.floor((now.getTime() - lastSyncedAt.getTime()) / (1000 * 60 * 60));
+        issues.push({
+          type: "ats_stale_sync",
+          severity: "error",
+          message: `ATS company "${ats.company_name}" (${ats.ats_type}) has not synced for ${hoursSinceSync} hours`,
+          meta: {
+            ats_company_id: ats.id,
+            company_name: ats.company_name,
+            ats_type: ats.ats_type,
+            last_synced_at: ats.last_synced_at,
+            hours_since_sync: hoursSinceSync,
+          },
+        });
+      }
+
+      // Check 3: Drop to zero (had >= DROP_MIN_PREVIOUS_COUNT jobs, now 0)
+      if (lastSyncJobCount >= DROP_MIN_PREVIOUS_COUNT && currentJobCount === 0) {
+        issues.push({
+          type: "ats_drop_to_zero",
+          severity: "error",
+          message: `ATS company "${ats.company_name}" (${ats.ats_type}) dropped from ${lastSyncJobCount} jobs to 0`,
+          meta: {
+            ats_company_id: ats.id,
+            company_name: ats.company_name,
+            ats_type: ats.ats_type,
+            previous_count: lastSyncJobCount,
+            current_count: currentJobCount,
+          },
+        });
+      }
+
+      // Check 4: Job count mismatch (relative difference > MISMATCH_THRESHOLD)
+      if (lastSyncJobCount > 0 && currentJobCount > 0) {
+        const diff = Math.abs(currentJobCount - lastSyncJobCount);
+        const relativeDiff = diff / lastSyncJobCount;
+
+        if (relativeDiff > MISMATCH_THRESHOLD) {
+          issues.push({
+            type: "ats_job_count_mismatch",
+            severity: "warn",
+            message: `ATS company "${ats.company_name}" (${ats.ats_type}) has ${currentJobCount} jobs but last sync reported ${lastSyncJobCount} (${Math.round(relativeDiff * 100)}% difference)`,
+            meta: {
+              ats_company_id: ats.id,
+              company_name: ats.company_name,
+              ats_type: ats.ats_type,
+              current_count: currentJobCount,
+              last_sync_count: lastSyncJobCount,
+              difference: diff,
+              relative_diff_percent: Math.round(relativeDiff * 100),
+            },
+          });
+        }
+      }
+    }
+  } catch (err: any) {
+    issues.push({
+      type: "ats_health_query_error",
+      severity: "error",
+      message: `Unexpected error in checkAtsHealth: ${err.message || String(err)}`,
+    });
+  }
+
+  return issues;
+}
+
+/**
+ * Check for volume anomalies in job ingestion
+ *
+ * Monitors job ingestion volume over the last 24 hours to detect:
+ * - Zero jobs ingested (system-wide failure)
+ * - Low volume (possible issue)
+ * - Per-source anomalies (individual scraper failures)
+ */
+async function checkVolumeAnomalies(): Promise<Issue[]> {
+  const issues: Issue[] = [];
+
+  // Thresholds (adjust as needed)
+  const MIN_JOBS_24H = 20; // WARN if total jobs < 20 in 24h
+  const MIN_JOBS_PER_SOURCE = 5; // INFO if a source has < 5 jobs in 24h
+
+  try {
+    // Calculate 24h window
+    const now = new Date();
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+    // Check 1: Total jobs in last 24h
+    const { count: totalJobs24h, error: totalCountError } = await supabase
+      .from("jobs")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", twentyFourHoursAgo.toISOString());
+
+    if (totalCountError) {
+      issues.push({
+        type: "volume_query_error",
+        severity: "error",
+        message: `Failed to count total jobs in 24h: ${totalCountError.message}`,
+      });
+      return issues;
+    }
+
+    if (totalJobs24h === 0) {
+      issues.push({
+        type: "volume_zero_jobs_24h",
+        severity: "error",
+        message: "Zero jobs ingested in the last 24 hours - system-wide failure",
+        meta: {
+          window_hours: 24,
+          total_jobs: 0,
+        },
+      });
+      return issues; // No point checking per-source if total is 0
+    }
+
+    if (totalJobs24h !== null && totalJobs24h < MIN_JOBS_24H) {
+      issues.push({
+        type: "volume_low_jobs_24h",
+        severity: "warn",
+        message: `Only ${totalJobs24h} jobs ingested in the last 24 hours (expected >= ${MIN_JOBS_24H})`,
+        meta: {
+          window_hours: 24,
+          total_jobs: totalJobs24h,
+          threshold: MIN_JOBS_24H,
+        },
+      });
+    }
+
+    // Check 2: Per-source breakdown
+    const { data: sourceBreakdown, error: sourceError } = await supabase
+      .from("jobs")
+      .select("source")
+      .gte("created_at", twentyFourHoursAgo.toISOString());
+
+    if (sourceError) {
+      issues.push({
+        type: "volume_query_error",
+        severity: "error",
+        message: `Failed to fetch source breakdown: ${sourceError.message}`,
+      });
+      return issues;
+    }
+
+    if (!sourceBreakdown || sourceBreakdown.length === 0) {
+      // Already caught by total count check above
+      return issues;
+    }
+
+    // Count per source
+    const sourceCounts = new Map<string, number>();
+    for (const job of sourceBreakdown) {
+      const source = job.source || "unknown";
+      sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1);
+    }
+
+    // Expected sources (based on project scrapers)
+    const expectedSources = ["remotive", "remoteok", "wwr", "ats", "ashby", "greenhouse", "jobicy"];
+
+    for (const source of expectedSources) {
+      const count = sourceCounts.get(source) || 0;
+
+      if (count === 0) {
+        issues.push({
+          type: "volume_zero_by_source",
+          severity: "warn",
+          message: `Source "${source}" has ingested 0 jobs in the last 24 hours`,
+          meta: {
+            source,
+            window_hours: 24,
+            job_count: 0,
+          },
+        });
+      } else if (count < MIN_JOBS_PER_SOURCE) {
+        issues.push({
+          type: "volume_low_by_source",
+          severity: "info",
+          message: `Source "${source}" has only ingested ${count} jobs in the last 24 hours (expected >= ${MIN_JOBS_PER_SOURCE})`,
+          meta: {
+            source,
+            window_hours: 24,
+            job_count: count,
+            threshold: MIN_JOBS_PER_SOURCE,
+          },
+        });
+      }
+    }
+  } catch (err: any) {
+    issues.push({
+      type: "volume_query_error",
+      severity: "error",
+      message: `Unexpected error in checkVolumeAnomalies: ${err.message || String(err)}`,
+    });
+  }
+
+  return issues;
+}
+
 // ============================================================================
 // Reporting Functions
 // ============================================================================
@@ -572,10 +878,18 @@ async function main(): Promise<void> {
   console.log(`🔍 Starting integrity check at ${new Date().toISOString()}\n`);
 
   // Run all checks in parallel
-  const [jobCountIssues, insightsIssues, orphanIssues] = await Promise.all([
+  const [
+    jobCountIssues,
+    insightsIssues,
+    orphanIssues,
+    atsHealthIssues,
+    volumeIssues,
+  ] = await Promise.all([
     checkJobCountMismatch(),
     checkInsightsMismatch(),
     checkOrphanJobs(),
+    checkAtsHealth(),
+    checkVolumeAnomalies(),
   ]);
 
   // Combine all issues
@@ -583,6 +897,8 @@ async function main(): Promise<void> {
     ...jobCountIssues,
     ...insightsIssues,
     ...orphanIssues,
+    ...atsHealthIssues,
+    ...volumeIssues,
   ];
 
   // Generate summary
