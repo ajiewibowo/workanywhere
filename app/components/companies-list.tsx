@@ -20,6 +20,10 @@ interface Company {
   open_positions_count: number | null;
   industry: string | null;
   team_size: string | null;
+  // Optional fields from remote_companies_directory view
+  remote_level?: string | null;
+  recent_job_count_7d?: number | null;
+  recent_job_count_30d?: number | null;
 }
 
 interface CompaniesListProps {
@@ -134,8 +138,14 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                       <p className="text-sm text-muted-foreground">
                         {openPositions === 0
                           ? "No open positions"
-                          : `${openPositions} open position${openPositions === 1 ? "" : "s"}`}
+                          : `${openPositions.toLocaleString()} open position${openPositions === 1 ? "" : "s"}`}
                       </p>
+                      {/* Show recent hiring activity if available */}
+                      {openPositions > 0 && company.recent_job_count_7d !== null && company.recent_job_count_7d > 0 && (
+                        <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
+                          +{company.recent_job_count_7d} this week
+                        </p>
+                      )}
                     </div>
 
                     {/* View Roles Button */}
