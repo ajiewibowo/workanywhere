@@ -120,7 +120,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
  *   - Jobs with company_id IS NOT NULL
  *   - NO other filters (no is_active, deleted_at, is_public, etc.)
  *
- * Reports ERROR if difference > 5.
+ * Reports WARN (not ERROR) if difference > 5.
+ * Count mismatches are statistical issues, not structural integrity problems.
  */
 async function checkJobCountMismatch(): Promise<Issue[]> {
   const issues: Issue[] = [];
@@ -186,8 +187,8 @@ async function checkJobCountMismatch(): Promise<Issue[]> {
         if (diff > 5) {
           issues.push({
             type: "job_count_mismatch",
-            severity: "error",
-            message: `Company "${company.name}" has ${storedCount} in open_positions_count but ${actualCount} actual jobs (diff: ${diff})`,
+            severity: "warn",
+            message: `[COUNT_MISMATCH_COMPANIES] Company "${company.name}" has ${storedCount} in open_positions_count but ${actualCount} actual jobs (diff: ${diff})`,
             meta: {
               company_id: company.id,
               company_name: company.name,
@@ -212,8 +213,8 @@ async function checkJobCountMismatch(): Promise<Issue[]> {
 
 /**
  * Check for insights mismatches:
- * 1. Companies with no company_insights row (WARN)
- * 2. Companies where company_insights.total_open_positions != actual job count (ERROR)
+ * 1. Companies with no company_insights row (ERROR - structural integrity issue)
+ * 2. Companies where company_insights.total_open_positions != actual job count (WARN - statistical issue)
  *
  * IMPORTANT: Job count filters must stay in sync with:
  *   - lib/recalc-open-positions.ts (line 21-24)
@@ -306,11 +307,11 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
 
         // Check if insights row is missing
         if (!insight) {
-          // Only warn if company has jobs
+          // Only report if company has jobs - this is a structural integrity issue
           if (actualCount > 0) {
             issues.push({
               type: "insights_missing",
-              severity: "warn",
+              severity: "error",
               message: `Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
               meta: {
                 company_id: company.id,
@@ -327,8 +328,8 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
         if (insightCount !== actualCount) {
           issues.push({
             type: "insights_mismatch",
-            severity: "error",
-            message: `Company "${company.name}" has ${insightCount} in company_insights.total_open_positions but ${actualCount} actual jobs`,
+            severity: "warn",
+            message: `[COUNT_MISMATCH_INSIGHTS] Company "${company.name}" has ${insightCount} in company_insights.total_open_positions but ${actualCount} actual jobs`,
             meta: {
               company_id: company.id,
               company_name: company.name,
