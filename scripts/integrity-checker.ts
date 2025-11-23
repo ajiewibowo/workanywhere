@@ -40,6 +40,14 @@ dotenv.config({ path: ".env.local" });
 dotenv.config(); // fallback ke .env
 
 // ============================================================================
+// Constants
+// ============================================================================
+
+// Minimum job count for missing insights to be considered ERROR
+// Companies with fewer jobs will only trigger WARN
+const MIN_JOBS_FOR_INSIGHTS_ERROR = 10;
+
+// ============================================================================
 // Types
 // ============================================================================
 
@@ -307,12 +315,17 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
 
         // Check if insights row is missing
         if (!insight) {
-          // Only report if company has jobs - this is a structural integrity issue
+          // Only report if company has jobs
           if (actualCount > 0) {
+            // For companies with many jobs, this is a critical ERROR
+            // For small companies, just WARN (they might be newly added)
+            const severity = actualCount >= MIN_JOBS_FOR_INSIGHTS_ERROR ? "error" : "warn";
+            const prefix = severity === "error" ? "[ERROR][MISSING_INSIGHTS]" : "[WARN][MISSING_INSIGHTS]";
+
             issues.push({
               type: "insights_missing",
-              severity: "error",
-              message: `Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
+              severity,
+              message: `${prefix} Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
               meta: {
                 company_id: company.id,
                 company_name: company.name,
