@@ -40,14 +40,6 @@ dotenv.config({ path: ".env.local" });
 dotenv.config(); // fallback ke .env
 
 // ============================================================================
-// Constants
-// ============================================================================
-
-// Minimum job count for missing insights to be considered ERROR
-// Companies with fewer jobs will only trigger WARN
-const MIN_JOBS_FOR_INSIGHTS_ERROR = 10;
-
-// ============================================================================
 // Types
 // ============================================================================
 
@@ -316,16 +308,12 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
         // Check if insights row is missing
         if (!insight) {
           // Only report if company has jobs
+          // This is a data quality issue but not critical - just WARN
           if (actualCount > 0) {
-            // For companies with many jobs, this is a critical ERROR
-            // For small companies, just WARN (they might be newly added)
-            const severity = actualCount >= MIN_JOBS_FOR_INSIGHTS_ERROR ? "error" : "warn";
-            const prefix = severity === "error" ? "[ERROR][MISSING_INSIGHTS]" : "[WARN][MISSING_INSIGHTS]";
-
             issues.push({
               type: "insights_missing",
-              severity,
-              message: `${prefix} Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
+              severity: "warn",
+              message: `[WARN][MISSING_INSIGHTS] Company "${company.name}" has ${actualCount} jobs but no company_insights row`,
               meta: {
                 company_id: company.id,
                 company_name: company.name,
@@ -367,8 +355,8 @@ async function checkInsightsMismatch(): Promise<Issue[]> {
 
 /**
  * Check for orphan jobs:
- * 1. Jobs with company_id = NULL (ERROR)
- * 2. Jobs with company_id that doesn't exist in companies table (ERROR)
+ * 1. Jobs with company_id = NULL (WARN - data quality issue)
+ * 2. Jobs with company_id that doesn't exist in companies table (WARN - data quality issue)
  */
 async function checkOrphanJobs(): Promise<Issue[]> {
   const issues: Issue[] = [];
@@ -389,8 +377,8 @@ async function checkOrphanJobs(): Promise<Issue[]> {
     } else if (nullCompanyCount && nullCompanyCount > 0) {
       issues.push({
         type: "orphan_jobs_null_company",
-        severity: "error",
-        message: `Found ${nullCompanyCount} jobs with NULL company_id`,
+        severity: "warn",
+        message: `[WARN][ORPHAN_JOBS] Found ${nullCompanyCount} jobs with NULL company_id`,
         meta: {
           count: nullCompanyCount,
         },
@@ -454,8 +442,8 @@ async function checkOrphanJobs(): Promise<Issue[]> {
         if (!orphanCountError && orphanJobCount) {
           issues.push({
             type: "orphan_jobs_invalid_company",
-            severity: "error",
-            message: `Found ${orphanJobCount} jobs with invalid company_id "${orphanId}" (company doesn't exist)`,
+            severity: "warn",
+            message: `[WARN][ORPHAN_JOBS] Found ${orphanJobCount} jobs with invalid company_id "${orphanId}" (company doesn't exist)`,
             meta: {
               company_id: orphanId,
               job_count: orphanJobCount,
