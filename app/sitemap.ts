@@ -5,7 +5,8 @@ import { remoteJobsConfig } from "@/lib/remoteJobsConfig";
 import { allGuides } from "@/data/guides";
 import { getAllGuides } from "@/lib/guides/getAllGuides";
 import { getJobs, PAGE_SIZE } from "@/lib/jobs";
-import { getCompanies, PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/app/companies/_components/companies-root-page";
+import { getCompanies } from "@/app/companies/_components/companies-root-page";
+import { PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/lib/companies/getRemoteCompanies";
 
 export const runtime = "nodejs";
 

@@ -141,7 +141,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                           : `${openPositions.toLocaleString()} open position${openPositions === 1 ? "" : "s"}`}
                       </p>
                       {/* Show recent hiring activity if available */}
-                      {openPositions > 0 && company.recent_job_count_7d !== null && company.recent_job_count_7d > 0 && (
+                      {openPositions > 0 && company.recent_job_count_7d != null && company.recent_job_count_7d > 0 && (
                         <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
                           +{company.recent_job_count_7d} this week
                         </p>
