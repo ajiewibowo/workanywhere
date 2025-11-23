@@ -62,7 +62,9 @@ type IssueType =
   | "volume_low_jobs_24h"
   | "volume_zero_by_source"
   | "volume_low_by_source"
-  | "volume_query_error";
+  | "volume_query_error"
+  // New Jobs
+  | "new_jobs_check";
 
 interface Issue {
   type: IssueType;
@@ -628,6 +630,52 @@ async function checkAtsHealth(): Promise<Issue[]> {
 }
 
 /**
+ * Check new jobs created in the last 24 hours
+ *
+ * Returns a simple count of jobs created in the last 24 hours.
+ * This is informational and does not generate issues.
+ */
+async function checkNewJobs(): Promise<{
+  newJobs: number;
+  status: "OK" | "EMPTY";
+  message: string;
+}> {
+  try {
+    // Query jobs created in the last 24 hours
+    const { count: newJobsCount, error } = await supabase
+      .from("jobs")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+
+    if (error) {
+      console.error(`❌ Failed to count new jobs: ${error.message}`);
+      return {
+        newJobs: 0,
+        status: "EMPTY",
+        message: `Failed to count new jobs: ${error.message}`,
+      };
+    }
+
+    const count = newJobsCount || 0;
+
+    return {
+      newJobs: count,
+      status: count > 0 ? "OK" : "EMPTY",
+      message: count > 0
+        ? `${count} new jobs created in the last 24 hours`
+        : "No new jobs created in the last 24 hours",
+    };
+  } catch (err: any) {
+    console.error(`❌ Error in checkNewJobs: ${err.message || String(err)}`);
+    return {
+      newJobs: 0,
+      status: "EMPTY",
+      message: `Error checking new jobs: ${err.message || String(err)}`,
+    };
+  }
+}
+
+/**
  * Check for volume anomalies in job ingestion
  *
  * Monitors job ingestion volume over the last 24 hours to detect:
@@ -819,6 +867,67 @@ function summarizeIssues(issues: Issue[]): string {
 }
 
 /**
+ * Send Discord notification for new jobs check
+ */
+async function sendNewJobsDiscordNotification(newJobsCheck: {
+  newJobs: number;
+  status: "OK" | "EMPTY";
+  message: string;
+}): Promise<void> {
+  if (!DISCORD_WEBHOOK_URL) {
+    console.warn(
+      "⚠️ No Discord webhook URL configured (DISCORD_WEBHOOK_INTEGRITY or DISCORD_WEBHOOK_URL)"
+    );
+    return;
+  }
+
+  try {
+    const color = newJobsCheck.newJobs > 0 ? 3066993 : 16776960; // Green: 3066993, Yellow: 16776960
+
+    const embed = {
+      title: "New Jobs (24h)",
+      color: color,
+      fields: [
+        {
+          name: "New Jobs",
+          value: `${newJobsCheck.newJobs}`,
+          inline: true,
+        },
+        {
+          name: "Status",
+          value: newJobsCheck.status,
+          inline: true,
+        },
+      ],
+      timestamp: new Date().toISOString(),
+    };
+
+    const payload = {
+      embeds: [embed],
+    };
+
+    const response = await fetch(DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const responseText = await response.text().catch(() => "(unable to read response body)");
+      console.error(`❌ Failed to send new jobs Discord notification:`);
+      console.error(`   Status: ${response.status} ${response.statusText}`);
+      console.error(`   Response body: ${responseText}`);
+    } else {
+      console.log("✅ New jobs Discord notification sent successfully");
+    }
+  } catch (err: any) {
+    console.error(
+      `❌ Error sending new jobs Discord notification: ${err.message || String(err)}`
+    );
+  }
+}
+
+/**
  * Send Discord report via webhook
  *
  * Discord has a 2000 character limit for message content.
@@ -908,12 +1017,14 @@ async function main(): Promise<void> {
     orphanIssues,
     atsHealthIssues,
     volumeIssues,
+    newJobsCheck,
   ] = await Promise.all([
     checkJobCountMismatch(),
     checkInsightsMismatch(),
     checkOrphanJobs(),
     checkAtsHealth(),
     checkVolumeAnomalies(),
+    checkNewJobs(),
   ]);
 
   // Combine all issues
@@ -933,8 +1044,12 @@ async function main(): Promise<void> {
   console.log(summary);
   console.log("=".repeat(70));
 
-  // Send Discord report
+  // Log new jobs check result
+  console.log(`\n📊 ${newJobsCheck.message}`);
+
+  // Send Discord notifications
   await sendDiscordReport(summary, allIssues);
+  await sendNewJobsDiscordNotification(newJobsCheck);
 
   // Calculate duration
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);

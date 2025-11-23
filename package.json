@@ -57,7 +57,7 @@
     "check:ashby": "tsx scripts/check-ashby-urls.ts",
     "check:schema": "tsx scripts/check-db-schema.ts",
     "healthcheck:jobs": "tsx scripts/healthcheck-jobs.ts",
-    "integrity:check": "DOTENV_CONFIG_PATH=.env.local tsx scripts/integrity-checker.ts",
+    "integrity:check": "tsx scripts/integrity-checker.ts",
     "backfill:company-insights": "tsx scripts/backfill-company-insights.ts"
   },
   "dependencies": {
