@@ -8,7 +8,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; active?: string }>;
 }): Promise<Metadata> {
   const { page } = await params;
   const pageNumber = parseInt(page, 10);
@@ -34,32 +34,35 @@ export default async function PaginatedCompaniesPage({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; active?: string }>;
 }) {
   const { page } = await params;
   const sp = await searchParams;
-  
+
   const pageNumber = parseInt(page, 10);
-  
+
   // Validate page number
   if (isNaN(pageNumber) || pageNumber < 1) {
     notFound();
   }
-  
+
   // Redirect page 1 to /companies (preserve query params)
   if (pageNumber === 1) {
     const queryParams = new URLSearchParams();
     if (sp.q) queryParams.set("q", sp.q);
+    if (sp.active) queryParams.set("active", sp.active);
     const queryString = queryParams.toString();
     redirect(queryString ? `/companies?${queryString}` : "/companies");
   }
-  
+
   const search = sp.q;
+  const activeOnly = sp.active === '1' || sp.active === 'true';
 
   return (
     <CompaniesRootPage
       page={pageNumber}
       searchQuery={search}
+      activeOnly={activeOnly}
     />
   );
 }

@@ -14,15 +14,17 @@ export const metadata: Metadata = {
 export default async function CompaniesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; active?: string }>;
 }) {
   const params = await searchParams;
   const search = params.q;
+  const activeOnly = params.active === '1' || params.active === 'true';
 
   return (
     <CompaniesRootPage
       page={1}
       searchQuery={search}
+      activeOnly={activeOnly}
     />
   );
 }

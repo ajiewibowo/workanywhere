@@ -26,6 +26,7 @@ interface Company {
   remote_level: string | null;
   recent_job_count_7d: number | null;
   recent_job_count_30d: number | null;
+  actively_hiring: boolean;
 }
 
 /**
@@ -45,19 +46,19 @@ function transformRemoteCompany(rc: RemoteCompany): Company {
     remote_level: rc.remote_level,
     recent_job_count_7d: rc.recent_job_count_7d,
     recent_job_count_30d: rc.recent_job_count_30d,
+    actively_hiring: rc.actively_hiring,
   };
 }
 
-export async function getCompanies(page: number = 1, search?: string): Promise<{ companies: Company[]; count: number }> {
+export async function getCompanies(page: number = 1, search?: string, activeOnly?: boolean): Promise<{ companies: Company[]; count: number }> {
   try {
     // Fetch from remote_companies_directory view
-    // This view is pre-filtered for:
-    // - total_open_positions > 0
-    // - remote_level in ('fully_remote', 'remote_first', 'remote_friendly')
-    // - hiring_status != 'paused'
+    // This view now includes ALL remote-friendly companies (SEO mode)
+    // The activeOnly parameter filters to only companies with actively_hiring = true
     const result = await getRemoteCompanies({
       page,
-      searchQuery: search
+      searchQuery: search,
+      activeOnly
     });
 
     // Transform to UI-compatible format
@@ -76,14 +77,16 @@ export async function getCompanies(page: number = 1, search?: string): Promise<{
 interface CompaniesRootPageProps {
   page: number;
   searchQuery?: string;
+  activeOnly?: boolean;
 }
 
 // Helper function to build pagination URL
-function getCompaniesPageHref(pageNum: number, searchQuery?: string): string {
+function getCompaniesPageHref(pageNum: number, searchQuery?: string, activeOnly?: boolean): string {
   const params = new URLSearchParams();
   if (searchQuery) params.set("q", searchQuery);
+  if (activeOnly) params.set("active", "1");
   const queryString = params.toString();
-  
+
   if (pageNum <= 1) {
     // For page 1, use /companies (no /companies/page/1)
     return queryString ? `/companies?${queryString}` : "/companies";
@@ -95,10 +98,11 @@ function getCompaniesPageHref(pageNum: number, searchQuery?: string): string {
 export async function CompaniesRootPage({
   page,
   searchQuery,
+  activeOnly = false,
 }: CompaniesRootPageProps) {
   const search = searchQuery;
-  
-  const { companies, count } = await getCompanies(page, search);
+
+  const { companies, count } = await getCompanies(page, search, activeOnly);
   const totalPages = Math.ceil(count / PAGE_SIZE);
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, count);
@@ -123,7 +127,7 @@ export async function CompaniesRootPage({
         </div>
 
         {/* Companies List with Search */}
-        <CompaniesList companies={companies} />
+        <CompaniesList companies={companies} activeOnly={activeOnly} />
 
         {/* Pagination */}
         {totalPages > 1 && (
@@ -138,7 +142,7 @@ export async function CompaniesRootPage({
                   <>
                     {/* Previous Button */}
                     <Link
-                      href={getCompaniesPageHref(page - 1, search)}
+                      href={getCompaniesPageHref(page - 1, search, activeOnly)}
                       aria-disabled={page === 1}
                       className={`px-3 py-1 rounded-md text-sm border border-border ${
                         page === 1
@@ -148,7 +152,7 @@ export async function CompaniesRootPage({
                     >
                       Prev
                     </Link>
-                    
+
                     {/* Page Numbers with Ellipsis */}
                     {pageItems.map((item, idx) => {
                       if (item === "ellipsis") {
@@ -161,11 +165,11 @@ export async function CompaniesRootPage({
                           </span>
                         );
                       }
-                      
+
                       return (
                         <Link
                           key={item}
-                          href={getCompaniesPageHref(item, search)}
+                          href={getCompaniesPageHref(item, search, activeOnly)}
                           className={[
                             "px-3 py-1 rounded-md text-sm border border-border",
                             item === page
@@ -177,10 +181,10 @@ export async function CompaniesRootPage({
                         </Link>
                       );
                     })}
-                    
+
                     {/* Next Button */}
                     <Link
-                      href={getCompaniesPageHref(page + 1, search)}
+                      href={getCompaniesPageHref(page + 1, search, activeOnly)}
                       aria-disabled={page === totalPages}
                       className={`px-3 py-1 rounded-md text-sm border border-border ${
                         page === totalPages

@@ -19,6 +19,7 @@ export type RemoteCompany = {
   recent_job_count_7d: number | null;
   recent_job_count_30d: number | null;
   last_job_posted_at: string | null;
+  actively_hiring: boolean;
 };
 
 export const PAGE_SIZE = 50;
@@ -34,20 +35,24 @@ export type GetRemoteCompaniesResult = {
  * Fetches remote companies from the remote_companies_directory view
  *
  * This view is the single source of truth for /companies page and includes:
- * - Only companies with open positions (total_open_positions > 0)
- * - Only remote-friendly companies (fully_remote, remote_first, remote_friendly)
- * - Only actively hiring companies (hiring_status != 'paused')
+ * - ALL remote-friendly companies (fully_remote, remote_first, remote_friendly, hybrid)
+ * - Companies with ANY number of open positions (including 0)
+ * - Companies in ALL hiring statuses (including paused)
+ * - The view exposes an `actively_hiring` boolean column for optional filtering
  *
  * @param opts.page - Page number (default: 1)
  * @param opts.searchQuery - Optional search query to filter by company name or domain
+ * @param opts.activeOnly - If true, only return companies with actively_hiring = true (default: false)
  * @returns Object containing companies array, total count, page number, and page size
  */
 export async function getRemoteCompanies(opts: {
   page?: number;
   searchQuery?: string | null;
+  activeOnly?: boolean;
 }): Promise<GetRemoteCompaniesResult> {
   const page = opts.page ?? 1;
   const searchQuery = opts.searchQuery?.trim();
+  const activeOnly = opts.activeOnly ?? false;
 
   try {
     const supabase = createServerClient();
@@ -60,6 +65,11 @@ export async function getRemoteCompanies(opts: {
     let query = supabase
       .from('remote_companies_directory')
       .select('*', { count: 'exact' });
+
+    // Apply "actively hiring" filter if requested
+    if (activeOnly) {
+      query = query.eq('actively_hiring', true);
+    }
 
     // Apply search filter if provided
     // Search in both company name and domain (case-insensitive)

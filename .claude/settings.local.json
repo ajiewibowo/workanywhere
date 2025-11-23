@@ -49,7 +49,8 @@
       "Bash(timeout 30 bash:*)",
       "Bash(timeout 5 bash:*)",
       "Bash(psql:*)",
-      "Bash(npm run backfill:company-insights:*)"
+      "Bash(npm run backfill:company-insights:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

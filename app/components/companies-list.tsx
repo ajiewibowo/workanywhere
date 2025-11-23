@@ -24,10 +24,12 @@ interface Company {
   remote_level?: string | null;
   recent_job_count_7d?: number | null;
   recent_job_count_30d?: number | null;
+  actively_hiring?: boolean;
 }
 
 interface CompaniesListProps {
   companies: Company[];
+  activeOnly?: boolean;
 }
 
 function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info" | "warning" {
@@ -39,7 +41,7 @@ function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info"
   return "info";
 }
 
-export function CompaniesList({ companies }: CompaniesListProps) {
+export function CompaniesList({ companies, activeOnly = false }: CompaniesListProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || "");
@@ -55,14 +57,29 @@ export function CompaniesList({ companies }: CompaniesListProps) {
     if (searchQuery.trim()) {
       params.set('q', searchQuery.trim());
     }
+    if (activeOnly) {
+      params.set('active', '1');
+    }
     // Reset to page 1 when searching (no page param needed, /companies is page 1)
+    const queryString = params.toString();
+    router.push(queryString ? `/companies?${queryString}` : '/companies');
+  };
+
+  const handleActiveToggle = (checked: boolean) => {
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) {
+      params.set('q', searchQuery.trim());
+    }
+    if (checked) {
+      params.set('active', '1');
+    }
     const queryString = params.toString();
     router.push(queryString ? `/companies?${queryString}` : '/companies');
   };
 
   return (
     <>
-      {/* Search Bar */}
+      {/* Search Bar and Filter */}
       <div className="mb-8">
         <form onSubmit={handleSearchSubmit}>
           <Input
@@ -73,6 +90,23 @@ export function CompaniesList({ companies }: CompaniesListProps) {
             className="max-w-md"
           />
         </form>
+
+        {/* Actively Hiring Toggle */}
+        <div className="flex items-center gap-2 mt-4">
+          <input
+            type="checkbox"
+            id="activeOnly"
+            checked={activeOnly}
+            onChange={(e) => handleActiveToggle(e.target.checked)}
+            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+          />
+          <label
+            htmlFor="activeOnly"
+            className="text-sm text-foreground cursor-pointer select-none"
+          >
+            Actively hiring only
+          </label>
+        </div>
       </div>
 
       {/* Companies Grid */}
@@ -120,6 +154,11 @@ export function CompaniesList({ companies }: CompaniesListProps) {
 
                     {/* Badges */}
                     <div className="flex flex-wrap gap-2 mb-3">
+                      {company.actively_hiring && (
+                        <Badge variant="success" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
+                          Actively hiring
+                        </Badge>
+                      )}
                       {company.remote_policy && (
                         <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
                           {company.remote_policy}
