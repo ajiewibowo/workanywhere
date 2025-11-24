@@ -9,12 +9,14 @@ import { Card } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { getCompanyWebsite } from "@/lib/companies/domain-utils";
 
 interface Company {
   id: string;
   name: string;
   slug: string;
   domain: string | null;
+  website_url: string | null;
   logo_url: string | null;
   remote_policy: string | null;
   open_positions_count: number | null;
@@ -144,11 +146,14 @@ export function CompaniesList({ companies, activeOnly = false }: CompaniesListPr
                             {company.name}
                           </h2>
                         </Link>
-                        {company.domain && (
-                          <p className="text-sm text-muted-foreground truncate">
-                            {company.domain}
-                          </p>
-                        )}
+                        {(() => {
+                          const website = getCompanyWebsite(company);
+                          return website ? (
+                            <p className="text-sm text-muted-foreground truncate">
+                              {website.label}
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     </div>
 

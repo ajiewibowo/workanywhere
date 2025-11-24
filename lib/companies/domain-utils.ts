@@ -40,3 +40,39 @@ export function extractDomainFromUrl(raw?: string | null): string | null {
   }
 }
 
+/**
+ * Get company website URL and display label
+ * 
+ * Priority:
+ * 1. website_url (primary source)
+ * 2. domain (fallback, prefixed with https://)
+ * 
+ * @param company - Company object with website_url and/or domain
+ * @returns Object with url (clickable) and label (display text), or null if neither exists
+ */
+export function getCompanyWebsite(company: {
+  website_url?: string | null;
+  domain?: string | null;
+}): { url: string; label: string } | null {
+  const websiteUrl = company.website_url;
+  const domain = company.domain;
+
+  // URL final yang klik-able
+  const url = websiteUrl
+    ? websiteUrl
+    : domain
+    ? `https://${domain}`
+    : null;
+
+  if (!url) return null;
+
+  // Label yang ditampilkan (tanpa http/https, tanpa trailing slash)
+  const labelRaw = websiteUrl
+    ? websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+    : domain || null;
+
+  if (!labelRaw) return null;
+
+  return { url, label: labelRaw };
+}
+

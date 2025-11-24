@@ -17,6 +17,7 @@ interface Company {
   name: string;
   slug: string;
   domain: string | null;
+  website_url: string | null;
   logo_url: string | null;
   remote_policy: string | null;
   open_positions_count: number;
@@ -38,6 +39,7 @@ function transformRemoteCompany(rc: RemoteCompany): Company {
     name: rc.name,
     slug: rc.slug,
     domain: rc.domain,
+    website_url: rc.website_url,
     logo_url: rc.logo_url,
     remote_policy: rc.remote_policy,
     open_positions_count: rc.total_open_positions,

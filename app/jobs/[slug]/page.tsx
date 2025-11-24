@@ -19,6 +19,7 @@ import JobAnalytics from "./client";
 import { ApplyButton } from "@/components/job-apply-button";
 import { getJobLogoUrl } from "@/lib/logo-utils";
 import { humanizeCategorySlug } from "@/lib/jobs/categoryHelpers";
+import { getCompanyWebsite } from "@/lib/companies/domain-utils";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -927,16 +928,8 @@ export default async function JobDetailPage({
           <aside className="space-y-4 lg:sticky lg:top-[96px]">
             {/* Company Card */}
             {company && (() => {
-              // Compute company URL and display domain (same logic as company page)
-              const companyUrl =
-                company.website_url ||
-                (company.domain ? `https://${company.domain}` : null);
-
-              const displayDomain =
-                company.domain ||
-                (company.website_url
-                  ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
-                  : null);
+              // Get company website URL and label using centralized helper
+              const companyWebsite = getCompanyWebsite(company);
 
               // Get logo URL with correct priority: companies.logo_url > sanitized job.company_logo > Google favicon
               const logoUrl = getJobLogoUrl(job, company);
@@ -962,9 +955,9 @@ export default async function JobDetailPage({
                       >
                         {company.name}
                       </Link>
-                      {displayDomain && (
+                      {companyWebsite && (
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {displayDomain}
+                          {companyWebsite.label}
                         </p>
                       )}
                     </div>

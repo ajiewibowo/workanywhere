@@ -13,6 +13,7 @@ import {
   type CompanyInsights,
 } from '@/lib/companies/getCompanyWithInsights';
 import { getCompanyJobCount } from '@/lib/companies/getCompanyJobCount';
+import { getCompanyWebsite } from '@/lib/companies/domain-utils';
 import CompanyAnalytics from './client';
 import {
   PeopleAlsoViewedCompanies,
@@ -371,16 +372,8 @@ export default async function CompanyDetailPage({
   // Decode HTML entities in company name (e.g., "&amp;" → "&")
   const decodedCompanyName = decodeHtmlEntities(company.name);
 
-  // Compute company URL and display domain (same logic as job sidebar)
-  const companyUrl =
-    company.website_url ||
-    (company.domain ? `https://${company.domain}` : null);
-
-  const displayDomain =
-    company.domain ||
-    (company.website_url
-      ? company.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")
-      : null);
+  // Get company website URL and label using centralized helper
+  const companyWebsite = getCompanyWebsite(company);
 
   // Build enhanced Organization JSON-LD structured data with insights
   const jsonLd = buildCompanyJsonLd({
@@ -481,17 +474,16 @@ export default async function CompanyDetailPage({
 
               {/* Website Links */}
               <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                {companyUrl && (
+                {companyWebsite ? (
                   <a
-                    href={companyUrl}
+                    href={companyWebsite.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-2"
                   >
-                    {displayDomain ?? "Visit website"}
+                    {companyWebsite.label}
                   </a>
-                )}
-                {!companyUrl && company.careers_url && (
+                ) : company.careers_url ? (
                   <a
                     href={company.careers_url}
                     target="_blank"
@@ -500,7 +492,7 @@ export default async function CompanyDetailPage({
                   >
                     Careers
                   </a>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
