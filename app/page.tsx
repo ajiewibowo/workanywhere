@@ -11,13 +11,14 @@ export const metadata: Metadata = {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string }>;
+  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string; sort?: string }>;
 }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const employmentType = sp.employment_type || undefined;
   const skill = typeof sp.skill === "string" ? sp.skill : undefined;
   const atsOnly = sp.atsOnly === 'true';
+  const sort = sp.sort === 'recent' ? 'recent' : 'posted';
 
   return (
     <HomeRootPage
@@ -26,6 +27,7 @@ export default async function HomePage({
       employmentType={employmentType}
       skill={skill}
       atsOnly={atsOnly}
+      sort={sort}
     />
   );
 }

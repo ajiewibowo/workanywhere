@@ -65,6 +65,7 @@ export interface GetJobsParams {
   skill?: string;
   atsOnly?: boolean;
   includeOlder?: boolean;
+  sort?: 'posted' | 'recent';
 }
 
 export interface GetJobsResult {
@@ -79,6 +80,7 @@ export async function getJobs({
   skill,
   atsOnly = false,
   includeOlder = false,
+  sort = 'posted',
 }: GetJobsParams = {}): Promise<GetJobsResult> {
   try {
     const supabase = createServerClient();
@@ -142,10 +144,16 @@ export async function getJobs({
       );
     }
 
-    query = query
-      .order("posted_at", { ascending: false, nullsFirst: false })
-      .order("created_at", { ascending: false })
-      .range(from, to);
+    // Apply sorting based on sort parameter
+    if (sort === 'posted') {
+      query = query
+        .order("posted_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+    } else if (sort === 'recent') {
+      query = query.order("created_at", { ascending: false });
+    }
+
+    query = query.range(from, to);
 
     if (searchQuery) {
       query = query.or(

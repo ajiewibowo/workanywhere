@@ -8,7 +8,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string }>;
+  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string; sort?: string }>;
 }): Promise<Metadata> {
   const { page } = await params;
   const pageNumber = parseInt(page, 10);
@@ -34,18 +34,18 @@ export default async function PaginatedHomePage({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string }>;
+  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string; sort?: string }>;
 }) {
   const { page } = await params;
   const sp = await searchParams;
-  
+
   const pageNumber = parseInt(page, 10);
-  
+
   // Validate page number
   if (isNaN(pageNumber) || pageNumber < 1) {
     notFound();
   }
-  
+
   // Redirect page 1 to homepage (preserve query params)
   if (pageNumber === 1) {
     const queryParams = new URLSearchParams();
@@ -53,14 +53,16 @@ export default async function PaginatedHomePage({
     if (sp.employment_type) queryParams.set("employment_type", sp.employment_type);
     if (sp.skill) queryParams.set("skill", sp.skill);
     if (sp.atsOnly === 'true') queryParams.set("atsOnly", "true");
+    if (sp.sort) queryParams.set("sort", sp.sort);
     const queryString = queryParams.toString();
     redirect(queryString ? `/?${queryString}` : "/");
   }
-  
+
   const q = (sp.q ?? "").trim();
   const employmentType = sp.employment_type || undefined;
   const skill = typeof sp.skill === "string" ? sp.skill : undefined;
   const atsOnly = sp.atsOnly === 'true';
+  const sort = sp.sort === 'recent' ? 'recent' : 'posted';
 
   return (
     <HomeRootPage
@@ -69,6 +71,7 @@ export default async function PaginatedHomePage({
       employmentType={employmentType}
       skill={skill}
       atsOnly={atsOnly}
+      sort={sort}
     />
   );
 }

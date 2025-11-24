@@ -17,6 +17,7 @@ export function JobFilters() {
   const q = searchParams.get('q') || '';
   const atsOnly = searchParams.get('atsOnly') === 'true';
   const skill = searchParams.get('skill') || '';
+  const sort = searchParams.get('sort') || 'posted';
 
   function buildUrl(employmentType: string, includeAtsOnly?: boolean) {
     const params = new URLSearchParams();
@@ -26,6 +27,17 @@ export function JobFilters() {
     if (includeAtsOnly !== undefined ? includeAtsOnly : atsOnly) {
       params.set('atsOnly', 'true');
     }
+    if (sort && sort !== 'posted') params.set('sort', sort);
+    return `/?${params.toString()}`;
+  }
+
+  function buildSortUrl(sortValue: string) {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (currentEmploymentType) params.set('employment_type', currentEmploymentType);
+    if (skill) params.set('skill', skill);
+    if (atsOnly) params.set('atsOnly', 'true');
+    if (sortValue !== 'posted') params.set('sort', sortValue);
     return `/?${params.toString()}`;
   }
 
@@ -37,6 +49,7 @@ export function JobFilters() {
     if (!atsOnly) {
       params.set('atsOnly', 'true');
     }
+    if (sort && sort !== 'posted') params.set('sort', sort);
     router.push(`/?${params.toString()}`);
   }
 
@@ -58,7 +71,30 @@ export function JobFilters() {
           </Link>
         );
       })}
-      
+
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/50 border border-border">
+        <Link
+          href={buildSortUrl('posted')}
+          className={`px-2.5 py-0.5 rounded-full font-medium transition-colors ${
+            sort === 'posted'
+              ? 'bg-emerald-500 text-black'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          Posted date
+        </Link>
+        <Link
+          href={buildSortUrl('recent')}
+          className={`px-2.5 py-0.5 rounded-full font-medium transition-colors ${
+            sort === 'recent'
+              ? 'bg-emerald-500 text-black'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          Recently added
+        </Link>
+      </div>
+
       <label className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer transition-colors">
         <input
           type="checkbox"

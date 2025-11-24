@@ -50,7 +50,10 @@
       "Bash(timeout 5 bash:*)",
       "Bash(psql:*)",
       "Bash(npm run backfill:company-insights:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(pnpm build:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(npx eslint:*)"
     ],
     "deny": [],
     "ask": []

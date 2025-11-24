@@ -196,6 +196,21 @@ export function JobList({ jobs }: JobListProps) {
                       {" • "}
                       {job.location || "Anywhere"}
                       {formattedPostedAt && ` • ${formattedPostedAt}`}
+                      {(() => {
+                        const createdAt = job.created_at ? new Date(job.created_at) : null;
+                        const isNew =
+                          createdAt !== null &&
+                          Date.now() - createdAt.getTime() <= 24 * 60 * 60 * 1000;
+
+                        return isNew ? (
+                          <>
+                            {' • '}
+                            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                              New
+                            </span>
+                          </>
+                        ) : null;
+                      })()}
                     </p>
 
                     {snippet && (

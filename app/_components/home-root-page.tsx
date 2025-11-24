@@ -12,17 +12,19 @@ interface HomeRootPageProps {
   employmentType?: string;
   skill?: string;
   atsOnly?: boolean;
+  sort?: 'posted' | 'recent';
 }
 
 // Helper function to build pagination URL
-function getPageHref(pageNum: number, searchQuery?: string, employmentType?: string, skill?: string, atsOnly?: boolean): string {
+function getPageHref(pageNum: number, searchQuery?: string, employmentType?: string, skill?: string, atsOnly?: boolean, sort?: 'posted' | 'recent'): string {
   const params = new URLSearchParams();
   if (searchQuery) params.set("q", searchQuery);
   if (employmentType) params.set("employment_type", employmentType);
   if (skill) params.set("skill", skill);
   if (atsOnly) params.set("atsOnly", "true");
+  if (sort && sort !== 'posted') params.set("sort", sort);
   const queryString = params.toString();
-  
+
   if (pageNum <= 1) {
     // For page 1, use / (no /page/1)
     return queryString ? `/?${queryString}` : "/";
@@ -37,17 +39,19 @@ export async function HomeRootPage({
   employmentType,
   skill,
   atsOnly = false,
+  sort = 'posted',
 }: HomeRootPageProps) {
   const q = (searchQuery ?? "").trim();
   const currentPage = page;
   const showMarketingSections = currentPage <= 1;
-  
+
   const { jobs, count } = await getJobs({
     searchQuery: q || undefined,
     page,
     employmentType,
     skill,
     atsOnly,
+    sort,
   });
   
   const totalPages = Math.ceil(count / PAGE_SIZE);
@@ -185,6 +189,7 @@ export async function HomeRootPage({
               {employmentType && <input type="hidden" name="employment_type" value={employmentType} />}
               {skill && <input type="hidden" name="skill" value={skill} />}
               {atsOnly && <input type="hidden" name="atsOnly" value="true" />}
+              {sort && sort !== 'posted' && <input type="hidden" name="sort" value={sort} />}
               <button
                 type="submit"
                 className="px-4 py-2 rounded-lg bg-emerald-500 text-sm font-medium text-black hover:bg-emerald-400 transition-colors whitespace-nowrap"
@@ -242,7 +247,7 @@ export async function HomeRootPage({
                       <>
                         {/* Previous Button */}
                         <Link
-                          href={getPageHref(page - 1, q, employmentType, skill, atsOnly)}
+                          href={getPageHref(page - 1, q, employmentType, skill, atsOnly, sort)}
                           aria-disabled={page === 1}
                           className={`px-3 py-1 rounded-md text-sm border border-border ${
                             page === 1
@@ -252,7 +257,7 @@ export async function HomeRootPage({
                         >
                           Prev
                         </Link>
-                        
+
                         {/* Page Numbers with Ellipsis */}
                         {pageItems.map((item, idx) => {
                           if (item === "ellipsis") {
@@ -265,11 +270,11 @@ export async function HomeRootPage({
                               </span>
                             );
                           }
-                          
+
                           return (
                             <Link
                               key={item}
-                              href={getPageHref(item, q, employmentType, skill, atsOnly)}
+                              href={getPageHref(item, q, employmentType, skill, atsOnly, sort)}
                               className={[
                                 "px-3 py-1 rounded-md text-sm border border-border",
                                 item === page
@@ -281,10 +286,10 @@ export async function HomeRootPage({
                             </Link>
                           );
                         })}
-                        
+
                         {/* Next Button */}
                         <Link
-                          href={getPageHref(page + 1, q, employmentType, skill, atsOnly)}
+                          href={getPageHref(page + 1, q, employmentType, skill, atsOnly, sort)}
                           aria-disabled={page === totalPages}
                           className={`px-3 py-1 rounded-md text-sm border border-border ${
                             page === totalPages
