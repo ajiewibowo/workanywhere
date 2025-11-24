@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
@@ -7,6 +8,7 @@ import { normalizeEmploymentType, formatJobDate } from '@/lib/formatters';
 import { getJobLogoUrl } from '@/lib/logo-utils';
 import { CompanyLogo } from './company-logo';
 import { getWorkStyleBadges, type WorkStyleBadgeId } from '@/lib/work-style-badges';
+import { calculateTrustScore } from '@/lib/trust-score';
 
 interface Company {
   id: string;
@@ -152,6 +154,34 @@ function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
   }
 }
 
+type TrustScoreLevelType = 'low' | 'medium' | 'high' | 'very_high';
+
+function getTrustScoreConfig(level: TrustScoreLevelType, score: number) {
+  // Default (low) – biasanya tidak akan dirender
+  let label = `Low trust · ${score}`;
+  let className =
+    'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-red-500/20 bg-red-500/10 text-red-400';
+
+  if (level === 'medium') {
+    label = `Moderate trust · ${score}`;
+    className =
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-amber-500/20 bg-amber-500/10 text-amber-300';
+  } else if (level === 'high') {
+    label = `Trusted employer · ${score}`;
+    className =
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+  } else if (level === 'very_high') {
+    label = `Highly trusted · ${score}`;
+    className =
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-sky-500/20 bg-sky-500/10 text-sky-300';
+  }
+
+  return { label, className };
+}
+
+// Maximum badges to display per job card before showing "+N more"
+const MAX_BADGES_PER_JOB = 5;
+
 // Threshold for "Actively hiring" badge
 const ACTIVELY_HIRING_THRESHOLD = 5;
 
@@ -196,6 +226,8 @@ export function JobList({ jobs }: JobListProps) {
             ? companyData.open_positions_count ?? null
             : null;
 
+        const companyOpenPositions = companyData?.open_positions_count ?? 0;
+
         const isActivelyHiring =
           typeof openPositions === 'number' &&
           openPositions >= ACTIVELY_HIRING_THRESHOLD;
@@ -204,6 +236,15 @@ export function JobList({ jobs }: JobListProps) {
         const isPopularCompany =
           typeof openPositions === 'number' &&
           openPositions >= POPULAR_COMPANY_THRESHOLD;
+
+        // Check if company is young (created within 90 days)
+        const isYoungCompany =
+          !!companyData?.created_at &&
+          isWithinLastNDays(companyData.created_at ?? null, 90);
+
+        // Check if company is hiring rapidly (>= 5 positions + young company)
+        const isFastHiring =
+          companyOpenPositions >= 5 && isYoungCompany;
 
         // Check if job has high salary
         const minSalary = parseSalaryMin(job.salary);
@@ -224,6 +265,54 @@ export function JobList({ jobs }: JobListProps) {
           isWithinLastNDays(companyData.created_at ?? null, 7) &&
           (companyData.open_positions_count ?? 0) > 0 &&
           (companyData.open_positions_count ?? 0) <= 2;
+
+        // Check if job is from ATS integration
+        const isAtsJob = job.is_ats;
+
+        // Get work style badges for trust score calculation
+        const workStyleBadges = getWorkStyleBadges({
+          location: job.location,
+          remote_type: job.remote_type,
+          is_ats: job.is_ats,
+          salary: job.salary,
+        });
+
+        // -----------------------------
+        // Trust Score input preparation
+        // -----------------------------
+        const trustScoreInput = {
+          job: {
+            createdAt: job.created_at,
+            salaryRaw: job.salary,
+            isHighSalary,
+            isRemoteOrRemoteFirst: workStyleBadges.some(b => b.id === 'remote_first') || job.remote_type === 'Remote',
+            description: job.description,
+          },
+          company: companyData
+            ? {
+                createdAt: companyData.created_at,
+                openPositionsCount: companyData.open_positions_count,
+                isVerifiedAts: isAtsJob,
+                hasLogo: !!companyData.logo_url,
+                hasDomain: !!companyData.domain,
+              }
+            : undefined,
+        };
+
+        const trust = calculateTrustScore(trustScoreInput);
+
+        // Trust score computed values (ready for UI rendering in Step 2)
+        const trustScore = trust.score;
+        const trustScoreLevel = trust.level;
+        const trustScoreReasons = trust.reasons;
+
+        // Trust badge display logic
+        const shouldShowTrustBadge =
+          trustScoreLevel !== 'low' && trustScore >= 40;
+
+        const trustBadgeConfig = shouldShowTrustBadge
+          ? getTrustScoreConfig(trustScoreLevel as TrustScoreLevelType, trustScore)
+          : null;
 
         return (
           <motion.li
@@ -341,57 +430,124 @@ export function JobList({ jobs }: JobListProps) {
 
                     {/* Work-style badges - below description */}
                     {(() => {
-                      const workStyleBadges = getWorkStyleBadges({
-                        location: job.location,
-                        remote_type: job.remote_type,
-                        is_ats: job.is_ats,
-                        salary: job.salary,
-                      });
+                      const badgeNodes: React.ReactNode[] = [];
 
-                      const hasAnyBadge = workStyleBadges.length > 0 || isActivelyHiring || isPopularCompany || isHighSalary || showsSalaryDisclosedBadge || isNewEmployer;
+                      // 1) Work-style badges
+                      for (const badge of workStyleBadges) {
+                        badgeNodes.push(
+                          <span
+                            key={`workstyle-${badge.id}`}
+                            className={getBadgeClasses(badge.id)}
+                          >
+                            {badge.label}
+                          </span>
+                        );
+                      }
 
-                      return hasAnyBadge ? (
+                      // 2) Employer-level badges
+                      if (isActivelyHiring) {
+                        badgeNodes.push(
+                          <span
+                            key="employer-actively-hiring"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                          >
+                            Actively hiring
+                          </span>
+                        );
+                      }
+
+                      if (isPopularCompany) {
+                        badgeNodes.push(
+                          <span
+                            key="employer-popular"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20"
+                          >
+                            Popular company
+                          </span>
+                        );
+                      }
+
+                      if (isFastHiring) {
+                        badgeNodes.push(
+                          <span
+                            key="employer-fast-hiring"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-orange-500/20 bg-orange-500/10 text-orange-300"
+                            title="This employer is opening many roles in a short period of time."
+                          >
+                            Hiring rapidly
+                          </span>
+                        );
+                      }
+
+                      if (isNewEmployer) {
+                        badgeNodes.push(
+                          <span
+                            key="employer-new"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                          >
+                            New employer
+                          </span>
+                        );
+                      }
+
+                      // 3) Salary-level badges
+                      if (isHighSalary) {
+                        badgeNodes.push(
+                          <span
+                            key="salary-high"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                          >
+                            High salary
+                          </span>
+                        );
+                      } else if (showsSalaryDisclosedBadge) {
+                        badgeNodes.push(
+                          <span
+                            key="salary-disclosed"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20"
+                          >
+                            Salary disclosed
+                          </span>
+                        );
+                      }
+
+                      // 4) Trust badge
+                      if (trustBadgeConfig) {
+                        badgeNodes.push(
+                          <span
+                            key="trust"
+                            className={trustBadgeConfig.className}
+                            title={trustScoreReasons[0] ?? 'Trust score based on employer and job signals'}
+                          >
+                            {trustBadgeConfig.label}
+                          </span>
+                        );
+                      }
+
+                      if (badgeNodes.length === 0) {
+                        return null;
+                      }
+
+                      // Overflow logic
+                      const visibleBadges = badgeNodes.slice(0, MAX_BADGES_PER_JOB);
+                      const overflowCount = badgeNodes.length - visibleBadges.length;
+
+                      return (
                         <div className="flex flex-wrap gap-1.5 mt-2">
-                          {workStyleBadges.map((badge) => (
-                            <span
-                              key={badge.id}
-                              className={getBadgeClasses(badge.id)}
-                            >
-                              {badge.label}
-                            </span>
+                          {visibleBadges.map((node, index) => (
+                            <React.Fragment key={index}>{node}</React.Fragment>
                           ))}
 
-                          {isActivelyHiring && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              Actively hiring
-                            </span>
-                          )}
-
-                          {isPopularCompany && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
-                              Popular company
-                            </span>
-                          )}
-
-                          {isNewEmployer && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                              New employer
-                            </span>
-                          )}
-
-                          {isHighSalary && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                              High salary
-                            </span>
-                          )}
-
-                          {showsSalaryDisclosedBadge && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                              Salary disclosed
+                          {overflowCount > 0 && (
+                            <span
+                              className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-slate-500/30 bg-slate-500/10 text-slate-300"
+                              title={`+${overflowCount} more badges`}
+                            >
+                              +{overflowCount} more
                             </span>
                           )}
                         </div>
-                      ) : null;
+                      );
                     })()}
 
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
