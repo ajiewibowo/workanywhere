@@ -9,6 +9,7 @@ import { SiteFooter } from "./components/site-footer";
 // import { PwaInstallPrompt } from "./components/pwa-install-prompt";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/site";
+import { getHomepageOgImageUrl } from "@/lib/seo/og-images";
 import PlausibleAnalytics from "./components/plausible-analytics";
 
 const inter = Inter({
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${getSiteUrl()}/og-image.png`,
+        url: getHomepageOgImageUrl(),
         width: 1200,
         height: 630,
         alt: "WorkAnywhere.pro – Remote Jobs Without Borders",

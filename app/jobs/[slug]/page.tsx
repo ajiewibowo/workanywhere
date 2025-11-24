@@ -15,6 +15,7 @@ import { stripHtml } from "@/lib/html";
 import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 import { getSiteUrl } from "@/lib/site";
+import { getHomepageOgImageUrl } from "@/lib/seo/og-images";
 import JobAnalytics from "./client";
 import { ApplyButton } from "@/components/job-apply-button";
 import { getJobLogoUrl } from "@/lib/logo-utils";
@@ -136,6 +137,12 @@ export async function generateMetadata({
         `?title=${encodeURIComponent("Job not found")}` +
         `&company=${encodeURIComponent("WorkAnywhere.pro")}`;
 
+      // NOTE: Twitter/X sering gagal render dynamic OG image per-job.
+      //       Karena itu, untuk twitter:image kita pakai static homepage OG image
+      //       yang sudah terbukti muncul di Twitter.
+      //       Platform lain (LinkedIn/WhatsApp/Slack) tetap pakai og:image dinamis.
+      const twitterImageUrl = getHomepageOgImageUrl();
+
       return {
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
@@ -152,7 +159,9 @@ export async function generateMetadata({
           card: "summary_large_image",
           title: "Job not found – WorkAnywhere.pro",
           description: "The job you're looking for may have expired or been removed.",
-          images: [errorOgImageUrl],
+          images: [twitterImageUrl],
+          site: "@WorkAnywherePro",
+          creator: "@WorkAnywherePro",
         },
       };
     }
@@ -199,6 +208,12 @@ export async function generateMetadata({
       `?title=${encodeURIComponent(job.title)}` +
       `&company=${encodeURIComponent(companyName)}`;
 
+    // NOTE: Twitter/X sering gagal render dynamic OG image per-job.
+    //       Karena itu, untuk twitter:image kita pakai static homepage OG image
+    //       yang sudah terbukti muncul di Twitter.
+    //       Platform lain (LinkedIn/WhatsApp/Slack) tetap pakai og:image dinamis.
+    const twitterImageUrl = getHomepageOgImageUrl();
+
     return {
       title,
       description,
@@ -217,17 +232,25 @@ export async function generateMetadata({
         card: "summary_large_image",
         title,
         description,
-        images: [ogImageUrl],
+        images: [twitterImageUrl],
+        site: "@WorkAnywherePro",
+        creator: "@WorkAnywherePro",
       },
     };
   } catch (error) {
     console.error("Error generating metadata:", error);
-    
+
     // Build dynamic OG image URL even for error case
     const errorOgImageUrl =
       `${siteUrl}/api/og/job` +
       `?title=${encodeURIComponent("Job not found")}` +
       `&company=${encodeURIComponent("WorkAnywhere.pro")}`;
+
+    // NOTE: Twitter/X sering gagal render dynamic OG image per-job.
+    //       Karena itu, untuk twitter:image kita pakai static homepage OG image
+    //       yang sudah terbukti muncul di Twitter.
+    //       Platform lain (LinkedIn/WhatsApp/Slack) tetap pakai og:image dinamis.
+    const twitterImageUrl = getHomepageOgImageUrl();
 
     return {
       title: "Job not found – WorkAnywhere.pro",
@@ -245,7 +268,9 @@ export async function generateMetadata({
         card: "summary_large_image",
         title: "Job not found – WorkAnywhere.pro",
         description: "The job you're looking for may have expired or been removed.",
-        images: [errorOgImageUrl],
+        images: [twitterImageUrl],
+        site: "@WorkAnywherePro",
+        creator: "@WorkAnywherePro",
       },
     };
   }
