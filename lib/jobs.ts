@@ -11,6 +11,8 @@ export interface Company {
   slug: string;
   domain: string | null;
   logo_url: string | null;
+  open_positions_count?: number | null;
+  created_at?: string | null;
 }
 
 interface JobRow {
@@ -124,7 +126,9 @@ export async function getJobs({
           name,
           slug,
           domain,
-          logo_url
+          logo_url,
+          open_positions_count,
+          created_at
         )
       `,
         { count: "exact" }
@@ -269,7 +273,9 @@ export async function getJobsByKeywords(
           name,
           slug,
           domain,
-          logo_url
+          logo_url,
+          open_positions_count,
+          created_at
         )
       `
       )
@@ -362,7 +368,9 @@ export async function getJobsByCategory(
           name,
           slug,
           domain,
-          logo_url
+          logo_url,
+          open_positions_count,
+          created_at
         )
       `,
         { count: "exact" }

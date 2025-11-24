@@ -14,6 +14,8 @@ interface Company {
   slug: string;
   domain: string | null;
   logo_url: string | null;
+  open_positions_count?: number | null;
+  created_at?: string | null;
 }
 
 interface Job {
@@ -25,6 +27,8 @@ interface Job {
     slug: string;
     domain?: string | null;
     logo_url: string | null;
+    open_positions_count?: number | null;
+    created_at?: string | null;
   } | null;
   company_name?: string | null;
   company_slug?: string | null;
@@ -71,6 +75,57 @@ function buildJobCardSummary(job: Job): string {
 }
 
 /**
+ * Parse minimum salary from a free-form salary string
+ */
+function parseSalaryMin(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+
+  // Extract all number-like tokens, e.g.:
+  // "$60,000 – $80,000" → ["60,000", "80,000"]
+  // "€90k - 120k" → ["90", "120"]
+  const matches = raw.match(/[\d,.]+/g);
+  if (!matches || matches.length === 0) return null;
+
+  // Take the first number as "minimum"
+  const first = matches[0].replace(/,/g, '');
+  let value = Number(first);
+  if (!Number.isFinite(value) || value <= 0) return null;
+
+  // Handle "k" suffix by checking if original string contains "k" near the number
+  // If the number is small (< 1000) and the string contains "k", multiply by 1000
+  if (value < 1000 && /\d+k/i.test(raw)) {
+    value *= 1000;
+  }
+
+  return value;
+}
+
+/**
+ * Check if a date is within the last N days
+ */
+function isWithinLastNDays(dateInput: string | Date | null | undefined, days: number): boolean {
+  if (!dateInput) return false;
+
+  const date =
+    typeof dateInput === 'string'
+      ? new Date(dateInput)
+      : dateInput;
+
+  if (!(date instanceof Date) || isNaN(date.getTime())) {
+    return false;
+  }
+
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+  // Hanya hitung jika tanggalnya tidak di masa depan
+  if (diffDays < 0) return false;
+
+  return diffDays <= days;
+}
+
+/**
  * Get badge styling classes based on badge type
  */
 function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
@@ -96,6 +151,15 @@ function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
       return `${baseClasses} bg-muted/40 text-muted-foreground border border-border`;
   }
 }
+
+// Threshold for "Actively hiring" badge
+const ACTIVELY_HIRING_THRESHOLD = 5;
+
+// Threshold for "Popular company" badge
+const POPULAR_COMPANY_THRESHOLD = 10;
+
+// Threshold for "High salary" badge (annualized, simple heuristic)
+const HIGH_SALARY_THRESHOLD = 80000;
 
 export function JobList({ jobs }: JobListProps) {
   const filteredJobs = jobs.filter((job) => job.slug);
@@ -125,6 +189,41 @@ export function JobList({ jobs }: JobListProps) {
         const companyLogoUrl = getJobLogoUrl(job, companyData);
 
         const formattedPostedAt = formatJobDate(job.posted_at);
+
+        // Check if company is actively hiring (>= 5 open positions)
+        const openPositions =
+          typeof companyData === 'object' && companyData !== null
+            ? companyData.open_positions_count ?? null
+            : null;
+
+        const isActivelyHiring =
+          typeof openPositions === 'number' &&
+          openPositions >= ACTIVELY_HIRING_THRESHOLD;
+
+        // Check if company is popular (>= 10 open positions)
+        const isPopularCompany =
+          typeof openPositions === 'number' &&
+          openPositions >= POPULAR_COMPANY_THRESHOLD;
+
+        // Check if job has high salary
+        const minSalary = parseSalaryMin(job.salary);
+        const isHighSalary =
+          minSalary !== null && minSalary >= HIGH_SALARY_THRESHOLD;
+
+        // Check if job has raw salary data
+        const hasRawSalary =
+          typeof job.salary === 'string' && job.salary.trim().length > 0;
+
+        // Show "Salary disclosed" badge only if salary exists but is not high salary
+        const showsSalaryDisclosedBadge =
+          !isHighSalary && hasRawSalary;
+
+        // Check if company is a new employer (created within 7 days, 1-2 jobs)
+        const isNewEmployer =
+          !!companyData &&
+          isWithinLastNDays(companyData.created_at ?? null, 7) &&
+          (companyData.open_positions_count ?? 0) > 0 &&
+          (companyData.open_positions_count ?? 0) <= 2;
 
         return (
           <motion.li
@@ -198,18 +297,39 @@ export function JobList({ jobs }: JobListProps) {
                       {formattedPostedAt && ` • ${formattedPostedAt}`}
                       {(() => {
                         const createdAt = job.created_at ? new Date(job.created_at) : null;
-                        const isNew =
-                          createdAt !== null &&
-                          Date.now() - createdAt.getTime() <= 24 * 60 * 60 * 1000;
+                        const ageMs = createdAt ? Date.now() - createdAt.getTime() : null;
 
-                        return isNew ? (
-                          <>
-                            {' • '}
-                            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
-                              New
-                            </span>
-                          </>
-                        ) : null;
+                        const isNew =
+                          ageMs !== null && ageMs <= 24 * 60 * 60 * 1000; // <= 24h
+
+                        const isTrending =
+                          ageMs !== null &&
+                          ageMs > 24 * 60 * 60 * 1000 &&
+                          ageMs <= 72 * 60 * 60 * 1000; // >24h && <=72h
+
+                        if (isNew) {
+                          return (
+                            <>
+                              {' • '}
+                              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                                New
+                              </span>
+                            </>
+                          );
+                        }
+
+                        if (isTrending) {
+                          return (
+                            <>
+                              {' • '}
+                              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+                                Trending
+                              </span>
+                            </>
+                          );
+                        }
+
+                        return null;
                       })()}
                     </p>
 
@@ -228,7 +348,9 @@ export function JobList({ jobs }: JobListProps) {
                         salary: job.salary,
                       });
 
-                      return workStyleBadges.length > 0 ? (
+                      const hasAnyBadge = workStyleBadges.length > 0 || isActivelyHiring || isPopularCompany || isHighSalary || showsSalaryDisclosedBadge || isNewEmployer;
+
+                      return hasAnyBadge ? (
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {workStyleBadges.map((badge) => (
                             <span
@@ -238,6 +360,36 @@ export function JobList({ jobs }: JobListProps) {
                               {badge.label}
                             </span>
                           ))}
+
+                          {isActivelyHiring && (
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                              Actively hiring
+                            </span>
+                          )}
+
+                          {isPopularCompany && (
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
+                              Popular company
+                            </span>
+                          )}
+
+                          {isNewEmployer && (
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                              New employer
+                            </span>
+                          )}
+
+                          {isHighSalary && (
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              High salary
+                            </span>
+                          )}
+
+                          {showsSalaryDisclosedBadge && (
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                              Salary disclosed
+                            </span>
+                          )}
                         </div>
                       ) : null;
                     })()}

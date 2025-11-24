@@ -71,7 +71,8 @@ export async function RemoteJobsCategoryRootPage({
         name,
         slug,
         domain,
-        logo_url
+        logo_url,
+        open_positions_count
       )`,
       { count: "exact" }
     )
@@ -104,8 +105,8 @@ export async function RemoteJobsCategoryRootPage({
   const validJobs = (jobRows || [])
     .filter((job: any) => job.slug !== null && job.slug !== undefined)
     .map((job: any) => {
-      const company = Array.isArray(job.companies) && job.companies.length > 0 
-        ? job.companies[0] 
+      const company = Array.isArray(job.companies) && job.companies.length > 0
+        ? job.companies[0]
         : (job.companies || null);
 
       return {
@@ -115,6 +116,7 @@ export async function RemoteJobsCategoryRootPage({
           name: company.name,
           slug: company.slug,
           logo_url: company.logo_url,
+          open_positions_count: company.open_positions_count,
         } : null,
         companies: company,
         // Populate derived fields from companies relation
