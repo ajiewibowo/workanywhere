@@ -137,6 +137,12 @@ function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
     case "remote_first":
       // Cyan/teal for remote-first culture (distinct from green ATS badge)
       return `${baseClasses} bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20`;
+    case "fully_remote":
+      // Bright cyan for fully remote role (more prominent than remote-first)
+      return `${baseClasses} bg-cyan-600/10 text-cyan-500 dark:text-cyan-300 border border-cyan-600/20`;
+    case "hybrid":
+      // Orange/amber for hybrid-friendly
+      return `${baseClasses} bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20`;
     case "global_hiring":
       // Blue-ish for global hiring
       return `${baseClasses} bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20`;
@@ -177,6 +183,19 @@ function getTrustScoreConfig(level: TrustScoreLevelType, score: number) {
   }
 
   return { label, className };
+}
+
+function getTrustSummaryLabel(level: TrustScoreLevelType, score: number): string {
+  if (level === 'very_high') {
+    return `Highly trusted · ${score}`;
+  }
+  if (level === 'high') {
+    return `Trusted employer · ${score}`;
+  }
+  if (level === 'medium') {
+    return `Moderate trust · ${score}`;
+  }
+  return '';
 }
 
 // Maximum badges to display per job card before showing "+N more"
@@ -280,12 +299,20 @@ export function JobList({ jobs }: JobListProps) {
         // -----------------------------
         // Trust Score input preparation
         // -----------------------------
+        const isRemoteOrRemoteFirst =
+          workStyleBadges.some(
+            (b) =>
+              b.id === 'remote_first' ||
+              b.id === 'fully_remote' ||
+              b.id === 'hybrid'
+          ) || job.remote_type === 'Remote';
+
         const trustScoreInput = {
           job: {
             createdAt: job.created_at,
             salaryRaw: job.salary,
             isHighSalary,
-            isRemoteOrRemoteFirst: workStyleBadges.some(b => b.id === 'remote_first') || job.remote_type === 'Remote',
+            isRemoteOrRemoteFirst,
             description: job.description,
           },
           company: companyData
@@ -313,6 +340,48 @@ export function JobList({ jobs }: JobListProps) {
         const trustBadgeConfig = shouldShowTrustBadge
           ? getTrustScoreConfig(trustScoreLevel as TrustScoreLevelType, trustScore)
           : null;
+
+        // -----------------------------
+        // Company Insight Strip
+        // -----------------------------
+        const companySignals: string[] = [];
+
+        // 1) Remote policy signal (ambil dari workStyleBadges id)
+        const hasFullyRemote = workStyleBadges.some((b) => b.id === 'fully_remote');
+        const hasRemoteFirst = workStyleBadges.some((b) => b.id === 'remote_first');
+        const hasHybrid = workStyleBadges.some((b) => b.id === 'hybrid');
+
+        if (hasFullyRemote) {
+          companySignals.push('Fully remote role');
+        } else if (hasRemoteFirst) {
+          companySignals.push('Remote-first culture');
+        } else if (hasHybrid) {
+          companySignals.push('Hybrid-friendly');
+        }
+
+        // 2) Employer hiring signals (prioritas tertinggi dulu)
+        if (isFastHiring) {
+          companySignals.push('Hiring rapidly');
+        } else if (isActivelyHiring) {
+          companySignals.push('Actively hiring');
+        }
+
+        if (isPopularCompany) {
+          companySignals.push('Popular company');
+        }
+
+        if (isNewEmployer) {
+          companySignals.push('New employer');
+        }
+
+        // 3) Trust summary (hanya medium ke atas)
+        const trustSummary = getTrustSummaryLabel(trustScoreLevel as TrustScoreLevelType, trustScore);
+        if (trustSummary) {
+          companySignals.push(trustSummary);
+        }
+
+        // Batasi maksimum 3 item supaya tetap rapi
+        const companySignalsSummary = companySignals.slice(0, 3);
 
         return (
           <motion.li
@@ -430,6 +499,7 @@ export function JobList({ jobs }: JobListProps) {
 
                     {/* Work-style badges - below description */}
                     {(() => {
+                      // Build badge nodes array
                       const badgeNodes: React.ReactNode[] = [];
 
                       // 1) Work-style badges
@@ -528,25 +598,34 @@ export function JobList({ jobs }: JobListProps) {
                         return null;
                       }
 
-                      // Overflow logic
+                      // Calculate overflow
                       const visibleBadges = badgeNodes.slice(0, MAX_BADGES_PER_JOB);
                       const overflowCount = badgeNodes.length - visibleBadges.length;
 
                       return (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {visibleBadges.map((node, index) => (
-                            <React.Fragment key={index}>{node}</React.Fragment>
-                          ))}
-
-                          {overflowCount > 0 && (
-                            <span
-                              className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-slate-500/30 bg-slate-500/10 text-slate-300"
-                              title={`+${overflowCount} more badges`}
-                            >
-                              +{overflowCount} more
-                            </span>
+                        <>
+                          {/* Company Insight Strip - only show when badges overflow */}
+                          {overflowCount > 0 && companySignalsSummary.length > 0 && (
+                            <p className="mt-1 text-[12px] text-slate-400">
+                              {companySignalsSummary.join(' · ')}
+                            </p>
                           )}
-                        </div>
+
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {visibleBadges.map((node, index) => (
+                              <React.Fragment key={index}>{node}</React.Fragment>
+                            ))}
+
+                            {overflowCount > 0 && (
+                              <span
+                                className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-slate-500/30 bg-slate-500/10 text-slate-300"
+                                title={`+${overflowCount} more badges`}
+                              >
+                                +{overflowCount} more
+                              </span>
+                            )}
+                          </div>
+                        </>
                       );
                     })()}
 

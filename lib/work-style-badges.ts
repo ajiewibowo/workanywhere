@@ -7,6 +7,8 @@
 
 export type WorkStyleBadgeId =
   | "remote_first"
+  | "fully_remote"
+  | "hybrid"
   | "global_hiring"
   | "no_timezone_overlap"
   | "async_friendly"
@@ -151,16 +153,47 @@ function formatSalaryBadge(salary: string): string | null {
 export function getWorkStyleBadges(job: JobLike): WorkStyleBadge[] {
   const badges: WorkStyleBadge[] = [];
 
-  // 1) Remote-first culture
-  // Show if job has explicit remote-first type OR location contains "remote"
-  // This is the most permissive badge - should show for most remote jobs
-  if (
-    matchesRemoteFirst(job.remote_type) ||
-    isRemoteLocation(job.location)
-  ) {
+  // Normalize strings
+  const remoteType = (job.remote_type ?? '').toLowerCase();
+  const locationText = (job.location ?? '').toLowerCase();
+
+  // Helper booleans for remote policy detection
+  const isRemoteKeyword =
+    remoteType.includes('remote') ||
+    locationText.includes('remote') ||
+    locationText.includes('work from home');
+
+  const isGlobalOrAnywhere =
+    remoteType.includes('anywhere') ||
+    remoteType.includes('global') ||
+    locationText.includes('anywhere') ||
+    locationText.includes('global') ||
+    locationText.includes('worldwide');
+
+  const isHybridKeyword =
+    remoteType.includes('hybrid') ||
+    remoteType.includes('flex') ||
+    remoteType.includes('flexible') ||
+    (remoteType.includes('remote') && (remoteType.includes('office') || remoteType.includes('onsite')));
+
+  // Remote policy badges (mutually exclusive)
+  if (isRemoteKeyword && isGlobalOrAnywhere) {
+    // Fully remote role (global/anywhere)
     badges.push({
-      id: "remote_first",
-      label: "Remote-first culture"
+      id: 'fully_remote',
+      label: 'Fully remote role',
+    });
+  } else if (isRemoteKeyword) {
+    // Remote-first culture (remote, tapi tidak global/anywhere)
+    badges.push({
+      id: 'remote_first',
+      label: 'Remote-first culture',
+    });
+  } else if (isHybridKeyword) {
+    // Hybrid-friendly
+    badges.push({
+      id: 'hybrid',
+      label: 'Hybrid-friendly',
     });
   }
 
