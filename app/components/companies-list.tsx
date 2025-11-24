@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CompanyLogo } from "../components/company-logo";
@@ -10,6 +9,7 @@ import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { getCompanyWebsite } from "@/lib/companies/domain-utils";
+import { cn } from "@/lib/utils";
 
 interface Company {
   id: string;
@@ -31,7 +31,6 @@ interface Company {
 
 interface CompaniesListProps {
   companies: Company[];
-  activeOnly?: boolean;
 }
 
 function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info" | "warning" {
@@ -43,47 +42,114 @@ function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info"
   return "info";
 }
 
-export function CompaniesList({ companies, activeOnly = false }: CompaniesListProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || "");
+export function CompaniesList({ companies }: CompaniesListProps) {
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Update URL when search query changes (with debounce-like behavior on form submit)
+  // Filter states
+  const [hiringFilter, setHiringFilter] = useState<'all' | 'active' | 'fully-remote'>('all');
+  const [sizeFilter, setSizeFilter] = useState<'all' | '1-50' | '51-200' | '201-500' | '500+'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'tech' | 'saas' | 'fintech' | 'ai'>('all');
+
+  // Update search query
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (searchQuery.trim()) {
-      params.set('q', searchQuery.trim());
-    }
-    if (activeOnly) {
-      params.set('active', '1');
-    }
-    // Reset to page 1 when searching (no page param needed, /companies is page 1)
-    const queryString = params.toString();
-    router.push(queryString ? `/companies?${queryString}` : '/companies');
-  };
+  // Client-side filtering
+  const filteredCompanies = useMemo(() => {
+    return companies.filter((company) => {
+      // --- Search filter ---
+      const q = searchQuery?.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        company.name.toLowerCase().includes(q) ||
+        (company.slug && company.slug.toLowerCase().includes(q)) ||
+        (company.industry && company.industry.toLowerCase().includes(q));
 
-  const handleActiveToggle = (checked: boolean) => {
-    const params = new URLSearchParams();
-    if (searchQuery.trim()) {
-      params.set('q', searchQuery.trim());
-    }
-    if (checked) {
-      params.set('active', '1');
-    }
-    const queryString = params.toString();
-    router.push(queryString ? `/companies?${queryString}` : '/companies');
-  };
+      if (!matchesSearch) return false;
+
+      // --- Hiring / remote filter ---
+      if (hiringFilter === 'active' && !company.actively_hiring) {
+        return false;
+      }
+
+      if (hiringFilter === 'fully-remote') {
+        // Check if company is fully remote
+        const isFullyRemote =
+          company.remote_policy?.toUpperCase() === 'FULLY REMOTE' ||
+          company.remote_level?.toLowerCase() === 'fully_remote';
+
+        if (!isFullyRemote) return false;
+      }
+
+      // --- Company size filter ---
+      if (sizeFilter !== 'all') {
+        const sizeLabel = company.team_size;
+        if (!sizeLabel) return false;
+
+        // Parse size range like "1-50", "51-200", "201-500", "501-1000", "1000+"
+        const sizeStr = String(sizeLabel);
+        const [minStr, maxStr] = sizeStr.split('-');
+        const min = parseInt(minStr, 10);
+        const max = maxStr ? parseInt(maxStr, 10) : undefined;
+
+        const fitsRange = (target: typeof sizeFilter) => {
+          if (!min || isNaN(min)) return false;
+
+          if (target === '1-50') {
+            return min >= 1 && (max ? max <= 50 : min <= 50);
+          }
+
+          if (target === '51-200') {
+            return min >= 51 && (max ? max <= 200 : min <= 200);
+          }
+
+          if (target === '201-500') {
+            return min >= 201 && (max ? max <= 500 : min <= 500);
+          }
+
+          if (target === '500+') {
+            // Handles "500+", "501-1000", "1000+", etc.
+            return min >= 500 || (max ? max >= 500 : false);
+          }
+
+          return true;
+        };
+
+        if (!fitsRange(sizeFilter)) return false;
+      }
+
+      // --- Category filter (industry-based) ---
+      if (categoryFilter !== 'all') {
+        const industry = (company.industry || '').toLowerCase();
+
+        if (categoryFilter === 'tech' && !industry.includes('tech')) {
+          return false;
+        }
+
+        if (categoryFilter === 'saas' && !industry.includes('saas')) {
+          return false;
+        }
+
+        if (categoryFilter === 'fintech' && !industry.includes('fintech')) {
+          return false;
+        }
+
+        if (categoryFilter === 'ai' && !industry.includes('ai')) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [companies, searchQuery, hiringFilter, sizeFilter, categoryFilter]);
 
   return (
     <>
-      {/* Search Bar and Filter */}
-      <div className="mb-8">
-        <form onSubmit={handleSearchSubmit}>
+      {/* Search Bar and Filters */}
+      <div className="mb-8 space-y-2">
+        {/* Row 1: Search Input */}
+        <div>
           <Input
             type="text"
             placeholder="Search companies…"
@@ -91,36 +157,116 @@ export function CompaniesList({ companies, activeOnly = false }: CompaniesListPr
             onChange={(e) => handleSearchChange(e.target.value)}
             className="max-w-md"
           />
-        </form>
+        </div>
 
-        {/* Actively Hiring Toggle */}
-        <div className="flex items-center gap-2 mt-4">
-          <input
-            type="checkbox"
-            id="activeOnly"
-            checked={activeOnly}
-            onChange={(e) => handleActiveToggle(e.target.checked)}
-            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-          />
-          <label
-            htmlFor="activeOnly"
-            className="text-sm text-foreground cursor-pointer select-none"
-          >
-            Actively hiring only
-          </label>
+        {/* Row 2: Compact Filter Bar (all filter groups in one row) */}
+        <div className="flex flex-wrap items-center gap-2 md:gap-3 mt-1">
+          {/* Group 1: Hiring / Remote */}
+          <div className="flex items-center gap-1">
+            <span className="hidden sm:inline text-[11px] text-muted-foreground">Hiring / Remote:</span>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className={cn(
+                'h-7 rounded-full px-2 text-[11px]',
+                hiringFilter === 'all' && 'bg-primary text-primary-foreground border-primary'
+              )}
+              onClick={() => setHiringFilter('all')}
+            >
+              All
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className={cn(
+                'h-7 rounded-full px-2 text-[11px]',
+                hiringFilter === 'active' && 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              )}
+              onClick={() => setHiringFilter('active')}
+            >
+              Actively hiring
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className={cn(
+                'h-7 rounded-full px-2 text-[11px]',
+                hiringFilter === 'fully-remote' && 'bg-sky-500/20 text-sky-200 border-sky-500/50'
+              )}
+              onClick={() => setHiringFilter('fully-remote')}
+            >
+              Fully remote
+            </Button>
+          </div>
+
+          {/* Group 2: Company Size */}
+          <div className="flex items-center gap-1">
+            <span className="hidden sm:inline text-[11px] text-muted-foreground">Size:</span>
+
+            {(['all', '1-50', '51-200', '201-500', '500+'] as const).map((value) => (
+              <Button
+                key={value}
+                type="button"
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-7 rounded-full px-2 text-[11px]',
+                  sizeFilter === value && 'bg-primary text-primary-foreground border-primary'
+                )}
+                onClick={() => setSizeFilter(value)}
+              >
+                {value === 'all' ? 'All' : value}
+              </Button>
+            ))}
+          </div>
+
+          {/* Group 3: Category */}
+          <div className="flex items-center gap-1">
+            <span className="hidden sm:inline text-[11px] text-muted-foreground">Category:</span>
+
+            {(['all', 'tech', 'saas', 'fintech', 'ai'] as const).map((value) => (
+              <Button
+                key={value}
+                type="button"
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-7 rounded-full px-2 text-[11px]',
+                  categoryFilter === value && 'bg-primary text-primary-foreground border-primary'
+                )}
+                onClick={() => setCategoryFilter(value)}
+              >
+                {value === 'all'
+                  ? 'All'
+                  : value === 'saas'
+                  ? 'SaaS'
+                  : value === 'ai'
+                  ? 'AI'
+                  : value === 'fintech'
+                  ? 'Fintech'
+                  : 'Tech'}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Companies Grid */}
-      {companies.length === 0 ? (
+      {filteredCompanies.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground">
-            {searchQuery ? "No companies found matching your search." : "No companies found."}
+            No companies match your filters. Try adjusting the search or filters above.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {companies.map((company, index) => {
+          {filteredCompanies.map((company, index) => {
             // Use open_positions_count from company_insights (already mapped in server component)
             const openPositions = company.open_positions_count ?? 0;
             return (
@@ -159,16 +305,22 @@ export function CompaniesList({ companies, activeOnly = false }: CompaniesListPr
 
                     {/* Badges */}
                     <div className="flex flex-wrap gap-2 mb-3">
+                      {/* Actively hiring badge - always first and more prominent */}
                       {company.actively_hiring && (
-                        <Badge variant="success" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
+                        <Badge
+                          variant="success"
+                          className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium"
+                        >
                           Actively hiring
                         </Badge>
                       )}
+                      {/* Remote policy badge */}
                       {company.remote_policy && (
                         <Badge variant={getRemotePolicyVariant(company.remote_policy)}>
                           {company.remote_policy}
                         </Badge>
                       )}
+                      {/* Industry and team size - only show if not null */}
                       {company.industry && (
                         <Badge variant="outline">{company.industry}</Badge>
                       )}
@@ -200,7 +352,7 @@ export function CompaniesList({ companies, activeOnly = false }: CompaniesListPr
                             variant="outline"
                             className="w-full mt-2 text-xs cursor-pointer"
                           >
-                            View roles →
+                            View {openPositions.toLocaleString()} role{openPositions === 1 ? "" : "s"} →
                           </Button>
                         </Link>
                       </div>

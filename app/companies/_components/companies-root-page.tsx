@@ -129,7 +129,7 @@ export async function CompaniesRootPage({
         </div>
 
         {/* Companies List with Search */}
-        <CompaniesList companies={companies} activeOnly={activeOnly} />
+        <CompaniesList companies={companies} />
 
         {/* Pagination */}
         {totalPages > 1 && (
