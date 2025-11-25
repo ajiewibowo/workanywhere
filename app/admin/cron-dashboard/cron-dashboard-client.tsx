@@ -21,7 +21,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { RefreshCw, Power, PowerOff } from "lucide-react";
+import { RefreshCw, Power, PowerOff, CheckCircle2, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
 import type { CronLog, CronLogRange, FailRateDataPoint, StatusDistribution } from "@/lib/cron/types";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -37,6 +37,94 @@ const BADGE_VARIANTS: Record<string, "default" | "secondary" | "outline" | "succ
   error: "warning",
   warn: "warning",
   warning: "warning",
+};
+
+type PipelineStageId = "ingest" | "dedup" | "enrich" | "health";
+
+type PipelineStageConfig = {
+  id: PipelineStageId;
+  label: string;
+  cronNames: string[];
+};
+
+const PIPELINE_STAGES: PipelineStageConfig[] = [
+  {
+    id: "ingest",
+    label: "INGEST",
+    cronNames: [
+      "scrape-remotive",
+      "scrape-remoteok",
+      "scrape-wwr",
+      "sync-ats",
+      "scripts/sync-ashby",
+      "sync-ashby",
+    ],
+  },
+  {
+    id: "dedup",
+    label: "DEDUP",
+    cronNames: ["dedup", "dedup-jobs", "cron/dedup"],
+  },
+  {
+    id: "enrich",
+    label: "ENRICH",
+    cronNames: ["enrich-jobs", "[ENRICH-JOBS][CLI]"],
+  },
+  {
+    id: "health",
+    label: "HEALTH",
+    cronNames: ["health", "cron/health"],
+  },
+];
+
+type PipelineStageStatus = {
+  id: PipelineStageId;
+  label: string;
+  status: string; // success | warning | error | unknown | other
+  lastRun: Date | null;
+  hadErrorInRange: boolean;
+};
+
+const normalizeStatus = (status: string | null | undefined): string => {
+  if (!status) return "unknown";
+  const s = status.toLowerCase();
+  if (s === "warn") return "warning";
+  if (s === "success" || s === "error" || s === "warning") return s;
+  return "other";
+};
+
+const getPipelineStatusMeta = (status: string) => {
+  const normalized = normalizeStatus(status);
+  if (normalized === "success") {
+    return {
+      icon: CheckCircle2,
+      ringClass: "border-emerald-500/60 bg-emerald-500/10",
+      iconClass: "text-emerald-400",
+      labelClass: "text-emerald-300",
+    };
+  }
+  if (normalized === "warning") {
+    return {
+      icon: AlertTriangle,
+      ringClass: "border-amber-500/60 bg-amber-500/10",
+      iconClass: "text-amber-300",
+      labelClass: "text-amber-200",
+    };
+  }
+  if (normalized === "error") {
+    return {
+      icon: XCircle,
+      ringClass: "border-red-500/60 bg-red-500/10",
+      iconClass: "text-red-300",
+      labelClass: "text-red-200",
+    };
+  }
+  return {
+    icon: HelpCircle,
+    ringClass: "border-zinc-600/60 bg-zinc-700/20",
+    iconClass: "text-zinc-300",
+    labelClass: "text-zinc-200",
+  };
 };
 
 export function CronDashboardClient() {
@@ -202,6 +290,44 @@ export function CronDashboardClient() {
     return data.sort((a, b) => b.count - a.count);
   }, [filteredLogs]);
 
+  // Critical pipeline status: INGEST → DEDUP → ENRICH → HEALTH
+  const pipelineStages: PipelineStageStatus[] = useMemo(() => {
+    return PIPELINE_STAGES.map((stage) => {
+      // gunakan 'logs' supaya hanya terpengaruh time range, bukan searchText
+      const stageLogs = logs.filter((log) =>
+        stage.cronNames.some((name) => log.cron_name.includes(name))
+      );
+
+      if (stageLogs.length === 0) {
+        return {
+          id: stage.id,
+          label: stage.label,
+          status: "unknown",
+          lastRun: null,
+          hadErrorInRange: false,
+        };
+      }
+
+      const hadErrorInRange = stageLogs.some(
+        (log) => normalizeStatus(log.status) === "error"
+      );
+
+      const latest = [...stageLogs].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )[0];
+
+      const latestStatus = normalizeStatus(latest.status);
+
+      return {
+        id: stage.id,
+        label: stage.label,
+        status: latestStatus,
+        lastRun: latest ? new Date(latest.created_at) : null,
+        hadErrorInRange,
+      };
+    });
+  }, [logs]);
+
   const getStatusColor = (status: string): string => {
     const normalized = status.toLowerCase();
     return STATUS_COLORS[normalized] || STATUS_COLORS.other;
@@ -365,6 +491,71 @@ export function CronDashboardClient() {
         </Card>
       </div>
 
+      {/* Critical Pipeline Status */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-medium">
+            Critical Pipeline Status
+          </CardTitle>
+          <CardDescription>
+            INGEST → DEDUP → ENRICH → HEALTH (last {range})
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4 md:gap-8 items-center">
+            {pipelineStages.map((stage, index) => {
+              const meta = getPipelineStatusMeta(stage.status);
+              const Icon = meta.icon;
+              const isLast = index === pipelineStages.length - 1;
+
+              return (
+                <div key={stage.id} className="flex items-center gap-3">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`h-10 w-10 rounded-full border flex items-center justify-center ${meta.ringClass}`}
+                    >
+                      <Icon className={`h-5 w-5 ${meta.iconClass}`} />
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="text-[11px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
+                        {stage.label}
+                      </div>
+                      <div className={`text-xs ${meta.labelClass}`}>
+                        {normalizeStatus(stage.status) === "unknown"
+                          ? "No runs in selected range"
+                          : `Status: ${normalizeStatus(stage.status).toUpperCase()}${
+                              stage.lastRun
+                                ? ` • Last: ${stage.lastRun.toLocaleTimeString()}`
+                                : ""
+                            }`}
+                      </div>
+                      {normalizeStatus(stage.status) !== "unknown" && (
+                        <div
+                          className={`text-[11px] mt-1 px-2 py-[2px] rounded-full w-fit ${
+                            stage.hadErrorInRange
+                              ? "bg-red-500/20 text-red-300 border border-red-500/40"
+                              : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                          }`}
+                        >
+                          {stage.hadErrorInRange ? "had error in last 24h" : "clean in last 24h"}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Arrow between stages (desktop only) */}
+                  {!isLast && (
+                    <div className="hidden md:block text-muted-foreground text-xs px-1">
+                      →
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Last Runs Table + Status Pie */}
@@ -432,10 +623,13 @@ export function CronDashboardClient() {
                       <Tooltip
                         formatter={(value: number, name: string) => [value, name]}
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "rgba(15, 23, 42, 0.98)",
+                          border: "1px solid rgba(148, 163, 184, 0.6)",
                           borderRadius: "8px",
+                          padding: "8px 10px",
                         }}
+                        labelStyle={{ color: "white", fontSize: 12 }}
+                        itemStyle={{ color: "white", fontSize: 12 }}
                       />
                       <Legend />
                     </PieChart>
@@ -472,10 +666,13 @@ export function CronDashboardClient() {
                       <YAxis label={{ value: "Duration (ms)", angle: -90, position: "insideLeft" }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "rgba(15, 23, 42, 0.98)",
+                          border: "1px solid rgba(148, 163, 184, 0.6)",
                           borderRadius: "8px",
+                          padding: "8px 10px",
                         }}
+                        labelStyle={{ color: "white", fontSize: 12 }}
+                        itemStyle={{ color: "white", fontSize: 12 }}
                       />
                       <Line
                         type="monotone"
@@ -509,10 +706,13 @@ export function CronDashboardClient() {
                       <YAxis label={{ value: "Fail Rate (%)", angle: -90, position: "insideLeft" }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "rgba(15, 23, 42, 0.98)",
+                          border: "1px solid rgba(148, 163, 184, 0.6)",
                           borderRadius: "8px",
+                          padding: "8px 10px",
                         }}
+                        labelStyle={{ color: "white", fontSize: 12 }}
+                        itemStyle={{ color: "white", fontSize: 12 }}
                         formatter={(value: number, name: string) => {
                           if (name === "failRate") return [`${value}%`, "Fail Rate"];
                           return [value, name];
