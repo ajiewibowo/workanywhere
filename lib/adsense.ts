@@ -20,5 +20,8 @@ export const ADSENSE_SLOTS = {
   
   /** In-article ad in the middle of definition pages */
   DEFINITIONS_IN_ARTICLE: '5700551257',
+  
+  /** Footer ad displayed on all public pages (excludes admin routes) */
+  FOOTER_GLOBAL: '6223403235',
 } as const;
 

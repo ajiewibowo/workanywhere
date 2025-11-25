@@ -3,6 +3,7 @@ import { Rss, Twitter } from "lucide-react";
 import { SKILL_PAGES } from "@/lib/config/skill-pages";
 import { FOOTER_SKILL_CONFIG } from "@/lib/skillFooterConfig";
 import { getTopSkillsForFooter } from "@/lib/skills";
+import { FooterAd } from "@/app/_components/ads/FooterAd";
 
 const categoryPages = SKILL_PAGES.filter((p) => p.kind === "category");
 
@@ -14,6 +15,9 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t border-border bg-background text-muted-foreground">
+      {/* AdSense footer ad - only shows on public pages */}
+      <FooterAd className="py-4" />
+      
       <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
         {/* Main Grid - 4 columns on desktop, 1 column on mobile */}
         <div className="grid gap-10 md:grid-cols-4">
