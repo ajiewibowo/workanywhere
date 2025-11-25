@@ -53,7 +53,8 @@
       "Bash(find:*)",
       "Bash(pnpm build:*)",
       "Bash(pnpm lint:*)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(pnpm tsx:*)"
     ],
     "deny": [],
     "ask": []
