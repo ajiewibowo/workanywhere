@@ -7,6 +7,8 @@ import { guidesBySlug, type GuidePage } from "@/data/guides";
 import {
   PeopleAlsoViewedCompanies,
 } from "@/components/companies/people-also-viewed";
+import { AdUnit } from "@/app/_components/ads/AdUnit";
+import { ADSENSE_SLOTS } from "@/lib/adsense";
 
 // Emoji helper for headings
 function getEmojiForHeading(heading: string): string {
@@ -320,6 +322,13 @@ export function LegacyGuidePage({ guide }: { guide: GuidePage }) {
           <p className="text-base text-muted-foreground">{guide.description}</p>
         </header>
 
+        {/* Top banner ad */}
+        <AdUnit
+          slotId={ADSENSE_SLOTS.GUIDES_TOP}
+          layout="responsive"
+          className="my-6"
+        />
+
         {hero && (
           <div className="mb-8 overflow-hidden rounded-xl border bg-muted/20">
             <Image
@@ -352,7 +361,7 @@ export function LegacyGuidePage({ guide }: { guide: GuidePage }) {
           </section>
         )}
 
-        {guide.sections.map((section) => (
+        {guide.sections.map((section, index) => (
           <section key={section.heading} className="mb-6">
             <h2 className="mb-2 text-xl font-semibold tracking-tight">
               <span className="mr-1">
@@ -361,6 +370,15 @@ export function LegacyGuidePage({ guide }: { guide: GuidePage }) {
               {section.heading}
             </h2>
             <p className="leading-relaxed">{section.content}</p>
+            
+            {/* In-article ad after the middle section */}
+            {index === Math.floor(guide.sections.length / 2) - 1 && (
+              <AdUnit
+                slotId={ADSENSE_SLOTS.GUIDES_IN_ARTICLE}
+                layout="in-article"
+                className="my-8"
+              />
+            )}
           </section>
         ))}
 

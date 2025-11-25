@@ -9,6 +9,8 @@ import {
   TermTooltipProvider,
   RemoteTerm,
 } from "@/components/knowledge/TermTooltip";
+import { AdUnit } from "@/app/_components/ads/AdUnit";
+import { ADSENSE_SLOTS } from "@/lib/adsense";
 
 type DefinitionParams = Promise<{ slug: string }>;
 
@@ -134,6 +136,13 @@ export default async function DefinitionPage({
       <h1 className="mb-3 text-3xl font-semibold tracking-tight">{def.title}</h1>
       <p className="mb-8 text-muted-foreground">{def.excerpt}</p>
 
+      {/* Top banner ad */}
+      <AdUnit
+        slotId={ADSENSE_SLOTS.DEFINITIONS_TOP}
+        layout="responsive"
+        className="my-6"
+      />
+
       {def.sections.map((sec, idx) => (
         <section key={idx} className="mb-8">
           <h2 className="mb-2 text-xl font-semibold">{sec.heading}</h2>
@@ -148,6 +157,15 @@ export default async function DefinitionPage({
                 <li key={i}>{item}</li>
               ))}
             </ul>
+          )}
+
+          {/* In-article ad after the middle section */}
+          {idx === Math.floor(def.sections.length / 2) - 1 && (
+            <AdUnit
+              slotId={ADSENSE_SLOTS.DEFINITIONS_IN_ARTICLE}
+              layout="in-article"
+              className="my-8"
+            />
           )}
         </section>
       ))}

@@ -18,6 +18,8 @@ import { LegacyGuidePage } from "@/components/guides/LegacyGuidePage";
 import { generateGuideSchemas } from "@/lib/seo/generateGuideSchemas";
 import GuideStructuredData from "@/components/guides/GuideStructuredData";
 import { extractHeadings } from "@/lib/guides/extractHeadings";
+import { AdUnit } from "@/app/_components/ads/AdUnit";
+import { ADSENSE_SLOTS } from "@/lib/adsense";
 
 export const dynamicParams = false;
 
@@ -181,6 +183,13 @@ export default async function GuidePage({
           <article className="prose max-w-none dark:prose-invert">
             <GuideHeader frontmatter={guide.frontmatter} />
 
+            {/* Top banner ad */}
+            <AdUnit
+              slotId={ADSENSE_SLOTS.GUIDES_TOP}
+              layout="responsive"
+              className="my-6"
+            />
+
             <RelatedGuidesBlock guides={relatedGuides} />
 
             <div className="prose prose-lg max-w-none dark:prose-invert [&>h1]:mb-4 [&>h1]:text-3xl [&>h1]:font-semibold [&>h1]:tracking-tight [&>h2]:mb-3 [&>h2]:mt-8 [&>h2]:text-2xl [&>h2]:font-semibold [&>h2]:tracking-tight [&>h2]:scroll-mt-20 [&>h3]:mb-2 [&>h3]:mt-6 [&>h3]:text-xl [&>h3]:font-semibold [&>h3]:scroll-mt-20 [&>p]:mb-4 [&>p]:leading-relaxed [&>ul]:mb-4 [&>ul]:list-disc [&>ul]:pl-6 [&>ul>li]:mb-2 [&>code]:rounded [&>code]:bg-muted [&>code]:px-1 [&>code]:py-0.5 [&>code]:text-sm [&>pre]:mb-4 [&>pre]:rounded-lg [&>pre]:bg-muted [&>pre]:p-4 [&>pre>code]:bg-transparent [&>pre>code]:p-0 [&>blockquote]:border-l-4 [&>blockquote]:border-primary [&>blockquote]:pl-4 [&>blockquote]:italic">
@@ -188,6 +197,13 @@ export default async function GuidePage({
                 {guide.content}
               </Markdown>
             </div>
+
+            {/* In-article ad */}
+            <AdUnit
+              slotId={ADSENSE_SLOTS.GUIDES_IN_ARTICLE}
+              layout="in-article"
+              className="my-8"
+            />
 
             {guide.frontmatter.keywords && guide.frontmatter.keywords.length > 0 && (
               <section className="mt-12 border-t border-border pt-8">

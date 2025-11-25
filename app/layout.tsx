@@ -129,6 +129,18 @@ export default function RootLayout({
           </>
         )}
 
+        {/* Google AdSense */}
+        {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
+          process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (
+            <Script
+              id="google-adsense-script"
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID}`}
+              crossOrigin="anonymous"
+              strategy="afterInteractive"
+            />
+          )}
+
         {/* Plausible Analytics */}
         <PlausibleAnalytics />
       </body>
