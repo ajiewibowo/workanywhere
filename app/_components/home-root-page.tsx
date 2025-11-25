@@ -176,15 +176,15 @@ export async function HomeRootPage({
 
         {/* Search Form - Sticky */}
         <div className="sticky top-[72px] z-30 bg-background/80 backdrop-blur-md border-b border-border -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between py-3">
-            {/* Left: search input */}
-            <form className="flex-1 flex items-center gap-2" action="/" method="GET">
+          <div className="flex flex-row items-center gap-3 py-3">
+            {/* Search Form - Left Group */}
+            <form className="flex flex-1 items-center gap-2" action="/" method="GET">
               <input
                 type="text"
                 name="q"
                 defaultValue={q}
                 placeholder="Search by title, company, or location..."
-                className="flex-1 rounded-lg bg-muted border border-border px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="flex-1 min-w-0 rounded-lg bg-muted border border-border px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               {employmentType && <input type="hidden" name="employment_type" value={employmentType} />}
               {skill && <input type="hidden" name="skill" value={skill} />}
@@ -192,16 +192,18 @@ export async function HomeRootPage({
               {sort && sort !== 'posted' && <input type="hidden" name="sort" value={sort} />}
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-emerald-500 text-sm font-medium text-black hover:bg-emerald-400 transition-colors whitespace-nowrap"
+                className="px-4 md:px-5 py-2 rounded-lg bg-emerald-500 text-sm font-medium text-black hover:bg-emerald-400 transition-colors whitespace-nowrap"
               >
                 Search
               </button>
             </form>
 
-            {/* Right: filter chips */}
-            <Suspense fallback={<div className="h-8 w-32 bg-muted animate-pulse rounded-full" />}>
-              <JobFilters />
-            </Suspense>
+            {/* Filter Pills - Right Group (Hidden on Mobile) */}
+            <div className="hidden md:block">
+              <Suspense fallback={<div className="h-8 w-32 bg-muted animate-pulse rounded-full" />}>
+                <JobFilters />
+              </Suspense>
+            </div>
           </div>
         </div>
 

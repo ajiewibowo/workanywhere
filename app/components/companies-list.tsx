@@ -147,7 +147,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
   return (
     <>
       {/* Search Bar and Filters */}
-      <div className="mb-8 space-y-2">
+      <div className="mb-4 md:mb-8 space-y-2">
         {/* Row 1: Search Input */}
         <div>
           <Input
@@ -159,8 +159,8 @@ export function CompaniesList({ companies }: CompaniesListProps) {
           />
         </div>
 
-        {/* Row 2: Compact Filter Bar (all filter groups in one row) */}
-        <div className="flex flex-wrap items-center gap-2 md:gap-3 mt-1">
+        {/* Row 2: Compact Filter Bar (all filter groups in one row) - Hidden on mobile */}
+        <div className="hidden md:flex md:flex-wrap md:items-center md:gap-2 md:gap-3 md:mt-1">
           {/* Group 1: Hiring / Remote */}
           <div className="flex items-center gap-1">
             <span className="hidden sm:inline text-[11px] text-muted-foreground">Hiring / Remote:</span>
