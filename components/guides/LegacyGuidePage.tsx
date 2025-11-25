@@ -60,7 +60,7 @@ const defaultCompanies: SimpleCompany[] = [
   },
   {
     name: "Perplexity",
-    slug: "perplexity-ai",
+    slug: "perplexity",
     description:
       "Perplexity builds AI-powered tools for smarter information retrieval and knowledge assistance.",
     openRolesLabel: "66 open roles",
@@ -398,11 +398,6 @@ export function LegacyGuidePage({ guide }: { guide: GuidePage }) {
           </Link>
         </section>
 
-        <PeopleAlsoViewedCompanies
-          companies={companies}
-          subtitle="Use these as a starting point to research remote-friendly employers and see what they're hiring for."
-        />
-
         {searchLinks.length > 0 && (
           <section className="mt-6 rounded-xl border bg-card p-4">
             <h2 className="mb-2 text-lg font-semibold">
@@ -444,6 +439,11 @@ export function LegacyGuidePage({ guide }: { guide: GuidePage }) {
           </section>
         )}
       </article>
+
+      <PeopleAlsoViewedCompanies
+        companies={companies}
+        subtitle="Use these as a starting point to research remote-friendly employers and see what they're hiring for."
+      />
     </main>
   );
 }

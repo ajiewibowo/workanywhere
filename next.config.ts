@@ -96,6 +96,12 @@ const nextConfig: NextConfig = {
         destination: "/remote-jobs/:slug/page/:page",
         permanent: true,
       },
+      // Redirect incorrect Perplexity slug to canonical slug
+      {
+        source: "/companies/perplexity-ai",
+        destination: "/companies/perplexity",
+        permanent: true,
+      },
     ];
   },
 };

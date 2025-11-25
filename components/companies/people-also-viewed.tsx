@@ -23,7 +23,7 @@ export function PeopleAlsoViewedCompanies({
   if (!companies.length) return null;
 
   return (
-    <section aria-labelledby="people-also-viewed-heading" className="mt-12">
+    <section aria-labelledby="people-also-viewed-heading" className="mt-12 not-prose [&_a]:!no-underline [&_a]:!decoration-transparent">
       <div className="mb-4 h-px bg-border/40" />
       <h2 id="people-also-viewed-heading" className="text-lg font-semibold text-foreground">
         {title}
@@ -38,7 +38,7 @@ export function PeopleAlsoViewedCompanies({
           <Link
             key={company.slug}
             href={`/companies/${company.slug}`}
-            className="group"
+            className="group no-underline hover:no-underline"
           >
             <Card className="h-full rounded-xl border-0 bg-muted/40 transition hover:bg-muted/60 hover:shadow-md">
               <CardContent className="flex items-start gap-3 px-4 py-5">
