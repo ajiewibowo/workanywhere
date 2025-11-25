@@ -240,7 +240,7 @@ export async function SiteFooter() {
             {/* Discord Invite */}
             <div className="mt-4">
               <Link
-                href="https://discord.gg/3zkxDPjm"
+                href="https://discord.gg/7sV85qGg"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center text-sm hover:text-foreground transition-colors duration-150"
@@ -327,7 +327,7 @@ export async function SiteFooter() {
           {/* Right: Twitter icon only */}
           <div className="flex justify-center md:justify-end">
             <a
-              href="https://twitter.com/ajiewibowo"
+              href="https://x.com/WorkAnywherePro"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow WorkAnywhere.pro on Twitter"
