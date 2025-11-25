@@ -201,6 +201,52 @@ function isRemotiveLogo(url: string | null | undefined): boolean {
 }
 
 /**
+ * Check if logo URL is from Supabase Storage (manual upload)
+ * Manual logos are uploaded via /api/admin/upload-company-logo
+ */
+export function isSupabaseManualLogo(url?: string | null): boolean {
+  if (!url) return false;
+  return url.includes('/storage/v1/object/public/company-logos/');
+}
+
+/**
+ * Check if logo URL is a fallback logo (generated SVG, Google favicon, or Remotive)
+ * Fallback logos can be overwritten by better sources
+ */
+export function isFallbackLogo(url?: string | null): boolean {
+  if (!url) return false;
+
+  const lower = url.toLowerCase();
+
+  // Generated SVG data URL
+  if (lower.startsWith('data:image/svg+xml')) return true;
+  
+  // Google favicon
+  if (lower.startsWith('https://www.google.com/s2/favicons')) return true;
+  
+  // Remotive logo
+  if (lower.includes('remotive.com') && lower.includes('logo')) return true;
+
+  return false;
+}
+
+/**
+ * Check if logo URL is a manual logo (not a fallback)
+ * Manual logos should NEVER be overwritten by fallback sources
+ */
+export function isManualLogo(url?: string | null): boolean {
+  if (!url) return false;
+  
+  // Supabase Storage manual upload
+  if (isSupabaseManualLogo(url)) return true;
+  
+  // Any URL that is NOT a fallback is considered manual
+  if (!isFallbackLogo(url)) return true;
+  
+  return false;
+}
+
+/**
  * Get company logo URL with Logo Pipeline V3 fallback logic
  * Priority order:
  * 1. Remotive-hosted logos (if current logo_url matches remotive pattern)
@@ -357,6 +403,7 @@ const LOGO_SOURCE_RANK: Record<LogoSource, number> = {
  * - Always allow: fallback → google/remotive
  * - Always allow: google → remotive
  * - Never allow downgrades: remotive → anything, google → fallback
+ * - NEVER overwrite manual logos (Supabase Storage or any non-fallback URL)
  */
 export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newLogoUrl: string | null): boolean {
   // No new logo to set
@@ -364,6 +411,11 @@ export function shouldUpdateLogo(currentLogoUrl: string | null | undefined, newL
 
   // Current is empty - always update
   if (!currentLogoUrl || currentLogoUrl.trim() === '') return true;
+
+  // CRITICAL: Never overwrite manual logos (Supabase Storage or any non-fallback URL)
+  if (isManualLogo(currentLogoUrl)) {
+    return false;
+  }
 
   const currentSource = getLogoSource(currentLogoUrl);
   const newSource = getLogoSource(newLogoUrl);

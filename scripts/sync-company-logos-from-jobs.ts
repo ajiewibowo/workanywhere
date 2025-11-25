@@ -11,6 +11,7 @@
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
+import { isManualLogo } from "@/lib/media/logo";
 
 interface Job {
   id: string;
@@ -217,6 +218,13 @@ export async function runSyncCompanyLogos(): Promise<void> {
     // Skip if company already has a logo_url
     if (company.logo_url && company.logo_url.trim() !== "") {
       companiesSkippedCount++;
+      continue;
+    }
+
+    // CRITICAL: Never overwrite manual logos (Supabase Storage or any non-fallback URL)
+    if (isManualLogo(company.logo_url)) {
+      companiesSkippedCount++;
+      console.log(`⏭️  Skipped ${company.name}: has manual logo (protected)`);
       continue;
     }
 

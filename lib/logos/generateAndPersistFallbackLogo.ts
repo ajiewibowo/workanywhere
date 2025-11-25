@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildFallbackDataUrl } from "./fallbackSvg";
+import { isManualLogo } from "@/lib/media/logo";
 
 export interface GenerateFallbackLogoResult {
   ok: boolean;
@@ -15,15 +16,25 @@ export interface GenerateFallbackLogoResult {
  * - Generates SVG with 2-letter initials based on company name
  * - Stores as data URL in logo_url
  * - Sets logo_status = 'ok', logo_source = 'generated', logo_checked_at = now()
+ * - NEVER overwrites manual logos (Supabase Storage or any non-fallback URL)
  */
 export async function generateAndPersistFallbackLogo(opts: {
   supabase: SupabaseClient;
   companyId: string;
   companyName: string;
+  existingLogoUrl?: string | null;
 }): Promise<GenerateFallbackLogoResult> {
-  const { supabase, companyId, companyName } = opts;
+  const { supabase, companyId, companyName, existingLogoUrl } = opts;
 
   try {
+    // CRITICAL: Never overwrite manual logos (Supabase Storage or any non-fallback URL)
+    if (existingLogoUrl && isManualLogo(existingLogoUrl)) {
+      return {
+        ok: false,
+        error: 'skip(manual-logo): company has manual logo (protected)',
+      };
+    }
+
     // Generate fallback SVG data URL
     const dataUrl = buildFallbackDataUrl(companyName);
 

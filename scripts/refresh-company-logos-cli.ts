@@ -15,6 +15,7 @@ import { sendCronDiscordLog } from "@/lib/discord/cronLog";
 import { fetchLogoForDomain } from "@/lib/logos/fetchLogoForDomain";
 import { buildFallbackDataUrl } from "@/lib/logos/fallbackSvg";
 import { parseHost } from "@/lib/utils/domain";
+import { isManualLogo } from "@/lib/media/logo";
 
 const LOG_PREFIX = "[logo-autofix]";
 const DEFAULT_LIMIT = 200;
@@ -168,6 +169,13 @@ async function processCompany(
 
     result.domain = domain;
 
+    // CRITICAL: Never overwrite manual logos (Supabase Storage or any non-fallback URL)
+    if (isManualLogo(company.logo_url)) {
+      result.action = "failed";
+      result.error = "skip(manual-logo): company has manual logo (protected)";
+      return result;
+    }
+
     // Step 3: Fetch logo with priority: Google → DuckDuckGo → Generated SVG
     const logoResult = await fetchLogoForDomain(domain, company.logo_url);
 
@@ -211,6 +219,7 @@ async function processCompany(
     }
 
     // Step 4: If all providers failed, try generated SVG fallback
+    // Note: Manual logo check already done above, safe to generate fallback here
     if (logoResult.status === "failed" && company.name) {
       const fallbackDataUrl = buildFallbackDataUrl(company.name, domain);
       const checkedAt = new Date().toISOString();

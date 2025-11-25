@@ -3,7 +3,7 @@
 // Extracted from retry-company-logos route for reuse in auto-loop
 
 import { createClient } from "@/lib/supabase/server-admin";
-import { getLogoSource, type LogoSource } from "@/lib/media/logo";
+import { getLogoSource, type LogoSource, isManualLogo } from "@/lib/media/logo";
 import { parseHost } from "@/lib/utils/domain";
 import pMap from "p-map";
 
@@ -91,6 +91,13 @@ async function processCompanyLogoRecheck(
     }
 
     result.domain = validatedDomain;
+
+    // CRITICAL: Never overwrite manual logos (Supabase Storage or any non-fallback URL)
+    if (isManualLogo(company.logo_url)) {
+      result.error = 'skip(manual-logo): company has manual logo (protected)';
+      result.category = 'skipped';
+      return result;
+    }
 
     // Build Google favicon URL
     const faviconUrl = `https://www.google.com/s2/favicons?domain=${validatedDomain}&sz=128`;

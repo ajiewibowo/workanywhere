@@ -228,6 +228,7 @@ async function processCompanyLogoRecheck(
         supabase,
         companyId: company.id,
         companyName: company.name,
+        existingLogoUrl: company.logo_url,
       });
 
       if (fallbackResult.ok) {
@@ -289,6 +290,7 @@ async function processCompanyLogoRecheck(
         supabase,
         companyId: company.id,
         companyName: company.name,
+        existingLogoUrl: company.logo_url,
       });
 
       if (fallbackResult.ok && fallbackResult.logoUrl) {
