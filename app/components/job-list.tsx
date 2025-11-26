@@ -136,27 +136,27 @@ function getBadgeClasses(badgeId: WorkStyleBadgeId): string {
   switch (badgeId) {
     case "remote_first":
       // Cyan/teal for remote-first culture (distinct from green ATS badge)
-      return `${baseClasses} bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20`;
+      return `${baseClasses} bg-cyan-200 text-cyan-900 border border-cyan-300 dark:bg-cyan-900/40 dark:text-cyan-100 dark:border-cyan-700`;
     case "fully_remote":
       // Bright cyan for fully remote role (more prominent than remote-first)
-      return `${baseClasses} bg-cyan-600/10 text-cyan-500 dark:text-cyan-300 border border-cyan-600/20`;
+      return `${baseClasses} bg-cyan-200 text-cyan-900 border border-cyan-300 dark:bg-cyan-900/40 dark:text-cyan-100 dark:border-cyan-700`;
     case "hybrid":
       // Orange/amber for hybrid-friendly
-      return `${baseClasses} bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20`;
+      return `${baseClasses} bg-orange-200 text-orange-900 border border-orange-300 dark:bg-orange-900/40 dark:text-orange-100 dark:border-orange-700`;
     case "global_hiring":
       // Blue-ish for global hiring
-      return `${baseClasses} bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20`;
+      return `${baseClasses} bg-blue-200 text-blue-900 border border-blue-300 dark:bg-blue-900/40 dark:text-blue-100 dark:border-blue-700`;
     case "no_timezone_overlap":
       // Amber for timezone flexibility
-      return `${baseClasses} bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20`;
+      return `${baseClasses} bg-amber-200 text-amber-900 border border-amber-300 dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-700`;
     case "async_friendly":
       // Purple-ish for async work
-      return `${baseClasses} bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20`;
+      return `${baseClasses} bg-purple-200 text-purple-900 border border-purple-300 dark:bg-purple-900/40 dark:text-purple-100 dark:border-purple-700`;
     case "salary":
       // Outlined subtle for salary
-      return `${baseClasses} bg-muted/40 text-muted-foreground border border-border`;
+      return `${baseClasses} bg-zinc-200 text-zinc-800 border border-zinc-300 dark:bg-muted/40 dark:text-muted-foreground dark:border-border`;
     default:
-      return `${baseClasses} bg-muted/40 text-muted-foreground border border-border`;
+      return `${baseClasses} bg-zinc-200 text-zinc-800 border border-zinc-300 dark:bg-muted/40 dark:text-muted-foreground dark:border-border`;
   }
 }
 
@@ -166,20 +166,20 @@ function getTrustScoreConfig(level: TrustScoreLevelType, score: number) {
   // Default (low) – biasanya tidak akan dirender
   let label = `Low trust · ${score}`;
   let className =
-    'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-red-500/20 bg-red-500/10 text-red-400';
+    'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-red-300 bg-red-200 text-red-900 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400';
 
   if (level === 'medium') {
     label = `Moderate trust · ${score}`;
     className =
-      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-amber-500/20 bg-amber-500/10 text-amber-300';
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-amber-300 bg-amber-200 text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300';
   } else if (level === 'high') {
     label = `Trusted employer · ${score}`;
     className =
-      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-emerald-300 bg-emerald-200 text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300';
   } else if (level === 'very_high') {
     label = `Highly trusted · ${score}`;
     className =
-      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-sky-500/20 bg-sky-500/10 text-sky-300';
+      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-sky-300 bg-sky-200 text-sky-900 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300';
   }
 
   return { label, className };
@@ -420,18 +420,18 @@ export function JobList({ jobs }: JobListProps) {
                   <div className="flex-1">
                     <div className="flex items-start gap-2 flex-wrap">
                       {job.slug ? (
-                        <h2 className="text-lg font-semibold">
+                        <h2 className="text-lg font-semibold text-foreground">
                           <Link href={`/jobs/${job.slug}`} className="hover:underline">
                             {job.title}
                           </Link>
                         </h2>
                       ) : (
-                        <h2 className="text-lg font-semibold">
+                        <h2 className="text-lg font-semibold text-foreground">
                           {job.title}
                         </h2>
                       )}
                       {job.is_ats && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300 px-2 py-0.5 text-[11px] font-medium dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
                           <ShieldCheck className="h-3 w-3" />
                           Verified via ATS
                         </span>
@@ -469,7 +469,7 @@ export function JobList({ jobs }: JobListProps) {
                           return (
                             <>
                               {' • '}
-                              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                              <span className="inline-flex items-center rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300 px-2 py-0.5 text-[11px] font-medium dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
                                 New
                               </span>
                             </>
@@ -480,7 +480,7 @@ export function JobList({ jobs }: JobListProps) {
                           return (
                             <>
                               {' • '}
-                              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+                              <span className="inline-flex items-center rounded-full bg-amber-200 text-amber-900 border border-amber-300 px-2 py-0.5 text-[11px] font-medium dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-700">
                                 Trending
                               </span>
                             </>
@@ -519,7 +519,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="employer-actively-hiring"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-200 text-emerald-900 border border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700"
                           >
                             Actively hiring
                           </span>
@@ -530,7 +530,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="employer-popular"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-indigo-200 text-indigo-900 border border-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-100 dark:border-indigo-700"
                           >
                             Popular company
                           </span>
@@ -541,7 +541,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="employer-fast-hiring"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-orange-500/20 bg-orange-500/10 text-orange-300"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-orange-200 text-orange-900 border border-orange-300 dark:bg-orange-900/40 dark:text-orange-100 dark:border-orange-700"
                             title="This employer is opening many roles in a short period of time."
                           >
                             Hiring rapidly
@@ -553,7 +553,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="employer-new"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-blue-200 text-blue-900 border border-blue-300 dark:bg-blue-900/40 dark:text-blue-100 dark:border-blue-700"
                           >
                             New employer
                           </span>
@@ -565,7 +565,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="salary-high"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-emerald-200 text-emerald-900 border border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700"
                           >
                             High salary
                           </span>
@@ -574,7 +574,7 @@ export function JobList({ jobs }: JobListProps) {
                         badgeNodes.push(
                           <span
                             key="salary-disclosed"
-                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20"
+                            className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal bg-sky-200 text-sky-900 border border-sky-300 dark:bg-sky-900/40 dark:text-sky-100 dark:border-sky-700"
                           >
                             Salary disclosed
                           </span>
@@ -618,7 +618,7 @@ export function JobList({ jobs }: JobListProps) {
 
                             {overflowCount > 0 && (
                               <span
-                                className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-slate-500/30 bg-slate-500/10 text-slate-300"
+                                className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-normal border border-zinc-300 bg-zinc-200 text-zinc-800 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-300"
                                 title={`+${overflowCount} more badges`}
                               >
                                 +{overflowCount} more
@@ -641,7 +641,7 @@ export function JobList({ jobs }: JobListProps) {
                         </span>
                       )}
                       {job.salary && (
-                        <span className="px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-400">
+                        <span className="px-2 py-1 rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30">
                           {job.salary}
                         </span>
                       )}

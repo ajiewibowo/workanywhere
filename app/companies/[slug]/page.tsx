@@ -444,17 +444,17 @@ export default async function CompanyDetailPage({
               {insights && (
                 <div className="mt-3 flex flex-wrap gap-2 text-xs mb-3">
                   {insights.remoteLevel !== 'unknown' && getRemoteLevelLabel(insights.remoteLevel) && (
-                    <span className={`inline-flex items-center rounded-full px-3 py-1 border ${getRemoteLevelColorClass(insights.remoteLevel)}`}>
+                    <span className="inline-flex items-center rounded-full px-3 py-1 border bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
                       {getRemoteLevelLabel(insights.remoteLevel)}
                     </span>
                   )}
                   {formatHiringRegions(insights.hiringRegions) && (
-                    <span className="inline-flex items-center rounded-full bg-muted/60 text-muted-foreground px-3 py-1 border border-border">
+                    <span className="inline-flex items-center rounded-full px-3 py-1 border bg-zinc-100 text-zinc-800 border-zinc-300 dark:bg-muted/60 dark:text-muted-foreground dark:border-border">
                       Hiring in {formatHiringRegions(insights.hiringRegions)}
                     </span>
                   )}
                   {insights.hiringStatus !== 'unknown' && getHiringStatusLabel(insights.hiringStatus) && (
-                    <span className="inline-flex items-center rounded-full bg-muted/60 text-muted-foreground px-3 py-1 border border-border">
+                    <span className="inline-flex items-center rounded-full px-3 py-1 border bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
                       {getHiringStatusLabel(insights.hiringStatus)}
                     </span>
                   )}
@@ -558,7 +558,7 @@ export default async function CompanyDetailPage({
               <div className="rounded-2xl border bg-card/60 p-4 text-sm space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Remote level:</span>
-                  <span className="font-medium">
+                  <span className="font-medium text-emerald-700 dark:text-emerald-300">
                     {getRemoteLevelLabel(insights.remoteLevel) || 'Unknown'}
                   </span>
                 </div>

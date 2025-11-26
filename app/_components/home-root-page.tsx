@@ -143,7 +143,7 @@ export async function HomeRootPage({
         {/* Hero Section - Static */}
         <header className="mb-8 text-center">
           <div className="max-w-2xl mx-auto space-y-3">
-            <h1 className="text-2xl md:text-3xl font-semibold">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
               👨‍💻 Remote Jobs for Everyone
             </h1>
             <p className="text-sm md:text-base text-muted-foreground">
@@ -154,7 +154,7 @@ export async function HomeRootPage({
 
         {/* Popular Categories Section */}
         <section className="mt-12 mb-8">
-          <h2 className="text-xl font-semibold mb-4">🔥 Popular Categories</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground mb-4">🔥 Popular Categories</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
             {[
               { name: "React Jobs", slug: "react" },
@@ -223,7 +223,7 @@ export async function HomeRootPage({
           <>
             {skill && (
               <div className="mt-4 mb-4 flex items-center gap-2 text-sm">
-                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+                <span className="rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1 text-xs font-medium dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
                   Filtering by skill: <span className="font-semibold">{skill}</span>
                 </span>
                 <Link
@@ -315,7 +315,7 @@ export async function HomeRootPage({
         <>
           {/* Browse Remote Jobs by Category Section */}
           <section className="mx-auto mt-12 max-w-6xl px-4 md:mt-16">
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               Browse Remote Jobs by Category
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -344,7 +344,7 @@ export async function HomeRootPage({
           {/* FAQ Section */}
           <section className="mx-auto mt-12 max-w-6xl px-4 md:mt-16">
             <div className="mb-6 md:mb-8">
-              <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground md:text-2xl">
                 Frequently Asked Questions
               </h2>
               <p className="mt-1 text-sm text-muted-foreground md:text-base">

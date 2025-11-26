@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Light mode colors */
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #f8fafc;
-  --card-foreground: #09090b;
+  /* Light mode colors - Polished for better readability & contrast */
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --border: rgb(226 232 240);
-  --muted: rgb(241 245 249);
-  --muted-foreground: rgb(100 116 139);
+  --popover-foreground: #18181b;
+  --border: rgb(212 212 216);
+  --muted: rgb(228 228 231);
+  --muted-foreground: rgb(82 82 91);
   --primary: rgb(16 185 129);
   --primary-foreground: #ffffff;
-  --secondary: rgb(241 245 249);
-  --secondary-foreground: #09090b;
-  --accent: rgb(241 245 249);
-  --accent-foreground: #09090b;
+  --secondary: rgb(228 228 231);
+  --secondary-foreground: #18181b;
+  --accent: rgb(228 228 231);
+  --accent-foreground: #18181b;
   --ring: rgb(16 185 129);
 }
 

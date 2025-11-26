@@ -120,7 +120,7 @@ export async function CompaniesRootPage({
           >
             ← Back to jobs
           </Link>
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-2">
             🏢 Explore Remote Companies
           </h1>
           <p className="text-sm text-muted-foreground">

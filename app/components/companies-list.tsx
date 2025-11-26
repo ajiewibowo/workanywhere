@@ -288,9 +288,9 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                       </Link>
                       <div className="flex-1 min-w-0">
                         <Link href={`/companies/${company.slug}`}>
-                          <h2 className="text-lg font-semibold text-foreground mb-1 truncate hover:underline">
+                          <h3 className="text-base md:text-lg font-semibold text-foreground mb-1 truncate hover:underline">
                             {company.name}
-                          </h2>
+                          </h3>
                         </Link>
                         {(() => {
                           const website = getCompanyWebsite(company);
@@ -309,7 +309,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                       {company.actively_hiring && (
                         <Badge
                           variant="success"
-                          className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium"
+                          className="font-medium"
                         >
                           Actively hiring
                         </Badge>
@@ -322,10 +322,20 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                       )}
                       {/* Industry and team size - only show if not null */}
                       {company.industry && (
-                        <Badge variant="outline">{company.industry}</Badge>
+                        <Badge
+                          variant="outline"
+                          className="bg-zinc-200 text-zinc-800 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-600"
+                        >
+                          {company.industry}
+                        </Badge>
                       )}
                       {company.team_size && (
-                        <Badge variant="outline">{company.team_size}</Badge>
+                        <Badge
+                          variant="outline"
+                          className="bg-zinc-200 text-zinc-800 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-600"
+                        >
+                          {company.team_size}
+                        </Badge>
                       )}
                     </div>
 
@@ -338,7 +348,7 @@ export function CompaniesList({ companies }: CompaniesListProps) {
                       </p>
                       {/* Show recent hiring activity if available */}
                       {openPositions > 0 && company.recent_job_count_7d != null && company.recent_job_count_7d > 0 && (
-                        <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
+                        <p className="text-xs text-emerald-800 dark:text-emerald-400 mt-1">
                           +{company.recent_job_count_7d} this week
                         </p>
                       )}

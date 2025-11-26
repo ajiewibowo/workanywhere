@@ -8,10 +8,10 @@ function Badge({ className, variant = "default", ...props }: BadgeProps) {
   const variantClasses = {
     default: "bg-primary text-primary-foreground",
     secondary: "bg-secondary text-secondary-foreground",
-    outline: "border border-border text-foreground",
-    success: "bg-green-500/20 text-green-400 border border-green-500/30",
-    info: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
-    warning: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
+    outline: "border border-zinc-300 text-zinc-800 dark:border-border dark:text-foreground",
+    success: "bg-emerald-200 text-emerald-900 border border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700",
+    info: "bg-sky-200 text-sky-900 border border-sky-300 dark:bg-sky-900/40 dark:text-sky-100 dark:border-sky-700",
+    warning: "bg-amber-200 text-amber-900 border border-amber-300 dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-700",
   }
 
   return (
