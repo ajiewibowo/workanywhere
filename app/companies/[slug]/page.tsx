@@ -9,7 +9,6 @@ import { formatJobDate } from '@/lib/formatters';
 import { decodeHtmlEntities } from '@/lib/utils/html';
 import {
   getCompanyWithInsights,
-  type Company,
   type CompanyInsights,
 } from '@/lib/companies/getCompanyWithInsights';
 import { getCompanyJobCount } from '@/lib/companies/getCompanyJobCount';
@@ -19,6 +18,7 @@ import {
   PeopleAlsoViewedCompanies,
   type PeopleAlsoViewedCompany,
 } from '@/components/companies/people-also-viewed';
+import { CompanyTechStack } from '@/components/companies/tech-stack';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/tooltip';
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 
@@ -594,6 +594,11 @@ export default async function CompanyDetailPage({
             {company.description || "No description available yet."}
           </p>
         </section>
+
+        {/* Tech Stack */}
+        {company.techStack && (
+          <CompanyTechStack techStack={company.techStack} />
+        )}
 
         {/* Company Culture */}
         {company.culture && (

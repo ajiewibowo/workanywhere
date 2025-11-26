@@ -19,6 +19,18 @@ export type CompanyInsights = {
   totalOpenPositions: number;
 };
 
+export type CompanyTechStack = {
+  primaryTech?: string[];
+  frontend?: string[];
+  backend?: string[];
+  database?: string[];
+  infra?: string[];
+  devops?: string[];
+  dataMl?: string[];
+  tools?: string[];
+  confidence?: number | null;
+};
+
 export type Company = {
   id: string;
   name: string;
@@ -40,6 +52,7 @@ export type Company = {
   benefits: string | null;
   open_positions_count: number | null;
   created_at: string;
+  techStack?: CompanyTechStack;
 };
 
 export type CompanyWithInsights = {
@@ -105,6 +118,18 @@ export async function getCompanyWithInsights(
     // Don't fail if insights don't exist - return company without insights
   }
 
+  // Fetch tech stack (LEFT JOIN equivalent - may be null)
+  const { data: techStackRow, error: techStackError } = await supabase
+    .from('company_tech_stack')
+    .select('*')
+    .eq('company_id', company.id)
+    .maybeSingle();
+
+  if (techStackError) {
+    console.error('Error fetching company tech stack:', techStackError);
+    // Don't fail if tech stack doesn't exist - return company without tech stack
+  }
+
   // Map insights row to CompanyInsights type with defaults
   const insights: CompanyInsights | null = insightsRow
     ? {
@@ -131,8 +156,38 @@ export async function getCompanyWithInsights(
       }
     : null;
 
+  // Map tech stack row to CompanyTechStack type
+  // Only include if at least one array has data
+  const hasAnyTechData = techStackRow && (
+    (techStackRow.primary_tech && techStackRow.primary_tech.length > 0) ||
+    (techStackRow.frontend && techStackRow.frontend.length > 0) ||
+    (techStackRow.backend && techStackRow.backend.length > 0) ||
+    (techStackRow.database && techStackRow.database.length > 0) ||
+    (techStackRow.infra && techStackRow.infra.length > 0) ||
+    (techStackRow.devops && techStackRow.devops.length > 0) ||
+    (techStackRow.data_ml && techStackRow.data_ml.length > 0) ||
+    (techStackRow.tools && techStackRow.tools.length > 0)
+  );
+
+  const techStack: CompanyTechStack | undefined = hasAnyTechData
+    ? {
+        primaryTech: techStackRow.primary_tech ?? [],
+        frontend: techStackRow.frontend ?? [],
+        backend: techStackRow.backend ?? [],
+        database: techStackRow.database ?? [],
+        infra: techStackRow.infra ?? [],
+        devops: techStackRow.devops ?? [],
+        dataMl: techStackRow.data_ml ?? [],
+        tools: techStackRow.tools ?? [],
+        confidence: techStackRow.confidence ?? null,
+      }
+    : undefined;
+
   return {
-    company,
+    company: {
+      ...company,
+      techStack,
+    },
     insights,
   };
 }
