@@ -29,11 +29,16 @@ export interface TimeSeriesDataPoint {
 
 export interface FailRateDataPoint {
   cron_name: string;
-  failRate: number;
+  failRate: number; // deprecated, use errorFrequency
+  errorFrequency: number; // error count / total runs
   total: number;
   success: number;
   error: number;
   warn: number;
+  lastStatus: "success" | "error" | "warning" | "unknown";
+  stability: "recovered" | "healthy" | "unstable" | "broken" | "idle";
+  displayValue: number; // value to show in chart (may be capped)
+  barColor: string; // color for the bar
 }
 
 export interface StatusDistribution {

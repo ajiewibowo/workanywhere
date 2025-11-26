@@ -1407,23 +1407,29 @@ export async function runSyncAts(): Promise<void> {
     console.log(`   ⚠️  Duplicate key errors (non-fatal): ${duplicateKeyErrors}`);
   }
   if (totalErrors > 0) {
-    console.log(`   ❌ Fatal errors: ${totalErrors}`);
+    console.log(`   ❌ Row-level failures: ${totalErrors}`);
   }
   console.log("=".repeat(50));
 
-  // Determine status:
-  // - success: no errors at all (no fatal errors, no duplicate key errors)
-  // - warning: only duplicate key errors (non-fatal), no fatal errors
-  // - error: there are fatal errors (regardless of duplicate key errors)
+  // NOTE:
+  // Job status is computed based on failure ratio:
+  // - error : job crashed OR >20% rows failed
+  // - warning : job completed but some rows failed (0% < ratio <= 20%)
+  // - success : job completed with 0 failed rows
+  //
+  // Job-level crashes are handled in the outer catch block (lines 1469-1481)
+  // and will set status to "error" before this code runs.
   let status: "success" | "warning" | "error";
-  if (totalErrors > 0) {
-    // There are fatal errors
+  const failureRatio = totalProcessedThisRun > 0 ? totalErrors / totalProcessedThisRun : 0;
+  
+  if (failureRatio > 0.2) {
+    // More than 20% rows failed => this is severe, mark as error
     status = "error";
-  } else if (duplicateKeyErrors > 0) {
-    // Only duplicate key errors (non-fatal), no fatal errors
+  } else if (totalErrors > 0) {
+    // Some rows failed but ratio is acceptable (0% < ratio <= 20%)
     status = "warning";
   } else {
-    // No errors at all
+    // No row failures at all
     status = "success";
   }
 

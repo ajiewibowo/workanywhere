@@ -83,6 +83,31 @@ type PipelineStageStatus = {
   status: string; // success | warning | error | unknown | other
   lastRun: Date | null;
   hadErrorInRange: boolean;
+  healthStatus: PipelineHealthStatus; // 3-level health info
+};
+
+/**
+ * 4-level status untuk Critical Pipeline Status
+ * - HEALTHY: semua cron di stage sukses (last run per cron)
+ * - DEGRADED: ada mix error & success di antara cron-cron
+ * - FAILING: semua cron di stage gagal (last run per cron)
+ * - IDLE: tidak ada runs dalam time range
+ */
+type PipelineHealthLevel = "HEALTHY" | "DEGRADED" | "FAILING" | "IDLE";
+
+type PipelineHealthStatus = {
+  level: PipelineHealthLevel;
+  statusColor: "green" | "yellow" | "red" | "gray";
+  description: string;
+};
+
+/**
+ * Summary per cron untuk menghitung stage health
+ */
+type CronSummary = {
+  cronName: string;
+  lastStatus: string; // success | error | warning
+  lastRunAt: Date;
 };
 
 const normalizeStatus = (status: string | null | undefined): string => {
@@ -93,38 +118,173 @@ const normalizeStatus = (status: string | null | undefined): string => {
   return "other";
 };
 
-const getPipelineStatusMeta = (status: string) => {
-  const normalized = normalizeStatus(status);
-  if (normalized === "success") {
+/**
+ * Hitung health level berdasarkan summary per-cron di satu stage.
+ * Logika baru:
+ * - HEALTHY: semua cron last status = success
+ * - DEGRADED: ada mix (sebagian error, sebagian success)
+ * - FAILING: semua cron last status = error
+ * - IDLE: tidak ada cron sama sekali di stage ini
+ */
+const computeStageHealth = (cronSummaries: CronSummary[]): PipelineHealthStatus => {
+  const total = cronSummaries.length;
+
+  if (total === 0) {
     return {
-      icon: CheckCircle2,
-      ringClass: "border-emerald-500/60 bg-emerald-500/10",
-      iconClass: "text-emerald-400",
-      labelClass: "text-emerald-300",
+      level: "IDLE",
+      statusColor: "gray",
+      description: "no jobs in the selected time range",
     };
   }
-  if (normalized === "warning") {
+
+  const failing = cronSummaries.filter((c) => c.lastStatus === "error").length;
+  const warning = cronSummaries.filter((c) => c.lastStatus === "warning").length;
+
+  // FAILING: semua cron gagal
+  if (failing === total) {
     return {
-      icon: AlertTriangle,
-      ringClass: "border-amber-500/60 bg-amber-500/10",
-      iconClass: "text-amber-300",
-      labelClass: "text-amber-200",
+      level: "FAILING",
+      statusColor: "red",
+      description: "all jobs are failing in the last 24h",
     };
   }
-  if (normalized === "error") {
+
+  // DEGRADED: ada mix error/warning dengan success
+  if (failing > 0 || warning > 0) {
     return {
-      icon: XCircle,
-      ringClass: "border-red-500/60 bg-red-500/10",
-      iconClass: "text-red-300",
-      labelClass: "text-red-200",
+      level: "DEGRADED",
+      statusColor: "yellow",
+      description: "some jobs had errors in the last 24h",
     };
   }
+
+  // HEALTHY: semua sukses
   return {
-    icon: HelpCircle,
-    ringClass: "border-zinc-600/60 bg-zinc-700/20",
-    iconClass: "text-zinc-300",
-    labelClass: "text-zinc-200",
+    level: "HEALTHY",
+    statusColor: "green",
+    description: "all jobs ran successfully in the last 24h",
   };
+};
+
+/**
+ * Helper untuk menghitung error stats per cron dengan logika baru.
+ * Menggunakan "last status" untuk menentukan stability, bukan raw fail rate.
+ */
+const computeCronErrorStats = (allLogsForCron: CronLog[]): Omit<FailRateDataPoint, "cron_name"> => {
+  const total = allLogsForCron.length;
+
+  if (total === 0) {
+    return {
+      failRate: 0,
+      errorFrequency: 0,
+      total: 0,
+      success: 0,
+      error: 0,
+      warn: 0,
+      lastStatus: "unknown",
+      stability: "idle",
+      displayValue: 0,
+      barColor: "hsl(240, 5%, 64%)", // gray
+    };
+  }
+
+  // Hitung counts
+  const errorCount = allLogsForCron.filter((log) => normalizeStatus(log.status) === "error").length;
+  const successCount = allLogsForCron.filter((log) => normalizeStatus(log.status) === "success").length;
+  const warnCount = allLogsForCron.filter((log) => normalizeStatus(log.status) === "warning").length;
+
+  // Dapatkan last status (run terbaru)
+  const sorted = [...allLogsForCron].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+  const lastLog = sorted[0];
+  const lastStatus = normalizeStatus(lastLog.status) as "success" | "error" | "warning" | "unknown";
+
+  const errorFrequency = errorCount / total;
+
+  // Tentukan stability berdasarkan last status + error frequency
+  let stability: "recovered" | "healthy" | "unstable" | "broken" | "idle";
+  let displayValue: number;
+  let barColor: string;
+
+  if (lastStatus === "success") {
+    if (errorCount === 0) {
+      // Fully healthy
+      stability = "healthy";
+      displayValue = 0;
+      barColor = "hsl(142, 76%, 36%)"; // green
+    } else {
+      // Had errors before, but recovered
+      stability = "recovered";
+      displayValue = Math.min(errorFrequency * 100, 50); // cap at 50%
+      barColor = "hsl(142, 76%, 36%)"; // green
+    }
+  } else if (lastStatus === "warning" || (successCount > 0 && errorCount > 0)) {
+    // Unstable: mix of success and errors
+    stability = "unstable";
+    displayValue = errorFrequency * 100;
+    barColor = "hsl(38, 92%, 50%)"; // yellow
+  } else if (errorCount === total) {
+    // All runs failed
+    stability = "broken";
+    displayValue = 100;
+    barColor = "hsl(0, 84%, 60%)"; // red
+  } else {
+    // Fallback
+    stability = "unstable";
+    displayValue = errorFrequency * 100;
+    barColor = "hsl(38, 92%, 50%)"; // yellow
+  }
+
+  return {
+    failRate: errorFrequency * 100, // keep for backward compat
+    errorFrequency,
+    total,
+    success: successCount,
+    error: errorCount,
+    warn: warnCount,
+    lastStatus,
+    stability,
+    displayValue,
+    barColor,
+  };
+};
+
+/**
+ * Helper untuk mendapatkan visual meta (icon, color) berdasarkan health level
+ */
+const getHealthLevelMeta = (healthStatus: PipelineHealthStatus) => {
+  switch (healthStatus.level) {
+    case "HEALTHY":
+      return {
+        icon: CheckCircle2,
+        ringClass: "border-emerald-500/60 bg-emerald-500/10",
+        iconClass: "text-emerald-400",
+        badgeClass: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
+      };
+    case "DEGRADED":
+      return {
+        icon: AlertTriangle,
+        ringClass: "border-amber-500/60 bg-amber-500/10",
+        iconClass: "text-amber-300",
+        badgeClass: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+      };
+    case "FAILING":
+      return {
+        icon: XCircle,
+        ringClass: "border-red-500/60 bg-red-500/10",
+        iconClass: "text-red-300",
+        badgeClass: "bg-red-500/20 text-red-300 border border-red-500/40",
+      };
+    case "IDLE":
+    default:
+      return {
+        icon: HelpCircle,
+        ringClass: "border-zinc-600/60 bg-zinc-700/20",
+        iconClass: "text-zinc-400",
+        badgeClass: "bg-zinc-700/20 text-zinc-400 border border-zinc-600/40",
+      };
+  }
 };
 
 export function CronDashboardClient() {
@@ -235,37 +395,38 @@ export function CronDashboardClient() {
     }));
   }, [filteredLogs]);
 
-  // Fail rate per cron
+  // Error frequency per cron (menggunakan last status logic)
   const failRateData = useMemo(() => {
-    const cronStats = new Map<string, FailRateDataPoint>();
+    // Group logs by cron name
+    const cronLogsMap = new Map<string, CronLog[]>();
 
     for (const log of filteredLogs) {
-      if (!cronStats.has(log.cron_name)) {
-        cronStats.set(log.cron_name, {
-          cron_name: log.cron_name,
-          total: 0,
-          success: 0,
-          error: 0,
-          warn: 0,
-          failRate: 0,
-        });
+      if (!cronLogsMap.has(log.cron_name)) {
+        cronLogsMap.set(log.cron_name, []);
       }
-
-      const stat = cronStats.get(log.cron_name)!;
-      stat.total++;
-
-      const status = log.status.toLowerCase();
-      if (status === "success") stat.success++;
-      else if (status === "error") stat.error++;
-      else if (status === "warn" || status === "warning") stat.warn++;
+      cronLogsMap.get(log.cron_name)!.push(log);
     }
 
-    const data = Array.from(cronStats.values()).map((stat) => ({
-      ...stat,
-      failRate: stat.total > 0 ? parseFloat(((stat.error / stat.total) * 100).toFixed(1)) : 0,
-    }));
+    // Compute error stats for each cron using new logic
+    const data: FailRateDataPoint[] = Array.from(cronLogsMap.entries()).map(([cronName, logs]) => {
+      const stats = computeCronErrorStats(logs);
+      return {
+        cron_name: cronName,
+        ...stats,
+      };
+    });
 
-    return data.sort((a, b) => b.failRate - a.failRate);
+    // Sort by: broken first, then by error frequency
+    return data.sort((a, b) => {
+      // Broken crons first
+      if (a.stability === "broken" && b.stability !== "broken") return -1;
+      if (b.stability === "broken" && a.stability !== "broken") return 1;
+      // Then unstable
+      if (a.stability === "unstable" && b.stability !== "unstable") return -1;
+      if (b.stability === "unstable" && a.stability !== "unstable") return 1;
+      // Then by error frequency
+      return b.errorFrequency - a.errorFrequency;
+    });
   }, [filteredLogs]);
 
   // Status distribution
@@ -298,32 +459,57 @@ export function CronDashboardClient() {
         stage.cronNames.some((name) => log.cron_name.includes(name))
       );
 
-      if (stageLogs.length === 0) {
+      // Buat cron summaries: last status per unique cron di stage ini
+      const cronMap = new Map<string, CronLog>();
+      const sorted = [...stageLogs].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+
+      for (const log of sorted) {
+        if (!cronMap.has(log.cron_name)) {
+          cronMap.set(log.cron_name, log);
+        }
+      }
+
+      const cronSummaries: CronSummary[] = Array.from(cronMap.values()).map((log) => ({
+        cronName: log.cron_name,
+        lastStatus: normalizeStatus(log.status),
+        lastRunAt: new Date(log.created_at),
+      }));
+
+      // Hitung health status berdasarkan cron summaries
+      const healthStatus = computeStageHealth(cronSummaries);
+
+      if (cronSummaries.length === 0) {
         return {
           id: stage.id,
           label: stage.label,
           status: "unknown",
           lastRun: null,
           hadErrorInRange: false,
+          healthStatus,
         };
       }
 
-      const hadErrorInRange = stageLogs.some(
-        (log) => normalizeStatus(log.status) === "error"
-      );
+      const hadErrorInRange = cronSummaries.some((c) => c.lastStatus === "error");
 
-      const latest = [...stageLogs].sort(
-        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      )[0];
+      // Last run adalah run terbaru dari semua cron di stage ini
+      const latestRun = cronSummaries.reduce((latest, curr) => {
+        return curr.lastRunAt > latest ? curr.lastRunAt : latest;
+      }, new Date(0));
 
-      const latestStatus = normalizeStatus(latest.status);
+      // Status keseluruhan stage (untuk backward compat, tapi sekarang kita pakai healthStatus)
+      const latestStatus = healthStatus.level === "HEALTHY" ? "success" :
+                          healthStatus.level === "FAILING" ? "error" :
+                          healthStatus.level === "DEGRADED" ? "warning" : "unknown";
 
       return {
         id: stage.id,
         label: stage.label,
         status: latestStatus,
-        lastRun: latest ? new Date(latest.created_at) : null,
+        lastRun: latestRun.getTime() > 0 ? latestRun : null,
         hadErrorInRange,
+        healthStatus,
       };
     });
   }, [logs]);
@@ -504,7 +690,7 @@ export function CronDashboardClient() {
         <CardContent>
           <div className="flex flex-wrap gap-4 md:gap-8 items-center">
             {pipelineStages.map((stage, index) => {
-              const meta = getPipelineStatusMeta(stage.status);
+              const meta = getHealthLevelMeta(stage.healthStatus);
               const Icon = meta.icon;
               const isLast = index === pipelineStages.length - 1;
 
@@ -520,26 +706,21 @@ export function CronDashboardClient() {
                       <div className="text-[11px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
                         {stage.label}
                       </div>
-                      <div className={`text-xs ${meta.labelClass}`}>
-                        {normalizeStatus(stage.status) === "unknown"
-                          ? "No runs in selected range"
-                          : `Status: ${normalizeStatus(stage.status).toUpperCase()}${
-                              stage.lastRun
-                                ? ` • Last: ${stage.lastRun.toLocaleTimeString()}`
-                                : ""
-                            }`}
-                      </div>
-                      {normalizeStatus(stage.status) !== "unknown" && (
+                      <div className="flex items-center gap-2">
                         <div
-                          className={`text-[11px] mt-1 px-2 py-[2px] rounded-full w-fit ${
-                            stage.hadErrorInRange
-                              ? "bg-red-500/20 text-red-300 border border-red-500/40"
-                              : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                          }`}
+                          className={`text-[11px] font-semibold px-2 py-[2px] rounded-full ${meta.badgeClass}`}
                         >
-                          {stage.hadErrorInRange ? "had error in last 24h" : "clean in last 24h"}
+                          {stage.healthStatus.level}
                         </div>
-                      )}
+                        {stage.lastRun && (
+                          <span className="text-[10px] text-muted-foreground">
+                            Last: {stage.lastRun.toLocaleTimeString()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">
+                        {stage.healthStatus.description}
+                      </div>
                     </div>
                   </div>
 
@@ -688,11 +869,11 @@ export function CronDashboardClient() {
             </CardContent>
           </Card>
 
-          {/* Fail Rate Bar Chart */}
+          {/* Error Frequency Bar Chart */}
           <Card>
             <CardHeader>
-              <CardTitle>Fail Rate Per Cron</CardTitle>
-              <CardDescription>Error percentage by cron job</CardDescription>
+              <CardTitle>Error Frequency Per Cron</CardTitle>
+              <CardDescription>Stability based on last status + error history</CardDescription>
             </CardHeader>
             <CardContent>
               {failRateData.length === 0 ? (
@@ -703,7 +884,7 @@ export function CronDashboardClient() {
                     <BarChart data={failRateData}>
                       <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                       <XAxis dataKey="cron_name" tick={{ fontSize: 10 }} angle={-45} textAnchor="end" height={100} />
-                      <YAxis label={{ value: "Fail Rate (%)", angle: -90, position: "insideLeft" }} />
+                      <YAxis label={{ value: "Error Frequency (%)", angle: -90, position: "insideLeft" }} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: "rgba(15, 23, 42, 0.98)",
@@ -713,12 +894,46 @@ export function CronDashboardClient() {
                         }}
                         labelStyle={{ color: "white", fontSize: 12 }}
                         itemStyle={{ color: "white", fontSize: 12 }}
-                        formatter={(value: number, name: string) => {
-                          if (name === "failRate") return [`${value}%`, "Fail Rate"];
+                        formatter={(value: number, name: string, props: unknown) => {
+                          if (name === "displayValue") {
+                            const item = (props as { payload?: FailRateDataPoint })?.payload;
+                            if (!item) return [value, name];
+
+                            const stabilityLabels: Record<string, string> = {
+                              healthy: "Healthy - No recent errors",
+                              recovered: "Recovered - Had errors but currently stable",
+                              unstable: "Unstable - Some errors in the last 24h",
+                              broken: "Broken - All runs failed",
+                              idle: "Idle - No runs",
+                            };
+                            const stabilityLabel = stabilityLabels[item.stability] || "Unknown";
+
+                            return [
+                              `${value.toFixed(1)}% (${item.error}/${item.total} runs)`,
+                              stabilityLabel
+                            ];
+                          }
                           return [value, name];
                         }}
                       />
-                      <Bar dataKey="failRate" fill="hsl(0, 84%, 60%)" />
+                      <Bar dataKey="displayValue" shape={(props: unknown) => {
+                        const { x, y, width, height, payload } = props as {
+                          x: number;
+                          y: number;
+                          width: number;
+                          height: number;
+                          payload: FailRateDataPoint;
+                        };
+                        return (
+                          <rect
+                            x={x}
+                            y={y}
+                            width={width}
+                            height={height}
+                            fill={payload.barColor}
+                          />
+                        );
+                      }} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
