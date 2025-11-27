@@ -17,15 +17,17 @@
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { createClient } from "@supabase/supabase-js";
-import axios from "axios";
-import Parser from "rss-parser";
 import { makeJobChecksum } from "../lib/hash";
-import { cleanDescription } from "../lib/text";
-import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
 import { inferJobCategoriesFromTitle } from "../lib/jobs/classifyCategory";
 import { generateCompanySlug } from "../lib/generateCompanySlug";
 import { buildJobSlug } from "../lib/slug";
+import { fetchGreenhouseJobs } from "../lib/ats/greenhouseClient";
+import { fetchLeverJobs } from "../lib/ats/leverClient";
+import { fetchWorkableJobs } from "../lib/ats/workableClient";
+import { fetchAshbyJobs } from "../lib/ats/ashbyClient";
+import { fetchJobicyJobs } from "../lib/ats/jobicyClient";
+import { limit } from "../lib/ats/limit";
 
 type AtsType = "greenhouse" | "lever" | "workable" | "jobicy" | "ashby";
 
@@ -53,518 +55,14 @@ interface NormalizedAtsJob {
   employment_type: string | null;
 }
 
-interface GreenhouseJob {
-  id: number;
-  absolute_url: string;
-  title: string;
-  location?: { name: string };
-  content?: string;
-  updated_at?: string;
-  created_at?: string;
-  departments?: Array<{ name: string }>;
-}
-
-interface GreenhouseResponse {
-  jobs: GreenhouseJob[];
-}
-
-interface LeverRSSItem {
-  title?: string;
-  link?: string;
-  pubDate?: string;
-  description?: string;
-  content?: string;
-  ["content:encoded"]?: string;
-  guid?: string;
-  category?: string | string[];
-}
-
-interface WorkableRSSItem {
-  title?: string;
-  link?: string;
-  pubDate?: string;
-  description?: string;
-  content?: string;
-  ["content:encoded"]?: string;
-  guid?: string;
-  category?: string | string[];
-}
-
-interface JobicyJob {
-  id: number;
-  url: string;
-  jobTitle: string;
-  companyName: string;
-  companyLogo?: string;
-  jobIndustry?: string;
-  jobType?: string;
-  jobGeo?: string;
-  jobLevel?: string;
-  jobExcerpt?: string;
-  jobDescription?: string;
-  pubDate?: string;
-  annualSalaryMin?: number;
-  annualSalaryMax?: number;
-  salaryCurrency?: string;
-}
-
-interface JobicyResponse {
-  jobs: JobicyJob[];
-}
-
-interface AshbyJob {
-  id: string;
-  title: string;
-  descriptionHtml?: string;
-  descriptionPlain?: string;
-  location?: { name: string };
-  jobUrl: string;
-  publishedAt: string;
-}
-
-interface AshbyResponse {
-  jobs?: AshbyJob[];
-  error?: string;
-}
-
 // Helper: Sleep for rate limiting
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Helper: Parse date safely
-function parseDate(dateStr: string | null | undefined): Date | null {
-  if (!dateStr) return null;
-  const date = new Date(dateStr);
-  return isNaN(date.getTime()) ? null : date;
-}
-
-// Helper: Extract job ID from URL or use provided ID
-function extractJobId(url: string, fallbackId?: string | number): string | null {
-  if (fallbackId) return String(fallbackId);
-  // Try to extract ID from URL patterns
-  const match = url.match(/\/(\d+)(?:\/|$)/);
-  return match ? match[1] : null;
-}
-
 // Configuration from environment variables
 const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "200");
 const MAX_TOTAL_JOBS_PER_RUN = Number(process.env.ATS_MAX_TOTAL_JOBS_PER_RUN ?? "200");
-
-// Helper: Build Greenhouse jobs URL with content parameter
-function buildGreenhouseJobsUrl(baseUrl: string): string {
-  const normalizedBase = baseUrl.replace(/\/$/, ""); // remove trailing slash
-  return `${normalizedBase}/jobs?content=true`;
-}
-
-// Fetch Greenhouse jobs
-async function fetchGreenhouseJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
-  const jobsUrl = buildGreenhouseJobsUrl(baseUrl);
-  console.log(`  📡 Fetching from: ${jobsUrl}`);
-
-  try {
-    const response = await axios.get<GreenhouseResponse>(jobsUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; WorkAnywhere/1.0)",
-      },
-      timeout: 30000,
-    });
-
-    if (!response.data || !Array.isArray(response.data.jobs)) {
-      throw new Error("Invalid Greenhouse API response: expected jobs array");
-    }
-
-    const normalized: NormalizedAtsJob[] = [];
-
-    for (const job of response.data.jobs) {
-      if (!job.title || !job.absolute_url) {
-        console.warn(`  ⚠️  Skipping Greenhouse job (missing title or url)`);
-        continue;
-      }
-
-      const location = job.location?.name || null;
-      const remotePolicy = location?.toLowerCase().includes("remote")
-        ? "remote"
-        : location?.toLowerCase().includes("hybrid")
-        ? "hybrid"
-        : null;
-
-      const rawContent = job.content || "";
-      // Decode HTML entities FIRST before sanitizing
-      const decodedContent = decodeHtmlEntities(rawContent);
-      const sanitizedHtml = sanitizeJobHtml(decodedContent);
-      const descriptionText = sanitizedHtml
-        ? cleanDescription(stripHtml(sanitizedHtml))
-        : "";
-
-      // Debug log for specific job
-      if (job.title?.includes("Manager, Head of Risk Standards")) {
-        console.log("DEBUG GH RAW:", rawContent.slice(0, 200));
-        console.log("DEBUG GH DECODED:", decodedContent.slice(0, 200));
-        console.log("DEBUG GH SANITIZED:", sanitizedHtml.slice(0, 200));
-      }
-
-      const postedAt = parseDate(job.updated_at || job.created_at);
-
-      normalized.push({
-        source: "greenhouse",
-        source_job_id: String(job.id),
-        source_url: job.absolute_url,
-        title: decodeHtmlEntities(job.title.trim()),
-        company_name: "", // Will be set from ats_companies.company_name
-        location: location ? decodeHtmlEntities(location) : null,
-        remote_policy: remotePolicy,
-        description_html: sanitizedHtml || null,
-        description_text: descriptionText,
-        posted_at: postedAt,
-        employment_type: null,
-      });
-    }
-
-    return normalized;
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      throw new Error(
-        `Greenhouse API error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ""}`
-      );
-    }
-    throw error;
-  }
-}
-
-// Fetch Lever jobs (RSS feed)
-async function fetchLeverJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
-  console.log(`  📡 Fetching from: ${baseUrl}`);
-
-  try {
-    const parser = new Parser<LeverRSSItem>({
-      customFields: {
-        item: ["content:encoded"],
-      },
-    });
-
-    const feed = await parser.parseURL(baseUrl);
-
-    if (!feed.items || !Array.isArray(feed.items)) {
-      throw new Error("Invalid Lever RSS feed: expected items array");
-    }
-
-    const normalized: NormalizedAtsJob[] = [];
-
-    for (const item of feed.items) {
-      if (!item.title || !item.link) {
-        console.warn(`  ⚠️  Skipping Lever job (missing title or link)`);
-        continue;
-      }
-
-      const sourceJobId = item.guid
-        ? extractJobId(item.guid, item.guid)
-        : extractJobId(item.link);
-
-      const rawContent =
-        (item as any)["content:encoded"] || item.content || item.description || "";
-      // Decode HTML entities FIRST before sanitizing
-      const decodedContent = decodeHtmlEntities(rawContent);
-      const sanitizedHtml = sanitizeJobHtml(decodedContent);
-      const descriptionText = sanitizedHtml
-        ? cleanDescription(stripHtml(sanitizedHtml))
-        : "";
-
-      const postedAt = parseDate(item.pubDate);
-
-      // Try to extract location from categories or description
-      let location: string | null = null;
-      if (item.category) {
-        const categories = Array.isArray(item.category) ? item.category : [item.category];
-        location = categories.find((cat) =>
-          typeof cat === "string" && cat.length > 0 && cat.length < 100
-        ) as string | undefined || null;
-      }
-
-      const remotePolicy = location?.toLowerCase().includes("remote")
-        ? "remote"
-        : null;
-
-      normalized.push({
-        source: "lever",
-        source_job_id: sourceJobId,
-        source_url: item.link,
-        title: decodeHtmlEntities(item.title.trim()),
-        company_name: "", // Will be set from ats_companies.company_name
-        location: location ? decodeHtmlEntities(location) : null,
-        remote_policy: remotePolicy,
-        description_html: sanitizedHtml || null,
-        description_text: descriptionText,
-        posted_at: postedAt,
-        employment_type: null,
-      });
-    }
-
-    return normalized;
-  } catch (error) {
-    throw new Error(`Lever RSS error: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-// Fetch Workable jobs (RSS feed)
-async function fetchWorkableJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
-  console.log(`  📡 Fetching from: ${baseUrl}`);
-
-  try {
-    const parser = new Parser<WorkableRSSItem>({
-      customFields: {
-        item: ["content:encoded"],
-      },
-    });
-
-    const feed = await parser.parseURL(baseUrl);
-
-    if (!feed.items || !Array.isArray(feed.items)) {
-      throw new Error("Invalid Workable RSS feed: expected items array");
-    }
-
-    const normalized: NormalizedAtsJob[] = [];
-
-    for (const item of feed.items) {
-      if (!item.title || !item.link) {
-        console.warn(`  ⚠️  Skipping Workable job (missing title or link)`);
-        continue;
-      }
-
-      const sourceJobId = item.guid
-        ? extractJobId(item.guid, item.guid)
-        : extractJobId(item.link);
-
-      const rawContent =
-        (item as any)["content:encoded"] || item.content || item.description || "";
-      // Decode HTML entities FIRST before sanitizing
-      const decodedContent = decodeHtmlEntities(rawContent);
-      const sanitizedHtml = sanitizeJobHtml(decodedContent);
-      const descriptionText = sanitizedHtml
-        ? cleanDescription(stripHtml(sanitizedHtml))
-        : "";
-
-      const postedAt = parseDate(item.pubDate);
-
-      // Try to extract location from categories or description
-      let location: string | null = null;
-      if (item.category) {
-        const categories = Array.isArray(item.category) ? item.category : [item.category];
-        location = categories.find((cat) =>
-          typeof cat === "string" && cat.length > 0 && cat.length < 100
-        ) as string | undefined || null;
-      }
-
-      const remotePolicy = location?.toLowerCase().includes("remote")
-        ? "remote"
-        : null;
-
-      normalized.push({
-        source: "workable",
-        source_job_id: sourceJobId,
-        source_url: item.link,
-        title: decodeHtmlEntities(item.title.trim()),
-        company_name: "", // Will be set from ats_companies.company_name
-        location: location ? decodeHtmlEntities(location) : null,
-        remote_policy: remotePolicy,
-        description_html: sanitizedHtml || null,
-        description_text: descriptionText,
-        posted_at: postedAt,
-        employment_type: null,
-      });
-    }
-
-    return normalized;
-  } catch (error) {
-    throw new Error(`Workable RSS error: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-// Fetch Ashby jobs (JSON API)
-async function fetchAshbyJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
-  console.log(`  📡 Fetching from: ${baseUrl}`);
-
-  try {
-    const response = await axios.get<AshbyResponse>(baseUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; WorkAnywhere/1.0)",
-        Accept: "application/json",
-      },
-      timeout: 30000,
-    });
-
-    // Validate response structure
-    if (!response.data) {
-      throw new Error("Invalid Ashby API response: missing data");
-    }
-
-    // Skip if error response
-    if (response.data.error) {
-      throw new Error(`Ashby API error: ${response.data.error}`);
-    }
-
-    // Ashby API returns jobs directly in response.data.jobs
-    const jobs = response.data.jobs;
-    
-    if (!jobs || !Array.isArray(jobs)) {
-      throw new Error("Invalid Ashby API response: expected jobs array");
-    }
-
-    const normalized: NormalizedAtsJob[] = [];
-
-    for (const job of jobs) {
-      if (!job.title || !job.jobUrl) {
-        console.warn(`  ⚠️  Skipping Ashby job (missing title or jobUrl)`);
-        continue;
-      }
-
-      const locationName = job.location?.name || null;
-      const location = locationName ? decodeHtmlEntities(locationName) : "Remote";
-      const remotePolicy = locationName?.toLowerCase().includes("remote")
-        ? "remote"
-        : locationName?.toLowerCase().includes("hybrid")
-        ? "hybrid"
-        : null;
-
-      const rawContent = job.descriptionHtml || job.descriptionPlain || "";
-      // Decode HTML entities FIRST before sanitizing
-      const decodedContent = decodeHtmlEntities(rawContent);
-      const sanitizedHtml = sanitizeJobHtml(decodedContent);
-      const descriptionText = sanitizedHtml
-        ? cleanDescription(stripHtml(sanitizedHtml))
-        : cleanDescription(job.descriptionPlain || "");
-
-      const postedAt = parseDate(job.publishedAt);
-
-      normalized.push({
-        source: "ashby",
-        source_job_id: job.id,
-        source_url: job.jobUrl,
-        title: decodeHtmlEntities(job.title.trim()),
-        company_name: "", // Will be set from ats_companies.company_name
-        location,
-        remote_policy: remotePolicy,
-        description_html: sanitizedHtml || null,
-        description_text: descriptionText,
-        posted_at: postedAt,
-        employment_type: null,
-      });
-    }
-
-    return normalized;
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      // Handle 404 gracefully (company may have removed their job board)
-      if (error.response?.status === 404) {
-        console.warn(`  ⚠️  Ashby API returned 404, skipping`);
-        return [];
-      }
-      throw new Error(
-        `Ashby API error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ""}`
-      );
-    }
-    throw error;
-  }
-}
-
-// Fetch Jobicy jobs (JSON API)
-async function fetchJobicyJobs(baseUrl: string): Promise<NormalizedAtsJob[]> {
-  console.log(`  📡 Fetching from: ${baseUrl}`);
-
-  try {
-    const response = await axios.get<JobicyResponse>(baseUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; WorkAnywhere/1.0)",
-      },
-      timeout: 30000,
-    });
-
-    if (!response.data || !Array.isArray(response.data.jobs)) {
-      throw new Error("Invalid Jobicy API response: expected jobs array");
-    }
-
-    const normalized: NormalizedAtsJob[] = [];
-
-    for (const job of response.data.jobs) {
-      // Validate required fields using correct API field names
-      if (!job.jobTitle || !job.url || !job.companyName) {
-        console.warn(`  ⚠️  Skipping Jobicy job (missing title, url, or company)`);
-        continue;
-      }
-
-      // Map to normalized fields
-      const title = decodeHtmlEntities(job.jobTitle.trim());
-      const sourceUrl = job.url;
-      const companyName = decodeHtmlEntities(job.companyName.trim());
-      const sourceJobId = job.id ? String(job.id) : null;
-
-      // Location: use jobGeo, fallback to "Remote" or "Anywhere"
-      let location: string | null = job.jobGeo?.trim() || null;
-      if (!location || location.length === 0) {
-        location = "Remote";
-      } else {
-        location = decodeHtmlEntities(location);
-      }
-
-      // Remote policy: derive from jobGeo
-      let remotePolicy: string | null = null;
-      const jobGeoLower = job.jobGeo?.toLowerCase() || "";
-      if (
-        jobGeoLower.includes("remote") ||
-        jobGeoLower.includes("anywhere") ||
-        jobGeoLower === "anywhere" ||
-        location.toLowerCase().includes("remote") ||
-        location.toLowerCase().includes("anywhere")
-      ) {
-        remotePolicy = "remote";
-      }
-
-      // Description: use jobDescription (HTML)
-      const rawContent = job.jobDescription || "";
-      // Decode HTML entities FIRST before sanitizing
-      const decodedContent = decodeHtmlEntities(rawContent);
-      const sanitizedHtml = sanitizeJobHtml(decodedContent);
-      const descriptionText = sanitizedHtml
-        ? cleanDescription(stripHtml(sanitizedHtml))
-        : "";
-
-      // Posted date: use pubDate (primary), parse as UTC
-      const postedAt = parseDate(job.pubDate);
-
-      // Build normalized job
-      const normalizedJob: NormalizedAtsJob = {
-        source: "jobicy",
-        source_job_id: sourceJobId,
-        source_url: sourceUrl,
-        title,
-        company_name: companyName,
-        location,
-        remote_policy: remotePolicy,
-        description_html: sanitizedHtml || null,
-        description_text: descriptionText,
-        posted_at: postedAt,
-        employment_type: job.jobType || null,
-      };
-
-      // Final validation on normalized object
-      if (!normalizedJob.title || !normalizedJob.source_url || !normalizedJob.company_name) {
-        console.warn(`  ⚠️  Skipping Jobicy job (normalized validation failed)`);
-        continue;
-      }
-
-      normalized.push(normalizedJob);
-    }
-
-    return normalized;
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      throw new Error(
-        `Jobicy API error: ${error.message}${error.response ? ` (Status: ${error.response.status})` : ""}`
-      );
-    }
-    throw error;
-  }
-}
 
 // Ensure a Supabase company exists for an ATS company, creating or linking as needed
 async function ensureSupabaseCompanyForAtsCompany(
@@ -905,40 +403,57 @@ export async function runSyncAts(): Promise<void> {
         `\n🏢 Processing: ${atsCompany.company_name} (${atsCompany.ats_type})`
       );
 
-      // Fetch jobs based on ATS type
+      // Fetch jobs based on ATS type using new client modules
+      console.log(`  📡 Fetching jobs from ${atsCompany.ats_type}...`);
       let normalizedJobs: NormalizedAtsJob[] = [];
 
-      switch (atsCompany.ats_type) {
-        case "greenhouse":
-          normalizedJobs = await fetchGreenhouseJobs(atsCompany.base_url);
-          break;
-        case "lever":
-          normalizedJobs = await fetchLeverJobs(atsCompany.base_url);
-          break;
-        case "workable":
-          normalizedJobs = await fetchWorkableJobs(atsCompany.base_url);
-          break;
-        case "ashby":
-          normalizedJobs = await fetchAshbyJobs(atsCompany.base_url);
-          break;
-        case "jobicy":
-          // Jobicy is handled globally, skip per-company processing
-          console.log("  ⏭️  Skipping Jobicy (handled globally)");
-          continue;
-        default:
-          console.warn(`  ⚠️  Unknown ATS type: ${atsCompany.ats_type}`);
-          continue;
-      }
+      try {
+        let fetchedJobs: any[] = [];
 
-      // Set company_name from ats_companies (except Jobicy which has it in the job)
-      if (atsCompany.ats_type !== "jobicy") {
-        normalizedJobs = normalizedJobs.map((job) => ({
+        switch (atsCompany.ats_type) {
+          case "greenhouse":
+            fetchedJobs = await fetchGreenhouseJobs(atsCompany.base_url);
+            break;
+          case "lever":
+            fetchedJobs = await fetchLeverJobs(atsCompany.base_url);
+            break;
+          case "workable":
+            fetchedJobs = await fetchWorkableJobs(atsCompany.base_url);
+            break;
+          case "ashby":
+            fetchedJobs = await fetchAshbyJobs(atsCompany.base_url);
+            break;
+          case "jobicy":
+            // Jobicy is handled globally, skip per-company processing
+            console.log("  ⏭️  Skipping Jobicy (handled globally)");
+            continue;
+          default:
+            console.warn(`  ⚠️  Unknown ATS type: ${atsCompany.ats_type}`);
+            continue;
+        }
+
+        // Map to NormalizedAtsJob with source and company_name
+        normalizedJobs = fetchedJobs.map((job) => ({
           ...job,
+          source: atsCompany.ats_type,
           company_name: atsCompany.company_name,
         }));
-      }
 
-      console.log(`  📊 Fetched ${normalizedJobs.length} jobs`);
+        console.log(`  📊 Fetched ${normalizedJobs.length} jobs`);
+      } catch (fetchError) {
+        // Log fetch error and continue to next company
+        errorMessage = fetchError instanceof Error ? fetchError.message : "Unknown fetch error";
+        console.error(`  ❌ Error fetching jobs: ${errorMessage}`);
+        totalErrors++;
+
+        await updateAtsCompanyLastSync({
+          atsCompanyId: atsCompany.id,
+          jobsProcessed: 0,
+          errorMessage,
+          supabase,
+        });
+        continue;
+      }
 
       if (normalizedJobs.length === 0) {
         console.log("  ✅ No jobs to process");
@@ -1211,7 +726,14 @@ export async function runSyncAts(): Promise<void> {
     } else {
       try {
         console.log(`\n🌐 Processing Jobicy (global source)...`);
-        const jobicyJobs = await fetchJobicyJobs(jobicyConfig.base_url);
+        const fetchedJobicyJobs = await fetchJobicyJobs(jobicyConfig.base_url);
+
+        // Map to NormalizedAtsJob (Jobicy already includes company_name)
+        const jobicyJobs: NormalizedAtsJob[] = fetchedJobicyJobs.map((job) => ({
+          ...job,
+          source: "jobicy",
+        }));
+
         console.log(`  📊 Fetched ${jobicyJobs.length} jobs`);
 
         if (jobicyJobs.length > 0) {
