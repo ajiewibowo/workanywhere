@@ -25,6 +25,7 @@ import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
 import { inferJobCategoriesFromTitle } from "../lib/jobs/classifyCategory";
 import { generateCompanySlug } from "../lib/generateCompanySlug";
+import { buildJobSlug } from "../lib/slug";
 
 type AtsType = "greenhouse" | "lever" | "workable" | "jobicy" | "ashby";
 
