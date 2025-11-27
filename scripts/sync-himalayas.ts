@@ -3,8 +3,10 @@ dotenv.config({ path: ".env.local" });
 import Parser from "rss-parser";
 import { createClient } from "@supabase/supabase-js";
 import { makeJobChecksum } from "../lib/hash";
-import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
+import { ensureCompanyForJob } from "../lib/companies/ensureCompanyForJob";
+import { upsertJobWithSlugFallback } from "../lib/upsertJobWithSlugFallback";
+import { generateCompanySlug } from "../lib/generateCompanySlug";
 
 type HimalayasRSSItem = {
   title?: string;
@@ -124,15 +126,8 @@ export async function syncHimalayas(): Promise<void> {
         applyUrl,
       });
 
-      // Generate slug
-      const slug = buildJobSlug({ title, company: companyName, location });
-      if (!slug) {
-        console.warn(`⚠️  Skipping job (empty slug): ${title}`);
-        continue;
-      }
-
-      // Generate company slug
-      const companySlug = makeSlug(companyName);
+      // Generate company slug using unified function
+      const companySlug = generateCompanySlug(companyName);
 
       // Extract and validate company logo URL
       let companyLogo: string | null = null;
@@ -161,7 +156,6 @@ export async function syncHimalayas(): Promise<void> {
       const tags: string[] = categories.slice(1);
 
       jobs.push({
-        slug,
         title,
         company: companyName,
         location,
@@ -170,6 +164,7 @@ export async function syncHimalayas(): Promise<void> {
         salary: null, // Himalayas RSS doesn't provide this
         source: "himalayas",
         source_url: "https://himalayas.app/jobs",
+        source_job_id: applyUrl, // Use apply URL as job ID
         apply_url: applyUrl,
         posted_at: postedAt,
         scraped_at: scrapedAt,
@@ -195,45 +190,44 @@ export async function syncHimalayas(): Promise<void> {
     let errorCount = 0;
 
     for (const job of jobs) {
-      const payload = {
-        title: job.title,
-        company: job.company,
-        location: job.location,
-        remote_type: job.remote_type,
-        employment_type: job.employment_type,
-        salary: job.salary,
-        source: job.source,
-        source_url: job.source_url,
-        apply_url: job.apply_url,
-        posted_at: job.posted_at,
-        scraped_at: job.scraped_at,
-        checksum: job.checksum,
-        updated_at: job.updated_at,
-        slug: job.slug,
-        description: job.description,
-        category: job.category,
-        tags: job.tags,
-        company_slug: job.company_slug,
-        company_logo: job.company_logo,
-      };
+      try {
+        // Ensure company exists and get company_id
+        const { company_id } = await ensureCompanyForJob(supabase, {
+          company: job.company,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+          source: job.source,
+        });
 
-      const { error } = await supabase
-        .from("jobs")
-        .upsert(
-          {
-            ...payload,
-            created_at: new Date().toISOString(),
-          },
-          {
-            onConflict: "checksum",
-          }
-        );
+        // Use the new slug fallback handler
+        await upsertJobWithSlugFallback(supabase, {
+          title: job.title,
+          company: job.company,
+          company_id,
+          location: job.location,
+          remote_type: job.remote_type,
+          employment_type: job.employment_type,
+          salary: job.salary,
+          source: job.source,
+          source_url: job.source_url,
+          source_job_id: job.source_job_id,
+          apply_url: job.apply_url,
+          posted_at: job.posted_at,
+          scraped_at: job.scraped_at,
+          checksum: job.checksum,
+          updated_at: job.updated_at,
+          description: job.description,
+          category: job.category,
+          tags: job.tags,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+        });
 
-      if (error) {
-        console.error(`❌ Error upserting job: ${job.title} - ${error.message}`);
-        errorCount++;
-      } else {
         upsertedCount++;
+      } catch (error) {
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error(`❌ Error upserting job: ${job.title} - ${errorMsg}`);
+        errorCount++;
       }
     }
 

@@ -3,10 +3,11 @@ dotenv.config({ path: ".env.local" });
 import axios from 'axios';
 import { createClient } from '@supabase/supabase-js';
 import { makeJobChecksum } from '../lib/hash';
-import { buildJobSlug, makeSlug } from '../lib/slug';
 import { cleanDescription } from '../lib/text';
 import { sendCronDiscordLog } from '../lib/discord/cronLog';
 import { ensureCompanyForJob } from '../lib/companies/ensureCompanyForJob';
+import { upsertJobWithSlugFallback } from '../lib/upsertJobWithSlugFallback';
+import { generateCompanySlug } from '../lib/generateCompanySlug';
 
 interface RemotiveJob {
   id: number;
@@ -37,12 +38,12 @@ interface JobData {
   salary: string | null;
   source: string;
   source_url: string;
+  source_job_id: string;
   apply_url: string;
   posted_at: string;
   scraped_at: string;
   checksum: string;
   updated_at: string;
-  slug: string;
   description: string;
   category: string | null;
   tags: string[];
@@ -151,11 +152,8 @@ export async function runScrapeRemotive(): Promise<void> {
       const tags: string[] = Array.isArray(job.tags) ? job.tags : [];
       const rawDescription: string = job.description ?? job.job_description ?? "";
 
-      // Generate slug
-      const slug = buildJobSlug({ title: job.title, company, location });
-
-      // Generate company slug
-      const companySlug = makeSlug(company);
+      // Generate company slug using unified function
+      const companySlug = generateCompanySlug(company);
 
       // Extract and validate company logo URL
       // Skip remotive.com URLs - let Logo Auto-Fixer handle those
@@ -170,12 +168,6 @@ export async function runScrapeRemotive(): Promise<void> {
             companyLogo = trimmedLogo;
           }
         }
-      }
-
-      // Skip if slug is empty (shouldn't happen with valid title, but safety check)
-      if (!slug) {
-        console.warn(`⚠️  Skipping job (empty slug): ${job.title}`);
-        continue;
       }
 
       // Create plain-text description by stripping HTML tags
@@ -194,12 +186,12 @@ export async function runScrapeRemotive(): Promise<void> {
         salary: job.salary || null,
         source: 'remotive',
         source_url: 'https://remotive.com/remote-jobs',
+        source_job_id: String(job.id),
         apply_url: job.url,
         posted_at: postedAt,
         scraped_at: scrapedAt,
         checksum,
         updated_at: new Date().toISOString(),
-        slug,
         description,
         category,
         tags,
@@ -215,54 +207,44 @@ export async function runScrapeRemotive(): Promise<void> {
     let errorCount = 0;
 
     for (const job of jobs) {
-      // Ensure company exists and get company_id
-      const { company_id } = await ensureCompanyForJob(supabase, {
-        company: job.company,
-        company_slug: job.company_slug,
-        company_logo: job.company_logo,
-        source: job.source,
-      });
+      try {
+        // Ensure company exists and get company_id
+        const { company_id } = await ensureCompanyForJob(supabase, {
+          company: job.company,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+          source: job.source,
+        });
 
-      const payload = {
-        title: job.title,
-        company: job.company,
-        company_id, // ← Now properly set
-        location: job.location,
-        remote_type: job.remote_type,
-        employment_type: job.employment_type,
-        salary: job.salary,
-        source: job.source,
-        source_url: job.source_url,
-        apply_url: job.apply_url,
-        posted_at: job.posted_at,
-        scraped_at: job.scraped_at,
-        checksum: job.checksum,
-        updated_at: job.updated_at,
-        slug: job.slug,
-        description: job.description,
-        category: job.category,
-        tags: job.tags,
-        company_slug: job.company_slug,
-        company_logo: job.company_logo,
-      };
+        // Use the new slug fallback handler
+        await upsertJobWithSlugFallback(supabase, {
+          title: job.title,
+          company: job.company,
+          company_id,
+          location: job.location,
+          remote_type: job.remote_type,
+          employment_type: job.employment_type,
+          salary: job.salary,
+          source: job.source,
+          source_url: job.source_url,
+          source_job_id: job.source_job_id,
+          apply_url: job.apply_url,
+          posted_at: job.posted_at,
+          scraped_at: job.scraped_at,
+          checksum: job.checksum,
+          updated_at: job.updated_at,
+          description: job.description,
+          category: job.category,
+          tags: job.tags,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+        });
 
-      const { error } = await supabase
-        .from('jobs')
-        .upsert(
-          {
-            ...payload,
-            created_at: new Date().toISOString(),
-          },
-          {
-            onConflict: 'checksum',
-          }
-        );
-
-      if (error) {
-        console.error(`❌ Error upserting job: ${job.title} - ${error.message}`);
-        errorCount++;
-      } else {
         upsertedCount++;
+      } catch (error) {
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error(`❌ Error upserting job: ${job.title} - ${errorMsg}`);
+        errorCount++;
       }
     }
 

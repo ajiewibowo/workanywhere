@@ -3,10 +3,11 @@ dotenv.config({ path: ".env.local" });
 import Parser from "rss-parser";
 import { createClient } from "@supabase/supabase-js";
 import { makeJobChecksum } from "../lib/hash";
-import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
 import { ensureCompanyForJob } from "../lib/companies/ensureCompanyForJob";
+import { upsertJobWithSlugFallback } from "../lib/upsertJobWithSlugFallback";
+import { generateCompanySlug } from "../lib/generateCompanySlug";
 
 type WwrRSSItem = {
   title?: string;
@@ -178,21 +179,8 @@ export async function scrapeWWR(): Promise<void> {
       // Fallback: if we still don't have a location, default to "Worldwide"
       const location = (rawLocationFromCategory ?? "Worldwide").trim();
 
-      // Generate slug
-      const slug = buildJobSlug({
-        title,
-        company,
-        location,
-      });
-
-      // Skip if slug is empty
-      if (!slug) {
-        console.warn(`⚠️  Skipping job (empty slug): ${title}`);
-        continue;
-      }
-
-      // Generate company slug (use "Unknown Company" only for slug generation, not DB storage)
-      const companySlug = makeSlug(company || "Unknown Company");
+      // Generate company slug using unified function
+      const companySlug = generateCompanySlug(company || "Unknown Company");
 
       // Generate checksum (use "Unknown Company" only for checksum generation)
       const checksum = makeJobChecksum({
@@ -206,7 +194,6 @@ export async function scrapeWWR(): Promise<void> {
       const remoteType: string | null = null;
 
       jobsToUpsert.push({
-        slug,
         title,
         company,
         location,
@@ -215,6 +202,7 @@ export async function scrapeWWR(): Promise<void> {
         salary: null,
         source: "wwr",
         source_url: link,
+        source_job_id: link, // WWR doesn't provide a separate job ID, use link as ID
         apply_url: link,
         posted_at: postedAt,
         scraped_at: scrapedAt,
@@ -235,32 +223,44 @@ export async function scrapeWWR(): Promise<void> {
     let errorCount = 0;
 
     for (const job of jobsToUpsert) {
-      // Ensure company exists and get company_id
-      const { company_id } = await ensureCompanyForJob(supabase, {
-        company: job.company,
-        company_slug: job.company_slug,
-        company_logo: job.company_logo,
-        source: "wwr",
-      });
+      try {
+        // Ensure company exists and get company_id
+        const { company_id } = await ensureCompanyForJob(supabase, {
+          company: job.company,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+          source: "wwr",
+        });
 
-      const { error } = await supabase
-        .from("jobs")
-        .upsert(
-          {
-            ...job,
-            company_id, // ← Now properly set
-            created_at: new Date().toISOString(),
-          },
-          {
-            onConflict: "checksum",
-          }
-        );
+        // Use the new slug fallback handler
+        await upsertJobWithSlugFallback(supabase, {
+          title: job.title,
+          company: job.company || "Unknown Company",
+          company_id,
+          location: job.location,
+          remote_type: job.remote_type,
+          employment_type: job.employment_type,
+          salary: job.salary,
+          source: job.source,
+          source_url: job.source_url,
+          source_job_id: job.source_job_id,
+          apply_url: job.apply_url,
+          posted_at: job.posted_at,
+          scraped_at: job.scraped_at,
+          checksum: job.checksum,
+          updated_at: job.updated_at,
+          description: job.description,
+          category: job.category,
+          tags: job.tags,
+          company_slug: job.company_slug,
+          company_logo: job.company_logo,
+        });
 
-      if (error) {
-        console.error(`❌ Error upserting job: ${job.title} - ${error.message}`);
-        errorCount++;
-      } else {
         upsertedCount++;
+      } catch (error) {
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error(`❌ Error upserting job: ${job.title} - ${errorMsg}`);
+        errorCount++;
       }
     }
 

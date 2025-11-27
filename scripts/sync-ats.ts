@@ -20,11 +20,11 @@ import { createClient } from "@supabase/supabase-js";
 import axios from "axios";
 import Parser from "rss-parser";
 import { makeJobChecksum } from "../lib/hash";
-import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { decodeHtmlEntities, stripHtml, sanitizeJobHtml } from "../lib/html";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
 import { inferJobCategoriesFromTitle } from "../lib/jobs/classifyCategory";
+import { generateCompanySlug } from "../lib/generateCompanySlug";
 
 type AtsType = "greenhouse" | "lever" | "workable" | "jobicy" | "ashby";
 
@@ -609,7 +609,7 @@ async function ensureSupabaseCompanyForAtsCompany(
   }
 
   // No match found, create a new company
-  const companySlug = makeSlug(atsCompany.company_name);
+  const companySlug = generateCompanySlug(atsCompany.company_name);
   const { data: newCompany, error: insertError } = await (supabase.from("companies") as any)
     .insert({
       name: atsCompany.company_name,
@@ -1021,7 +1021,7 @@ export async function runSyncAts(): Promise<void> {
             applyUrl: job.source_url,
           });
 
-          const companySlug = makeSlug(job.company_name);
+          const companySlug = generateCompanySlug(job.company_name);
 
           // Infer categories from job title
           const rawTitle = job.title || "";
@@ -1247,7 +1247,7 @@ export async function runSyncAts(): Promise<void> {
                 applyUrl: job.source_url,
               });
 
-              const companySlug = makeSlug(job.company_name);
+              const companySlug = generateCompanySlug(job.company_name);
 
               // For Jobicy, we need to find or create company by name
               // First try to find existing company

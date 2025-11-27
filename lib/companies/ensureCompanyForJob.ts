@@ -11,7 +11,7 @@
  */
 
 import { SupabaseClient } from "@supabase/supabase-js";
-import { makeSlug } from "../slug";
+import { generateCompanySlug } from "../generateCompanySlug";
 
 interface JobCompanyData {
   company: string | null;
@@ -78,69 +78,67 @@ export async function ensureCompanyForJob(
 
   // Case 2: Valid company name → find or create
 
-  // Build candidate slugs to try both job.company_slug and a canonical slug from company name
-  // to avoid duplicates when only hyphens differ (e.g., "leonardoai" vs "leonardo-ai")
-  const candidateSlugs: string[] = [];
+  // Generate canonical slug using the unified function
+  // This treats dots as word separators (e.g., "Lemon.io" → "lemon-io")
+  const canonicalSlug = generateCompanySlug(companyName);
 
-  // First candidate: job.company_slug if provided (from aggregator source)
-  if (jobData.company_slug && jobData.company_slug.trim()) {
-    candidateSlugs.push(jobData.company_slug.trim());
-  }
-
-  // Second candidate: canonical slug from company name using makeSlug
-  // This uses the same slugify config as the rest of the app (with hyphens)
-  const canonicalSlug = makeSlug(companyName);
-  if (canonicalSlug && !candidateSlugs.includes(canonicalSlug)) {
-    candidateSlugs.push(canonicalSlug);
-  }
-
-  if (candidateSlugs.length === 0) {
+  if (!canonicalSlug) {
     // If slug generation fails (shouldn't happen), fall back to Unknown Company
     const unknownId = await getUnknownCompanyId(supabase);
     return { company_id: unknownId, was_created: false };
   }
 
-  // Try to find existing company by any of the candidate slugs
-  // This prevents creating duplicates like "leonardoai" when "leonardo-ai" already exists
-  for (const slug of candidateSlugs) {
-    const { data: existingCompany, error: lookupError } = await supabase
-      .from("companies")
-      .select("id")
-      .eq("slug", slug)
-      .maybeSingle();
+  // Build candidate slugs for backwards compatibility
+  // Include both canonical slug (with dashes) and legacy slug (without dashes)
+  const candidateSlugs: string[] = [];
 
-    if (lookupError) {
-      console.error(
-        `[ensureCompanyForJob] Error looking up company by slug "${slug}":`,
-        lookupError.message
-      );
-      // Continue trying other candidate slugs
-      continue;
-    }
+  // 1. Canonical slug (e.g., "jetfuel-agency", "a-team", "algoverde-ai")
+  candidateSlugs.push(canonicalSlug);
 
-    if (existingCompany) {
-      // Company already exists - return it
-      return { company_id: existingCompany.id, was_created: false };
+  // 2. Legacy slug without dashes (e.g., "jetfuelagency", "ateam", "algoverdeai")
+  // This ensures backwards compatibility with old data
+  const legacySlug = canonicalSlug.replace(/-/g, "");
+  if (legacySlug !== canonicalSlug && legacySlug.length > 0) {
+    candidateSlugs.push(legacySlug);
+  }
+
+  // 3. Job company slug if provided by aggregator (optional)
+  if (jobData.company_slug && jobData.company_slug.trim()) {
+    const jobSlug = jobData.company_slug.trim();
+    if (!candidateSlugs.includes(jobSlug)) {
+      candidateSlugs.push(jobSlug);
     }
+  }
+
+  // Query database for existing companies using ALL candidate slugs at once
+  // This is more efficient than querying one by one
+  const { data: existingCompanies, error: lookupError } = await supabase
+    .from("companies")
+    .select("id, slug")
+    .in("slug", candidateSlugs);
+
+  if (lookupError) {
+    console.error(
+      `[ensureCompanyForJob] Error looking up company by slugs ${JSON.stringify(candidateSlugs)}:`,
+      lookupError.message
+    );
+    // Continue to create new company if lookup fails
+  }
+
+  if (existingCompanies && existingCompanies.length > 0) {
+    // Company found! Prefer canonical slug if multiple matches exist
+    const preferredCompany =
+      existingCompanies.find((c) => c.slug === canonicalSlug) ||
+      existingCompanies[0];
+
+    return { company_id: preferredCompany.id, was_created: false };
   }
 
   // No existing company found with any candidate slug → create new company
-  // Priority order for the final slug when inserting:
-  // 1. Canonical slug from name (with hyphens, e.g., "leonardo-ai")
-  // 2. Fallback to job.company_slug (e.g., "leonardoai")
-  const finalSlug = canonicalSlug || (jobData.company_slug?.trim() ?? makeSlug(companyName));
-
-  if (!finalSlug) {
-    console.error(
-      `[ensureCompanyForJob] Could not generate slug for company "${companyName}"`
-    );
-    const unknownId = await getUnknownCompanyId(supabase);
-    return { company_id: unknownId, was_created: false };
-  }
-
+  // Always use canonical slug for new companies (e.g., "jetfuel-agency", "a-team")
   const companyPayload: any = {
     name: companyName,
-    slug: finalSlug,
+    slug: canonicalSlug,
   };
 
   // If we have a logo URL from the job data, include it
@@ -158,20 +156,22 @@ export async function ensureCompanyForJob(
     // Handle race condition: another process may have created this company
     if ((insertError as any).code === "23505") {
       // Duplicate key - re-fetch the company using ALL candidate slugs
-      for (const slug of candidateSlugs) {
-        const { data: retryCompany, error: retryError } = await supabase
-          .from("companies")
-          .select("id")
-          .eq("slug", slug)
-          .maybeSingle();
+      const { data: retryCompanies, error: retryError } = await supabase
+        .from("companies")
+        .select("id, slug")
+        .in("slug", candidateSlugs);
 
-        if (!retryError && retryCompany) {
-          return { company_id: retryCompany.id, was_created: false };
-        }
+      if (!retryError && retryCompanies && retryCompanies.length > 0) {
+        // Prefer canonical slug if it exists, otherwise use any match
+        const retryCompany =
+          retryCompanies.find((c) => c.slug === canonicalSlug) ||
+          retryCompanies[0];
+
+        return { company_id: retryCompany.id, was_created: false };
       }
 
       console.error(
-        `[ensureCompanyForJob] Duplicate slug "${finalSlug}" but couldn't fetch after retry with any candidate`
+        `[ensureCompanyForJob] Duplicate slug "${canonicalSlug}" but couldn't fetch after retry with any candidate`
       );
       // Fall back to Unknown Company
       const unknownId = await getUnknownCompanyId(supabase);
@@ -180,7 +180,7 @@ export async function ensureCompanyForJob(
 
     // Other insert errors
     console.error(
-      `[ensureCompanyForJob] Failed to create company "${companyName}" (slug: ${finalSlug}):`,
+      `[ensureCompanyForJob] Failed to create company "${companyName}" (slug: ${canonicalSlug}):`,
       insertError.message
     );
     // Fall back to Unknown Company
@@ -197,7 +197,7 @@ export async function ensureCompanyForJob(
   }
 
   console.log(
-    `✨ Created new company: "${companyName}" (slug: ${finalSlug}, id: ${newCompany.id})`
+    `✨ Created new company: "${companyName}" (slug: ${canonicalSlug}, id: ${newCompany.id})`
   );
   return { company_id: newCompany.id, was_created: true };
 }

@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { buildJobSlug, makeSlug } from "../lib/slug";
 import { makeJobChecksum } from "../lib/hash";
 import { inferJobCategoriesFromTitle } from "./jobs/classifyCategory";
+import { getJobSlugCandidates } from "./getJobSlugCandidates";
+import { isJobSlugUniqueViolation } from "./isJobSlugUniqueViolation";
+import { generateCompanySlug } from "./generateCompanySlug";
 
 interface JobToUpsert {
   title: string;
@@ -34,15 +36,16 @@ export async function upsertJobsToSupabase(
 
   for (const job of jobs) {
     try {
-      // Generate slug and checksum
-      const slug = buildJobSlug({
+      // Generate slug candidates
+      const slugCandidates = getJobSlugCandidates({
         title: job.title,
-        company: job.company_name,
-        location: job.location,
+        source: job.source,
+        sourceJobId: job.source_job_id || undefined,
+        companyName: job.company_name,
       });
 
-      if (!slug) {
-        console.warn(`  ⚠️  Skipping job (empty slug): ${job.title}`);
+      if (slugCandidates.length === 0) {
+        console.warn(`  ⚠️  Skipping job (cannot generate slug): ${job.title}`);
         skipped++;
         continue;
       }
@@ -53,7 +56,8 @@ export async function upsertJobsToSupabase(
         applyUrl: job.apply_url,
       });
 
-      const companySlug = makeSlug(job.company_name);
+      // Generate company slug using unified function
+      const companySlug = generateCompanySlug(job.company_name);
 
       // Infer categories from job title
       const rawTitle = job.title || "";
@@ -65,8 +69,8 @@ export async function upsertJobsToSupabase(
       // Log category inference
       console.log("[ATS] inferred categories:", rawTitle, "=>", categories);
 
-      // Build job payload
-      const jobPayload: any = {
+      // Build base job payload (without slug)
+      const baseJobPayload: any = {
         title: job.title,
         company: job.company_name,
         company_id: job.company_id,
@@ -82,7 +86,6 @@ export async function upsertJobsToSupabase(
         scraped_at: new Date().toISOString(),
         checksum,
         updated_at: new Date().toISOString(),
-        slug,
         description: job.description_text,
         description_html: job.description_html || null,
         company_slug: companySlug,
@@ -93,7 +96,7 @@ export async function upsertJobsToSupabase(
 
       // Add ats_key if provided (for Ashby jobs)
       if (job.ats_key !== undefined) {
-        jobPayload.ats_key = job.ats_key;
+        baseJobPayload.ats_key = job.ats_key;
       }
 
       // Check for existing job by (source, source_job_id) if available
@@ -125,37 +128,77 @@ export async function upsertJobsToSupabase(
       }
 
       if (existingJobId) {
-        // Update existing job
-        const { error: updateError } = await supabase
-          .from("jobs")
-          .update({
-            ...jobPayload,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", existingJobId);
+        // Update existing job - try each slug candidate until one works
+        let updateSuccess = false;
+        let lastUpdateError: any = null;
 
-        if (updateError) {
-          throw updateError;
+        for (const slug of slugCandidates) {
+          const { error: updateError } = await supabase
+            .from("jobs")
+            .update({
+              ...baseJobPayload,
+              slug,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", existingJobId);
+
+          if (updateError) {
+            if (isJobSlugUniqueViolation(updateError)) {
+              lastUpdateError = updateError;
+              continue; // Try next slug candidate
+            } else {
+              throw updateError; // Non-slug error, throw immediately
+            }
+          }
+
+          updateSuccess = true;
+          break;
         }
+
+        if (!updateSuccess) {
+          throw new Error(
+            `All slug candidates failed for job "${job.title}": ${lastUpdateError?.message || 'Unknown error'}`
+          );
+        }
+
         updated++;
       } else {
-        // Insert new job
-        const { error: insertError } = await supabase
-          .from("jobs")
-          .insert({
-            ...jobPayload,
-            created_at: new Date().toISOString(),
-          });
+        // Insert new job - try each slug candidate until one works
+        let insertSuccess = false;
+        let lastInsertError: any = null;
 
-        if (insertError) {
-          // If conflict (shouldn't happen with our checks, but handle gracefully)
-          if (insertError.code === "23505") {
-            skipped++;
-          } else {
-            throw insertError;
+        for (const slug of slugCandidates) {
+          const { error: insertError } = await supabase
+            .from("jobs")
+            .insert({
+              ...baseJobPayload,
+              slug,
+              created_at: new Date().toISOString(),
+            });
+
+          if (insertError) {
+            if (isJobSlugUniqueViolation(insertError)) {
+              lastInsertError = insertError;
+              continue; // Try next slug candidate
+            } else if (insertError.code === "23505") {
+              // Other unique constraint violation (not slug)
+              skipped++;
+              insertSuccess = true; // Mark as handled
+              break;
+            } else {
+              throw insertError; // Non-slug, non-conflict error, throw immediately
+            }
           }
-        } else {
+
+          insertSuccess = true;
           inserted++;
+          break;
+        }
+
+        if (!insertSuccess) {
+          throw new Error(
+            `All slug candidates failed for job "${job.title}": ${lastInsertError?.message || 'Unknown error'}`
+          );
         }
       }
     } catch (error) {
