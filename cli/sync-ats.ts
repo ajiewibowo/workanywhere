@@ -60,6 +60,16 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Helper: Check if Greenhouse baseUrl is invalid
+function isInvalidGreenhouseBaseUrl(baseUrl: string | null | undefined): boolean {
+  if (!baseUrl) return true;
+  const trimmed = baseUrl.trim();
+  if (!trimmed) return true;
+  if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) return true;
+  if (trimmed === "/jobs?content=true") return true;
+  return false;
+}
+
 // Configuration from environment variables
 const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "100");
 const MAX_TOTAL_JOBS_PER_RUN = Number(process.env.ATS_MAX_TOTAL_JOBS_PER_RUN ?? "1000");
@@ -374,14 +384,56 @@ export async function runSyncAts(): Promise<void> {
   console.log(`📊 Found ${atsCompanies.length} active ATS company(ies)\n`);
 
   // NOTE:
-  // Sebelumnya, urutan ATS companies deterministik (alfabetis / fixed),
-  // digabung dengan MAX_TOTAL global = 400 bikin hanya prefix list
-  // yang sering kebagian sync. Untuk mencegah "kelaparan" di ujung list,
-  // kita shuffle urutan company pada setiap run sehingga subset 400 jobs
-  // yang diproses akan lebih fair dan bergantian.
-  const shuffledCompanies = [...atsCompanies].sort(() => Math.random() - 0.5);
+  // Prioritaskan Greenhouse yang valid (punya slug + base_url) di depan antrian
+  // supaya tidak ketutup oleh 500+ Ashby companies.
+  // Urutan: Greenhouse valid → Ashby → Others → Greenhouse invalid
+  // Di dalam setiap grup, kita shuffle untuk rotasi yang fair.
+
+  // Helper shuffle function
+  const shuffle = <T>(array: T[]): T[] => [...array].sort(() => Math.random() - 0.5);
+
+  // Partition companies by type and validity
+  const greenhouseValid: AtsCompany[] = [];
+  const greenhouseInvalid: AtsCompany[] = [];
+  const ashby: AtsCompany[] = [];
+  const others: AtsCompany[] = [];
+
+  for (const company of atsCompanies) {
+    if (company.ats_type === 'greenhouse') {
+      // Check if Greenhouse company has valid slug and base_url
+      if (
+        company.slug &&
+        company.slug.trim() !== '' &&
+        company.base_url &&
+        company.base_url.trim() !== '' &&
+        !isInvalidGreenhouseBaseUrl(company.base_url)
+      ) {
+        greenhouseValid.push(company);
+      } else {
+        greenhouseInvalid.push(company);
+      }
+    } else if (company.ats_type === 'ashby') {
+      ashby.push(company);
+    } else {
+      others.push(company);
+    }
+  }
+
+  // Build prioritized order: Greenhouse valid first, then others
+  const shuffledCompanies = [
+    ...shuffle(greenhouseValid),
+    ...shuffle(ashby),
+    ...shuffle(others),
+    ...shuffle(greenhouseInvalid),
+  ];
+
   console.log(
-    `🎲 Shuffling ATS company order for fair rotation (total=${shuffledCompanies.length})\n`
+    `🎲 Prioritized ATS company order:\n` +
+    `   - Greenhouse valid: ${greenhouseValid.length}\n` +
+    `   - Ashby: ${ashby.length}\n` +
+    `   - Others: ${others.length}\n` +
+    `   - Greenhouse invalid: ${greenhouseInvalid.length}\n` +
+    `   Total: ${shuffledCompanies.length}\n`
   );
 
   // Provider stats tracking
@@ -399,6 +451,7 @@ export async function runSyncAts(): Promise<void> {
   let totalErrors = 0;
   let duplicateKeyErrors = 0; // Track duplicate key errors separately
   let totalProcessedThisRun = 0;
+  let invalidGreenhouseConfigs = 0; // Track invalid Greenhouse configs
 
   // Process each ATS company
   for (const atsCompany of shuffledCompanies) {
@@ -420,6 +473,26 @@ export async function runSyncAts(): Promise<void> {
       console.log(
         `\n🏢 Processing: ${atsCompany.company_name} (${atsCompany.ats_type})`
       );
+
+      // Guard: Skip Greenhouse companies with invalid baseUrl or missing slug
+      if (atsCompany.ats_type === "greenhouse") {
+        if (!atsCompany.slug || atsCompany.slug.trim() === "") {
+          console.error(
+            `  ⚠️ [greenhouse] Skipping company with missing slug – company=${atsCompany.company_name} baseUrl=${atsCompany.base_url}`
+          );
+          invalidGreenhouseConfigs++;
+          totalErrors++; // Count as error for tracking
+          continue;
+        }
+        if (isInvalidGreenhouseBaseUrl(atsCompany.base_url)) {
+          console.error(
+            `  ⚠️ [greenhouse] Skipping company with invalid baseUrl – company=${atsCompany.company_name} (slug=${atsCompany.slug}) baseUrl=${atsCompany.base_url}`
+          );
+          invalidGreenhouseConfigs++;
+          totalErrors++; // Count as error for tracking
+          continue;
+        }
+      }
 
       // Fetch jobs based on ATS type using new client modules
       console.log(`  📡 Fetching jobs from ${atsCompany.ats_type}...`);
@@ -960,6 +1033,9 @@ export async function runSyncAts(): Promise<void> {
   console.log(`   📈 Total ATS jobs processed this run: ${totalProcessedThisRun} (MAX_TOTAL=${MAX_TOTAL_JOBS_PER_RUN})`);
   if (duplicateKeyErrors > 0) {
     console.log(`   ⚠️  Duplicate key errors (non-fatal): ${duplicateKeyErrors}`);
+  }
+  if (invalidGreenhouseConfigs > 0) {
+    console.log(`   ⚠️  Invalid Greenhouse configs skipped: ${invalidGreenhouseConfigs}`);
   }
   if (totalErrors > 0) {
     console.log(`   ❌ Row-level failures: ${totalErrors}`);

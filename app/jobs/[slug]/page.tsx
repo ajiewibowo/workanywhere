@@ -11,7 +11,7 @@ import { ShareJobButtons } from "../../components/share-job-buttons";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
 import { buildMetaDescription, buildJobPostingSchema } from "@/lib/seo";
 import { normalizeEmploymentType, formatJobDate } from "@/lib/formatters";
-import { stripHtml } from "@/lib/html";
+import { stripHtml, decodeHtmlEntities } from "@/lib/html";
 import { differenceInDays } from "date-fns";
 import { getSlugForSkillLabel } from "@/lib/remoteJobsConfig";
 import { getSiteUrl } from "@/lib/site";
@@ -817,9 +817,6 @@ export default async function JobDetailPage({
 
             {/* Full Job Description */}
             {(() => {
-              const rawHtml = job.description_html;
-              const plainText = job.description || (rawHtml ? stripHtml(rawHtml) : "");
-
               return (
                 <>
                   {/* Warning banner for old jobs */}
@@ -830,26 +827,24 @@ export default async function JobDetailPage({
                     </div>
                   )}
 
-                  {rawHtml ? (
-                    <section className="space-y-4">
-                      <h2 className="text-xl font-semibold">Full Job Description</h2>
-                      <article className="prose prose-invert max-w-none text-sm md:text-base">
-                        <div
-                          className="prose-sm prose-invert max-w-none text-muted-foreground leading-relaxed"
-                          dangerouslySetInnerHTML={{ __html: rawHtml }}
-                        />
-                      </article>
-                    </section>
-                  ) : plainText ? (
-                    <section className="space-y-4">
-                      <h2 className="text-xl font-semibold">Full Job Description</h2>
-                      <article className="prose prose-invert max-w-none text-sm md:text-base">
-                        <div className="whitespace-pre-line text-muted-foreground leading-relaxed">
-                          {plainText}
-                        </div>
-                      </article>
-                    </section>
-                  ) : null}
+                  <section className="space-y-4">
+                    <h2 className="text-lg font-semibold mb-4">Full Job Description</h2>
+
+                    {job.description_html ? (
+                      <div
+                        className="prose prose-invert max-w-none text-[15px] leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: decodeHtmlEntities(job.description_html) }}
+                      />
+                    ) : job.description ? (
+                      <p className="text-slate-200 text-[15px] leading-relaxed whitespace-pre-line">
+                        {job.description}
+                      </p>
+                    ) : (
+                      <p className="text-slate-400 text-sm">
+                        Job description is not available for this listing yet.
+                      </p>
+                    )}
+                  </section>
                 </>
               );
             })()}

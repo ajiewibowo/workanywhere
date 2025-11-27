@@ -56,7 +56,13 @@
       "Bash(npx eslint:*)",
       "Bash(pnpm tsx:*)",
       "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=200 pnpm tsx:*)",
-      "Bash(del:*)"
+      "Bash(del:*)",
+      "Bash(timeout 30 pnpm tsx:*)",
+      "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=10 timeout 30 pnpm tsx:*)",
+      "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=50 timeout 60 pnpm tsx:*)",
+      "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=200 timeout 120 pnpm tsx:*)",
+      "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=50 timeout 120 pnpm tsx:*)",
+      "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=100 timeout 120 pnpm tsx:*)"
     ],
     "deny": [],
     "ask": []
