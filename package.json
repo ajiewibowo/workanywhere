@@ -8,11 +8,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-
-    // ======================
-    // 🟢 CLI (TS) — now moved from /scripts → /cli
-    // ======================
-
     "verify:canonical": "tsx cli/verify-canonical.ts",
     "seo:health": "tsx cli/seo-health-check.ts",
 
