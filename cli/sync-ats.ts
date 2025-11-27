@@ -373,6 +373,17 @@ export async function runSyncAts(): Promise<void> {
 
   console.log(`📊 Found ${atsCompanies.length} active ATS company(ies)\n`);
 
+  // NOTE:
+  // Sebelumnya, urutan ATS companies deterministik (alfabetis / fixed),
+  // digabung dengan MAX_TOTAL global = 400 bikin hanya prefix list
+  // yang sering kebagian sync. Untuk mencegah "kelaparan" di ujung list,
+  // kita shuffle urutan company pada setiap run sehingga subset 400 jobs
+  // yang diproses akan lebih fair dan bergantian.
+  const shuffledCompanies = [...atsCompanies].sort(() => Math.random() - 0.5);
+  console.log(
+    `🎲 Shuffling ATS company order for fair rotation (total=${shuffledCompanies.length})\n`
+  );
+
   // Statistics
   let totalFetched = 0;
   let totalInserted = 0;
@@ -383,7 +394,7 @@ export async function runSyncAts(): Promise<void> {
   let totalProcessedThisRun = 0;
 
   // Process each ATS company
-  for (const atsCompany of atsCompanies) {
+  for (const atsCompany of shuffledCompanies) {
     // Check global limit before processing company
     const remaining = MAX_TOTAL_JOBS_PER_RUN - totalProcessedThisRun;
     if (remaining <= 0) {
