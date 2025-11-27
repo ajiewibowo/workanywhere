@@ -64,7 +64,8 @@ export async function getRemoteCompanies(opts: {
     // Build query on the remote_companies_directory view
     let query = supabase
       .from('remote_companies_directory')
-      .select('*', { count: 'exact' });
+      .select('*', { count: 'exact' })
+      .neq('slug', 'unknown-company'); // Exclude internal fallback company
 
     // Apply "actively hiring" filter if requested
     if (activeOnly) {

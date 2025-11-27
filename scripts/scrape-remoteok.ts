@@ -6,6 +6,7 @@ import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
+import { ensureCompanyForJob } from "../lib/companies/ensureCompanyForJob";
 
 // Supabase client will be initialized in runScrapeRemoteok()
 
@@ -239,9 +240,18 @@ export async function runScrapeRemoteok(): Promise<void> {
     let errorCount = 0;
 
     for (const job of normalized) {
+      // Ensure company exists and get company_id
+      const { company_id } = await ensureCompanyForJob(supabase, {
+        company: job.company,
+        company_slug: job.company_slug,
+        company_logo: job.company_logo,
+        source: job.source,
+      });
+
       const { error } = await supabase.from("jobs").upsert(
         {
           ...job,
+          company_id, // ← Now properly set
           created_at: new Date().toISOString(),
         },
         { onConflict: "checksum" }

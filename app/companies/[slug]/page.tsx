@@ -327,6 +327,36 @@ export default async function CompanyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+
+  // Block "unknown-company" from being accessible as a real company page
+  // This is an internal fallback for jobs without company info and should not be exposed to users
+  if (slug === 'unknown-company') {
+    return (
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <div className="max-w-md px-4 text-center">
+          <h1 className="text-2xl font-semibold mb-2">Company not found</h1>
+          <p className="text-muted-foreground text-sm">
+            The company you're looking for may not exist or has been removed.
+          </p>
+          <div className="mt-6 flex gap-4 justify-center">
+            <Link
+              href="/companies"
+              className="text-xs text-primary hover:text-primary/80"
+            >
+              ← Back to companies
+            </Link>
+            <Link
+              href="/"
+              className="text-xs text-primary hover:text-primary/80"
+            >
+              ← Back to jobs
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   const result = await getCompanyWithInsights(slug);
 
   if (!result) {

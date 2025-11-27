@@ -394,7 +394,8 @@ export function JobList({ jobs }: JobListProps) {
           >
             <div className="flex items-start gap-4">
               {/* Company Logo - Always render */}
-              {companySlug ? (
+              {/* Don't link to "unknown-company" - it's an internal fallback */}
+              {companySlug && companySlug !== 'unknown-company' ? (
                 <Link href={`/companies/${companySlug}`} className="shrink-0 cursor-pointer">
                   <CompanyLogo
                     name={companyName}
@@ -438,7 +439,8 @@ export function JobList({ jobs }: JobListProps) {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {companySlug ? (
+                      {/* Don't link to "unknown-company" - it's an internal fallback */}
+                      {companySlug && companySlug !== 'unknown-company' ? (
                         <Link
                           href={`/companies/${companySlug}`}
                           className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
@@ -447,7 +449,7 @@ export function JobList({ jobs }: JobListProps) {
                         </Link>
                       ) : (
                         <span className="text-sm font-medium text-muted-foreground">
-                          {companyName}
+                          {companyName === 'Unknown Company' ? 'Company not disclosed' : companyName}
                         </span>
                       )}
                       {" • "}

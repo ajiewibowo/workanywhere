@@ -6,6 +6,7 @@ import { makeJobChecksum } from "../lib/hash";
 import { buildJobSlug, makeSlug } from "../lib/slug";
 import { cleanDescription } from "../lib/text";
 import { sendCronDiscordLog } from "../lib/discord/cronLog";
+import { ensureCompanyForJob } from "../lib/companies/ensureCompanyForJob";
 
 type WwrRSSItem = {
   title?: string;
@@ -234,11 +235,20 @@ export async function scrapeWWR(): Promise<void> {
     let errorCount = 0;
 
     for (const job of jobsToUpsert) {
+      // Ensure company exists and get company_id
+      const { company_id } = await ensureCompanyForJob(supabase, {
+        company: job.company,
+        company_slug: job.company_slug,
+        company_logo: job.company_logo,
+        source: "wwr",
+      });
+
       const { error } = await supabase
         .from("jobs")
         .upsert(
           {
             ...job,
+            company_id, // ← Now properly set
             created_at: new Date().toISOString(),
           },
           {

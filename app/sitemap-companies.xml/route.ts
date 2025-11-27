@@ -17,6 +17,7 @@ export async function GET() {
     .select("slug, updated_at, open_positions_count")
     .not("slug", "is", null)
     .neq("slug", "")
+    .neq("slug", "unknown-company") // Exclude internal fallback company
     .gt("open_positions_count", 0)
     .order("updated_at", { ascending: false })
     .limit(5000);

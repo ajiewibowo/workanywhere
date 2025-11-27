@@ -6,6 +6,7 @@ import { makeJobChecksum } from '../lib/hash';
 import { buildJobSlug, makeSlug } from '../lib/slug';
 import { cleanDescription } from '../lib/text';
 import { sendCronDiscordLog } from '../lib/discord/cronLog';
+import { ensureCompanyForJob } from '../lib/companies/ensureCompanyForJob';
 
 interface RemotiveJob {
   id: number;
@@ -214,9 +215,18 @@ export async function runScrapeRemotive(): Promise<void> {
     let errorCount = 0;
 
     for (const job of jobs) {
+      // Ensure company exists and get company_id
+      const { company_id } = await ensureCompanyForJob(supabase, {
+        company: job.company,
+        company_slug: job.company_slug,
+        company_logo: job.company_logo,
+        source: job.source,
+      });
+
       const payload = {
         title: job.title,
         company: job.company,
+        company_id, // ← Now properly set
         location: job.location,
         remote_type: job.remote_type,
         employment_type: job.employment_type,
