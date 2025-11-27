@@ -35,6 +35,13 @@ export interface NormalizedJob {
 }
 
 /**
+ * Safe string helper - converts null/undefined to empty string
+ */
+function safeString(value: string | null | undefined): string {
+  return value ?? "";
+}
+
+/**
  * Parse date safely
  */
 function parseDate(dateStr: string | null | undefined): Date | null {
@@ -47,7 +54,7 @@ function parseDate(dateStr: string | null | undefined): Date | null {
  * Build Greenhouse jobs URL with content parameter
  */
 function buildGreenhouseJobsUrl(baseUrl: string): string {
-  const normalizedBase = baseUrl.replace(/\/$/, '');
+  const normalizedBase = safeString(baseUrl).replace(/\/$/, '');
   return `${normalizedBase}/jobs?content=true`;
 }
 
@@ -85,13 +92,15 @@ export async function fetchGreenhouseJobs(baseUrl: string): Promise<NormalizedJo
     }
 
     const location = job.location?.name || null;
-    const remotePolicy = location?.toLowerCase().includes('remote')
+    const locationSafe = safeString(location);
+    const locationLower = locationSafe.toLowerCase();
+    const remotePolicy = locationLower.includes('remote')
       ? 'remote'
-      : location?.toLowerCase().includes('hybrid')
+      : locationLower.includes('hybrid')
       ? 'hybrid'
       : null;
 
-    const rawContent = job.content || '';
+    const rawContent = safeString(job.content);
     const decodedContent = decodeHtmlEntities(rawContent);
     const sanitizedHtml = sanitizeJobHtml(decodedContent);
     const descriptionText = sanitizedHtml
@@ -102,8 +111,8 @@ export async function fetchGreenhouseJobs(baseUrl: string): Promise<NormalizedJo
 
     normalized.push({
       source_job_id: String(job.id),
-      source_url: job.absolute_url,
-      title: decodeHtmlEntities(job.title.trim()),
+      source_url: safeString(job.absolute_url),
+      title: decodeHtmlEntities(safeString(job.title).trim()),
       location: location ? decodeHtmlEntities(location) : null,
       remote_policy: remotePolicy,
       description_html: sanitizedHtml || null,

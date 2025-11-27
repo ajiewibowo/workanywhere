@@ -461,7 +461,9 @@ export async function runSyncAts(): Promise<void> {
       } catch (fetchError) {
         // Log fetch error and continue to next company
         errorMessage = fetchError instanceof Error ? fetchError.message : "Unknown fetch error";
-        console.error(`  ❌ Error fetching jobs: ${errorMessage}`);
+        console.error(
+          `  ❌ [${atsCompany.ats_type}] Error fetching jobs for company=${atsCompany.company_name} (slug=${atsCompany.slug}): ${errorMessage}`
+        );
         totalErrors++;
 
         await updateAtsCompanyLastSync({
@@ -721,7 +723,7 @@ export async function runSyncAts(): Promise<void> {
       await sleep(500);
     } catch (error) {
       console.error(
-        `❌ Error processing ATS company ${atsCompany.company_name}:`,
+        `❌ [${atsCompany.ats_type}] Error processing ATS company ${atsCompany.company_name} (slug=${atsCompany.slug}):`,
         error instanceof Error ? error.message : error
       );
       errorMessage = error instanceof Error ? error.message : "Unknown error during ATS sync";
