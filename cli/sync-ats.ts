@@ -61,8 +61,8 @@ function sleep(ms: number): Promise<void> {
 }
 
 // Configuration from environment variables
-const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "200");
-const MAX_TOTAL_JOBS_PER_RUN = Number(process.env.ATS_MAX_TOTAL_JOBS_PER_RUN ?? "200");
+const MAX_JOBS_PER_COMPANY = Number(process.env.ATS_MAX_JOBS_PER_COMPANY ?? "100");
+const MAX_TOTAL_JOBS_PER_RUN = Number(process.env.ATS_MAX_TOTAL_JOBS_PER_RUN ?? "1000");
 
 // Ensure a Supabase company exists for an ATS company, creating or linking as needed
 async function ensureSupabaseCompanyForAtsCompany(
@@ -384,6 +384,13 @@ export async function runSyncAts(): Promise<void> {
     `🎲 Shuffling ATS company order for fair rotation (total=${shuffledCompanies.length})\n`
   );
 
+  // Provider stats tracking
+  const providerStats = {
+    ashby: { jobs: 0, companies: 0 },
+    greenhouse: { jobs: 0, companies: 0 },
+    jobicy: { jobs: 0, companies: 0 },
+  };
+
   // Statistics
   let totalFetched = 0;
   let totalInserted = 0;
@@ -696,6 +703,13 @@ export async function runSyncAts(): Promise<void> {
 
       // Update last sync metadata
       const processedThisCompany = inserted + updated + skipped;
+
+      // Track provider stats
+      if (providerStats[atsCompany.ats_type as keyof typeof providerStats]) {
+        providerStats[atsCompany.ats_type as keyof typeof providerStats].jobs += processedThisCompany;
+        providerStats[atsCompany.ats_type as keyof typeof providerStats].companies += 1;
+      }
+
       await updateAtsCompanyLastSync({
         atsCompanyId: atsCompany.id,
         jobsProcessed: processedThisCompany,
@@ -930,6 +944,11 @@ export async function runSyncAts(): Promise<void> {
   }
 
   // Summary
+  console.log("--------------------------------------------------");
+  console.log("📊 Provider Breakdown This Run:");
+  console.log(JSON.stringify(providerStats, null, 2));
+  console.log("--------------------------------------------------");
+
   console.log("\n" + "=".repeat(50));
   console.log("✨ ATS Sync Complete!");
   console.log(`   📊 Total fetched: ${totalFetched}`);
