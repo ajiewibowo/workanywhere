@@ -524,13 +524,26 @@ export async function runSyncAts(): Promise<void> {
         }
 
         // Map to NormalizedAtsJob with source and company_name
-        normalizedJobs = fetchedJobs.map((job) => ({
-          ...job,
-          source: atsCompany.ats_type,
-          company_name: atsCompany.company_name,
-        }));
+        normalizedJobs = fetchedJobs
+          .map((job) => {
+            // ✅ VALIDATOR: Skip job jika description kosong atau terlalu pendek
+            const plainDesc = (job.description_text || "").trim();
+            if (!plainDesc || plainDesc.length < 30) {
+              console.log(
+                `[${atsCompany.ats_type}] ⏭️  Skipping job ${job.source_job_id || "unknown"} (${job.title}) – empty or too short description (${plainDesc.length} chars)`
+              );
+              return null;
+            }
 
-        console.log(`  📊 Fetched ${normalizedJobs.length} jobs`);
+            return {
+              ...job,
+              source: atsCompany.ats_type,
+              company_name: atsCompany.company_name,
+            };
+          })
+          .filter((job) => job !== null); // Filter out null jobs
+
+        console.log(`  📊 Fetched ${normalizedJobs.length} jobs (after description validation)`);
       } catch (fetchError) {
         // Log fetch error and continue to next company
         errorMessage = fetchError instanceof Error ? fetchError.message : "Unknown fetch error";
@@ -829,12 +842,24 @@ export async function runSyncAts(): Promise<void> {
         const fetchedJobicyJobs = await fetchJobicyJobs(jobicyConfig.base_url);
 
         // Map to NormalizedAtsJob (Jobicy already includes company_name)
-        const jobicyJobs: NormalizedAtsJob[] = fetchedJobicyJobs.map((job) => ({
-          ...job,
-          source: "jobicy",
-        }));
+        // ✅ VALIDATOR: Filter jobs dengan description kosong atau terlalu pendek
+        const jobicyJobs = fetchedJobicyJobs
+          .filter((job) => {
+            const plainDesc = (job.description_text || "").trim();
+            if (!plainDesc || plainDesc.length < 30) {
+              console.log(
+                `[jobicy] ⏭️  Skipping job ${job.source_job_id || "unknown"} (${job.title}) – empty or too short description (${plainDesc.length} chars)`
+              );
+              return false;
+            }
+            return true;
+          })
+          .map((job) => ({
+            ...job,
+            source: "jobicy" as const,
+          }));
 
-        console.log(`  📊 Fetched ${jobicyJobs.length} jobs`);
+        console.log(`  📊 Fetched ${jobicyJobs.length} jobs (after description validation)`);
 
         if (jobicyJobs.length > 0) {
           totalFetched += jobicyJobs.length;

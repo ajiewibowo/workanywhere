@@ -116,33 +116,44 @@ export async function runSyncGreenhouse(): Promise<void> {
       }
 
       // Normalize jobs
-      const normalizedJobs = jobs.map((j) => {
-        const rawContent = j.content || "";
-        const decodedContent = decodeHtmlEntities(rawContent);
-        const sanitizedHtml = decodedContent
-          ? sanitizeJobHtml(decodedContent)
-          : null;
-        const descriptionText = sanitizedHtml
-          ? cleanDescription(stripHtml(sanitizedHtml))
-          : cleanDescription(j.content || "");
+      const normalizedJobs = jobs
+        .map((j) => {
+          const rawContent = j.content || "";
+          const decodedContent = decodeHtmlEntities(rawContent);
+          const sanitizedHtml = decodedContent
+            ? sanitizeJobHtml(decodedContent)
+            : null;
+          const descriptionText = sanitizedHtml
+            ? cleanDescription(stripHtml(sanitizedHtml))
+            : cleanDescription(j.content || "");
 
-        return {
-          title: j.title,
-          company_name: company.name,
-          company_id: company.id,
-          location: j.location?.name || "Remote",
-          remote_policy: j.location?.name?.toLowerCase().includes("remote")
-            ? "remote"
-            : null,
-          description_html: sanitizedHtml,
-          description_text: descriptionText,
-          source: "greenhouse",
-          source_url: url,
-          apply_url: j.absolute_url,
-          posted_at: j.updated_at ? new Date(j.updated_at) : null,
-          source_job_id: String(j.id),
-        };
-      });
+          // ✅ VALIDATOR: Skip job jika description kosong atau terlalu pendek
+          const plainDesc = stripHtml(descriptionText || "").trim();
+          if (!plainDesc || plainDesc.length < 30) {
+            console.log(
+              `[greenhouse] ⏭️  Skipping job ${j.id} (${j.title}) – empty or too short description (${plainDesc.length} chars)`
+            );
+            return null;
+          }
+
+          return {
+            title: j.title,
+            company_name: company.name,
+            company_id: company.id,
+            location: j.location?.name || "Remote",
+            remote_policy: j.location?.name?.toLowerCase().includes("remote")
+              ? "remote"
+              : null,
+            description_html: sanitizedHtml,
+            description_text: descriptionText,
+            source: "greenhouse",
+            source_url: url,
+            apply_url: j.absolute_url,
+            posted_at: j.updated_at ? new Date(j.updated_at) : null,
+            source_job_id: String(j.id),
+          };
+        })
+        .filter((job) => job !== null); // Filter out null jobs
 
       // Upsert jobs
       const result = await upsertJobsToSupabase(normalizedJobs, supabase);

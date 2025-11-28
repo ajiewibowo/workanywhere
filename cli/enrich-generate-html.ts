@@ -179,6 +179,7 @@ async function main() {
     console.log(`🔄 Batch #${batchCount}: fetching up to ${BATCH_SIZE} rows...`);
 
     // Fetch rows that need HTML generation
+    // ✅ PROTECTION: Only process jobs with description length > 30 to avoid infinite loop on empty descriptions
     const { data, error } = await supabase
       .from("jobs")
       .select("id, description")
@@ -206,8 +207,19 @@ async function main() {
 
     for (const row of data as JobRow[]) {
       const desc = (row.description || "").trim();
-      if (!desc) {
+
+      // ✅ VALIDATOR: Skip if description is empty or too short (< 30 chars)
+      if (!desc || desc.length < 30) {
         skippedInBatch++;
+        // Set description_html to empty string to avoid infinite loop
+        try {
+          await supabase
+            .from("jobs")
+            .update({ description_html: "" })
+            .eq("id", row.id);
+        } catch (updateErr) {
+          console.error(`   ⚠️  Failed to mark job ${row.id} with empty description_html:`, updateErr);
+        }
         continue;
       }
 
@@ -215,6 +227,11 @@ async function main() {
         const html = plainTextToHtml(desc);
         if (!html || html.trim() === "") {
           skippedInBatch++;
+          // Set description_html to empty string to avoid infinite loop
+          await supabase
+            .from("jobs")
+            .update({ description_html: "" })
+            .eq("id", row.id);
           continue;
         }
 

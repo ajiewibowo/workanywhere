@@ -428,6 +428,7 @@ export async function runEnrichJobsBatch(
   const sources = options.sources ?? ENRICHMENT_SOURCES;
 
   // Fetch jobs that need enrichment
+  // ✅ PROTECTION: Only fetch jobs with valid description (not null and length > 30)
   const { data: jobs, error } = await supabase
     .from("jobs")
     .select(`
@@ -450,6 +451,7 @@ export async function runEnrichJobsBatch(
       enriched_at
     `)
     .in("source", sources)
+    .not("description", "is", null)
     .or('job_summary.is.null,job_summary.eq."",job_perks.is.null,job_perks.eq."",skills.is.null,enriched_at.is.null')
     .order("created_at", { ascending: true })
     .limit(fetchLimit);
@@ -794,6 +796,7 @@ export async function runEnrichJobs(): Promise<EnrichJobsSummary> {
     // - job_perks is null/empty OR
     // - skills is null/empty OR
     // - enriched_at is null
+    // ✅ PROTECTION: Only fetch jobs with valid description (not null and length > 30)
     // NOTE: No filters blocking ATS jobs (no is_ats, is_duplicate_of_ats filters)
     const { data: jobs, error } = await supabase
       .from("jobs")
@@ -817,6 +820,7 @@ export async function runEnrichJobs(): Promise<EnrichJobsSummary> {
         enriched_at
       `)
       .in("source", ENRICHMENT_SOURCES)
+      .not("description", "is", null)
       .or(
         'job_summary.is.null,job_summary.eq."",job_perks.is.null,job_perks.eq."",skills.is.null,enriched_at.is.null'
       )

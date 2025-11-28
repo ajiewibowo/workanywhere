@@ -62,6 +62,7 @@
     "logos:autofix": "tsx cli/refresh-company-logos-cli.ts",
 
     "cleanup:old-jobs": "tsx cli/cleanup-old-jobs.ts",
+    "cleanup:empty-descriptions": "tsx cli/cleanup-empty-descriptions.ts",
     "seo:weekly": "tsx cli/seo-weekly.ts",
     "ai:articles": "tsx cli/ai-articles.ts",
 

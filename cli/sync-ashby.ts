@@ -146,34 +146,45 @@ export async function runSyncAshby(): Promise<void> {
         }
 
         // Normalize jobs
-        const normalizedJobs = jobs.map((j) => {
-          const rawContent = j.descriptionHtml || j.descriptionPlain || "";
-          const decodedContent = decodeHtmlEntities(rawContent);
-          const sanitizedHtml = decodedContent
-            ? sanitizeJobHtml(decodedContent)
-            : null;
-          const descriptionText = sanitizedHtml
-            ? cleanDescription(stripHtml(sanitizedHtml))
-            : cleanDescription(j.descriptionPlain || "");
+        const normalizedJobs = jobs
+          .map((j) => {
+            const rawContent = j.descriptionHtml || j.descriptionPlain || "";
+            const decodedContent = decodeHtmlEntities(rawContent);
+            const sanitizedHtml = decodedContent
+              ? sanitizeJobHtml(decodedContent)
+              : null;
+            const descriptionText = sanitizedHtml
+              ? cleanDescription(stripHtml(sanitizedHtml))
+              : cleanDescription(j.descriptionPlain || "");
 
-          return {
-            title: j.title,
-            company_name: company.name,
-            company_id: company.id,
-            location: j.location?.name || "Remote",
-            remote_policy: j.location?.name?.toLowerCase().includes("remote")
-              ? "remote"
-              : null,
-            description_html: sanitizedHtml,
-            description_text: descriptionText,
-            source: "ashby",
-            source_url: url,
-            apply_url: j.jobUrl,
-            posted_at: j.publishedAt ? new Date(j.publishedAt) : null,
-            source_job_id: j.id,
-            ats_key: company.ats_key, // Store company.ats_key in jobs.ats_key for Ashby jobs
-          };
-        });
+            // ✅ VALIDATOR: Skip job jika description kosong atau terlalu pendek
+            const plainDesc = stripHtml(descriptionText || "").trim();
+            if (!plainDesc || plainDesc.length < 30) {
+              console.log(
+                `[ashby] ⏭️  Skipping job ${j.id} (${j.title}) – empty or too short description (${plainDesc.length} chars)`
+              );
+              return null;
+            }
+
+            return {
+              title: j.title,
+              company_name: company.name,
+              company_id: company.id,
+              location: j.location?.name || "Remote",
+              remote_policy: j.location?.name?.toLowerCase().includes("remote")
+                ? "remote"
+                : null,
+              description_html: sanitizedHtml,
+              description_text: descriptionText,
+              source: "ashby",
+              source_url: url,
+              apply_url: j.jobUrl,
+              posted_at: j.publishedAt ? new Date(j.publishedAt) : null,
+              source_job_id: j.id,
+              ats_key: company.ats_key, // Store company.ats_key in jobs.ats_key for Ashby jobs
+            };
+          })
+          .filter((job) => job !== null); // Filter out null jobs
 
         // Upsert jobs
         const result = await upsertJobsToSupabase(normalizedJobs, supabase);
