@@ -9,17 +9,20 @@
 //   tsx scripts/healthcheck-jobs.ts
 
 import * as dotenv from "dotenv";
+import { createClient } from "@supabase/supabase-js";
 dotenv.config({ path: ".env.local" });
 
-const TEST_SLUGS = [
+const TIMEOUT_MS = 10000;
+const FETCH_LIMIT = 20;            // banyaknya job yang diambil dari Supabase
+const DEFAULT_SAMPLE_SIZE = 5;     // banyaknya job yang beneran dicek per run
+const MAX_FAILED_TO_LIST = 10;     // maksimal failed jobs yang ditampilkan di Discord
+
+// Slugs to exclude from healthcheck
+const EXCLUDED_SLUGS = [
   "solution-engineer-expansion-melbourne-snowflake-remote",
-  "business-systems-architect-financial-systems-stripe-Bengaluru",
-  "expert-government-affairs-policy-remote-remote-emea",
-  "growth-marketing-manager-creator-affiliate-figma-san-francisco-ca-new-york-ny-united-states",
+  "business-systems-architect-financial-systems-stripe-bengaluru",
   "manager-fraud-operations-ramp-remote",
 ];
-
-const TIMEOUT_MS = 10000;
 
 // Marker to detect a “not found” job page even with HTTP 200
 const NOT_FOUND_MARKERS = [
@@ -38,6 +41,91 @@ interface HealthCheckResult {
   statusText: string;
   success: boolean;
   error?: string;
+}
+
+/**
+ * Parse --limit argument from CLI
+ */
+function getSampleSizeFromArgs(defaultValue: number): number {
+  const limitArg = process.argv.find((arg) => arg.startsWith("--limit="));
+  if (!limitArg) return defaultValue;
+  const value = parseInt(limitArg.split("=")[1], 10);
+  if (Number.isNaN(value) || value <= 0) return defaultValue;
+  return value;
+}
+
+async function getTestSlugs(): Promise<string[]> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    console.error("❌ Missing Supabase environment variables");
+    console.error("   Required: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY");
+    process.exit(1);
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+
+  // Build query for active jobs with all possible filters
+  // We'll try with all filters first, then fallback if columns don't exist
+  let query = supabase
+    .from("jobs")
+    .select("slug")
+    .not("slug", "is", null)
+    .neq("slug", "");
+
+  // Filter for active jobs (if status column exists)
+  query = query.eq("status", "active");
+
+  // Filter out deleted jobs (if deleted_at column exists)
+  query = query.is("deleted_at", null);
+
+  // Filter for jobs that haven't expired (if valid_until or expires_at exists)
+  const now = new Date().toISOString();
+  query = query.or(`valid_until.is.null,valid_until.gt.${now},expires_at.is.null,expires_at.gt.${now}`);
+
+  // Order by posted_at desc to get recent jobs first
+  query = query.order("posted_at", { ascending: false });
+
+  // Fetch FETCH_LIMIT jobs (default: 20)
+  let { data: jobs, error } = await query.limit(FETCH_LIMIT);
+
+  // If error is due to missing columns, retry with minimal query
+  if (error && (error.message.includes("column") || error.message.includes("does not exist"))) {
+    console.log("⚠️  Some filter columns may not exist, retrying with basic filters...");
+    
+    // Retry with minimal query (only slug filters)
+    const fallbackResult = await supabase
+      .from("jobs")
+      .select("slug")
+      .not("slug", "is", null)
+      .neq("slug", "")
+      .order("posted_at", { ascending: false })
+      .limit(FETCH_LIMIT);
+
+    if (fallbackResult.error) {
+      console.error("❌ Fallback query also failed:", fallbackResult.error.message);
+      process.exit(1);
+    }
+
+    jobs = fallbackResult.data;
+  } else if (error) {
+    console.error("❌ Error fetching jobs from Supabase:", error.message);
+    process.exit(1);
+  }
+
+  // Filter out excluded slugs and null/empty slugs
+  const slugs = (jobs || [])
+    .map((job: { slug: string }) => job.slug)
+    .filter((slug: string | null): slug is string => Boolean(slug))
+    .filter((slug: string) => !EXCLUDED_SLUGS.includes(slug));
+
+  return slugs;
 }
 
 async function checkJobPage(slug: string): Promise<HealthCheckResult> {
@@ -99,7 +187,7 @@ async function checkJobPage(slug: string): Promise<HealthCheckResult> {
   }
 }
 
-async function sendDiscordAlert(failed: HealthCheckResult[]): Promise<void> {
+async function sendDiscordAlert(failed: HealthCheckResult[], totalCount: number): Promise<void> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
 
   if (!webhookUrl) {
@@ -107,16 +195,34 @@ async function sendDiscordAlert(failed: HealthCheckResult[]): Promise<void> {
     return;
   }
 
-  const details = failed
+  // Batasi jumlah failed jobs yang ditampilkan
+  const failedToShow = failed.slice(0, MAX_FAILED_TO_LIST);
+
+  const failedLines = failedToShow
     .map((r) => {
       const info = r.status ? `Status ${r.status}` : r.error || "Failed";
       return `• \`${r.slug}\` → ${info}`;
     })
     .join("\n");
 
-  const payload = {
-    content: `🚨 **Job Detail Healthcheck FAILED**\n\n**Failed pages (${failed.length}/${TEST_SLUGS.length}):**\n${details}\n\nPlease investigate.`,
-  };
+  const extra =
+    failed.length > MAX_FAILED_TO_LIST
+      ? `\n...and ${failed.length - MAX_FAILED_TO_LIST} more`
+      : "";
+
+  const content = [
+    "🚨 **Job Detail Healthcheck FAILED**",
+    "",
+    `**Unhealthy pages: ${failed.length}/${totalCount}**`,
+    "",
+    failedLines + extra,
+    "",
+    "Please investigate.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const payload = { content };
 
   try {
     const res = await fetch(webhookUrl, {
@@ -138,9 +244,22 @@ async function sendDiscordAlert(failed: HealthCheckResult[]): Promise<void> {
 }
 
 async function run() {
-  console.log(`Starting healthcheck for ${TEST_SLUGS.length} job pages...\n`);
+  console.log("📋 Fetching active jobs from Supabase...\n");
+  const allSlugs = await getTestSlugs();
 
-  const results = await Promise.all(TEST_SLUGS.map(checkJobPage));
+  if (allSlugs.length === 0) {
+    console.warn("⚠️  No active jobs found for healthcheck. Skipping.");
+    process.exit(0);
+  }
+
+  // Tentukan sample size (default 5, atau dari --limit argument)
+  const desiredSampleSize = getSampleSizeFromArgs(DEFAULT_SAMPLE_SIZE);
+  const sampleSize = Math.min(desiredSampleSize, allSlugs.length);
+  const jobsToCheck = allSlugs.slice(0, sampleSize);
+
+  console.log(`✅ Found ${allSlugs.length} jobs, checking ${jobsToCheck.length} pages...\n`);
+
+  const results = await Promise.all(jobsToCheck.map(checkJobPage));
 
   results.forEach((r) => {
     const icon = r.success ? "✅" : "❌";
@@ -154,12 +273,12 @@ async function run() {
   const ok = results.length - failed.length;
 
   if (failed.length === 0) {
-    console.log(`✅ HEALTHCHECK OK: ${ok}/${TEST_SLUGS.length} pages healthy`);
+    console.log(`✅ HEALTHCHECK OK: ${ok}/${jobsToCheck.length} pages healthy`);
     process.exit(0);
   }
 
-  console.error(`❌ HEALTHCHECK ERROR: ${failed.length}/${TEST_SLUGS.length} pages unhealthy`);
-  await sendDiscordAlert(failed);
+  console.error(`❌ HEALTHCHECK ERROR: ${failed.length}/${jobsToCheck.length} pages unhealthy`);
+  await sendDiscordAlert(failed, jobsToCheck.length);
   process.exit(1);
 }
 

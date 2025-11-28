@@ -60,9 +60,15 @@ import { getModelForUseCase } from "../lib/ai/config";
 
 // Configuration from environment variables
 const BATCH_SIZE = parseInt(process.env.ENRICH_JOBS_BATCH_SIZE || "25", 10);
-const MAX_JOBS_PER_RUN = parseInt(process.env.ENRICH_JOBS_MAX_PER_RUN || "100", 10);
+let MAX_JOBS_PER_RUN = parseInt(process.env.ENRICH_JOBS_MAX_PER_RUN || "250", 10);
 const CONCURRENCY = parseInt(process.env.ENRICH_JOBS_CONCURRENCY || "3", 10);
 const DEFAULT_ENRICH_JOBS_LIMIT = 50;
+
+// Fail-safe to prevent overload
+if (MAX_JOBS_PER_RUN > 500) {
+  console.warn("[enrich:jobs] WARNING: Batch size too large, auto-reducing to 500.");
+  MAX_JOBS_PER_RUN = 500;
+}
 
 // Sources to include in enrichment (ATS + aggregators)
 export const ENRICHMENT_SOURCES = [
@@ -756,6 +762,7 @@ export async function runEnrichJobs(): Promise<EnrichJobsSummary> {
   });
 
   // Log configuration
+  console.log(`[enrich:jobs] Using batch size = ${MAX_JOBS_PER_RUN}`);
   console.log(
     `⏳ Model: ${model} | Batch size: ${BATCH_SIZE} | Max per run: ${MAX_JOBS_PER_RUN} | Concurrency: ${CONCURRENCY}\n`
   );
