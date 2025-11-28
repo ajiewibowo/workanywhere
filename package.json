@@ -75,7 +75,10 @@
     "integrity:check": "tsx cli/integrity-checker.ts",
     "backfill:company-insights": "tsx cli/backfill-company-insights.ts",
 
-    "enrich:generate-html": "tsx cli/enrich-generate-html.ts"
+    "enrich:generate-html": "tsx cli/enrich-generate-html.ts",
+
+    "linkedin:worker": "tsx cli/linkedin-worker.ts",
+    "seed:linkedin-posts": "tsx cli/seed-linkedin-posts.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
