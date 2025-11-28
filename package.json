@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+
     "verify:canonical": "tsx cli/verify-canonical.ts",
     "seo:health": "tsx cli/seo-health-check.ts",
 
@@ -71,7 +72,9 @@
     "check:schema": "tsx cli/check-db-schema.ts",
     "healthcheck:jobs": "tsx cli/healthcheck-jobs.ts",
     "integrity:check": "tsx cli/integrity-checker.ts",
-    "backfill:company-insights": "tsx cli/backfill-company-insights.ts"
+    "backfill:company-insights": "tsx cli/backfill-company-insights.ts",
+
+    "enrich:generate-html": "tsx cli/enrich-generate-html.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
