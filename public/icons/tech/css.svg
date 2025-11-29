@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- CSS3 shield -->
+  <path d="M10 8l2 32 12 4 12-4 2-32H10z" fill="#1572B6"/>
+  <rect x="18" y="18" width="12" height="3" fill="white"/>
+  <rect x="18" y="24" width="12" height="3" fill="white"/>
+  <rect x="18" y="30" width="12" height="3" fill="white"/>
+</svg>

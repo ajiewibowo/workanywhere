@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Presentation slide -->
+  <rect x="10" y="10" width="28" height="24" rx="2" fill="#D24726"/>
+  <rect x="14" y="14" width="8" height="6" fill="white" opacity="0.9"/>
+  <rect x="14" y="22" width="20" height="2" fill="white" opacity="0.7"/>
+  <rect x="14" y="26" width="20" height="2" fill="white" opacity="0.7"/>
+</svg>

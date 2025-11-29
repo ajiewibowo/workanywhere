@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Linear progression icon -->
+  <circle cx="12" cy="24" r="4" fill="#5E6AD2"/>
+  <circle cx="24" cy="18" r="4" fill="#7E8AE8"/>
+  <circle cx="36" cy="24" r="4" fill="#A0ABF5"/>
+  <path d="M15 23l6-4M27 19l6 4" stroke="#5E6AD2" stroke-width="2"/>
+</svg>

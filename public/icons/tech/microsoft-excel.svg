@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Spreadsheet grid -->
+  <rect x="10" y="12" width="28" height="24" rx="2" fill="#217346"/>
+  <path d="M10 18h28M10 24h28M10 30h28M18 12v24M26 12v24M34 12v24" stroke="white" stroke-width="1.5"/>
+</svg>

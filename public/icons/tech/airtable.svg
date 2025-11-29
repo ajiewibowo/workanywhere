@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Grid/table with color -->
+  <rect x="8" y="12" width="32" height="24" rx="2" fill="#FCB400"/>
+  <path d="M8 18h32M8 24h32M8 30h32M18 12v24M28 12v24" stroke="#000000" stroke-width="1.5" opacity="0.2"/>
+</svg>

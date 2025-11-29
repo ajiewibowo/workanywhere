@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shopping bag -->
+  <path d="M16 14c0-4 4-6 8-6s8 2 8 6" stroke="#95BF47" stroke-width="2" fill="none"/>
+  <rect x="12" y="14" width="24" height="22" rx="2" fill="#95BF47"/>
+  <circle cx="24" cy="26" r="2" fill="white"/>
+</svg>

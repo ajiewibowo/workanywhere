@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ticket/card shape -->
+  <path d="M24 8l12 12-12 12-12-12 12-12z" fill="#0052CC"/>
+  <rect x="20" y="20" width="8" height="8" rx="1" fill="#2684FF"/>
+</svg>

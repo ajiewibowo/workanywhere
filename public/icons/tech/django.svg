@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Django D -->
+  <rect x="10" y="12" width="6" height="24" rx="3" fill="#092E20"/>
+  <path d="M20 12c6 0 10 4 10 12s-4 12-10 12" stroke="#092E20" stroke-width="6" fill="none"/>
+</svg>

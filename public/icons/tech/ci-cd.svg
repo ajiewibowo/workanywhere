@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Infinity loop for CI/CD -->
+  <path d="M14 24c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9z" stroke="#10B981" stroke-width="3" fill="none"/>
+  <path d="M34 24c0 5-4 9-9 9" stroke="#10B981" stroke-width="3" fill="none"/>
+  <circle cx="14" cy="24" r="3" fill="#10B981"/>
+  <circle cx="34" cy="24" r="3" fill="#10B981"/>
+</svg>

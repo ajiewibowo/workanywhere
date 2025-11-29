@@ -1,0 +1,8 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Chat bubble -->
+  <rect x="8" y="12" width="28" height="20" rx="3" fill="#1F8DED"/>
+  <circle cx="18" cy="22" r="2" fill="white"/>
+  <circle cx="24" cy="22" r="2" fill="white"/>
+  <circle cx="30" cy="22" r="2" fill="white"/>
+  <path d="M12 32l4-4h20" fill="#1F8DED"/>
+</svg>

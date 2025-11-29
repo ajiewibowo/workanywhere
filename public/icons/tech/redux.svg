@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Redux circles -->
+  <circle cx="24" cy="24" r="4" fill="#764ABC"/>
+  <circle cx="14" cy="18" r="5" stroke="#764ABC" stroke-width="2" fill="none"/>
+  <circle cx="34" cy="18" r="5" stroke="#764ABC" stroke-width="2" fill="none"/>
+  <circle cx="24" cy="34" r="5" stroke="#764ABC" stroke-width="2" fill="none"/>
+</svg>

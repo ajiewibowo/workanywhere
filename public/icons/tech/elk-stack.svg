@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Stacked logs -->
+  <rect x="10" y="12" width="28" height="4" rx="1" fill="#00BFB3"/>
+  <rect x="10" y="18" width="28" height="4" rx="1" fill="#F04E98"/>
+  <rect x="10" y="24" width="28" height="4" rx="1" fill="#FEC514"/>
+  <rect x="10" y="30" width="28" height="4" rx="1" fill="#00BFB3"/>
+</svg>

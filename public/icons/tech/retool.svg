@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tool/wrench -->
+  <path d="M16 32l8-8 8 8-8 8-8-8z" fill="#3D3D3D"/>
+  <rect x="22" y="8" width="4" height="16" fill="#3D3D3D"/>
+  <circle cx="24" cy="10" r="4" fill="#FF6B35"/>
+</svg>

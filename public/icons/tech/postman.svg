@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- API rocket -->
+  <path d="M24 8l-4 12h8l-4-12z" fill="#FF6C37"/>
+  <rect x="20" y="20" width="8" height="16" fill="#FF6C37"/>
+  <path d="M16 36l8 4 8-4" fill="#FF6C37"/>
+</svg>

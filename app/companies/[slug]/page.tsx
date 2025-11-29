@@ -18,7 +18,7 @@ import {
   PeopleAlsoViewedCompanies,
   type PeopleAlsoViewedCompany,
 } from '@/components/companies/people-also-viewed';
-import { CompanyTechStack } from '@/components/companies/tech-stack';
+import { CompanyTechStackSection } from '@/components/companies/CompanyTechStackSection';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/tooltip';
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 
@@ -627,7 +627,7 @@ export default async function CompanyDetailPage({
 
         {/* Tech Stack */}
         {company.techStack && (
-          <CompanyTechStack techStack={company.techStack} />
+          <CompanyTechStackSection techStack={company.techStack} />
         )}
 
         {/* Company Culture */}

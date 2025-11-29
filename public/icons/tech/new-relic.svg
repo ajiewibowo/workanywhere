@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Monitoring waves -->
+  <path d="M8 24l6-8 6 4 6-8 6 4 6-8" stroke="#00AC69" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 32l6-6 6 3 6-6 6 3 6-6" stroke="#1CE783" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

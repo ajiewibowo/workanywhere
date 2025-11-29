@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- .NET -->
+  <circle cx="24" cy="24" r="14" fill="#512BD4"/>
+  <circle cx="16" cy="22" r="2" fill="white"/>
+  <path d="M22 28V18l6 10V18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 24h4M30 28h4M30 20h4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg>

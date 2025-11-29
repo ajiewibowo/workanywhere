@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Flame/fire icon -->
+  <path d="M24 8c-2 4-4 8-4 12 0 4 2 8 4 10 2-2 4-6 4-10 0-4-2-8-4-12z" fill="#E6522C"/>
+  <circle cx="24" cy="28" r="8" fill="#F58E3C"/>
+  <path d="M24 20c-2 0-3 2-3 4s1 4 3 4 3-2 3-4-1-4-3-4z" fill="#FFFFFF"/>
+</svg>

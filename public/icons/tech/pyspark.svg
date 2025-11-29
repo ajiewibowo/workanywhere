@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Spark + Python -->
+  <path d="M24 8l-4 8 4 4-4 8 4 4-4 8" stroke="#E25A1C" stroke-width="2" fill="none"/>
+  <circle cx="16" cy="20" r="3" fill="#3776AB"/>
+  <circle cx="32" cy="28" r="3" fill="#FFC331"/>
+</svg>

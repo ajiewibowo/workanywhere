@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Telemetry signal -->
+  <circle cx="24" cy="24" r="4" fill="#F5A800"/>
+  <circle cx="24" cy="24" r="10" stroke="#F5A800" stroke-width="2" fill="none"/>
+  <circle cx="24" cy="24" r="16" stroke="#F5A800" stroke-width="1.5" fill="none" opacity="0.5"/>
+</svg>

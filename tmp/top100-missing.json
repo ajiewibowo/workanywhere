@@ -1,0 +1,602 @@
+[
+  {
+    "raw": "Slack",
+    "suggestedId": "slack",
+    "label": "Slack",
+    "count": 73
+  },
+  {
+    "raw": "Jira",
+    "suggestedId": "jira",
+    "label": "Jira",
+    "count": 55
+  },
+  {
+    "raw": "Java",
+    "suggestedId": "java",
+    "label": "Java",
+    "count": 52
+  },
+  {
+    "raw": "GitHub Actions",
+    "suggestedId": "github-actions",
+    "label": "GitHub Actions",
+    "count": 50
+  },
+  {
+    "raw": "Excel",
+    "suggestedId": "excel",
+    "label": "Excel",
+    "count": 48
+  },
+  {
+    "raw": "Grafana",
+    "suggestedId": "grafana",
+    "label": "Grafana",
+    "count": 38
+  },
+  {
+    "raw": "Google Workspace",
+    "suggestedId": "google-workspace",
+    "label": "Google Workspace",
+    "count": 36
+  },
+  {
+    "raw": "Microsoft Office",
+    "suggestedId": "microsoft-office",
+    "label": "Microsoft Office",
+    "count": 34
+  },
+  {
+    "raw": "Prometheus",
+    "suggestedId": "prometheus",
+    "label": "Prometheus",
+    "count": 34
+  },
+  {
+    "raw": "Ruby",
+    "suggestedId": "ruby",
+    "label": "Ruby",
+    "count": 34
+  },
+  {
+    "raw": "CI/CD",
+    "suggestedId": "ci-cd",
+    "label": "CI/CD",
+    "count": 33
+  },
+  {
+    "raw": "Google Sheets",
+    "suggestedId": "google-sheets",
+    "label": "Google Sheets",
+    "count": 31
+  },
+  {
+    "raw": "Zoom",
+    "suggestedId": "zoom",
+    "label": "Zoom",
+    "count": 27
+  },
+  {
+    "raw": "Asana",
+    "suggestedId": "asana",
+    "label": "Asana",
+    "count": 26
+  },
+  {
+    "raw": "C#",
+    "suggestedId": "c",
+    "label": "C#",
+    "count": 26
+  },
+  {
+    "raw": "Notion",
+    "suggestedId": "notion",
+    "label": "Notion",
+    "count": 26
+  },
+  {
+    "raw": "Datadog",
+    "suggestedId": "datadog",
+    "label": "Datadog",
+    "count": 25
+  },
+  {
+    "raw": "Django",
+    "suggestedId": "django",
+    "label": "Django",
+    "count": 22
+  },
+  {
+    "raw": "C++",
+    "suggestedId": "c",
+    "label": "C++",
+    "count": 21
+  },
+  {
+    "raw": "Confluence",
+    "suggestedId": "confluence",
+    "label": "Confluence",
+    "count": 21
+  },
+  {
+    "raw": "Angular",
+    "suggestedId": "angular",
+    "label": "Angular",
+    "count": 20
+  },
+  {
+    "raw": "PowerPoint",
+    "suggestedId": "powerpoint",
+    "label": "PowerPoint",
+    "count": 20
+  },
+  {
+    "raw": ".NET",
+    "suggestedId": "net",
+    "label": ".NET",
+    "count": 19
+  },
+  {
+    "raw": "GraphQL",
+    "suggestedId": "graphql",
+    "label": "GraphQL",
+    "count": 18
+  },
+  {
+    "raw": "React Native",
+    "suggestedId": "react-native",
+    "label": "React Native",
+    "count": 18
+  },
+  {
+    "raw": "PHP",
+    "suggestedId": "php",
+    "label": "PHP",
+    "count": 17
+  },
+  {
+    "raw": "Bash",
+    "suggestedId": "bash",
+    "label": "Bash",
+    "count": 15
+  },
+  {
+    "raw": "JIRA",
+    "suggestedId": "jira",
+    "label": "JIRA",
+    "count": 15
+  },
+  {
+    "raw": "Kotlin",
+    "suggestedId": "kotlin",
+    "label": "Kotlin",
+    "count": 15
+  },
+  {
+    "raw": "Ruby on Rails",
+    "suggestedId": "ruby-on-rails",
+    "label": "Ruby on Rails",
+    "count": 15
+  },
+  {
+    "raw": "Canva",
+    "suggestedId": "canva",
+    "label": "Canva",
+    "count": 14
+  },
+  {
+    "raw": "ChatGPT",
+    "suggestedId": "chatgpt",
+    "label": "ChatGPT",
+    "count": 14
+  },
+  {
+    "raw": "FastAPI",
+    "suggestedId": "fastapi",
+    "label": "FastAPI",
+    "count": 14
+  },
+  {
+    "raw": "NetSuite",
+    "suggestedId": "netsuite",
+    "label": "NetSuite",
+    "count": 14
+  },
+  {
+    "raw": "OpenAI",
+    "suggestedId": "openai",
+    "label": "OpenAI",
+    "count": 14
+  },
+  {
+    "raw": "ArgoCD",
+    "suggestedId": "argocd",
+    "label": "ArgoCD",
+    "count": 13
+  },
+  {
+    "raw": "Google Suite",
+    "suggestedId": "google-suite",
+    "label": "Google Suite",
+    "count": 13
+  },
+  {
+    "raw": "HTML",
+    "suggestedId": "html",
+    "label": "HTML",
+    "count": 13
+  },
+  {
+    "raw": "Microsoft Excel",
+    "suggestedId": "microsoft-excel",
+    "label": "Microsoft Excel",
+    "count": 13
+  },
+  {
+    "raw": "Microsoft Office Suite",
+    "suggestedId": "microsoft-office-suite",
+    "label": "Microsoft Office Suite",
+    "count": 13
+  },
+  {
+    "raw": "Oracle",
+    "suggestedId": "oracle",
+    "label": "Oracle",
+    "count": 13
+  },
+  {
+    "raw": "Postman",
+    "suggestedId": "postman",
+    "label": "Postman",
+    "count": 13
+  },
+  {
+    "raw": "PowerShell",
+    "suggestedId": "powershell",
+    "label": "PowerShell",
+    "count": 13
+  },
+  {
+    "raw": "Vercel",
+    "suggestedId": "vercel",
+    "label": "Vercel",
+    "count": 13
+  },
+  {
+    "raw": "CloudFormation",
+    "suggestedId": "cloudformation",
+    "label": "CloudFormation",
+    "count": 12
+  },
+  {
+    "raw": "CSS",
+    "suggestedId": "css",
+    "label": "CSS",
+    "count": 12
+  },
+  {
+    "raw": "Helm",
+    "suggestedId": "helm",
+    "label": "Helm",
+    "count": 12
+  },
+  {
+    "raw": "LangChain",
+    "suggestedId": "langchain",
+    "label": "LangChain",
+    "count": 12
+  },
+  {
+    "raw": "LLMs",
+    "suggestedId": "llms",
+    "label": "LLMs",
+    "count": 12
+  },
+  {
+    "raw": "Outreach",
+    "suggestedId": "outreach",
+    "label": "Outreach",
+    "count": 12
+  },
+  {
+    "raw": "Webflow",
+    "suggestedId": "webflow",
+    "label": "Webflow",
+    "count": 12
+  },
+  {
+    "raw": "WordPress",
+    "suggestedId": "wordpress",
+    "label": "WordPress",
+    "count": 12
+  },
+  {
+    "raw": "Airtable",
+    "suggestedId": "airtable",
+    "label": "Airtable",
+    "count": 11
+  },
+  {
+    "raw": "Linear",
+    "suggestedId": "linear",
+    "label": "Linear",
+    "count": 11
+  },
+  {
+    "raw": "Microsoft Word",
+    "suggestedId": "microsoft-word",
+    "label": "Microsoft Word",
+    "count": 11
+  },
+  {
+    "raw": "Pulumi",
+    "suggestedId": "pulumi",
+    "label": "Pulumi",
+    "count": 11
+  },
+  {
+    "raw": "Sentry",
+    "suggestedId": "sentry",
+    "label": "Sentry",
+    "count": 11
+  },
+  {
+    "raw": "ClickHouse",
+    "suggestedId": "clickhouse",
+    "label": "ClickHouse",
+    "count": 10
+  },
+  {
+    "raw": "ClickUp",
+    "suggestedId": "clickup",
+    "label": "ClickUp",
+    "count": 10
+  },
+  {
+    "raw": "Gong",
+    "suggestedId": "gong",
+    "label": "Gong",
+    "count": 10
+  },
+  {
+    "raw": "Google Ads",
+    "suggestedId": "google-ads",
+    "label": "Google Ads",
+    "count": 10
+  },
+  {
+    "raw": "SharePoint",
+    "suggestedId": "sharepoint",
+    "label": "SharePoint",
+    "count": 10
+  },
+  {
+    "raw": "Shopify",
+    "suggestedId": "shopify",
+    "label": "Shopify",
+    "count": 10
+  },
+  {
+    "raw": "Swift",
+    "suggestedId": "swift",
+    "label": "Swift",
+    "count": 10
+  },
+  {
+    "raw": "Apollo",
+    "suggestedId": "apollo",
+    "label": "Apollo",
+    "count": 9
+  },
+  {
+    "raw": "Cursor",
+    "suggestedId": "cursor",
+    "label": "Cursor",
+    "count": 9
+  },
+  {
+    "raw": "gRPC",
+    "suggestedId": "grpc",
+    "label": "gRPC",
+    "count": 9
+  },
+  {
+    "raw": "LinkedIn Sales Navigator",
+    "suggestedId": "linkedin-sales-navigator",
+    "label": "LinkedIn Sales Navigator",
+    "count": 9
+  },
+  {
+    "raw": "RabbitMQ",
+    "suggestedId": "rabbitmq",
+    "label": "RabbitMQ",
+    "count": 9
+  },
+  {
+    "raw": "Scala",
+    "suggestedId": "scala",
+    "label": "Scala",
+    "count": 9
+  },
+  {
+    "raw": "Stripe",
+    "suggestedId": "stripe",
+    "label": "Stripe",
+    "count": 9
+  },
+  {
+    "raw": "Ahrefs",
+    "suggestedId": "ahrefs",
+    "label": "Ahrefs",
+    "count": 8
+  },
+  {
+    "raw": "Flask",
+    "suggestedId": "flask",
+    "label": "Flask",
+    "count": 8
+  },
+  {
+    "raw": "GA4",
+    "suggestedId": "ga4",
+    "label": "GA4",
+    "count": 8
+  },
+  {
+    "raw": "Okta",
+    "suggestedId": "okta",
+    "label": "Okta",
+    "count": 8
+  },
+  {
+    "raw": "Zapier",
+    "suggestedId": "zapier",
+    "label": "Zapier",
+    "count": 8
+  },
+  {
+    "raw": "Intercom",
+    "suggestedId": "intercom",
+    "label": "Intercom",
+    "count": 7
+  },
+  {
+    "raw": "LinkedIn",
+    "suggestedId": "linkedin",
+    "label": "LinkedIn",
+    "count": 7
+  },
+  {
+    "raw": "Linux",
+    "suggestedId": "linux",
+    "label": "Linux",
+    "count": 7
+  },
+  {
+    "raw": "Looker Studio",
+    "suggestedId": "looker-studio",
+    "label": "Looker Studio",
+    "count": 7
+  },
+  {
+    "raw": "Midjourney",
+    "suggestedId": "midjourney",
+    "label": "Midjourney",
+    "count": 7
+  },
+  {
+    "raw": "NoSQL",
+    "suggestedId": "nosql",
+    "label": "NoSQL",
+    "count": 7
+  },
+  {
+    "raw": "OpenTelemetry",
+    "suggestedId": "opentelemetry",
+    "label": "OpenTelemetry",
+    "count": 7
+  },
+  {
+    "raw": "Redux",
+    "suggestedId": "redux",
+    "label": "Redux",
+    "count": 7
+  },
+  {
+    "raw": "Vite",
+    "suggestedId": "vite",
+    "label": "Vite",
+    "count": 7
+  },
+  {
+    "raw": "After Effects",
+    "suggestedId": "after-effects",
+    "label": "After Effects",
+    "count": 6
+  },
+  {
+    "raw": "Claude",
+    "suggestedId": "claude",
+    "label": "Claude",
+    "count": 6
+  },
+  {
+    "raw": "Clay",
+    "suggestedId": "clay",
+    "label": "Clay",
+    "count": 6
+  },
+  {
+    "raw": "ELK Stack",
+    "suggestedId": "elk-stack",
+    "label": "ELK Stack",
+    "count": 6
+  },
+  {
+    "raw": "Gainsight",
+    "suggestedId": "gainsight",
+    "label": "Gainsight",
+    "count": 6
+  },
+  {
+    "raw": "GitLab CI/CD",
+    "suggestedId": "gitlab-ci-cd",
+    "label": "GitLab CI/CD",
+    "count": 6
+  },
+  {
+    "raw": "Google Meet",
+    "suggestedId": "google-meet",
+    "label": "Google Meet",
+    "count": 6
+  },
+  {
+    "raw": "Google Search Console",
+    "suggestedId": "google-search-console",
+    "label": "Google Search Console",
+    "count": 6
+  },
+  {
+    "raw": "Google Slides",
+    "suggestedId": "google-slides",
+    "label": "Google Slides",
+    "count": 6
+  },
+  {
+    "raw": "Hadoop",
+    "suggestedId": "hadoop",
+    "label": "Hadoop",
+    "count": 6
+  },
+  {
+    "raw": "Loom",
+    "suggestedId": "loom",
+    "label": "Loom",
+    "count": 6
+  },
+  {
+    "raw": "New Relic",
+    "suggestedId": "new-relic",
+    "label": "New Relic",
+    "count": 6
+  },
+  {
+    "raw": "PySpark",
+    "suggestedId": "pyspark",
+    "label": "PySpark",
+    "count": 6
+  },
+  {
+    "raw": "R",
+    "suggestedId": "r",
+    "label": "R",
+    "count": 6
+  },
+  {
+    "raw": "Retool",
+    "suggestedId": "retool",
+    "label": "Retool",
+    "count": 6
+  }
+]

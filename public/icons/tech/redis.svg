@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="24" cy="16" rx="16" ry="6" fill="#DC382D"/>
+  <ellipse cx="24" cy="24" rx="16" ry="6" fill="#DC382D"/>
+  <ellipse cx="24" cy="32" rx="16" ry="6" fill="#DC382D"/>
+  <path d="M8 16v8l16 6 16-6v-8l-16 6-16-6z" fill="#A41E11"/>
+</svg>

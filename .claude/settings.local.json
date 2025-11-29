@@ -66,7 +66,10 @@
       "Bash(timeout 15 bash:*)",
       "Bash(npm run enrich:companies:*)",
       "Bash(timeout 20 bash:*)",
-      "Bash(timeout 40 bash:*)"
+      "Bash(timeout 40 bash:*)",
+      "Bash(npm run icons:missing:*)",
+      "Bash(timeout 60 npx next build:*)",
+      "Bash(npm run icons:pack:v1:*)"
     ],
     "deny": [],
     "ask": []

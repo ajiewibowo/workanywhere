@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Database with X -->
+  <ellipse cx="24" cy="16" rx="12" ry="5" fill="#4DB33D"/>
+  <rect x="12" y="16" width="24" height="16" fill="#4DB33D"/>
+  <ellipse cx="24" cy="32" rx="12" ry="5" fill="#5FCC51"/>
+  <path d="M18 24l12 12M30 24L18 36" stroke="white" stroke-width="2"/>
+</svg>

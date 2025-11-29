@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- React atom with phone -->
+  <rect x="16" y="10" width="16" height="28" rx="2" stroke="#61DAFB" stroke-width="2" fill="none"/>
+  <circle cx="24" cy="24" r="3" fill="#61DAFB"/>
+  <ellipse cx="24" cy="24" rx="10" ry="4" stroke="#61DAFB" stroke-width="1.5" fill="none" transform="rotate(60 24 24)"/>
+  <ellipse cx="24" cy="24" rx="10" ry="4" stroke="#61DAFB" stroke-width="1.5" fill="none" transform="rotate(-60 24 24)"/>
+</svg>

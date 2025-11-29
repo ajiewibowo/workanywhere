@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Terminal prompt -->
+  <rect x="8" y="12" width="32" height="24" rx="2" fill="#293138"/>
+  <path d="M14 20l4 4-4 4" stroke="#4EAA25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22" y="26" width="10" height="2" fill="#4EAA25"/>
+</svg>

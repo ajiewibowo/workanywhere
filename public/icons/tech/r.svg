@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- R statistical -->
+  <circle cx="24" cy="24" r="14" fill="#276DC3"/>
+  <path d="M16 32V16h6c3 0 5 2 5 4s-2 4-5 4l6 8M16 24h6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

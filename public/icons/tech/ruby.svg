@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ruby gem -->
+  <path d="M24 8l12 10-12 22L12 18l12-10z" fill="#CC342D"/>
+  <path d="M24 8l12 10-12 6L12 18l12-10z" fill="#E25140"/>
+  <path d="M12 18l12 16V24L12 18z" fill="#9B221F"/>
+  <path d="M36 18l-12 16V24l12-6z" fill="#D93B2F"/>
+</svg>

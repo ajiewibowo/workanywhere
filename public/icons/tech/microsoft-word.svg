@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Document icon -->
+  <path d="M14 8h16l4 4v28H14V8z" fill="#2B579A"/>
+  <path d="M30 8v4h4l-4-4z" fill="#FFFFFF" opacity="0.3"/>
+  <path d="M18 20h16M18 26h16M18 32h10" stroke="white" stroke-width="2"/>
+</svg>

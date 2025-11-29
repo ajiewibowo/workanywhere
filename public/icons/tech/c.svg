@@ -1,0 +1,6 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- C# -->
+  <rect x="8" y="8" width="32" height="32" rx="4" fill="#68217A"/>
+  <path d="M18 16c-4 0-6 3-6 8s2 8 6 8" stroke="white" stroke-width="3" fill="none"/>
+  <path d="M26 20h8M26 24h8M28 18v8M32 18v8" stroke="white" stroke-width="2"/>
+</svg>

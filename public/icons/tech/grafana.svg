@@ -1,0 +1,7 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dashboard with graph -->
+  <rect x="8" y="12" width="32" height="24" rx="2" fill="#F46800"/>
+  <path d="M12 28l4-6 4 3 4-8 4 4 4-6" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/>
+  <circle cx="12" cy="28" r="1.5" fill="white"/>
+  <circle cx="32" cy="15" r="1.5" fill="white"/>
+</svg>
