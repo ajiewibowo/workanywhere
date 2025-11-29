@@ -76,6 +76,9 @@
     "integrity:check": "tsx cli/integrity-checker.ts",
     "backfill:company-insights": "tsx cli/backfill-company-insights.ts",
 
+    "company:techstack:backfill": "tsx cli/company-techstack-backfill.ts",
+    "company:techstack:daily": "tsx cli/company-techstack-daily.ts",
+
     "enrich:generate-html": "tsx cli/enrich-generate-html.ts",
 
     "linkedin:worker": "tsx cli/linkedin-worker.ts",
