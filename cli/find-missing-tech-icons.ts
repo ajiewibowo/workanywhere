@@ -19,7 +19,7 @@ dotenv.config({ path: ".env.local" });
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@/lib/supabase/server-admin";
-import { resolveTechIcon } from "@/lib/techIconRegistry";
+import { TECH_ICON_REGISTRY, TECH_ICON_ALIASES } from "@/lib/techIconRegistry";
 
 type TechStackRow = {
   primary_tech: string[] | null;
@@ -32,6 +32,13 @@ type TechStackRow = {
   tools: string[] | null;
 };
 
+type ResolvedIconInfo = {
+  hasIcon: boolean;
+  usedId?: string;
+  iconPath?: string;
+  reason?: string;
+};
+
 type ResolvedTech = {
   raw: string;
   label: string;
@@ -39,6 +46,8 @@ type ResolvedTech = {
   hasIcon: boolean;
   iconPath?: string;
   count?: number;
+  iconSource?: string;
+  resolvedId?: string | null;
 };
 
 async function main() {
@@ -98,31 +107,92 @@ async function main() {
 
   console.log(`📊 Found ${uniqueLabels.length} unique tech labels\n`);
 
+  // Helper function to resolve icon ID from registry or alias
+  function resolveIconIdFromRegistryOrAlias(suggestedId: string): string | null {
+    // 1) direct hit di registry
+    if (TECH_ICON_REGISTRY[suggestedId]) return suggestedId;
+
+    // 2) alias → canonical id
+    if (TECH_ICON_ALIASES && TECH_ICON_ALIASES[suggestedId]) {
+      const target = TECH_ICON_ALIASES[suggestedId];
+      if (TECH_ICON_REGISTRY[target]) return target;
+    }
+
+    // 3) optional: normalisasi super simple (boleh di-improve nanti)
+    // untuk sekarang skip dulu biar simple
+    return null;
+  }
+
+  // Helper function to resolve icon for a slug (checks registry + file system)
+  function resolveIconForSlug(suggestedId: string): ResolvedIconInfo {
+    // ✅ 1) Coba lewat registry (canonical id)
+    const canonicalId = resolveIconIdFromRegistryOrAlias(suggestedId);
+    if (canonicalId) {
+      const entry = TECH_ICON_REGISTRY[canonicalId];
+      if (entry?.iconPath) {
+        return {
+          hasIcon: true,
+          usedId: canonicalId,
+          iconPath: entry.iconPath,
+          reason: "registry",
+        };
+      }
+    }
+
+    // ✅ 2) Kalau registry nggak tau, cek langsung file system
+    const svgFileName = `${suggestedId}.svg`;
+    const svgAbsPath = path.join(process.cwd(), "public", "icons", "tech", svgFileName);
+
+    if (fs.existsSync(svgAbsPath)) {
+      return {
+        hasIcon: true,
+        usedId: suggestedId,
+        iconPath: `/icons/tech/${svgFileName}`,
+        reason: "fs",
+      };
+    }
+
+    // ❌ 3) Kalau dua-duanya nggak ada → beneran missing
+    return {
+      hasIcon: false,
+      reason: "missing",
+    };
+  }
+
   // Resolve each label and categorize
   const resolved: ResolvedTech[] = [];
   const missing: string[] = [];
+  const withIcon: string[] = [];
 
   for (const raw of uniqueLabels) {
-    const icon = resolveTechIcon(raw);
-
     // Generate suggested ID (same logic as resolveTechIcon)
     let suggestedId = raw.trim().toLowerCase();
     suggestedId = suggestedId.replace(/[^a-z0-9]+/g, "-");
     suggestedId = suggestedId.replace(/^-+|-+$/g, "");
 
-    const hasIcon = icon.iconPath !== undefined && icon.iconPath !== "";
+    const resolvedInfo = resolveIconForSlug(suggestedId);
+    const hasIcon = resolvedInfo.hasIcon;
+
+    // Get label from registry if available, otherwise use raw
+    const canonicalId = resolvedInfo.usedId || suggestedId;
+    const registryEntry = TECH_ICON_REGISTRY[canonicalId];
+    const label = registryEntry?.label || raw.trim();
 
     resolved.push({
       raw,
-      label: icon.label,
+      label,
       suggestedId,
       hasIcon,
-      iconPath: icon.iconPath || undefined,
+      iconPath: resolvedInfo.iconPath || undefined,
       count: counts[raw] || 0,
+      iconSource: resolvedInfo.reason,
+      resolvedId: resolvedInfo.usedId ?? null,
     });
 
     if (!hasIcon) {
       missing.push(raw);
+    } else {
+      withIcon.push(raw);
     }
   }
 
@@ -136,10 +206,10 @@ async function main() {
   console.log(" 🎨 Tech Stack Icon Coverage Report");
   console.log("==========================================\n");
 
-  const withIcon = uniqueLabels.length - missing.length;
-  const coveragePercent = ((withIcon / uniqueLabels.length) * 100).toFixed(1);
+  const withIconCount = withIcon.length;
+  const coveragePercent = ((withIconCount / uniqueLabels.length) * 100).toFixed(1);
 
-  console.log(`✅ With icons:    ${withIcon} (${coveragePercent}%)`);
+  console.log(`✅ With icons:    ${withIconCount} (${coveragePercent}%)`);
   console.log(`❌ Missing icons: ${missing.length}\n`);
 
   if (missing.length === 0) {
@@ -180,7 +250,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     summary: {
       totalLabels: uniqueLabels.length,
-      withIcon,
+      withIcon: withIconCount,
       missingIcon: missing.length,
       coveragePercent: parseFloat(coveragePercent),
     },

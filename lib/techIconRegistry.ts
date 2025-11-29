@@ -106,7 +106,7 @@ export const TECH_ICON_REGISTRY: Record<string, TechIconMeta> = {
  * Alias map: alternative names -> canonical key
  * This handles variations in how tech names appear in data
  */
-const aliasMap: Record<string, string> = {
+export const TECH_ICON_ALIASES: Record<string, string> = {
   // JavaScript variations
   js: "javascript",
 
@@ -405,7 +405,7 @@ export function resolveTechIcon(raw: string | null | undefined): TechIconMeta {
   }
 
   // Step 4: Check alias map
-  const normalized = aliasMap[key] ?? key;
+  const normalized = TECH_ICON_ALIASES[key] ?? key;
 
   // Step 5: Lookup in registry
   const found = TECH_ICON_REGISTRY[normalized];
