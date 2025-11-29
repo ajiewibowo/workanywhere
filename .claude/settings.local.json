@@ -63,7 +63,10 @@
       "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=200 timeout 120 pnpm tsx:*)",
       "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=50 timeout 120 pnpm tsx:*)",
       "Bash(ATS_MAX_TOTAL_JOBS_PER_RUN=100 timeout 120 pnpm tsx:*)",
-      "Bash(timeout 15 bash:*)"
+      "Bash(timeout 15 bash:*)",
+      "Bash(npm run enrich:companies:*)",
+      "Bash(timeout 20 bash:*)",
+      "Bash(timeout 40 bash:*)"
     ],
     "deny": [],
     "ask": []

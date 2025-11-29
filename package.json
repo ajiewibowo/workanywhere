@@ -27,6 +27,7 @@
 
     "enrich:companies": "tsx cli/enrich-companies.ts",
     "enrich:company-domains": "tsx cli/enrich-company-domains.ts",
+    "fill:web-presence": "tsx cli/fill-missing-web-presence.ts",
 
     "sync:ats": "tsx cli/sync-ats.ts",
     "sync:ashby": "tsx cli/sync-ashby.ts",

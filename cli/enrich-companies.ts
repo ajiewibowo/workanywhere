@@ -137,16 +137,28 @@ function isBlank(text: string | null | undefined): boolean {
 }
 
 function needsEnrichment(company: CompanyRow): boolean {
-  // If already enriched, never enrich again
-  if (company.enriched_at) return false;
+  const hasDescription =
+    company.description && company.description.trim().length >= MIN_LEN;
+  const hasIndustry =
+    company.industry && company.industry.trim().length > 0;
+  const hasRemotePolicy =
+    company.remote_policy && company.remote_policy.trim().length > 0;
 
-  // Only check important fields for enrichment
-  // Treat empty strings as unenriched
-  const hasDescription = company.description && company.description.trim().length >= MIN_LEN;
-  const hasIndustry = company.industry && company.industry.trim().length > 0;
-  const hasRemotePolicy = company.remote_policy && company.remote_policy.trim().length > 0;
+  const hasDomain =
+    company.domain && company.domain.trim().length > 0;
+  const hasWebsite =
+    company.website_url && company.website_url.trim().length > 0;
+  const hasLogo =
+    company.logo_url && company.logo_url.trim().length > 0;
 
-  return !hasDescription || !hasIndustry || !hasRemotePolicy;
+  const missingCoreText =
+    !hasDescription || !hasIndustry || !hasRemotePolicy;
+  const missingWebPresence =
+    !hasDomain || !hasWebsite || !hasLogo;
+
+  // Karena query sudah filter enriched_at IS NULL,
+  // di sini cukup cek apakah masih ada field penting yang bolong.
+  return missingCoreText || missingWebPresence;
 }
 
 async function runEnrichBatch(
@@ -155,8 +167,7 @@ async function runEnrichBatch(
   batchSize: number
 ): Promise<EnrichBatchResult> {
   // Fetch companies that need enrichment
-  // First filter: only companies that haven't been enriched yet (enriched_at IS NULL)
-  // Second filter: among unenriched companies, only those missing important fields
+  // Filter: only unenriched companies (enriched_at IS NULL) with missing important fields OR web presence
   // Treat empty strings as unenriched
   const { data: companies, error } = await supabase
     .from("companies")
@@ -182,7 +193,24 @@ async function runEnrichBatch(
       enriched_at
     `)
     .is("enriched_at", null)
-    .or("industry.is.null,industry.eq.\"\",remote_policy.is.null,remote_policy.eq.\"\",description.is.null,description.eq.\"\"")
+    .or(
+      [
+        // Text fields belum lengkap
+        'industry.is.null',
+        'industry.eq.""',
+        'remote_policy.is.null',
+        'remote_policy.eq.""',
+        'description.is.null',
+        'description.eq.""',
+        // Web presence belum lengkap
+        'domain.is.null',
+        'domain.eq.""',
+        'website_url.is.null',
+        'website_url.eq.""',
+        'logo_url.is.null',
+        'logo_url.eq.""',
+      ].join(",")
+    )
     .order("name", { ascending: true })
     .limit(100);
 
@@ -423,10 +451,35 @@ Return ONLY valid JSON with this exact shape:
 
       const enriched: EnrichedCompany = JSON.parse(content);
 
-      // Infer domain if missing: try linkedin_url, careers_url, website_url, then company name, then job URLs
-      let inferredDomain: string | null = null;
-      if (!company.domain) {
-        // Try company URLs first (in priority order) - use parseHost for eTLD+1 extraction
+      // ROBUST DOMAIN INFERENCE: Multi-source fallback chain
+      // Priority: AI website_url → AI domain → LLM inference → name inference → job URLs
+      let finalDomain: string | null = null;
+
+      // 1) AI → website_url (highest priority if AI returns valid URL)
+      if (enriched.website_url) {
+        const parsed = parseHost(enriched.website_url);
+        if (parsed) {
+          finalDomain = parsed;
+          if (process.env.DEBUG) {
+            console.log(`🔍 [${company.name}] Domain from AI website_url: ${parsed}`);
+          }
+        }
+      }
+
+      // 2) AI → domain (if model provides domain directly in future)
+      const enrichedWithDomain = enriched as EnrichedCompany & { domain?: string };
+      if (!finalDomain && enrichedWithDomain.domain) {
+        const parsed = parseHost(enrichedWithDomain.domain);
+        if (parsed) {
+          finalDomain = parsed;
+          if (process.env.DEBUG) {
+            console.log(`🔍 [${company.name}] Domain from AI domain field: ${parsed}`);
+          }
+        }
+      }
+
+      // 3) LLM inference from existing company URLs (linkedin, careers, website)
+      if (!finalDomain && !company.domain) {
         const candidates = [
           { name: 'linkedin_url', url: company.linkedin_url },
           { name: 'careers_url', url: company.careers_url },
@@ -438,7 +491,6 @@ Return ONLY valid JSON with this exact shape:
             const parsed = parseHost(candidate.url);
             const blocked = parsed ? false : (candidate.url ? isBlockedHost(candidate.url.toLowerCase()) : false);
 
-            // Debug logging
             if (process.env.DEBUG) {
               console.log(`🔍 [${company.name}] ${candidate.name}:`, {
                 raw: candidate.url,
@@ -448,51 +500,48 @@ Return ONLY valid JSON with this exact shape:
             }
 
             if (parsed) {
-              inferredDomain = parsed;
+              finalDomain = parsed;
               break;
             }
           }
         }
+      }
 
-        // If still no domain, try to infer from company name
-        if (!inferredDomain && company.name) {
-          const fromName = inferHostFromName(company.name);
-          if (fromName) {
-            inferredDomain = fromName;
-            if (process.env.DEBUG) {
-              console.log(`🔍 [${company.name}] Inferred from name: ${fromName}`);
-            }
+      // 4) Name inference fallback
+      if (!finalDomain && company.name) {
+        const fromName = inferHostFromName(company.name);
+        if (fromName) {
+          finalDomain = fromName;
+          if (process.env.DEBUG) {
+            console.log(`🔍 [${company.name}] Inferred from name: ${fromName}`);
           }
         }
+      }
 
-        // If still no domain, try to fetch from job URLs
-        if (!inferredDomain) {
-          try {
-            // Fetch job URLs for this company
-            const { data: jobs } = await supabase
-              .from("jobs")
-              .select("source_url, apply_url")
-              .eq("company_id", company.id)
-              .limit(5); // Limit to avoid too many queries
+      // 5) Job URLs inference (last resort)
+      if (!finalDomain) {
+        try {
+          const { data: jobs } = await supabase
+            .from("jobs")
+            .select("source_url, apply_url")
+            .eq("company_id", company.id)
+            .limit(5);
 
-            if (jobs && jobs.length > 0) {
-              // Try each job URL
-              for (const job of jobs) {
-                const hostFromSrc = inferCompanyHostFromJobUrls(job.source_url, null);
-                const hostFromApp = inferCompanyHostFromJobUrls(null, job.apply_url);
-                inferredDomain = hostFromSrc || hostFromApp || null;
-                if (inferredDomain) break;
-              }
+          if (jobs && jobs.length > 0) {
+            for (const job of jobs) {
+              const hostFromSrc = inferCompanyHostFromJobUrls(job.source_url, null);
+              const hostFromApp = inferCompanyHostFromJobUrls(null, job.apply_url);
+              finalDomain = hostFromSrc || hostFromApp || null;
+              if (finalDomain) break;
             }
-          } catch (jobUrlError) {
-            // Silently fail - domain inference from job URLs is optional
-            console.log(`ℹ️  Could not fetch job URLs for domain inference: ${company.name}`);
           }
+        } catch {
+          console.log(`ℹ️  Could not fetch job URLs for domain inference: ${company.name}`);
         }
+      }
 
-        if (inferredDomain) {
-          console.log(`🌐 Inferred domain for ${company.name}: ${inferredDomain}`);
-        }
+      if (finalDomain) {
+        console.log(`🌐 Final domain for ${company.name}: ${finalDomain}`);
       }
 
       // Map AI response to database columns
@@ -504,24 +553,50 @@ Return ONLY valid JSON with this exact shape:
         team_size: cleanValue(enriched.team_size) ?? company.team_size,
         founded_year: enriched.founded_year ?? company.founded_year,
         remote_policy: cleanValue(enriched.remote_policy) ?? company.remote_policy,
+        website_url: cleanValue(enriched.website_url) ?? company.website_url,
+        linkedin_url: cleanValue(enriched.linkedin_url) ?? company.linkedin_url,
         description: cleanValue(enriched.description) ?? company.description,
         culture: cleanValue(enriched.culture) ?? company.culture,
         company_values: cleanValue(enriched.company_values) ?? company.company_values,
         benefits: cleanValue(enriched.benefits) ?? company.benefits,
         tagline: cleanValue(enriched.tagline) ?? company.tagline,
         enriched_at: new Date().toISOString(),
-        // Only set domain if it's currently null and we inferred a valid domain
-        ...(inferredDomain && !company.domain ? { domain: inferredDomain } : {}),
+        // Only set domain if it's currently null and we have a valid finalDomain
+        ...(finalDomain && !company.domain ? { domain: finalDomain } : {}),
       };
 
       // Update company in Supabase using id (primary key)
       // Never use upsert with conflict on slug - only update by id
       // @ts-ignore - Supabase type inference issue with Partial types
-      const { error: updateError, data: updateData_response } = await supabase
+      let { error: updateError, data: updateData_response } = await supabase
         .from("companies")
         .update(updatePayload)
         .eq("id", company.id)
         .select(); // Select to verify update
+
+      if (updateError) {
+        const isDomainUniqueError =
+          updateError.message?.includes("ux_companies_domain_unique") ||
+          updateError.message?.includes("duplicate key value");
+
+        // Kalau error karena domain unique constraint, retry tanpa field domain
+        if (isDomainUniqueError && 'domain' in updatePayload) {
+          console.warn(
+            `⚠️  Duplicate domain "${updatePayload.domain}" for ${company.name} – retrying without domain`
+          );
+
+          const { domain, ...rest } = updatePayload;
+
+          const retry = await supabase
+            .from("companies")
+            .update(rest)
+            .eq("id", company.id)
+            .select();
+
+          updateError = retry.error;
+          updateData_response = retry.data;
+        }
+      }
 
       if (updateError) {
         console.error(`❌ Failed to update company:`, {
@@ -536,9 +611,24 @@ Return ONLY valid JSON with this exact shape:
 
       // Verify update was successful
       if (!updateData_response || updateData_response.length === 0) {
-        console.error(`❌ Update succeeded but no data returned for ${company.name}`);
+        console.error(
+          `❌ Update succeeded but no data returned for ${company.name}`
+        );
         errorCount++;
         continue;
+      }
+
+      // HARD QA GATE: Warn if web presence is still incomplete after enrichment
+      if (updateData_response) {
+        const updatedCompany = updateData_response[0];
+        const hasValidDomain = updatedCompany.domain && updatedCompany.domain.trim() !== '';
+        const hasValidWebsite = updatedCompany.website_url && updatedCompany.website_url.trim() !== '';
+
+        if (!hasValidDomain || !hasValidWebsite) {
+          console.warn(`⚠️  Web presence still incomplete for ${company.name}:`);
+          if (!hasValidDomain) console.warn(`    - domain: still empty`);
+          if (!hasValidWebsite) console.warn(`    - website_url: still empty`);
+        }
       }
 
       console.log(`✅ Updated company: ${company.name}`);
@@ -565,8 +655,8 @@ Return ONLY valid JSON with this exact shape:
         }
       }
 
-      // Determine the domain to use for logo fetching (existing or newly inferred)
-      const domainForLogo = updatePayload.domain || company.domain;
+      // Determine the domain to use for logo fetching (finalDomain takes priority)
+      const domainForLogo = finalDomain || company.domain;
 
       // Enrich logo if company has a valid domain and needs logo update
       // Check if we should fetch: current logo is empty or missing
@@ -580,16 +670,24 @@ Return ONLY valid JSON with this exact shape:
           const { url: logoUrl, source } = await getCompanyLogoUrl(parsedDomainForLogo, company.logo_url, company.name);
 
           if (logoUrl && shouldUpdateLogo(company.logo_url, logoUrl)) {
-            const { error: logoUpdateError } = await supabase
+            const { error: logoUpdateError, data: logoUpdateData } = await supabase
               .from('companies')
               .update({ logo_url: logoUrl })
               .eq('id', company.id)
-              .neq('logo_url', logoUrl); // Idempotent: only update if different
+              .select('id, logo_url');
 
             if (logoUpdateError) {
-              console.warn(`⚠️  Failed to update logo for ${company.name}: ${logoUpdateError.message}`);
+              console.warn(
+                `⚠️  Failed to update logo for ${company.name}: ${logoUpdateError.message}`
+              );
+            } else if (!logoUpdateData || logoUpdateData.length === 0) {
+              console.warn(
+                `⚠️  Logo update returned no rows for ${company.name} (id=${company.id})`
+              );
             } else {
-              console.log(`🖼️  Logo → ${company.name} | ${parsedDomainForLogo} | source: ${source} | ${logoUrl}`);
+              console.log(
+                `🖼️  Logo → ${company.name} | ${parsedDomainForLogo} | source: ${source} | ${logoUrl}`
+              );
             }
           } else if (!logoUrl) {
             console.log(`🖼️  No logo found for ${company.name} (${parsedDomainForLogo})`);
