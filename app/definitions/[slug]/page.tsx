@@ -11,6 +11,8 @@ import {
 } from "@/components/knowledge/TermTooltip";
 import { AdUnit } from "@/app/_components/ads/AdUnit";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
+import { getCanonical } from "@/lib/seo/canonical";
+import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
 
 type DefinitionParams = Promise<{ slug: string }>;
 
@@ -26,8 +28,6 @@ export async function generateMetadata({
   const { slug } = await params;
   const def = getDefinitionBySlug(slug);
   if (!def) return {};
-
-  const baseUrl = "https://www.workanywhere.pro";
 
   return {
     title: `${def.title} | Remote Work Definitions | WorkAnywhere.pro`,
