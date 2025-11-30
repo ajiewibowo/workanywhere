@@ -44,7 +44,7 @@ export function Breadcrumbs({ segments }: BreadcrumbsProps) {
               <span className="font-medium text-foreground">{segment.label}</span>
             ) : hasHref ? (
               <>
-                <Link href={segment.href} className="hover:underline">
+                <Link href={segment.href!} className="hover:underline">
                   {segment.label}
                 </Link>
                 <span className="mx-1.5">/</span>
