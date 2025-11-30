@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import { subDays } from "date-fns";
 
@@ -75,7 +76,9 @@ export interface GetJobsResult {
   count: number;
 }
 
-export async function getJobs({
+// OPTIMIZATION 5: Wrap getJobs with React cache() to deduplicate requests during SSR
+// This prevents the same query from running multiple times in a single render
+const getJobsInternal = async ({
   searchQuery,
   page = 1,
   employmentType,
@@ -83,17 +86,26 @@ export async function getJobs({
   atsOnly = false,
   includeOlder = false,
   sort = 'posted',
-}: GetJobsParams = {}): Promise<GetJobsResult> {
+}: GetJobsParams = {}): Promise<GetJobsResult> => {
+  console.time("[getJobs] Total execution time");
+
   try {
     const supabase = createServerClient();
 
     const from = (page - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
 
-    // Calculate cutoff dates for filtering old jobs
+    // Calculate cutoff date for filtering old jobs (90 days for all jobs)
+    // OPTIMIZATION: Use single cutoff instead of separate ATS/aggregator to simplify query
     const now = new Date();
-    const cutoffAggregator = subDays(now, 90); // 3 months for aggregator jobs
-    const cutoffAts = subDays(now, 180); // 6 months for ATS jobs
+    const cutoffDate = subDays(now, 90); // 3 months for all jobs
+
+    console.time("[getJobs] Supabase query");
+
+    // OPTIMIZATION 1: Use "planned" count instead of "exact" for homepage (page 1 without filters)
+    // "exact" count scans entire table which causes timeouts on large datasets
+    const useEstimatedCount = page === 1 && !searchQuery && !skill && !employmentType;
+    const countOption = useEstimatedCount ? "planned" : "estimated";
 
     // Fetch jobs with pagination and company join
     let query = supabase
@@ -131,35 +143,21 @@ export async function getJobs({
           created_at
         )
       `,
-        { count: "exact" }
+        { count: countOption }
       )
       // Always exclude duplicates by default (handle nulls as false)
       .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false");
 
-    // Filter out old jobs unless includeOlder is true
+    // OPTIMIZATION 2: Simplified date filtering for better index usage
+    // Instead of complex OR with 4 conditions, use simpler posted_at filter
     if (!includeOlder) {
-      query = query.or(
-        [
-          `is_ats.eq.true,source_posted_at.gte.${cutoffAts.toISOString()}`,
-          `is_ats.eq.true,posted_at.gte.${cutoffAts.toISOString()}`,
-          `is_ats.eq.false,source_posted_at.gte.${cutoffAggregator.toISOString()}`,
-          `is_ats.eq.false,posted_at.gte.${cutoffAggregator.toISOString()}`,
-        ].join(",")
-      );
+      // Use posted_at as primary filter (should have index)
+      query = query.gte("posted_at", cutoffDate.toISOString());
     }
 
-    // Apply sorting based on sort parameter
-    if (sort === 'posted') {
-      query = query
-        .order("posted_at", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false });
-    } else if (sort === 'recent') {
-      query = query.order("created_at", { ascending: false });
-    }
-
-    query = query.range(from, to);
-
+    // OPTIMIZATION 3: Apply filters BEFORE ordering to reduce dataset
     if (searchQuery) {
+      // ILIKE pattern matching - ensure pg_trgm GIN index exists for performance
       query = query.or(
         `title.ilike.%${searchQuery}%,company.ilike.%${searchQuery}%,location.ilike.%${searchQuery}%`
       );
@@ -182,7 +180,21 @@ export async function getJobs({
       query = query.eq("is_ats", true);
     }
 
+    // Apply sorting based on sort parameter
+    if (sort === 'posted') {
+      query = query
+        .order("posted_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+    } else if (sort === 'recent') {
+      query = query.order("created_at", { ascending: false });
+    }
+
+    // OPTIMIZATION 4: Apply range (LIMIT/OFFSET) - ensures we only fetch what we need
+    query = query.range(from, to);
+
     const { data: jobRows, error, count } = await query;
+
+    console.timeEnd("[getJobs] Supabase query");
 
     if (error) {
       console.error("[getJobs] Supabase error", error);
@@ -193,8 +205,11 @@ export async function getJobs({
     }
 
     if (!jobRows || jobRows.length === 0) {
+      console.timeEnd("[getJobs] Total execution time");
       return { jobs: [], count: count || 0 };
     }
+
+    console.time("[getJobs] Data mapping");
 
     // Extract company from joined data (Supabase returns single object for one-to-many joins)
     const jobs: Job[] = jobRows.map((job: any) => {
@@ -210,12 +225,19 @@ export async function getJobs({
       };
     });
 
+    console.timeEnd("[getJobs] Data mapping");
+    console.timeEnd("[getJobs] Total execution time");
+
     return { jobs, count: count || 0 };
   } catch (error) {
     console.error("Error fetching jobs:", error);
+    console.timeEnd("[getJobs] Total execution time");
     return { jobs: [], count: 0 };
   }
-}
+};
+
+// Export cached version to deduplicate requests during SSR
+export const getJobs = cache(getJobsInternal);
 
 /**
  * Get jobs filtered by keywords (searches in title and skills)
