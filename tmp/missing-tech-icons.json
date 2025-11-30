@@ -1,30 +1,12 @@
 {
-  "generatedAt": "2025-11-29T21:47:31.978Z",
+  "generatedAt": "2025-11-29T22:05:37.066Z",
   "summary": {
     "totalLabels": 1527,
-    "withIcon": 245,
-    "missingIcon": 1282,
-    "coveragePercent": 16
+    "withIcon": 264,
+    "missingIcon": 1263,
+    "coveragePercent": 17.3
   },
   "missing": [
-    {
-      "raw": ".NET 6+",
-      "suggestedId": "net-6",
-      "label": ".NET 6+",
-      "count": 1
-    },
-    {
-      "raw": ".NET Core",
-      "suggestedId": "net-core",
-      "label": ".NET Core",
-      "count": 3
-    },
-    {
-      "raw": ".NET Framework",
-      "suggestedId": "net-framework",
-      "label": ".NET Framework",
-      "count": 2
-    },
     {
       "raw": ".NET MVC",
       "suggestedId": "net-mvc",
@@ -152,18 +134,6 @@
       "count": 1
     },
     {
-      "raw": "Adobe CC",
-      "suggestedId": "adobe-cc",
-      "label": "Adobe CC",
-      "count": 1
-    },
-    {
-      "raw": "Adobe Creative Cloud",
-      "suggestedId": "adobe-creative-cloud",
-      "label": "Adobe Creative Cloud",
-      "count": 1
-    },
-    {
       "raw": "Adobe Experience Manager",
       "suggestedId": "adobe-experience-manager",
       "label": "Adobe Experience Manager",
@@ -176,34 +146,10 @@
       "count": 1
     },
     {
-      "raw": "Adobe Illustrator",
-      "suggestedId": "adobe-illustrator",
-      "label": "Adobe Illustrator",
-      "count": 4
-    },
-    {
-      "raw": "Adobe InDesign",
-      "suggestedId": "adobe-indesign",
-      "label": "Adobe InDesign",
-      "count": 1
-    },
-    {
       "raw": "Adobe Lightroom",
       "suggestedId": "adobe-lightroom",
       "label": "Adobe Lightroom",
       "count": 1
-    },
-    {
-      "raw": "Adobe Premiere",
-      "suggestedId": "adobe-premiere",
-      "label": "Adobe Premiere",
-      "count": 1
-    },
-    {
-      "raw": "Adobe Premiere Pro",
-      "suggestedId": "adobe-premiere-pro",
-      "label": "Adobe Premiere Pro",
-      "count": 4
     },
     {
       "raw": "Adobe Sensei",
@@ -590,22 +536,10 @@
       "count": 1
     },
     {
-      "raw": "artificial intelligence",
-      "suggestedId": "artificial-intelligence",
-      "label": "artificial intelligence",
-      "count": 1
-    },
-    {
       "raw": "AsciiDoc",
       "suggestedId": "asciidoc",
       "label": "AsciiDoc",
       "count": 1
-    },
-    {
-      "raw": "ASP.NET",
-      "suggestedId": "asp-net",
-      "label": "ASP.NET",
-      "count": 4
     },
     {
       "raw": "ASP.NET MVC",
@@ -2708,24 +2642,6 @@
       "count": 2
     },
     {
-      "raw": "GenAI",
-      "suggestedId": "genai",
-      "label": "GenAI",
-      "count": 1
-    },
-    {
-      "raw": "Generative AI",
-      "suggestedId": "generative-ai",
-      "label": "Generative AI",
-      "count": 4
-    },
-    {
-      "raw": "generative AI",
-      "suggestedId": "generative-ai",
-      "label": "generative AI",
-      "count": 1
-    },
-    {
       "raw": "GeoPandas",
       "suggestedId": "geopandas",
       "label": "GeoPandas",
@@ -2814,18 +2730,6 @@
       "suggestedId": "google-analytics-4",
       "label": "Google Analytics 4",
       "count": 3
-    },
-    {
-      "raw": "Google Apps",
-      "suggestedId": "google-apps",
-      "label": "Google Apps",
-      "count": 1
-    },
-    {
-      "raw": "Google BigQuery",
-      "suggestedId": "google-bigquery",
-      "label": "Google BigQuery",
-      "count": 4
     },
     {
       "raw": "Google Cloud Infrastructure",
@@ -3296,12 +3200,6 @@
       "count": 1
     },
     {
-      "raw": "Illustrator",
-      "suggestedId": "illustrator",
-      "label": "Illustrator",
-      "count": 4
-    },
-    {
       "raw": "Impact",
       "suggestedId": "impact",
       "label": "Impact",
@@ -3324,12 +3222,6 @@
       "suggestedId": "incidentflow",
       "label": "IncidentFlow",
       "count": 1
-    },
-    {
-      "raw": "InDesign",
-      "suggestedId": "indesign",
-      "label": "InDesign",
-      "count": 4
     },
     {
       "raw": "InfluxDB",
@@ -5285,12 +5177,6 @@
       "raw": "Prefect",
       "suggestedId": "prefect",
       "label": "Prefect",
-      "count": 1
-    },
-    {
-      "raw": "Premiere",
-      "suggestedId": "premiere",
-      "label": "Premiere",
       "count": 1
     },
     {
@@ -7792,18 +7678,6 @@
       "count": 5
     },
     {
-      "raw": "Adobe Illustrator",
-      "suggestedId": "adobe-illustrator",
-      "label": "Adobe Illustrator",
-      "count": 4
-    },
-    {
-      "raw": "Adobe Premiere Pro",
-      "suggestedId": "adobe-premiere-pro",
-      "label": "Adobe Premiere Pro",
-      "count": 4
-    },
-    {
       "raw": "Android Studio",
       "suggestedId": "android-studio",
       "label": "Android Studio",
@@ -7813,12 +7687,6 @@
       "raw": "Anthropic",
       "suggestedId": "anthropic",
       "label": "Anthropic",
-      "count": 4
-    },
-    {
-      "raw": "ASP.NET",
-      "suggestedId": "asp-net",
-      "label": "ASP.NET",
       "count": 4
     },
     {
@@ -7900,21 +7768,9 @@
       "count": 4
     },
     {
-      "raw": "Generative AI",
-      "suggestedId": "generative-ai",
-      "label": "Generative AI",
-      "count": 4
-    },
-    {
       "raw": "GitHub Copilot",
       "suggestedId": "github-copilot",
       "label": "GitHub Copilot",
-      "count": 4
-    },
-    {
-      "raw": "Google BigQuery",
-      "suggestedId": "google-bigquery",
-      "label": "Google BigQuery",
       "count": 4
     },
     {
@@ -7927,18 +7783,6 @@
       "raw": "Hugging Face",
       "suggestedId": "hugging-face",
       "label": "Hugging Face",
-      "count": 4
-    },
-    {
-      "raw": "Illustrator",
-      "suggestedId": "illustrator",
-      "label": "Illustrator",
-      "count": 4
-    },
-    {
-      "raw": "InDesign",
-      "suggestedId": "indesign",
-      "label": "InDesign",
       "count": 4
     },
     {
@@ -8072,12 +7916,6 @@
       "suggestedId": "workday",
       "label": "Workday",
       "count": 4
-    },
-    {
-      "raw": ".NET Core",
-      "suggestedId": "net-core",
-      "label": ".NET Core",
-      "count": 3
     },
     {
       "raw": "Adobe XD",
@@ -8618,12 +8456,6 @@
       "suggestedId": "zscaler",
       "label": "Zscaler",
       "count": 3
-    },
-    {
-      "raw": ".NET Framework",
-      "suggestedId": "net-framework",
-      "label": ".NET Framework",
-      "count": 2
     },
     {
       "raw": "ABAP",
@@ -9832,12 +9664,6 @@
       "count": 2
     },
     {
-      "raw": ".NET 6+",
-      "suggestedId": "net-6",
-      "label": ".NET 6+",
-      "count": 1
-    },
-    {
       "raw": ".NET MVC",
       "suggestedId": "net-mvc",
       "label": ".NET MVC",
@@ -9940,18 +9766,6 @@
       "count": 1
     },
     {
-      "raw": "Adobe CC",
-      "suggestedId": "adobe-cc",
-      "label": "Adobe CC",
-      "count": 1
-    },
-    {
-      "raw": "Adobe Creative Cloud",
-      "suggestedId": "adobe-creative-cloud",
-      "label": "Adobe Creative Cloud",
-      "count": 1
-    },
-    {
       "raw": "Adobe Experience Manager",
       "suggestedId": "adobe-experience-manager",
       "label": "Adobe Experience Manager",
@@ -9964,21 +9778,9 @@
       "count": 1
     },
     {
-      "raw": "Adobe InDesign",
-      "suggestedId": "adobe-indesign",
-      "label": "Adobe InDesign",
-      "count": 1
-    },
-    {
       "raw": "Adobe Lightroom",
       "suggestedId": "adobe-lightroom",
       "label": "Adobe Lightroom",
-      "count": 1
-    },
-    {
-      "raw": "Adobe Premiere",
-      "suggestedId": "adobe-premiere",
-      "label": "Adobe Premiere",
       "count": 1
     },
     {
@@ -10273,12 +10075,6 @@
       "raw": "Articulate 360",
       "suggestedId": "articulate-360",
       "label": "Articulate 360",
-      "count": 1
-    },
-    {
-      "raw": "artificial intelligence",
-      "suggestedId": "artificial-intelligence",
-      "label": "artificial intelligence",
       "count": 1
     },
     {
@@ -11812,18 +11608,6 @@
       "count": 1
     },
     {
-      "raw": "GenAI",
-      "suggestedId": "genai",
-      "label": "GenAI",
-      "count": 1
-    },
-    {
-      "raw": "generative AI",
-      "suggestedId": "generative-ai",
-      "label": "generative AI",
-      "count": 1
-    },
-    {
       "raw": "GeoPandas",
       "suggestedId": "geopandas",
       "label": "GeoPandas",
@@ -11869,12 +11653,6 @@
       "raw": "Google Ads Editor",
       "suggestedId": "google-ads-editor",
       "label": "Google Ads Editor",
-      "count": 1
-    },
-    {
-      "raw": "Google Apps",
-      "suggestedId": "google-apps",
-      "label": "Google Apps",
       "count": 1
     },
     {
@@ -13633,12 +13411,6 @@
       "raw": "Prefect",
       "suggestedId": "prefect",
       "label": "Prefect",
-      "count": 1
-    },
-    {
-      "raw": "Premiere",
-      "suggestedId": "premiere",
-      "label": "Premiere",
       "count": 1
     },
     {
@@ -15397,40 +15169,43 @@
   "allResolved": [
     {
       "raw": ".NET",
-      "label": ".NET",
+      "label": "ASP.NET Core",
       "suggestedId": "net",
       "hasIcon": true,
-      "iconPath": "/icons/tech/net.svg",
+      "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 19,
-      "iconSource": "fs",
-      "resolvedId": "net"
+      "iconSource": "registry",
+      "resolvedId": "asp-net-core"
     },
     {
       "raw": ".NET 6+",
-      "label": ".NET 6+",
+      "label": "ASP.NET Core",
       "suggestedId": "net-6",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "asp-net-core"
     },
     {
       "raw": ".NET Core",
-      "label": ".NET Core",
+      "label": "ASP.NET Core",
       "suggestedId": "net-core",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 3,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "asp-net-core"
     },
     {
       "raw": ".NET Framework",
-      "label": ".NET Framework",
+      "label": "ASP.NET Core",
       "suggestedId": "net-framework",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 2,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "asp-net-core"
     },
     {
       "raw": ".NET MVC",
@@ -15623,21 +15398,23 @@
     },
     {
       "raw": "Adobe CC",
-      "label": "Adobe CC",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-cc",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe Creative Cloud",
-      "label": "Adobe Creative Cloud",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-creative-cloud",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe Creative Suite",
@@ -15646,7 +15423,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 18,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "adobe-creative-suite"
     },
     {
@@ -15669,21 +15446,23 @@
     },
     {
       "raw": "Adobe Illustrator",
-      "label": "Adobe Illustrator",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-illustrator",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe InDesign",
-      "label": "Adobe InDesign",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-indesign",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe Lightroom",
@@ -15701,26 +15480,28 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/adobe-photoshop.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "adobe-photoshop"
     },
     {
       "raw": "Adobe Premiere",
-      "label": "Adobe Premiere",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-premiere",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe Premiere Pro",
-      "label": "Adobe Premiere Pro",
+      "label": "Adobe Creative Suite",
       "suggestedId": "adobe-premiere-pro",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Adobe Sensei",
@@ -15839,7 +15620,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/ai.svg",
       "count": 13,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "ai"
     },
     {
@@ -16042,7 +15823,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/amplitude.svg",
       "count": 10,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "amplitude"
     },
     {
@@ -16089,7 +15870,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/ansible.svg",
       "count": 31,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "ansible"
     },
     {
@@ -16237,7 +16018,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/api-gateway.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "api-gateway"
     },
     {
@@ -16460,12 +16241,13 @@
     },
     {
       "raw": "artificial intelligence",
-      "label": "artificial intelligence",
+      "label": "AI",
       "suggestedId": "artificial-intelligence",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/ai.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "ai"
     },
     {
       "raw": "Asana",
@@ -16493,17 +16275,18 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/ashby.svg",
       "count": 10,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "ashby"
     },
     {
       "raw": "ASP.NET",
-      "label": "ASP.NET",
+      "label": "ASP.NET Core",
       "suggestedId": "asp-net",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "asp-net-core"
     },
     {
       "raw": "ASP.NET Core",
@@ -16512,7 +16295,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/asp-net-core.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "asp-net-core"
     },
     {
@@ -16897,7 +16680,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/azure-devops.svg",
       "count": 21,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "azure-devops"
     },
     {
@@ -17905,7 +17688,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/circleci.svg",
       "count": 10,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "circleci"
     },
     {
@@ -18185,22 +17968,22 @@
     },
     {
       "raw": "CloudWatch",
-      "label": "CloudWatch",
+      "label": "Amazon CloudWatch",
       "suggestedId": "cloudwatch",
       "hasIcon": true,
       "iconPath": "/icons/tech/cloudwatch.svg",
       "count": 8,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "cloudwatch"
     },
     {
       "raw": "Cloudwatch",
-      "label": "Cloudwatch",
+      "label": "Amazon CloudWatch",
       "suggestedId": "cloudwatch",
       "hasIcon": true,
       "iconPath": "/icons/tech/cloudwatch.svg",
       "count": 1,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "cloudwatch"
     },
     {
@@ -18611,7 +18394,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/customer-io.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "customer-io"
     },
     {
@@ -18639,7 +18422,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/cypress.svg",
       "count": 11,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "cypress"
     },
     {
@@ -18667,7 +18450,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/dagster.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "dagster"
     },
     {
@@ -19155,7 +18938,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/docusign.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "docusign"
     },
     {
@@ -19241,12 +19024,12 @@
     },
     {
       "raw": "DynamoDB",
-      "label": "DynamoDB",
+      "label": "Amazon DynamoDB",
       "suggestedId": "dynamodb",
       "hasIcon": true,
       "iconPath": "/icons/tech/dynamodb.svg",
       "count": 9,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "dynamodb"
     },
     {
@@ -19323,12 +19106,12 @@
     },
     {
       "raw": "EKS",
-      "label": "EKS",
+      "label": "Amazon EKS",
       "suggestedId": "eks",
       "hasIcon": true,
       "iconPath": "/icons/tech/eks.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "eks"
     },
     {
@@ -19367,7 +19150,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/electron.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "electron"
     },
     {
@@ -19640,7 +19423,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/express.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "express"
     },
     {
@@ -20132,17 +19915,17 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/g-suite.svg",
       "count": 3,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "g-suite"
     },
     {
       "raw": "G-Suite",
-      "label": "G-Suite",
+      "label": "G Suite",
       "suggestedId": "g-suite",
       "hasIcon": true,
       "iconPath": "/icons/tech/g-suite.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "g-suite"
     },
     {
@@ -20267,30 +20050,33 @@
     },
     {
       "raw": "GenAI",
-      "label": "GenAI",
+      "label": "AI",
       "suggestedId": "genai",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/ai.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "ai"
     },
     {
       "raw": "Generative AI",
-      "label": "Generative AI",
+      "label": "AI",
       "suggestedId": "generative-ai",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/ai.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "ai"
     },
     {
       "raw": "generative AI",
-      "label": "generative AI",
+      "label": "AI",
       "suggestedId": "generative-ai",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/ai.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "ai"
     },
     {
       "raw": "GeoPandas",
@@ -20405,7 +20191,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/gitlab-ci.svg",
       "count": 12,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "gitlab-ci"
     },
     {
@@ -20565,7 +20351,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/google-analytics.svg",
       "count": 18,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "google-analytics"
     },
     {
@@ -20579,21 +20365,23 @@
     },
     {
       "raw": "Google Apps",
-      "label": "Google Apps",
+      "label": "G Suite",
       "suggestedId": "google-apps",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/g-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "g-suite"
     },
     {
       "raw": "Google BigQuery",
-      "label": "Google BigQuery",
+      "label": "BigQuery",
       "suggestedId": "google-bigquery",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/bigquery.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "bigquery"
     },
     {
       "raw": "Google Cloud",
@@ -20649,7 +20437,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/google-drive.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "google-drive"
     },
     {
@@ -20766,13 +20554,13 @@
     },
     {
       "raw": "Google Suite",
-      "label": "Google Suite",
+      "label": "G Suite",
       "suggestedId": "google-suite",
       "hasIcon": true,
-      "iconPath": "/icons/tech/google-suite.svg",
+      "iconPath": "/icons/tech/g-suite.svg",
       "count": 13,
-      "iconSource": "fs",
-      "resolvedId": "google-suite"
+      "iconSource": "registry",
+      "resolvedId": "g-suite"
     },
     {
       "raw": "Google Tag Manager",
@@ -20785,13 +20573,13 @@
     },
     {
       "raw": "Google Workspace",
-      "label": "Google Workspace",
+      "label": "G Suite",
       "suggestedId": "google-workspace",
       "hasIcon": true,
-      "iconPath": "/icons/tech/google-workspace.svg",
+      "iconPath": "/icons/tech/g-suite.svg",
       "count": 36,
-      "iconSource": "fs",
-      "resolvedId": "google-workspace"
+      "iconSource": "registry",
+      "resolvedId": "g-suite"
     },
     {
       "raw": "Google Workspaces",
@@ -20929,7 +20717,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/greenhouse.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "greenhouse"
     },
     {
@@ -20994,7 +20782,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/gsuite.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "gsuite"
     },
     {
@@ -21322,17 +21110,17 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/hubspot.svg",
       "count": 65,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "hubspot"
     },
     {
       "raw": "Hubspot",
-      "label": "Hubspot",
+      "label": "HubSpot",
       "suggestedId": "hubspot",
       "hasIcon": true,
       "iconPath": "/icons/tech/hubspot.svg",
       "count": 11,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "hubspot"
     },
     {
@@ -21499,12 +21287,13 @@
     },
     {
       "raw": "Illustrator",
-      "label": "Illustrator",
+      "label": "Adobe Creative Suite",
       "suggestedId": "illustrator",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Impact",
@@ -21544,12 +21333,13 @@
     },
     {
       "raw": "InDesign",
-      "label": "InDesign",
+      "label": "Adobe Creative Suite",
       "suggestedId": "indesign",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 4,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "InfluxDB",
@@ -21804,7 +21594,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/jenkins.svg",
       "count": 31,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "jenkins"
     },
     {
@@ -21814,7 +21604,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/jest.svg",
       "count": 9,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "jest"
     },
     {
@@ -22053,7 +21843,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/kibana.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "kibana"
     },
     {
@@ -22248,7 +22038,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/laravel.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "laravel"
     },
     {
@@ -22514,18 +22304,18 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/llm.svg",
       "count": 11,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "llm"
     },
     {
       "raw": "LLMs",
-      "label": "LLMs",
+      "label": "LLM",
       "suggestedId": "llms",
       "hasIcon": true,
-      "iconPath": "/icons/tech/llms.svg",
+      "iconPath": "/icons/tech/llm.svg",
       "count": 12,
-      "iconSource": "fs",
-      "resolvedId": "llms"
+      "iconSource": "registry",
+      "resolvedId": "llm"
     },
     {
       "raw": "LMS",
@@ -22579,7 +22369,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/loki.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "loki"
     },
     {
@@ -22883,7 +22673,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/marketo.svg",
       "count": 5,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "marketo"
     },
     {
@@ -23091,7 +22881,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/metabase.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "metabase"
     },
     {
@@ -23432,7 +23222,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/mixpanel.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "mixpanel"
     },
     {
@@ -24874,7 +24664,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/photoshop.svg",
       "count": 8,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "photoshop"
     },
     {
@@ -24994,7 +24784,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/playwright.svg",
       "count": 22,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "playwright"
     },
     {
@@ -25167,12 +24957,13 @@
     },
     {
       "raw": "Premiere",
-      "label": "Premiere",
+      "label": "Adobe Creative Suite",
       "suggestedId": "premiere",
-      "hasIcon": false,
+      "hasIcon": true,
+      "iconPath": "/icons/tech/adobe-creative-suite.svg",
       "count": 1,
-      "iconSource": "missing",
-      "resolvedId": null
+      "iconSource": "registry",
+      "resolvedId": "adobe-creative-suite"
     },
     {
       "raw": "Premiere Pro",
@@ -26229,12 +26020,12 @@
     },
     {
       "raw": "S3",
-      "label": "S3",
+      "label": "Amazon S3",
       "suggestedId": "s3",
       "hasIcon": true,
       "iconPath": "/icons/tech/s3.svg",
       "count": 10,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "s3"
     },
     {
@@ -26289,17 +26080,17 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/salesforce.svg",
       "count": 86,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "salesforce"
     },
     {
       "raw": "SalesForce",
-      "label": "SalesForce",
+      "label": "Salesforce",
       "suggestedId": "salesforce",
       "hasIcon": true,
       "iconPath": "/icons/tech/salesforce.svg",
       "count": 2,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "salesforce"
     },
     {
@@ -26645,7 +26436,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/selenium.svg",
       "count": 12,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "selenium"
     },
     {
@@ -26955,7 +26746,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/sketch.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "sketch"
     },
     {
@@ -27139,7 +26930,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/solidity.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "solidity"
     },
     {
@@ -27258,7 +27049,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/splunk.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "splunk"
     },
     {
@@ -27286,7 +27077,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/spring-boot.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "spring-boot"
     },
     {
@@ -27351,7 +27142,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/sql-server.svg",
       "count": 14,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "sql-server"
     },
     {
@@ -28044,7 +27835,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/terraform.svg",
       "count": 107,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "terraform"
     },
     {
@@ -28090,7 +27881,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/testrail.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "testrail"
     },
     {
@@ -29297,7 +29088,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/zendesk.svg",
       "count": 19,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "zendesk"
     },
     {
@@ -29371,7 +29162,7 @@
       "hasIcon": true,
       "iconPath": "/icons/tech/zoominfo.svg",
       "count": 6,
-      "iconSource": "fs",
+      "iconSource": "registry",
       "resolvedId": "zoominfo"
     },
     {

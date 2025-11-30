@@ -14,6 +14,8 @@ export type TechIconMeta = {
   id: string;
   /** Display label for UI */
   label: string;
+  /** Category for grouping (optional) */
+  category?: string;
   /** Path relative to /public */
   iconPath: string;
 };
@@ -100,6 +102,79 @@ export const TECH_ICON_REGISTRY: Record<string, TechIconMeta> = {
   design: { id: "design", label: "Design", iconPath: "/icons/tech/design.svg" },
   ats: { id: "ats", label: "ATS", iconPath: "/icons/tech/ats.svg" },
   infrastructure: { id: "infrastructure", label: "Infrastructure", iconPath: "/icons/tech/infrastructure.svg" },
+
+  // DevOps & IaC
+  terraform: { id: "terraform", label: "Terraform", category: "DevOps & IaC", iconPath: "/icons/tech/terraform.svg" },
+  ansible: { id: "ansible", label: "Ansible", category: "DevOps & IaC", iconPath: "/icons/tech/ansible.svg" },
+  jenkins: { id: "jenkins", label: "Jenkins", category: "DevOps & CI/CD", iconPath: "/icons/tech/jenkins.svg" },
+  "azure-devops": { id: "azure-devops", label: "Azure DevOps", category: "DevOps & CI/CD", iconPath: "/icons/tech/azure-devops.svg" },
+  "gitlab-ci": { id: "gitlab-ci", label: "GitLab CI", category: "DevOps & CI/CD", iconPath: "/icons/tech/gitlab-ci.svg" },
+  circleci: { id: "circleci", label: "CircleCI", category: "DevOps & CI/CD", iconPath: "/icons/tech/circleci.svg" },
+  "api-gateway": { id: "api-gateway", label: "API Gateway", category: "DevOps & IaC", iconPath: "/icons/tech/api-gateway.svg" },
+  eks: { id: "eks", label: "Amazon EKS", category: "DevOps & IaC", iconPath: "/icons/tech/eks.svg" },
+
+  // CRM & Sales
+  salesforce: { id: "salesforce", label: "Salesforce", category: "CRM & Sales", iconPath: "/icons/tech/salesforce.svg" },
+  hubspot: { id: "hubspot", label: "HubSpot", category: "CRM & Sales", iconPath: "/icons/tech/hubspot.svg" },
+  marketo: { id: "marketo", label: "Marketo", category: "CRM & Sales", iconPath: "/icons/tech/marketo.svg" },
+  zoominfo: { id: "zoominfo", label: "ZoomInfo", category: "CRM & Sales", iconPath: "/icons/tech/zoominfo.svg" },
+  "customer-io": { id: "customer-io", label: "Customer.io", category: "CRM & Sales", iconPath: "/icons/tech/customer-io.svg" },
+
+  // Support & CX
+  zendesk: { id: "zendesk", label: "Zendesk", category: "Support & CX", iconPath: "/icons/tech/zendesk.svg" },
+
+  // Testing & QA
+  playwright: { id: "playwright", label: "Playwright", category: "Testing & QA", iconPath: "/icons/tech/playwright.svg" },
+  selenium: { id: "selenium", label: "Selenium", category: "Testing & QA", iconPath: "/icons/tech/selenium.svg" },
+  cypress: { id: "cypress", label: "Cypress", category: "Testing & QA", iconPath: "/icons/tech/cypress.svg" },
+  jest: { id: "jest", label: "Jest", category: "Testing & QA", iconPath: "/icons/tech/jest.svg" },
+  testrail: { id: "testrail", label: "TestRail", category: "Testing & QA", iconPath: "/icons/tech/testrail.svg" },
+
+  // Analytics & Product Analytics
+  "google-analytics": { id: "google-analytics", label: "Google Analytics", category: "Analytics & Product Analytics", iconPath: "/icons/tech/google-analytics.svg" },
+  amplitude: { id: "amplitude", label: "Amplitude", category: "Analytics & Product Analytics", iconPath: "/icons/tech/amplitude.svg" },
+  metabase: { id: "metabase", label: "Metabase", category: "Analytics & Product Analytics", iconPath: "/icons/tech/metabase.svg" },
+  mixpanel: { id: "mixpanel", label: "Mixpanel", category: "Analytics & Product Analytics", iconPath: "/icons/tech/mixpanel.svg" },
+
+  // Monitoring & Logging
+  cloudwatch: { id: "cloudwatch", label: "Amazon CloudWatch", category: "Monitoring & Logging", iconPath: "/icons/tech/cloudwatch.svg" },
+  splunk: { id: "splunk", label: "Splunk", category: "Monitoring & Logging", iconPath: "/icons/tech/splunk.svg" },
+  loki: { id: "loki", label: "Loki", category: "Monitoring & Logging", iconPath: "/icons/tech/loki.svg" },
+  kibana: { id: "kibana", label: "Kibana", category: "Monitoring & Logging", iconPath: "/icons/tech/kibana.svg" },
+
+  // Databases & Storage
+  "sql-server": { id: "sql-server", label: "SQL Server", category: "Databases & Storage", iconPath: "/icons/tech/sql-server.svg" },
+  dynamodb: { id: "dynamodb", label: "Amazon DynamoDB", category: "Databases & Storage", iconPath: "/icons/tech/dynamodb.svg" },
+  s3: { id: "s3", label: "Amazon S3", category: "Databases & Storage", iconPath: "/icons/tech/s3.svg" },
+
+  // AI & LLM
+  ai: { id: "ai", label: "AI", category: "AI & LLM", iconPath: "/icons/tech/ai.svg" },
+  llm: { id: "llm", label: "LLM", category: "AI & LLM", iconPath: "/icons/tech/llm.svg" },
+
+  // ATS
+  ashby: { id: "ashby", label: "Ashby", category: "ATS", iconPath: "/icons/tech/ashby.svg" },
+  greenhouse: { id: "greenhouse", label: "Greenhouse", category: "ATS", iconPath: "/icons/tech/greenhouse.svg" },
+
+  // Design & Creative
+  "adobe-creative-suite": { id: "adobe-creative-suite", label: "Adobe Creative Suite", category: "Design & Creative", iconPath: "/icons/tech/adobe-creative-suite.svg" },
+  photoshop: { id: "photoshop", label: "Photoshop", category: "Design & Creative", iconPath: "/icons/tech/photoshop.svg" },
+  "adobe-photoshop": { id: "adobe-photoshop", label: "Adobe Photoshop", category: "Design & Creative", iconPath: "/icons/tech/adobe-photoshop.svg" },
+  sketch: { id: "sketch", label: "Sketch", category: "Design & Creative", iconPath: "/icons/tech/sketch.svg" },
+
+  // Backend & Frameworks
+  "spring-boot": { id: "spring-boot", label: "Spring Boot", category: "Backend & Frameworks", iconPath: "/icons/tech/spring-boot.svg" },
+  "asp-net-core": { id: "asp-net-core", label: "ASP.NET Core", category: "Backend & Frameworks", iconPath: "/icons/tech/asp-net-core.svg" },
+  express: { id: "express", label: "Express", category: "Backend & Frameworks", iconPath: "/icons/tech/express.svg" },
+  laravel: { id: "laravel", label: "Laravel", category: "Backend & Frameworks", iconPath: "/icons/tech/laravel.svg" },
+  electron: { id: "electron", label: "Electron", category: "Backend & Frameworks", iconPath: "/icons/tech/electron.svg" },
+  solidity: { id: "solidity", label: "Solidity", category: "Backend & Frameworks", iconPath: "/icons/tech/solidity.svg" },
+  dagster: { id: "dagster", label: "Dagster", category: "Backend & Frameworks", iconPath: "/icons/tech/dagster.svg" },
+
+  // Productivity & Collaboration
+  "g-suite": { id: "g-suite", label: "G Suite", category: "Productivity & Collaboration", iconPath: "/icons/tech/g-suite.svg" },
+  gsuite: { id: "gsuite", label: "GSuite", category: "Productivity & Collaboration", iconPath: "/icons/tech/gsuite.svg" },
+  "google-drive": { id: "google-drive", label: "Google Drive", category: "Productivity & Collaboration", iconPath: "/icons/tech/google-drive.svg" },
+  docusign: { id: "docusign", label: "DocuSign", category: "Productivity & Collaboration", iconPath: "/icons/tech/docusign.svg" },
 };
 
 /**
@@ -173,6 +248,49 @@ export const TECH_ICON_ALIASES: Record<string, string> = {
 
   // Go variations
   golang: "go",
+
+  // G Suite / Google Workspace family → g-suite (canonical)
+  // Note: 'gsuite' exists in registry but we alias it to 'g-suite' for consistency
+  gsuite: "g-suite",
+  "google-suite": "g-suite",
+  "g suite": "g-suite",
+  "google-apps": "g-suite",
+  "google-workspace": "g-suite",
+
+  // Adobe family
+  // Note: 'photoshop' exists in registry but we alias it to 'adobe-photoshop' for consistency
+  photoshop: "adobe-photoshop",
+  ps: "adobe-photoshop",
+  "adobe-illustrator": "adobe-creative-suite",
+  illustrator: "adobe-creative-suite",
+  "adobe-indesign": "adobe-creative-suite",
+  indesign: "adobe-creative-suite",
+  "adobe-premiere": "adobe-creative-suite",
+  premiere: "adobe-creative-suite",
+  "adobe-premiere-pro": "adobe-creative-suite",
+  "adobe-cc": "adobe-creative-suite",
+  "adobe-creative-cloud": "adobe-creative-suite",
+
+  // AI / LLM / GenAI
+  "artificial-intelligence": "ai",
+  "generative-ai": "ai",
+  genai: "ai",
+  "language-model": "llm",
+  "large-language-model": "llm",
+  llms: "llm",
+
+  // BigQuery variations
+  "google-bigquery": "bigquery",
+  "gcp-bigquery": "bigquery",
+
+  // .NET family → asp-net-core (closest match in registry)
+  net: "asp-net-core",
+  dotnet: "asp-net-core",
+  "net-6": "asp-net-core",
+  "net-6-plus": "asp-net-core",
+  "net-core": "asp-net-core",
+  "net-framework": "asp-net-core",
+  "asp-net": "asp-net-core",
 };
 
 /**

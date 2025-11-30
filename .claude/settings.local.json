@@ -69,7 +69,8 @@
       "Bash(timeout 40 bash:*)",
       "Bash(npm run icons:missing:*)",
       "Bash(timeout 60 npx next build:*)",
-      "Bash(npm run icons:pack:v1:*)"
+      "Bash(npm run icons:pack:v1:*)",
+      "Bash(powershell -Command \"(Get-Content ''c:\\Projects\\workanywhere\\cli\\sync-ats.ts'').Count\")"
     ],
     "deny": [],
     "ask": []
