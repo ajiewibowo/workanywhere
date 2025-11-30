@@ -1,15 +1,13 @@
 import type { Metadata } from 'next';
 import { CompaniesRootPage } from './_components/companies-root-page';
-import { buildCanonical } from '@/lib/seo';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata("company", {
   title: "WorkAnywhere.pro – Companies That Hire Without Borders",
   description:
     "Discover remote-first companies hiring globally. Explore teams, cultures, and roles from employers who truly work anywhere.",
-  alternates: {
-    canonical: buildCanonical("/companies"),
-  },
-};
+  pathname: "/companies",
+});
 
 export default async function CompaniesPage({
   searchParams,

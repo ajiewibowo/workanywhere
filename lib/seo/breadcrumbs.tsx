@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export interface BreadcrumbSegment {
   label: string;
-  href: string;
+  href?: string;
 }
 
 export interface BreadcrumbsProps {
@@ -29,19 +29,29 @@ export function Breadcrumbs({ segments }: BreadcrumbsProps) {
   }
 
   return (
-    <nav className="mb-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
+    <nav 
+      className="mb-6 text-sm text-muted-foreground" 
+      aria-label="Breadcrumb"
+      data-breadcrumb="true"
+    >
       {segments.map((segment, index) => {
         const isLast = index === segments.length - 1;
+        const hasHref = segment.href !== undefined && segment.href !== null;
         
         return (
-          <span key={segment.href}>
+          <span key={segment.href || segment.label || index}>
             {isLast ? (
               <span className="font-medium text-foreground">{segment.label}</span>
-            ) : (
+            ) : hasHref ? (
               <>
                 <Link href={segment.href} className="hover:underline">
                   {segment.label}
                 </Link>
+                <span className="mx-1.5">/</span>
+              </>
+            ) : (
+              <>
+                <span>{segment.label}</span>
                 <span className="mx-1.5">/</span>
               </>
             )}

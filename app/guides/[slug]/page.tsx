@@ -22,6 +22,7 @@ import { AdUnit } from "@/app/_components/ads/AdUnit";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
 import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
 import { getCanonical } from "@/lib/seo/canonical";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 export const dynamicParams = false;
 
@@ -57,62 +58,31 @@ export async function generateMetadata({
   const legacyGuide = guidesBySlug[slug];
 
   if (legacyGuide) {
-  const baseUrl = getSiteUrl();
-  const canonicalUrl = getCanonical(`/guides/${slug}`);
-
-  return {
-    title: `${legacyGuide.title} | WorkAnywhere.pro`,
-    description: legacyGuide.description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-      openGraph: {
-        title: `${legacyGuide.title} | WorkAnywhere.pro`,
-        description: legacyGuide.description,
-        url: canonicalUrl,
-        type: "article",
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: legacyGuide.title,
-        description: legacyGuide.description,
-      },
-    };
+    return buildMetadata("guide", {
+      title: `${legacyGuide.title} | WorkAnywhere.pro`,
+      description: legacyGuide.description,
+      pathname: `/guides/${slug}`,
+    });
   }
 
   // Otherwise, load MDX guide
   const guide = await getGuide(slug);
 
   if (!guide) {
-    return {
+    return buildMetadata("guide", {
       title: "Guide not found | WorkAnywhere.pro",
-    };
+      description: "The guide you're looking for may not exist or has been removed.",
+      pathname: `/guides/${slug}`,
+    });
   }
 
-  const baseUrl = getSiteUrl();
-  const canonicalUrl = getCanonical(`/guides/${slug}`);
-
-  return {
+  return buildMetadata("guide", {
     title: `${guide.frontmatter.title} | WorkAnywhere.pro`,
     description: guide.frontmatter.description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: `${guide.frontmatter.title} | WorkAnywhere.pro`,
-      description: guide.frontmatter.description,
-      url: canonicalUrl,
-      type: "article",
-      publishedTime: guide.frontmatter.publishedAt,
-      modifiedTime: guide.frontmatter.updatedAt,
-      siteName: "WorkAnywhere.pro",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: guide.frontmatter.title,
-      description: guide.frontmatter.description,
-    },
-  };
+    pathname: `/guides/${slug}`,
+    publishedTime: guide.frontmatter.publishedAt,
+    modifiedTime: guide.frontmatter.updatedAt,
+  });
 }
 
 

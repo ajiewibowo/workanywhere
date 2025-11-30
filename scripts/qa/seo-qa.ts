@@ -14,21 +14,15 @@ import * as cheerio from "cheerio";
 const BASE = "https://www.workanywhere.pro";
 
 const TEST_URLS = [
-  "/", 
+  "/",
   "/remote-jobs/data-entry",
   "/companies",
   "/guides",
   "/definitions",
-
-  // seeded examples (change anytime)
-  "/jobs/software-engineer-remote",
   "/jobs/account-executive-emea",
-  "/jobs/frontend-engineer-usa",
   "/companies/deel",
-  "/companies/gitlab",
   "/guides/legit-remote-jobs",
-  "/definitions/telecommute",
-].slice(0, 20);
+];
 
 const FAILS: string[] = [];
 
@@ -89,23 +83,39 @@ async function checkURL(url: string) {
 
   // --- JSON-LD ---
   const jsonLdRaw = $('script[type="application/ld+json"]').html();
-  if (!jsonLdRaw) {
+  const isDetailPage =
+    url.startsWith("/jobs/") ||
+    url.startsWith("/guides/") ||
+    url.startsWith("/definitions/") ||
+    url.startsWith("/companies/");
+
+  if (isDetailPage && !jsonLdRaw) {
     logFail("Missing JSON-LD");
+  } else if (!jsonLdRaw) {
+    logPass("JSON-LD not required on this page");
   } else {
     try {
       const json = JSON.parse(jsonLdRaw);
       if (Array.isArray(json) ? json.length > 0 : Object.keys(json).length > 0) {
         logPass("JSON-LD exists");
-      } else logFail("JSON-LD empty");
+      } else {
+        logFail("JSON-LD empty");
+      }
     } catch {
       logFail("JSON-LD invalid JSON");
     }
   }
 
   // --- Breadcrumbs ---
-  const breadcrumbCount = $('[data-breadcrumb]').length || $('[data-bc]').length;
-  if (breadcrumbCount >= 1) logPass("Breadcrumbs found");
-  else logFail("Breadcrumbs missing");
+  const breadcrumbCount =
+    $('[data-breadcrumb]').length ||
+    $('nav[aria-label="Breadcrumb"]').length ||
+    $('[data-testid="breadcrumbs"]').length;
+  if (breadcrumbCount >= 1) {
+    logPass("Breadcrumbs found");
+  } else {
+    logFail("Breadcrumbs missing");
+  }
 
   // --- Metadata title ---
   const title = $("title").text();

@@ -4,17 +4,14 @@ import Link from "next/link";
 import { allGuides, guidesBySlug } from "@/data/guides";
 import { getAllGuides } from "@/lib/guides/getAllGuides";
 import GuidesIndexClient from "./GuidesIndexClient";
+import { buildMetadata } from "@/lib/seo/metadata";
 
-const baseUrl = "https://www.workanywhere.pro";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata("guide", {
   title: "Remote Work Guides | WorkAnywhere.pro",
   description:
     "Curated guides on finding remote jobs, using remote job boards, preparing for remote roles, and exploring remote-friendly companies.",
-  alternates: {
-    canonical: `${baseUrl}/guides`,
-  },
-};
+  pathname: "/guides",
+});
 
 const guideCategoryBySlug: Record<string, string> = {
   // Job board / discovery fundamentals

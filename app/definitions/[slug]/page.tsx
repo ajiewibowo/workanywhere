@@ -13,6 +13,7 @@ import { AdUnit } from "@/app/_components/ads/AdUnit";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
 import { getCanonical } from "@/lib/seo/canonical";
 import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 type DefinitionParams = Promise<{ slug: string }>;
 
@@ -27,15 +28,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const def = getDefinitionBySlug(slug);
-  if (!def) return {};
+  if (!def) {
+    return buildMetadata("definition", {
+      title: "Definition not found | WorkAnywhere.pro",
+      description: "The definition you're looking for may not exist or has been removed.",
+      pathname: `/definitions/${slug}`,
+    });
+  }
 
-  return {
+  return buildMetadata("definition", {
     title: `${def.title} | Remote Work Definitions | WorkAnywhere.pro`,
     description: def.excerpt,
-    alternates: {
-      canonical: getCanonical(`/definitions/${def.slug}`),
-    },
-  };
+    pathname: `/definitions/${def.slug}`,
+  });
 }
 
 export default async function DefinitionPage({

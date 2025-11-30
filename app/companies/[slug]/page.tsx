@@ -23,6 +23,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/too
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 import { Breadcrumbs } from '@/lib/seo/breadcrumbs';
 import { getCanonical } from '@/lib/seo/canonical';
+import { buildMetadata } from '@/lib/seo/metadata';
 
 interface Job {
   id: string;
@@ -228,46 +229,25 @@ export async function generateMetadata({
     const company = result?.company ?? null;
 
     if (!company) {
-      return {
+      return buildMetadata("company", {
         title: "Company not found – WorkAnywhere.pro",
         description: "The company you're looking for may not exist or has been removed.",
-        alternates: {
-          canonical: canonicalUrl,
-        },
-        openGraph: {
-          title: "Company not found – WorkAnywhere.pro",
-          description: "The company you're looking for may not exist or has been removed.",
-          url: canonicalUrl,
-        },
-        twitter: {
-          card: "summary_large_image",
-          title: "Company not found – WorkAnywhere.pro",
-          description: "The company you're looking for may not exist or has been removed.",
-        },
-      };
+        pathname: `/companies/${slug}`,
+      });
     }
 
     // Noindex for Unknown Company placeholder
     if (company.slug === "unknown-company" || company.name === "Unknown Company") {
-      return {
+      const metadata = buildMetadata("company", {
         title: "Unknown company | WorkAnywhere.pro",
         description: "Placeholder company used for jobs without a specific employer.",
+        pathname: `/companies/${slug}`,
+      });
+      return {
+        ...metadata,
         robots: {
           index: false,
           follow: false,
-        },
-        alternates: {
-          canonical: canonicalUrl,
-        },
-        openGraph: {
-          title: "Unknown company | WorkAnywhere.pro",
-          description: "Placeholder company used for jobs without a specific employer.",
-          url: canonicalUrl,
-        },
-        twitter: {
-          card: "summary",
-          title: "Unknown company | WorkAnywhere.pro",
-          description: "Placeholder company used for jobs without a specific employer.",
         },
       };
     }
@@ -282,44 +262,20 @@ export async function generateMetadata({
     
     const description = buildMetaDescription(descSource, descSource);
 
-    return {
+    return buildMetadata("company", {
       title,
       description,
-      alternates: {
-        canonical: canonicalUrl,
-      },
-      openGraph: {
-        title,
-        description,
-        url: canonicalUrl,
-        type: "website",
-        siteName: "WorkAnywhere.pro",
-      },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-      },
-    };
+      pathname: `/companies/${slug}`,
+      companyName: decodedName,
+      companyLogo: company.logo_url,
+    });
   } catch (error) {
     console.error("Error generating metadata:", error);
-    return {
+    return buildMetadata("company", {
       title: "Company not found – WorkAnywhere.pro",
       description: "The company you're looking for may not exist or has been removed.",
-      alternates: {
-        canonical: getCanonical(`/companies/${slug}`),
-      },
-      openGraph: {
-        title: "Company not found – WorkAnywhere.pro",
-        description: "The company you're looking for may not exist or has been removed.",
-        url: canonicalUrl,
-      },
-      twitter: {
-        card: "summary",
-        title: "Company not found – WorkAnywhere.pro",
-        description: "The company you're looking for may not exist or has been removed.",
-      },
-    };
+      pathname: `/companies/${slug}`,
+    });
   }
 }
 

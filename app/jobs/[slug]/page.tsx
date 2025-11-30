@@ -776,7 +776,7 @@ export default async function JobDetailPage({
         <Breadcrumbs
           segments={[
             { label: "Home", href: "/" },
-            { label: "Jobs", href: "/jobs" },
+            { label: "Jobs" },
             ...(company?.slug
               ? [{ label: company.name, href: `/companies/${company.slug}` }]
               : []),

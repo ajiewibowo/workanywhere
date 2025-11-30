@@ -9,17 +9,16 @@ import {
 } from "@/lib/definitionCategories";
 import { Card } from "@/app/components/ui/card";
 import { getSiteUrl } from "@/lib/site";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 const baseUrl = "https://www.workanywhere.pro";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata("definition", {
   title: "Remote Work Definitions | WorkAnywhere.pro",
   description:
     "A glossary of remote work terms and concepts: async work, distributed teams, remote-first culture, digital nomad lifestyle, and more.",
-  alternates: {
-    canonical: `${baseUrl}/definitions`,
-  },
-};
+  pathname: "/definitions",
+});
 
 interface DefinitionCardProps {
   definition: DefinitionEntry;
