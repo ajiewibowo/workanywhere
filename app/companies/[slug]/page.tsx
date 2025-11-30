@@ -21,6 +21,8 @@ import {
 import { CompanyTechStackSection } from '@/components/companies/CompanyTechStackSection';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/tooltip';
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
+import { Breadcrumbs } from '@/lib/seo/breadcrumbs';
+import { getCanonical } from '@/lib/seo/canonical';
 
 interface Job {
   id: string;
@@ -305,7 +307,7 @@ export async function generateMetadata({
       title: "Company not found – WorkAnywhere.pro",
       description: "The company you're looking for may not exist or has been removed.",
       alternates: {
-        canonical: canonicalUrl,
+        canonical: getCanonical(`/companies/${slug}`),
       },
       openGraph: {
         title: "Company not found – WorkAnywhere.pro",
@@ -444,6 +446,14 @@ export default async function CompanyDetailPage({
       />
       <main className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 py-10">
+        {/* Breadcrumbs */}
+        <Breadcrumbs
+          segments={[
+            { label: "Home", href: "/" },
+            { label: "Companies", href: "/companies" },
+            { label: decodedCompanyName, href: `/companies/${company.slug}` },
+          ]}
+        />
         {/* Back Navigation */}
         <div className="mb-6">
           <Link

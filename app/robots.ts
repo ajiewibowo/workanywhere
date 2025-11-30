@@ -5,18 +5,23 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = getSiteUrl();
 
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/api/"],
-    },
-    sitemap: [
-      `${baseUrl}/sitemap.xml`,
-      `${baseUrl}/sitemap-remote-jobs.xml`,
-      `${baseUrl}/sitemap-jobs.xml`,
-      `${baseUrl}/sitemap-companies.xml`,
-      `${baseUrl}/sitemap-guides.xml`,
-      `${baseUrl}/sitemap-definitions.xml`,
+    rules: [
+      {
+        userAgent: "*",
+        allow: [
+          "/",
+          "/jobs/*",
+          "/companies/*",
+          "/guides/*",
+          "/definitions/*",
+        ],
+        disallow: [
+          "/admin/*",
+          "/api/*",
+          "/testing/*",
+        ],
+      },
     ],
+    sitemap: `${baseUrl}/sitemap-index.xml`,
   };
 }

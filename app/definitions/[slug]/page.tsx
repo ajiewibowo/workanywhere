@@ -33,7 +33,7 @@ export async function generateMetadata({
     title: `${def.title} | Remote Work Definitions | WorkAnywhere.pro`,
     description: def.excerpt,
     alternates: {
-      canonical: `${baseUrl}/definitions/${def.slug}`,
+      canonical: getCanonical(`/definitions/${def.slug}`),
     },
   };
 }
@@ -125,13 +125,13 @@ export default async function DefinitionPage({
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(definedTermSchema) }}
       />
-      <nav className="mb-6 text-sm text-muted-foreground">
-        <Link href="/" className="hover:underline">Home</Link>
-        <span className="mx-1.5">/</span>
-        <Link href="/definitions" className="hover:underline">Definitions</Link>
-        <span className="mx-1.5">/</span>
-        <span className="font-medium text-foreground">{def.title}</span>
-      </nav>
+      <Breadcrumbs
+        segments={[
+          { label: "Home", href: "/" },
+          { label: "Definitions", href: "/definitions" },
+          { label: def.title, href: `/definitions/${def.slug}` },
+        ]}
+      />
 
       <h1 className="mb-3 text-3xl font-semibold tracking-tight">{def.title}</h1>
       <p className="mb-8 text-muted-foreground">{def.excerpt}</p>

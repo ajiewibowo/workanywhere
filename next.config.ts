@@ -59,6 +59,28 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async headers() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const headers: Array<{
+      source: string;
+      headers: Array<{ key: string; value: string }>;
+    }> = [];
+
+    // Add preconnect for Supabase if URL is available
+    if (supabaseUrl) {
+      headers.push({
+        source: "/:path*",
+        headers: [
+          {
+            key: "Link",
+            value: `<${supabaseUrl}>; rel=preconnect; crossorigin`,
+          },
+        ],
+      });
+    }
+
+    return headers;
+  },
   async redirects() {
     return [
       {

@@ -21,6 +21,9 @@ import { ApplyButton } from "@/components/job-apply-button";
 import { getJobLogoUrl } from "@/lib/logo-utils";
 import { humanizeCategorySlug } from "@/lib/jobs/categoryHelpers";
 import { getCompanyWebsite } from "@/lib/companies/domain-utils";
+import { getCanonical } from "@/lib/seo/canonical";
+import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
+import { jobPostingJsonLd } from "@/lib/seo/jsonld";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -85,7 +88,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const siteUrl = getSiteUrl();
-  const canonicalUrl = `${siteUrl}/jobs/${slug}`;
+  const canonicalUrl = getCanonical(`/jobs/${slug}`);
 
   try {
     const supabase = createServerClient();
@@ -742,13 +745,44 @@ export default async function JobDetailPage({
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JobAnalytics jobSlug={job.slug} companySlug={job.company_slug || company?.slug} source={job.source} />
+      {/* JSON-LD JobPosting Schema */}
+      {(() => {
+        const jsonLd = jobPostingJsonLd({
+          id: job.id,
+          title: job.title,
+          slug: job.slug,
+          description: job.description_html,
+          job_summary: job.job_summary,
+          posted_at: job.posted_at,
+          created_at: job.created_at,
+          expires_at: null,
+          employment_type: job.employment_type,
+          location: job.location,
+          company: company?.name || job.company,
+          company_slug: company?.slug || job.company_slug,
+          salary_min: job.salary_min,
+          salary_max: job.salary_max,
+          salary_currency: job.salary_currency,
+          salary_period: job.salary_period,
+        });
+        return jsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+        ) : null;
+      })()}
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        <Link
-          href="/"
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          ← Back to jobs
-        </Link>
+        <Breadcrumbs
+          segments={[
+            { label: "Home", href: "/" },
+            { label: "Jobs", href: "/jobs" },
+            ...(company?.slug
+              ? [{ label: company.name, href: `/companies/${company.slug}` }]
+              : []),
+            { label: job.title, href: `/jobs/${job.slug}` },
+          ]}
+        />
 
         {/* Job Header */}
         <div className="space-y-3">

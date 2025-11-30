@@ -20,6 +20,8 @@ import GuideStructuredData from "@/components/guides/GuideStructuredData";
 import { extractHeadings } from "@/lib/guides/extractHeadings";
 import { AdUnit } from "@/app/_components/ads/AdUnit";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
+import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
+import { getCanonical } from "@/lib/seo/canonical";
 
 export const dynamicParams = false;
 
@@ -55,15 +57,15 @@ export async function generateMetadata({
   const legacyGuide = guidesBySlug[slug];
 
   if (legacyGuide) {
-    const baseUrl = getSiteUrl();
-    const canonicalUrl = `${baseUrl}/guides/${slug}`;
+  const baseUrl = getSiteUrl();
+  const canonicalUrl = getCanonical(`/guides/${slug}`);
 
-    return {
-      title: `${legacyGuide.title} | WorkAnywhere.pro`,
-      description: legacyGuide.description,
-      alternates: {
-        canonical: canonicalUrl,
-      },
+  return {
+    title: `${legacyGuide.title} | WorkAnywhere.pro`,
+    description: legacyGuide.description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
       openGraph: {
         title: `${legacyGuide.title} | WorkAnywhere.pro`,
         description: legacyGuide.description,
@@ -88,7 +90,7 @@ export async function generateMetadata({
   }
 
   const baseUrl = getSiteUrl();
-  const canonicalUrl = `${baseUrl}/guides/${slug}`;
+  const canonicalUrl = getCanonical(`/guides/${slug}`);
 
   return {
     title: `${guide.frontmatter.title} | WorkAnywhere.pro`,
@@ -165,19 +167,13 @@ export default async function GuidePage({
         content={guide.content}
       />
       <main className="mx-auto w-full max-w-6xl px-4 py-10 lg:py-16">
-        <nav className="mb-6 text-sm text-muted-foreground">
-          <Link href="/" className="hover:underline">
-            Home
-          </Link>
-          <span className="mx-1.5">/</span>
-          <Link href="/guides" className="hover:underline">
-            Guides
-          </Link>
-          <span className="mx-1.5">/</span>
-          <span className="font-medium text-foreground">
-            {guide.frontmatter.title}
-          </span>
-        </nav>
+        <Breadcrumbs
+          segments={[
+            { label: "Home", href: "/" },
+            { label: "Guides", href: "/guides" },
+            { label: guide.frontmatter.title, href: `/guides/${guide.frontmatter.slug}` },
+          ]}
+        />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_250px]">
           <article className="prose max-w-none dark:prose-invert">

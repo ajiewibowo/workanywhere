@@ -15,6 +15,7 @@ import PlausibleAnalytics from "./components/plausible-analytics";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -71,6 +72,8 @@ export const metadata: Metadata = {
     "msapplication-TileImage": "/favicon/ms-icon-144x144.png",
     "msapplication-config": "/favicon/browserconfig.xml",
     "google-adsense-account": "ca-pub-2240868693928364",
+    // Preconnect to Supabase for faster API calls (add via next.config.js head or metadata API)
+    // "preconnect-supabase": process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   },
 };
 
