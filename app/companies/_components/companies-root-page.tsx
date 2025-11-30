@@ -7,6 +7,7 @@ import {
   type RemoteCompany,
   PAGE_SIZE
 } from '@/lib/companies/getRemoteCompanies';
+import { Breadcrumbs } from '@/lib/seo/breadcrumbs';
 
 /**
  * Company type for UI components
@@ -112,14 +113,15 @@ export async function CompaniesRootPage({
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="max-w-6xl mx-auto px-4 py-10">
+        {/* Breadcrumbs */}
+        <Breadcrumbs
+          segments={[
+            { label: "Home", href: "/" },
+            { label: "Companies" },
+          ]}
+        />
         {/* Header */}
         <div className="mb-8">
-          <Link
-            href="/"
-            className="text-xs text-muted-foreground hover:text-foreground inline-block mb-4 transition-colors"
-          >
-            ← Back to jobs
-          </Link>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-2">
             🏢 Explore Remote Companies
           </h1>

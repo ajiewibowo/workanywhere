@@ -410,15 +410,6 @@ export default async function CompanyDetailPage({
             { label: decodedCompanyName, href: `/companies/${company.slug}` },
           ]}
         />
-        {/* Back Navigation */}
-        <div className="mb-6">
-          <Link
-            href="/companies"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            ← Back to companies
-          </Link>
-        </div>
 
         {/* Company Header */}
         <header className="mb-8">
