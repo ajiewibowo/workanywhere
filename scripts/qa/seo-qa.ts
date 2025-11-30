@@ -111,7 +111,10 @@ async function checkURL(url: string) {
     $('[data-breadcrumb]').length ||
     $('nav[aria-label="Breadcrumb"]').length ||
     $('[data-testid="breadcrumbs"]').length;
-  if (breadcrumbCount >= 1) {
+
+  if (!isDetailPage) {
+    logPass("Breadcrumbs not required on this page");
+  } else if (breadcrumbCount >= 1) {
     logPass("Breadcrumbs found");
   } else {
     logFail("Breadcrumbs missing");

@@ -6,6 +6,7 @@ import {
 import { buildCanonical } from "@/lib/seo";
 import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
 import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -32,27 +33,12 @@ export async function generateMetadata({
     ? tierSConfig.intent
     : config.description ||
       `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
-  const url = buildCanonical(`/remote-jobs/${slug}`);
 
-  return {
+  return buildMetadata("roleCategory", {
     title,
     description,
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      title,
-      description,
-      url,
-      siteName: "WorkAnywhere.pro",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-  };
+    pathname: `/remote-jobs/${slug}`,
+  });
 }
 
 export default async function RemoteJobsBySlugPage({
