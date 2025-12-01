@@ -7,6 +7,9 @@ import { buildCanonical } from "@/lib/seo";
 import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
 import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { resolveProgrammaticRole } from "@/lib/programmatic/entity-resolver";
+import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
+import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -22,6 +25,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  
+  // Check if this is a programmatic role first
+  const programmaticConfig = resolveProgrammaticRole(slug);
+  if (programmaticConfig) {
+    return {
+      title: programmaticConfig.seoTitle,
+      description: programmaticConfig.seoDescription,
+      alternates: {
+        canonical: programmaticConfig.canonicalUrl,
+      },
+    };
+  }
+
+  // Fallback: existing metadata logic for non-programmatic slugs
   const config = getRemoteJobsConfigOrFallback(slug);
   const tierSConfig = getTierSCategoryConfig(slug);
 
@@ -48,5 +65,13 @@ export default async function RemoteJobsBySlugPage({
 }) {
   const { slug } = await params;
 
+  // Check if this is a programmatic role first
+  const programmaticConfig = resolveProgrammaticRole(slug);
+  if (programmaticConfig) {
+    const jobs = await loadProgrammaticJobsForRole(programmaticConfig.slug);
+    return <RoleTemplate config={programmaticConfig} jobs={jobs} />;
+  }
+
+  // Fallback: existing page rendering for non-programmatic slugs
   return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
 }
