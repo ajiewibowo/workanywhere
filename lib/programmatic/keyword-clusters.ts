@@ -2,10 +2,15 @@ import type { ProgrammaticRoleSlug } from "./types";
 
 /**
  * Keyword clusters for Featured Jobs V2
- * Maps programmatic role slugs to arrays of keywords used for job matching
- * Keywords are ordered by priority (earlier keywords have higher weight in scoring)
+ *
+ * Maps programmatic role slugs to arrays of keywords used for job matching.
+ * Keywords are ordered by priority (earlier keywords have higher weight in scoring).
+ *
+ * NOTE:
+ * - Tidak semua ProgrammaticRoleSlug wajib punya entry di sini.
+ * - Untuk slug yang belum ada mapping, caller harus handle fallback (misal: [] atau default keywords).
  */
-export const keywordClusters: Record<ProgrammaticRoleSlug, string[]> = {
+export const keywordClusters: Partial<Record<ProgrammaticRoleSlug, string[]>> = {
   "software-engineer": [
     "software engineer",
     "backend",
@@ -54,4 +59,3 @@ export const keywordClusters: Record<ProgrammaticRoleSlug, string[]> = {
     "admin",
   ],
 };
-

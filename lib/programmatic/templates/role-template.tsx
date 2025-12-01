@@ -1,6 +1,8 @@
 import { ProgrammaticRoleConfig, ProgrammaticJobItem } from "../types";
 import { RoleOverviewBlock } from "../block-composer/role-overview";
+import { RoleSkillsBlock } from "../block-composer/role-skills";
 import { LiveJobsBlock } from "../block-composer/live-jobs";
+import { RelatedRoles } from "../block-composer/related-roles";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -60,7 +62,9 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
       />
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <RoleOverviewBlock config={config} />
+        <RoleSkillsBlock config={config} />
         <LiveJobsBlock role={config} jobs={jobs} />
+        <RelatedRoles slug={config.slug} />
       </div>
     </>
   );

@@ -13,7 +13,23 @@ export type ProgrammaticRoleSlug =
   | "marketing-specialist"
   | "social-media-manager"
   | "copywriter"
-  | "customer-success-manager";
+  | "customer-success-manager"
+  | "react-developer"
+  | "frontend-developer"
+  | "react-native-developer"
+  | "backend-developer"
+  | "fullstack-developer"
+  | "nodejs-developer"
+  | "python-developer"
+  | "golang-developer"
+  | "mobile-developer"
+  | "android-developer"
+  | "ios-developer"
+  | "devops-engineer"
+  | "cloud-engineer"
+  | "site-reliability-engineer"
+  | "infrastructure-engineer"
+  | "data-engineer";
 
 export interface ProgrammaticRoleConfig {
   slug: ProgrammaticRoleSlug;

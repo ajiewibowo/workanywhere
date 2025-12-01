@@ -899,6 +899,20 @@ export default async function JobDetailPage({
               </div>
             )}
 
+            {/* TODO: Phase 3D Enhancement - Related Roles Section
+                When job schema includes explicit role mapping field (e.g., programmaticRoleSlug, role_slug),
+                integrate RelatedRoles component here to show "Similar Remote Roles" section.
+                
+                Example implementation:
+                - Check if job has explicit role slug field
+                - If available, render: <RelatedRoles slug={job.programmaticRoleSlug} />
+                - Limit to 3 roles for job detail pages
+                
+                Current blocker: Job schema does not have explicit role slug field.
+                Enhancement requires: Database migration to add role mapping field OR
+                reliable heuristic mapping from job title/skills/categories to role slug.
+            */}
+
             {/* Similar Jobs Section */}
             {similarJobs && similarJobs.length > 0 && (
               <section className="mt-12 space-y-4">

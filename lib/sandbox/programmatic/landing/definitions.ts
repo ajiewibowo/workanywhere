@@ -22,17 +22,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
       "remote react developer",
       "react developer jobs",
       "react engineer remote",
+      "react js developer",
+      "reactjs developer remote",
       "react typescript remote"
     ],
     filters: {
       roles: ["react developer", "frontend developer", "software engineer"],
-      skills: ["react", "javascript", "typescript", "html", "css"],
+      skills: ["react", "javascript", "typescript", "jsx", "redux", "next.js", "html", "css"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["frontend-developer", "nextjs-developer"],
-      roles: ["frontend developer", "fullstack developer"]
+      pages: ["frontend-developer", "fullstack-developer"],
+      roles: ["frontend developer", "fullstack developer", "javascript developer"]
     },
     ai: { mode: "safe" }
   },
@@ -45,17 +47,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote frontend developer",
       "frontend developer jobs",
-      "frontend engineer remote"
+      "frontend engineer remote",
+      "web developer remote",
+      "frontend web developer"
     ],
     filters: {
       roles: ["frontend developer", "ui developer", "frontend engineer"],
-      skills: ["javascript", "react", "vue", "angular", "typescript"],
+      skills: ["javascript", "typescript", "html", "css", "sass", "responsive design", "webpack", "react", "vue", "angular"],
       levels: ["junior", "mid-level", "senior"],
-      locations: ["remote"]
+      locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["react-developer", "typescript-developer"],
-      roles: ["react developer", "fullstack developer"]
+      pages: ["react-developer", "fullstack-developer"],
+      roles: ["react developer", "fullstack developer", "ui developer"]
     },
     ai: { mode: "safe" }
   },
@@ -68,17 +72,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote backend developer",
       "backend developer jobs",
-      "backend engineer remote"
+      "backend engineer remote",
+      "api developer remote",
+      "server-side developer"
     ],
     filters: {
-      roles: ["backend developer", "backend engineer"],
-      skills: ["node.js", "python", "golang", "java", "sql"],
+      roles: ["backend developer", "backend engineer", "api developer"],
+      skills: ["nodejs", "python", "golang", "java", "sql", "rest api", "graphql", "microservices", "database design"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["fullstack-developer", "devops-engineer"],
-      roles: ["fullstack developer", "software engineer"]
+      pages: ["fullstack-developer", "nodejs-developer", "python-developer"],
+      roles: ["fullstack developer", "software engineer", "api developer"]
     },
     ai: { mode: "safe" }
   },
@@ -91,17 +97,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote fullstack developer",
       "full stack developer jobs",
-      "fullstack engineer remote"
+      "fullstack engineer remote",
+      "full stack engineer remote",
+      "end-to-end developer"
     ],
     filters: {
-      roles: ["fullstack developer", "software engineer"],
-      skills: ["javascript", "typescript", "react", "node.js", "sql"],
+      roles: ["fullstack developer", "software engineer", "full stack developer"],
+      skills: ["javascript", "typescript", "react", "nodejs", "sql", "postgresql", "rest api", "html", "css", "git", "testing"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["frontend-developer", "backend-developer"],
-      roles: ["frontend developer", "backend developer"]
+      pages: ["frontend-developer", "backend-developer", "react-developer"],
+      roles: ["frontend developer", "backend developer", "react developer"]
     },
     ai: { mode: "safe" }
   },
@@ -114,17 +122,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote node developer",
       "nodejs developer jobs",
-      "node backend engineer"
+      "node backend engineer",
+      "node.js developer remote",
+      "nodejs backend developer"
     ],
     filters: {
-      roles: ["nodejs developer", "backend developer"],
-      skills: ["node.js", "typescript", "javascript", "express"],
+      roles: ["nodejs developer", "backend developer", "node developer"],
+      skills: ["nodejs", "typescript", "javascript", "express", "nestjs", "mongodb", "redis", "microservices", "rest api"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
       pages: ["backend-developer", "fullstack-developer"],
-      roles: ["backend developer", "platform engineer"]
+      roles: ["backend developer", "fullstack developer", "javascript developer"]
     },
     ai: { mode: "safe" }
   },
@@ -137,17 +147,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote python developer",
       "python engineer remote",
-      "python developer jobs"
+      "python developer jobs",
+      "python backend developer",
+      "python programmer remote"
     ],
     filters: {
-      roles: ["python developer", "backend developer"],
-      skills: ["python", "django", "fastapi", "flask", "sql"],
+      roles: ["python developer", "backend developer", "python engineer"],
+      skills: ["python", "django", "fastapi", "flask", "sql", "pytest", "rest api", "postgresql", "docker"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
       pages: ["backend-developer", "data-engineer"],
-      roles: ["backend developer", "data engineer"]
+      roles: ["backend developer", "data engineer", "fullstack developer"]
     },
     ai: { mode: "safe" }
   },
@@ -160,17 +172,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote golang developer",
       "go developer jobs",
-      "golang engineer remote"
+      "golang engineer remote",
+      "go programmer remote",
+      "golang backend developer"
     ],
     filters: {
-      roles: ["golang developer", "backend developer"],
-      skills: ["golang", "microservices", "sql", "distributed systems"],
+      roles: ["golang developer", "backend developer", "go developer"],
+      skills: ["golang", "microservices", "sql", "distributed systems", "grpc", "postgresql", "docker", "kubernetes", "rest api"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["backend-developer", "devops-engineer"],
-      roles: ["backend developer", "sre engineer"]
+      pages: ["backend-developer", "devops-engineer", "site-reliability-engineer"],
+      roles: ["backend developer", "sre engineer", "cloud engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -206,17 +220,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote mobile developer",
       "mobile engineer remote",
-      "mobile developer jobs"
+      "mobile developer jobs",
+      "mobile app developer remote",
+      "cross-platform mobile developer"
     ],
     filters: {
-      roles: ["mobile developer", "mobile engineer"],
-      skills: ["swift", "kotlin", "react native", "flutter"],
+      roles: ["mobile developer", "mobile engineer", "mobile app developer"],
+      skills: ["swift", "kotlin", "react native", "flutter", "mobile architecture", "app performance", "ci/cd mobile"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
       pages: ["ios-developer", "android-developer", "react-native-developer"],
-      roles: ["ios developer", "android developer"]
+      roles: ["ios developer", "android developer", "react native developer"]
     },
     ai: { mode: "safe" }
   },
@@ -229,17 +245,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote ios developer",
       "ios developer jobs",
-      "swift developer remote"
+      "swift developer remote",
+      "ios app developer remote",
+      "swift ios developer"
     ],
     filters: {
-      roles: ["ios developer", "mobile developer"],
-      skills: ["swift", "ios", "xcode", "uikit", "swiftui"],
+      roles: ["ios developer", "mobile developer", "ios engineer"],
+      skills: ["swift", "ios", "xcode", "uikit", "swiftui", "core data", "alamofire", "mvvm", "combine", "app store connect"],
       levels: ["mid-level", "senior"],
-      locations: ["remote"]
+      locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["mobile-developer", "swift-developer"],
-      roles: ["mobile developer", "ios engineer"]
+      pages: ["mobile-developer"],
+      roles: ["mobile developer", "swift developer", "mobile engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -252,17 +270,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote android developer",
       "android developer jobs",
-      "kotlin android remote"
+      "kotlin android remote",
+      "android app developer remote",
+      "kotlin developer remote"
     ],
     filters: {
-      roles: ["android developer", "mobile developer"],
-      skills: ["kotlin", "android", "jetpack", "compose"],
+      roles: ["android developer", "mobile developer", "android engineer"],
+      skills: ["kotlin", "android", "jetpack", "compose", "gradle", "room", "retrofit", "mvvm", "material design"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["mobile-developer", "react-native-developer", "flutter-developer"],
-      roles: ["mobile developer", "android engineer"]
+      pages: ["mobile-developer", "react-native-developer"],
+      roles: ["mobile developer", "kotlin developer", "mobile engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -275,17 +295,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote react native developer",
       "react native developer jobs",
-      "react native engineer remote"
+      "react native engineer remote",
+      "cross-platform mobile developer",
+      "react native mobile developer"
     ],
     filters: {
       roles: ["react native developer", "mobile developer", "frontend developer"],
-      skills: ["react native", "javascript", "typescript"],
+      skills: ["react native", "javascript", "typescript", "expo", "native modules", "mobile ui", "redux"],
       levels: ["junior", "mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["mobile-developer", "react-developer", "android-developer"],
-      roles: ["mobile developer", "react developer"]
+      pages: ["mobile-developer", "react-developer", "android-developer", "ios-developer"],
+      roles: ["mobile developer", "react developer", "frontend developer"]
     },
     ai: { mode: "safe" }
   },
@@ -298,11 +320,13 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote devops engineer",
       "devops jobs remote",
-      "cloud devops engineer"
+      "cloud devops engineer",
+      "devops engineer remote",
+      "ci/cd engineer remote"
     ],
     filters: {
       roles: ["devops engineer", "platform engineer", "infrastructure engineer"],
-      skills: ["ci/cd", "kubernetes", "docker", "terraform", "linux"],
+      skills: ["ci/cd", "kubernetes", "docker", "terraform", "linux", "github actions", "ansible", "prometheus", "grafana", "aws"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
@@ -321,17 +345,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote cloud engineer",
       "aws engineer remote",
-      "cloud infrastructure jobs"
+      "cloud infrastructure jobs",
+      "cloud engineer remote",
+      "aws gcp azure engineer"
     ],
     filters: {
       roles: ["cloud engineer", "devops engineer", "platform engineer"],
-      skills: ["aws", "gcp", "azure", "kubernetes", "terraform"],
+      skills: ["aws", "gcp", "azure", "kubernetes", "terraform", "serverless", "lambda", "ecs", "cloudformation", "iam"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["devops-engineer", "site-reliability-engineer"],
-      roles: ["devops engineer", "infrastructure engineer"]
+      pages: ["devops-engineer", "site-reliability-engineer", "infrastructure-engineer"],
+      roles: ["devops engineer", "infrastructure engineer", "sre engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -344,17 +370,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote sre jobs",
       "site reliability engineer remote",
-      "sre engineer jobs"
+      "sre engineer jobs",
+      "sre engineer remote",
+      "site reliability engineering remote"
     ],
     filters: {
       roles: ["site reliability engineer", "sre engineer", "devops engineer"],
-      skills: ["kubernetes", "observability", "monitoring", "incident response"],
+      skills: ["kubernetes", "observability", "monitoring", "incident response", "prometheus", "grafana", "alerting", "chaos engineering", "incident management", "slis/slos"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
       pages: ["devops-engineer", "cloud-engineer", "backend-developer"],
-      roles: ["devops engineer", "platform engineer"]
+      roles: ["devops engineer", "platform engineer", "cloud engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -367,17 +395,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote infrastructure engineer",
       "infrastructure engineer jobs",
-      "infra engineer remote"
+      "infra engineer remote",
+      "platform engineer remote",
+      "infrastructure automation engineer"
     ],
     filters: {
       roles: ["infrastructure engineer", "platform engineer", "devops engineer"],
-      skills: ["linux", "networking", "terraform", "kubernetes"],
+      skills: ["linux", "networking", "terraform", "kubernetes", "ansible", "monitoring", "security", "automation"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
-      pages: ["devops-engineer", "cloud-engineer"],
-      roles: ["devops engineer", "cloud engineer"]
+      pages: ["devops-engineer", "cloud-engineer", "site-reliability-engineer"],
+      roles: ["devops engineer", "cloud engineer", "platform engineer"]
     },
     ai: { mode: "safe" }
   },
@@ -390,17 +420,19 @@ export const LANDING_DEFINITIONS: LandingDefinition[] = [
     keywords: [
       "remote data engineer",
       "data engineer jobs",
-      "etl engineer remote"
+      "etl engineer remote",
+      "data pipeline engineer",
+      "etl developer remote"
     ],
     filters: {
-      roles: ["data engineer", "etl engineer"],
-      skills: ["python", "sql", "spark", "airflow", "dbt"],
+      roles: ["data engineer", "etl engineer", "data pipeline engineer"],
+      skills: ["python", "sql", "spark", "airflow", "dbt", "etl", "data pipelines", "snowflake", "kafka", "pandas"],
       levels: ["mid-level", "senior"],
       locations: ["remote", "worldwide"]
     },
     related: {
       pages: ["python-developer", "analytics-engineer", "data-scientist"],
-      roles: ["analytics engineer", "data scientist"]
+      roles: ["analytics engineer", "data scientist", "python developer", "backend developer"]
     },
     ai: { mode: "safe" }
   },

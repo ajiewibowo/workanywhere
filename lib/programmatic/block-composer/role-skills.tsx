@@ -1,0 +1,353 @@
+import { ProgrammaticRoleConfig } from "../types";
+
+interface RoleSkillsBlockProps {
+  config: ProgrammaticRoleConfig;
+}
+
+/**
+ * Static mapping for skills per role (v1)
+ * TODO: Phase 6 - integrate with Semantic Context Engine
+ * 
+ * Each role should have 5-12 skills for optimal SEO and UX.
+ * Skills are normalized (lowercase, no duplicates).
+ */
+const skillsBySlug: Record<string, string[]> = {
+  // Frontend / UI
+  "react-developer": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "JSX",
+    "Redux",
+    "Next.js",
+    "HTML",
+    "CSS",
+    "Frontend Development",
+    "Component Architecture",
+  ],
+  "frontend-developer": [
+    "JavaScript",
+    "TypeScript",
+    "HTML",
+    "CSS",
+    "SASS",
+    "Responsive Design",
+    "Webpack",
+    "React",
+    "Vue",
+    "Angular",
+    "Frontend Architecture",
+  ],
+  "react-native-developer": [
+    "React Native",
+    "Mobile Development",
+    "TypeScript",
+    "iOS",
+    "Android",
+    "Cross-platform",
+    "Mobile UI/UX",
+    "Native Modules",
+  ],
+  "ui-developer": [
+    "UI/UX Design",
+    "Design Systems",
+    "Frontend Development",
+    "CSS",
+    "HTML",
+    "Accessibility",
+    "Prototyping",
+    "User Research",
+  ],
+  "javascript-developer": [
+    "JavaScript",
+    "TypeScript",
+    "Frontend Development",
+    "Node.js",
+    "ES6+",
+    "Async Programming",
+    "DOM Manipulation",
+    "API Integration",
+  ],
+  // Backend / Fullstack
+  "backend-developer": [
+    "Node.js",
+    "Python",
+    "API Design",
+    "Databases",
+    "REST API",
+    "GraphQL",
+    "Microservices",
+    "Database Design",
+    "SQL",
+    "System Architecture",
+  ],
+  "fullstack-developer": [
+    "Full Stack Development",
+    "React",
+    "Node.js",
+    "TypeScript",
+    "Databases",
+    "REST API",
+    "HTML",
+    "CSS",
+    "Git",
+    "Testing",
+    "System Design",
+  ],
+  "nodejs-developer": [
+    "Node.js",
+    "TypeScript",
+    "JavaScript",
+    "Express",
+    "NestJS",
+    "MongoDB",
+    "Redis",
+    "Microservices",
+    "REST API",
+    "Backend Architecture",
+  ],
+  "python-developer": [
+    "Python",
+    "Django",
+    "FastAPI",
+    "Flask",
+    "SQL",
+    "Pytest",
+    "REST API",
+    "PostgreSQL",
+    "Docker",
+    "Backend Development",
+  ],
+  "golang-developer": [
+    "Go",
+    "Golang",
+    "Microservices",
+    "SQL",
+    "Distributed Systems",
+    "gRPC",
+    "PostgreSQL",
+    "Docker",
+    "Kubernetes",
+    "REST API",
+  ],
+  "software-engineer": [
+    "Software Engineering",
+    "Full Stack Development",
+    "APIs",
+    "Cloud",
+    "System Design",
+    "Code Review",
+    "Testing",
+    "Version Control",
+  ],
+  // Mobile
+  "mobile-developer": [
+    "Mobile Development",
+    "iOS",
+    "Android",
+    "Cross-platform",
+    "Mobile UI/UX",
+    "App Architecture",
+    "Performance Optimization",
+  ],
+  "android-developer": [
+    "Android",
+    "Kotlin",
+    "Java",
+    "Mobile Development",
+    "Android Studio",
+    "Material Design",
+    "Jetpack",
+    "App Architecture",
+  ],
+  "ios-developer": [
+    "iOS",
+    "Swift",
+    "Objective-C",
+    "Mobile Development",
+    "Xcode",
+    "UIKit",
+    "SwiftUI",
+    "App Architecture",
+  ],
+  // Cloud / DevOps
+  "devops-engineer": [
+    "DevOps",
+    "CI/CD",
+    "Cloud",
+    "Infrastructure",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "Terraform",
+    "Monitoring",
+    "Automation",
+  ],
+  "site-reliability-engineer": [
+    "SRE",
+    "Reliability",
+    "Monitoring",
+    "Cloud",
+    "Incident Response",
+    "Automation",
+    "Performance",
+    "System Reliability",
+  ],
+  "cloud-engineer": [
+    "Cloud",
+    "AWS",
+    "Infrastructure",
+    "DevOps",
+    "Terraform",
+    "Kubernetes",
+    "Cloud Architecture",
+    "Scalability",
+  ],
+  "infrastructure-engineer": [
+    "Infrastructure",
+    "Cloud",
+    "DevOps",
+    "Networking",
+    "Terraform",
+    "Kubernetes",
+    "System Architecture",
+    "Automation",
+  ],
+  // Data
+  "data-engineer": [
+    "Data Engineering",
+    "ETL",
+    "Databases",
+    "Big Data",
+    "SQL",
+    "Python",
+    "Data Pipelines",
+    "Data Warehousing",
+  ],
+  // Other roles - generic fallbacks
+  "product-manager": [
+    "Product Strategy",
+    "Roadmap",
+    "Agile",
+    "Analytics",
+    "User Research",
+    "Product Discovery",
+    "Stakeholder Management",
+  ],
+  "sales-representative": [
+    "Sales",
+    "CRM",
+    "B2B",
+    "Remote Sales",
+    "Lead Generation",
+    "Closing Deals",
+    "Customer Relations",
+  ],
+  "marketing-specialist": [
+    "Digital Marketing",
+    "SEO",
+    "Analytics",
+    "Campaigns",
+    "Content Marketing",
+    "Social Media",
+    "Marketing Strategy",
+  ],
+  "social-media-manager": [
+    "Social Media",
+    "Content",
+    "Analytics",
+    "Engagement",
+    "Community Management",
+    "Brand Management",
+    "Social Strategy",
+  ],
+  "copywriter": [
+    "Copywriting",
+    "Content",
+    "SEO",
+    "Marketing",
+    "Content Strategy",
+    "Brand Voice",
+    "Writing",
+  ],
+  "customer-success-manager": [
+    "Customer Success",
+    "SaaS",
+    "Retention",
+    "Analytics",
+    "Account Management",
+    "Customer Relations",
+    "Onboarding",
+  ],
+  "data-entry": [
+    "Data Entry",
+    "Administrative",
+    "Accuracy",
+    "Remote Work",
+    "Data Management",
+    "Office Software",
+  ],
+  "virtual-assistant": [
+    "Administrative",
+    "Remote Work",
+    "Organization",
+    "Communication",
+    "Time Management",
+    "Customer Service",
+  ],
+  "customer-support": [
+    "Customer Support",
+    "Help Desk",
+    "Communication",
+    "Remote Work",
+    "Problem Solving",
+    "Customer Service",
+  ],
+};
+
+/**
+ * Get skills array for a given slug
+ * Returns fallback generic skills if slug not found
+ */
+function getSkillsForSlug(slug: string): string[] {
+  return skillsBySlug[slug] || [
+    "Remote Work",
+    "Communication",
+    "Collaboration",
+    "Problem Solving",
+    "Time Management",
+  ];
+}
+
+/**
+ * RoleSkillsBlock component
+ * Displays key skills for a role as chips/badges
+ * Part of Phase 4 Experience Layer v1 - Step 5
+ */
+export function RoleSkillsBlock({ config }: RoleSkillsBlockProps) {
+  const skills = getSkillsForSlug(config.slug);
+
+  // Don't render if no skills (shouldn't happen with fallback, but safe check)
+  if (skills.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="mb-8">
+      <h2 className="text-xl font-semibold mb-4">
+        Key Skills for {config.label}
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        {skills.map((skill, index) => (
+          <span
+            key={index}
+            className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+          >
+            {skill}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
