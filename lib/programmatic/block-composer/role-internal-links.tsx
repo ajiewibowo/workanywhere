@@ -30,39 +30,39 @@ export async function RoleInternalLinksBlock({
 
   return (
     <section className="mb-8">
-      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:!text-slate-100">
+      <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
         {heading}
       </h2>
-      <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gradient-to-br from-slate-50 to-gray-50 dark:from-slate-900/30 dark:to-gray-900/30 p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40">
         <ul className="space-y-3">
           {links.map((link) => (
             <li key={link.slug}>
               <Link
                 href={link.slug}
-                className="group flex items-start text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+                className="group flex items-center justify-between py-2 text-sm text-slate-800 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-200 dark:hover:text-white dark:hover:bg-slate-800/80 rounded-xl px-2 transition"
               >
-                <svg
-                  className="w-5 h-5 mt-0.5 mr-2 flex-shrink-0 text-gray-400 dark:text-gray-600 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-                <div className="flex-1">
-                  <span className="text-base font-medium">{link.label}</span>
-                  {link.context && (
-                    <span className="ml-2 text-sm text-slate-600 dark:text-slate-400">
-                      {link.context}
-                    </span>
-                  )}
+                <div className="flex items-center gap-2 flex-1">
+                  <svg
+                    className="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500 dark:text-slate-500 dark:group-hover:text-blue-400 transition-colors"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                  <span className="font-medium">{link.label}</span>
                 </div>
+                {link.context && (
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {link.context}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

@@ -17,8 +17,8 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   if (trendData.points.length < 5) {
     return (
       <section className="mb-8">
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-slate-50 dark:bg-slate-900/30 px-6 py-5">
-          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40 dark:shadow-sm">
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
             Job Trends
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -77,8 +77,8 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-slate-50 dark:bg-slate-900/30 px-6 py-5">
-        <h2 className="text-xl font-semibold mb-1 text-slate-900 dark:text-slate-100">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40 dark:shadow-sm">
+        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
           Job Trends (Last 30 Days)
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
@@ -89,7 +89,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="flex items-center gap-4 mb-4">
           {/* Total Jobs */}
           <div>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="text-3xl font-bold text-slate-900 dark:text-slate-50">
               {trendData.total30d.toLocaleString()}
             </div>
             <div className="text-sm text-slate-600 dark:text-slate-400">
@@ -109,7 +109,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="w-full overflow-hidden">
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-12 text-slate-900 dark:text-slate-100"
+            className="w-full h-12 text-slate-900 dark:text-slate-50"
             preserveAspectRatio="none"
           >
             <polyline

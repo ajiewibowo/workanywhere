@@ -22,8 +22,8 @@ export async function RoleRelatedRolesBlock({
   if (relatedRoles.length === 0) {
     return (
       <section className="mb-8">
-        <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gradient-to-br from-slate-50 to-gray-50 dark:from-slate-900/30 dark:to-gray-900/30 p-6">
-          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:!text-slate-100">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40 dark:shadow-sm">
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
             Related Roles
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -36,7 +36,7 @@ export async function RoleRelatedRolesBlock({
 
   return (
     <section className="mb-8">
-      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:!text-slate-100">
+      <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
         Related Roles
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -49,11 +49,11 @@ export async function RoleRelatedRolesBlock({
             <Link
               key={role.slug}
               href={roleUrl}
-              className="block rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200"
+              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition dark:border-slate-800/60 dark:bg-slate-900/40 dark:hover:border-slate-600"
             >
               {/* Header: Title + Similarity */}
               <div className="flex items-start justify-between mb-2">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex-1">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex-1">
                   {role.title}
                 </h3>
                 <span className="ml-3 inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
@@ -72,13 +72,13 @@ export async function RoleRelatedRolesBlock({
                   {role.sharedSkills.slice(0, 5).map((skill, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                     >
                       {skill}
                     </span>
                   ))}
                   {role.sharedSkills.length > 5 && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-gray-500 dark:text-gray-500">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-slate-500 dark:text-slate-500">
                       +{role.sharedSkills.length - 5} more
                     </span>
                   )}

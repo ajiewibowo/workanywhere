@@ -30,8 +30,8 @@ export async function RoleQuickFactsBlock({
   if (factCount === 0) {
     return (
       <section className="mb-8">
-        <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-6">
-          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40 dark:shadow-sm">
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
             Quick Facts
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -44,8 +44,8 @@ export async function RoleQuickFactsBlock({
 
   return (
     <section className="mb-8">
-      <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 p-6">
-        <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-slate-100">
+      <div className="rounded-2xl border border-emerald-500/25 bg-emerald-50 shadow-sm p-5 sm:p-6 dark:border-emerald-500/25 dark:bg-gradient-to-b dark:from-emerald-950/70 dark:to-slate-950/80 dark:shadow-sm">
+        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
           Quick Facts
         </h2>
 
@@ -54,12 +54,12 @@ export async function RoleQuickFactsBlock({
           {facts.salaryRange && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   $
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
                   Salary range:{" "}
                 </span>
                 <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -73,12 +73,12 @@ export async function RoleQuickFactsBlock({
           {facts.activeOpportunities !== undefined && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   #
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
                   Active remote roles:{" "}
                 </span>
                 <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -93,14 +93,14 @@ export async function RoleQuickFactsBlock({
           {facts.marketTrend && facts.marketTrend !== "unknown" && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   {facts.marketTrend === "up" && "↑"}
                   {facts.marketTrend === "down" && "↓"}
                   {facts.marketTrend === "flat" && "→"}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
                   Market trend:{" "}
                 </span>
                 <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -117,12 +117,12 @@ export async function RoleQuickFactsBlock({
           {facts.dominantTechStack && facts.dominantTechStack.length > 0 && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   {}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
                   Core tech:{" "}
                 </span>
                 <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -136,7 +136,7 @@ export async function RoleQuickFactsBlock({
           {(facts.levelSummary || facts.remoteFriendliness) && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   ✓
                 </span>
               </div>
