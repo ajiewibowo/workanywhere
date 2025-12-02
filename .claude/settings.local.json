@@ -73,7 +73,8 @@
       "Bash(powershell -Command \"(Get-Content ''c:\\Projects\\workanywhere\\cli\\sync-ats.ts'').Count\")",
       "Bash(git branch:*)",
       "Bash(git revert:*)",
-      "Bash(timeout 60 bash:*)"
+      "Bash(timeout 60 bash:*)",
+      "Bash(pnpm typecheck:*)"
     ],
     "deny": [],
     "ask": []
