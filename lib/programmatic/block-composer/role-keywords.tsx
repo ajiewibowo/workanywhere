@@ -32,7 +32,7 @@ export function RoleKeywordsBlock({ roleSlug }: RoleKeywordsBlockProps) {
           {keywords.map((keyword, index) => (
             <span
               key={index}
-              className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+              className="inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
             >
               {keyword
                 .split(" ")

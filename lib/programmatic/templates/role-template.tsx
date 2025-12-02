@@ -91,13 +91,13 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           <div className="order-2 lg:order-1 lg:col-span-2 space-y-8">
             <RoleOverviewBlock config={config} />
             <RoleSalaryBlock roleSlug={config.slug} />
-            <div className="h-px bg-slate-800/60 my-8" />
+            <div className="h-px bg-slate-200 dark:bg-slate-800/60 my-8" />
             <RoleRelatedRolesBlock roleSlug={config.slug} />
             <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
           </div>
 
           {/* RIGHT COLUMN - Sidebar */}
-          <div className="order-1 lg:order-2 lg:col-span-1 space-y-6 sm:space-y-7">
+          <div className="order-1 lg:order-2 lg:col-span-1 space-y-8">
             <RoleQuickFactsBlock roleSlug={config.slug} />
             <RoleSkillsBlock config={config} />
             <RoleMarketInsightsBlock roleSlug={config.slug} />
@@ -107,7 +107,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         </div>
 
         {/* Full Width - Below 2-Column Layout */}
-        <div className="order-3 mt-12 border-t border-slate-800/60 pt-10">
+        <div className="order-3 mt-12 border-t border-slate-200 dark:border-slate-800/60 pt-10">
           <LiveJobsBlock role={config} jobs={jobs} />
         </div>
       </div>

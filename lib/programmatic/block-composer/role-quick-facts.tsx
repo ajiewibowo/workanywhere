@@ -44,8 +44,8 @@ export async function RoleQuickFactsBlock({
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-emerald-500/25 bg-emerald-50 shadow-sm p-5 sm:p-6 dark:border-emerald-500/25 dark:bg-gradient-to-b dark:from-emerald-950/70 dark:to-slate-950/80 dark:shadow-sm">
-        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900/40 shadow-sm p-5 sm:p-6">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">
           Quick Facts
         </h2>
 
@@ -54,7 +54,7 @@ export async function RoleQuickFactsBlock({
           {facts.salaryRange && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   $
                 </span>
               </div>
@@ -73,7 +73,7 @@ export async function RoleQuickFactsBlock({
           {facts.activeOpportunities !== undefined && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   #
                 </span>
               </div>
@@ -93,7 +93,7 @@ export async function RoleQuickFactsBlock({
           {facts.marketTrend && facts.marketTrend !== "unknown" && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   {facts.marketTrend === "up" && "↑"}
                   {facts.marketTrend === "down" && "↓"}
                   {facts.marketTrend === "flat" && "→"}
@@ -117,7 +117,7 @@ export async function RoleQuickFactsBlock({
           {facts.dominantTechStack && facts.dominantTechStack.length > 0 && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   {}
                 </span>
               </div>
@@ -136,7 +136,7 @@ export async function RoleQuickFactsBlock({
           {(facts.levelSummary || facts.remoteFriendliness) && (
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   ✓
                 </span>
               </div>

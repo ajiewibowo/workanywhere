@@ -51,25 +51,19 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
     })
     .join(" ");
 
-  // Determine trend styling
+  // Determine trend styling (keeping semantic colors)
   const trendConfig = {
     up: {
       label: "Trending Up",
-      color: "text-emerald-500",
-      bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
-      borderColor: "border-emerald-200 dark:border-emerald-800",
+      chipClass: "inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
     },
     down: {
       label: "Trending Down",
-      color: "text-rose-500",
-      bgColor: "bg-rose-100 dark:bg-rose-900/30",
-      borderColor: "border-rose-200 dark:border-rose-800",
+      chipClass: "inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300",
     },
     flat: {
       label: "Stable",
-      color: "text-slate-400",
-      bgColor: "bg-slate-100 dark:bg-slate-800/30",
-      borderColor: "border-slate-200 dark:border-slate-700",
+      chipClass: "inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300",
     },
   };
 
@@ -98,9 +92,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
           </div>
 
           {/* Trend Direction Badge */}
-          <div
-            className={`inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium ${trend.bgColor} ${trend.color} border ${trend.borderColor}`}
-          >
+          <div className={trend.chipClass}>
             {trend.label}
           </div>
         </div>

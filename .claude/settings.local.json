@@ -76,7 +76,8 @@
       "Bash(timeout 60 bash:*)",
       "Bash(pnpm typecheck:*)",
       "Bash(echo:*)",
-      "Bash(git diff:*)"
+      "Bash(git diff:*)",
+      "Bash(where tailwind.*)"
     ],
     "deny": [],
     "ask": []

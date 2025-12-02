@@ -49,14 +49,14 @@ export async function RoleRelatedRolesBlock({
             <Link
               key={role.slug}
               href={roleUrl}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition dark:border-slate-800/60 dark:bg-slate-900/40 dark:hover:border-slate-600"
+              className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900/40 shadow-sm p-4 sm:p-5 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-md transition"
             >
               {/* Header: Title + Similarity */}
               <div className="flex items-start justify-between mb-2">
                 <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex-1">
                   {role.title}
                 </h3>
-                <span className="ml-3 inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+                <span className="ml-3 inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                   {similarityPercent}% match
                 </span>
               </div>
@@ -72,13 +72,13 @@ export async function RoleRelatedRolesBlock({
                   {role.sharedSkills.slice(0, 5).map((skill, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                      className="inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
                     >
                       {skill}
                     </span>
                   ))}
                   {role.sharedSkills.length > 5 && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-slate-500 dark:text-slate-500">
+                    <span className="inline-flex px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 dark:text-slate-400">
                       +{role.sharedSkills.length - 5} more
                     </span>
                   )}
