@@ -2,6 +2,7 @@ import { ProgrammaticRoleConfig, ProgrammaticJobItem } from "../types";
 import { RoleOverviewBlock } from "../block-composer/role-overview";
 import { RoleSalaryBlock } from "../block-composer/role-salary";
 import { RoleSkillsBlock } from "../block-composer/role-skills";
+import { RoleMarketInsightsBlock } from "../block-composer/role-market-insights";
 import { LiveJobsBlock } from "../block-composer/live-jobs";
 import { RelatedRoles } from "../block-composer/related-roles";
 
@@ -65,6 +66,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         <RoleOverviewBlock config={config} />
         <RoleSalaryBlock roleSlug={config.slug} />
         <RoleSkillsBlock config={config} />
+        <RoleMarketInsightsBlock roleSlug={config.slug} />
         <LiveJobsBlock role={config} jobs={jobs} />
         <RelatedRoles slug={config.slug} />
       </div>
