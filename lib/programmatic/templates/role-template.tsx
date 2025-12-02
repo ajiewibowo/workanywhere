@@ -1,6 +1,7 @@
 import { ProgrammaticRoleConfig, ProgrammaticJobItem } from "../types";
 import { RoleOverviewBlock } from "../block-composer/role-overview";
 import { RoleSalaryBlock } from "../block-composer/role-salary";
+import { RoleQuickFactsBlock } from "../block-composer/role-quick-facts";
 import { RoleSkillsBlock } from "../block-composer/role-skills";
 import { RoleMarketInsightsBlock } from "../block-composer/role-market-insights";
 import { RoleJobTrendBlock } from "../block-composer/role-job-trend";
@@ -67,6 +68,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <RoleOverviewBlock config={config} />
         <RoleSalaryBlock roleSlug={config.slug} />
+        <RoleQuickFactsBlock roleSlug={config.slug} />
         <RoleSkillsBlock config={config} />
         <RoleRelatedRolesBlock roleSlug={config.slug} />
         <RoleMarketInsightsBlock roleSlug={config.slug} />
