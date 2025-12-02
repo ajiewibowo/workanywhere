@@ -8,6 +8,7 @@ import { RoleJobTrendBlock } from "../block-composer/role-job-trend";
 import { RoleKeywordsBlock } from "../block-composer/role-keywords";
 import { LiveJobsBlock } from "../block-composer/live-jobs";
 import { RoleRelatedRolesBlock } from "../block-composer/role-related-roles";
+import { RoleInternalLinksBlock } from "../block-composer/role-internal-links";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -71,6 +72,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         <RoleQuickFactsBlock roleSlug={config.slug} />
         <RoleSkillsBlock config={config} />
         <RoleRelatedRolesBlock roleSlug={config.slug} />
+        <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
         <RoleMarketInsightsBlock roleSlug={config.slug} />
         <RoleJobTrendBlock roleSlug={config.slug} />
         <RoleKeywordsBlock roleSlug={config.slug} />

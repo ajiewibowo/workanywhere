@@ -23,7 +23,7 @@ export async function RoleRelatedRolesBlock({
     return (
       <section className="mb-8">
         <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-gradient-to-br from-slate-50 to-gray-50 dark:from-slate-900/30 dark:to-gray-900/30 p-6">
-          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:!text-slate-100">
             Related Roles
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -36,7 +36,7 @@ export async function RoleRelatedRolesBlock({
 
   return (
     <section className="mb-8">
-      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:!text-slate-100">
         Related Roles
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

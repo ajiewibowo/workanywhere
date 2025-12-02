@@ -74,7 +74,9 @@
       "Bash(git branch:*)",
       "Bash(git revert:*)",
       "Bash(timeout 60 bash:*)",
-      "Bash(pnpm typecheck:*)"
+      "Bash(pnpm typecheck:*)",
+      "Bash(echo:*)",
+      "Bash(git diff:*)"
     ],
     "deny": [],
     "ask": []
