@@ -101,7 +101,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="w-full overflow-hidden">
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-12 text-slate-900 dark:text-slate-50"
+            className="w-full h-12 text-slate-400 dark:text-slate-200"
             preserveAspectRatio="none"
           >
             <polyline

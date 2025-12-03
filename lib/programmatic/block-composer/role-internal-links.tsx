@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getInternalLinksForRole } from "../data/get-internal-links";
+import { getInternalLinksForRole } from "../data/role-internal-links";
 
 interface RoleInternalLinksBlockProps {
   roleSlug: string;
@@ -12,13 +12,14 @@ interface RoleInternalLinksBlockProps {
  * Server component - uses getInternalLinksForRole() helper
  * Part of Phase 5 Experience Layer - Internal Linking feature
  */
-export async function RoleInternalLinksBlock({
+export function RoleInternalLinksBlock({
   roleSlug,
   categoryLabel,
 }: RoleInternalLinksBlockProps) {
-  const links = await getInternalLinksForRole(roleSlug);
+  const internalLinks = getInternalLinksForRole(roleSlug);
+  const links = internalLinks.moreInRole;
 
-  // Empty state - no links (should not happen due to fallbacks)
+  // Empty state - no links
   if (links.length === 0) {
     return null;
   }
@@ -39,11 +40,11 @@ export async function RoleInternalLinksBlock({
             <li key={link.slug}>
               <Link
                 href={link.slug}
-                className="group flex items-center justify-between rounded-xl px-2 py-2.5 body-sm text-secondary hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                className="group flex items-center justify-between rounded-xl px-2 py-2.5 body-sm text-secondary hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
               >
                 <div className="flex items-center gap-2 flex-1">
                   <svg
-                    className="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500 dark:text-slate-500 dark:group-hover:text-blue-400 transition-colors"
+                    className="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300 transition-colors"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -56,13 +57,8 @@ export async function RoleInternalLinksBlock({
                       d="M9 5l7 7-7 7"
                     />
                   </svg>
-                  <span className="font-medium">{link.label}</span>
+                  <span className="font-medium group-hover:text-slate-900 dark:group-hover:text-slate-50">{link.label}</span>
                 </div>
-                {link.context && (
-                  <span className="body-xs text-muted">
-                    {link.context}
-                  </span>
-                )}
               </Link>
             </li>
           ))}
