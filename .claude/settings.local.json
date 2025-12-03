@@ -15,7 +15,8 @@
       "Bash(text-[11px] font-semibold)",
       "Bash(bg-emerald-100 text-emerald-800)",
       "Bash(mkdir:*)",
-      "Bash(pnpm tsx:*)"
+      "Bash(pnpm tsx:*)",
+      "Bash(pnpm build:*)"
     ],
     "deny": [],
     "ask": []

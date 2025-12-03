@@ -35,7 +35,7 @@ export function RoleInternalLinksBlock({
         {heading}
       </h2>
       <div className="rounded-2xl border border-subtle bg-card p-4 sm:p-5 shadow-sm">
-        <ul className="space-y-1">
+        <ul className="grid gap-2 md:grid-cols-2">
           {links.map((link) => (
             <li key={link.slug}>
               <Link
