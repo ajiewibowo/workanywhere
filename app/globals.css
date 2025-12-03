@@ -18,6 +18,14 @@
   --accent: rgb(228 228 231);
   --accent-foreground: #18181b;
   --ring: rgb(16 185 129);
+
+  /* Phase 6: Semantic Typography & Color Tokens */
+  --text-primary: 17, 24, 39;       /* slate-900 */
+  --text-secondary: 55, 65, 81;     /* slate-700 */
+  --text-muted: 107, 114, 128;      /* slate-500 */
+  --heading-primary: 15, 23, 42;    /* slate-900 */
+  --border-subtle: 203, 213, 225;   /* slate-300 */
+  --bg-card: 255, 255, 255;
 }
 
 .dark {
@@ -38,6 +46,14 @@
   --accent: rgb(30 41 59);
   --accent-foreground: rgb(248 250 252);
   --ring: rgb(16 185 129);
+
+  /* Phase 6: Semantic Typography & Color Tokens */
+  --text-primary: 248, 250, 252;    /* slate-50 */
+  --text-secondary: 203, 213, 225;  /* slate-300 */
+  --text-muted: 148, 163, 184;      /* slate-400 */
+  --heading-primary: 248, 250, 252; /* slate-50 */
+  --border-subtle: 30, 41, 59;      /* slate-800 */
+  --bg-card: 17, 24, 39;            /* slate-900 */
 }
 
 @theme inline {
@@ -58,6 +74,14 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-ring: var(--ring);
   --font-sans: var(--font-inter);
+
+  /* Phase 6: Semantic Typography Tokens Mapping */
+  --color-text-primary: rgb(var(--text-primary));
+  --color-text-secondary: rgb(var(--text-secondary));
+  --color-text-muted: rgb(var(--text-muted));
+  --color-heading: rgb(var(--heading-primary));
+  --color-card-bg: rgb(var(--bg-card));
+  --color-border-subtle: rgb(var(--border-subtle));
 }
 
 body {
@@ -79,4 +103,80 @@ body {
 .prose a:hover {
   color: #93c5fd;
   text-decoration-thickness: 2px;
+}
+
+/* Phase 6: Semantic Color Utilities */
+.text-primary { color: rgb(var(--text-primary)); }
+.text-secondary { color: rgb(var(--text-secondary)); }
+.text-muted { color: rgb(var(--text-muted)); }
+.heading-primary { color: rgb(var(--heading-primary)); }
+.border-subtle { border-color: rgb(var(--border-subtle)); }
+.bg-card { background-color: rgb(var(--bg-card)); }
+
+/* Phase 6: Typography Scale Utilities */
+.h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: rgb(var(--heading-primary));
+}
+
+@media (min-width: 640px) {
+  .h1 {
+    font-size: 2.25rem;
+  }
+}
+
+.h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.375;
+  color: rgb(var(--heading-primary));
+}
+
+@media (min-width: 640px) {
+  .h2 {
+    font-size: 1.875rem;
+  }
+}
+
+.h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.375;
+  color: rgb(var(--heading-primary));
+}
+
+@media (min-width: 640px) {
+  .h3 {
+    font-size: 1.5rem;
+  }
+}
+
+.body-lg {
+  font-size: 1rem;
+  line-height: 1.625;
+  color: rgb(var(--text-primary));
+}
+
+@media (min-width: 640px) {
+  .body-lg {
+    font-size: 1.125rem;
+  }
+}
+
+.body-md {
+  font-size: 1rem;
+  line-height: 1.625;
+  color: rgb(var(--text-primary));
+}
+
+.body-sm {
+  font-size: 0.875rem;
+  color: rgb(var(--text-secondary));
+}
+
+.body-xs {
+  font-size: 0.75rem;
+  color: rgb(var(--text-muted));
 }

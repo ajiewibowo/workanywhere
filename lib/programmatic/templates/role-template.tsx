@@ -18,48 +18,51 @@ interface RoleTemplateProps {
 }
 
 export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: config.seoTitle,
-    description: config.seoDescription,
-    url: config.canonicalUrl,
-    mainEntity: {
-      "@type": "ItemList",
-      name: config.seoTitle,
-      description: config.seoDescription,
-      numberOfItems: jobs.length,
-      itemListElement: jobs.map((job, index) => {
-        const item: Record<string, any> = {
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "JobPosting",
-            title: job.title,
-            hiringOrganization: {
-              "@type": "Organization",
-              name: job.company,
-            },
-            jobLocation: {
-              "@type": "Place",
-              name: job.location,
-            },
-          },
-        };
-        if (job.salary) {
-          item.item.baseSalary = {
-            "@type": "MonetaryAmount",
-            currency: "USD",
-            value: {
-              "@type": "QuantitativeValue",
-              value: job.salary,
-            },
-          };
-        }
-        return item;
-      }),
-    },
-  };
+  // DISABLED: Legacy CollectionPage JSON-LD with invalid JobPosting items
+  // This has been replaced with the new @graph JSON-LD engine
+  // (BreadcrumbList + Occupation + MonetaryAmountDistribution + FAQ)
+  // const jsonLd = {
+  //   "@context": "https://schema.org",
+  //   "@type": "CollectionPage",
+  //   name: config.seoTitle,
+  //   description: config.seoDescription,
+  //   url: config.canonicalUrl,
+  //   mainEntity: {
+  //     "@type": "ItemList",
+  //     name: config.seoTitle,
+  //     description: config.seoDescription,
+  //     numberOfItems: jobs.length,
+  //     itemListElement: jobs.map((job, index) => {
+  //       const item: Record<string, any> = {
+  //         "@type": "ListItem",
+  //         position: index + 1,
+  //         item: {
+  //           "@type": "JobPosting",
+  //           title: job.title,
+  //           hiringOrganization: {
+  //             "@type": "Organization",
+  //             name: job.company,
+  //           },
+  //           jobLocation: {
+  //             "@type": "Place",
+  //             name: job.location,
+  //           },
+  //         },
+  //       };
+  //       if (job.salary) {
+  //         item.item.baseSalary = {
+  //           "@type": "MonetaryAmount",
+  //           currency: "USD",
+  //           value: {
+  //             "@type": "QuantitativeValue",
+  //             value: job.salary,
+  //           },
+  //         };
+  //       }
+  //       return item;
+  //     }),
+  //   },
+  // };
 
   // Get skills and salary data for JSON-LD
   const skills = getSkillsForSlug(config.slug);
@@ -67,11 +70,12 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
 
   return (
     <>
-      <script
+      {/* DISABLED: Legacy CollectionPage JSON-LD script - replaced with new @graph engine */}
+      {/* <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      /> */}
       <RoleJsonLd
         input={{
           slug: config.slug,
@@ -91,7 +95,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           <div className="order-1 lg:order-1 lg:col-span-2 space-y-8">
             <RoleOverviewBlock config={config} />
             <RoleSalaryBlock roleSlug={config.slug} />
-            <div className="h-px bg-slate-200 dark:bg-slate-800/60 my-8" />
+            <div className="h-px border-subtle my-8" />
             <RoleRelatedRolesBlock roleSlug={config.slug} />
             <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
           </div>
@@ -107,7 +111,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         </div>
 
         {/* Full Width - Below 2-Column Layout */}
-        <div className="order-3 mt-10 sm:mt-12 border-t border-slate-200 dark:border-slate-800/60 pt-8 sm:pt-10">
+        <div className="order-3 mt-10 sm:mt-12 border-t border-subtle pt-8 sm:pt-10">
           <LiveJobsBlock role={config} jobs={jobs} />
         </div>
       </div>

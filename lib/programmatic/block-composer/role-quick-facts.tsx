@@ -30,11 +30,11 @@ export async function RoleQuickFactsBlock({
   if (factCount === 0) {
     return (
       <section className="mb-8">
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-700 dark:bg-slate-900/40 dark:shadow-md">
-          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
+        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
+          <h2 className="h3 mb-3">
             Quick Facts
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="body-sm text-muted">
             Quick facts are not available for this role yet.
           </p>
         </div>
@@ -44,8 +44,8 @@ export async function RoleQuickFactsBlock({
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-700 dark:bg-slate-900/40 dark:shadow-md">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">
+      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
+        <h2 className="h3 mb-3">
           Quick Facts
         </h2>
 
@@ -59,10 +59,10 @@ export async function RoleQuickFactsBlock({
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                <span className="body-sm font-medium text-primary">
                   Salary range:{" "}
                 </span>
-                <span className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="body-sm text-secondary">
                   {facts.salaryRange}
                 </span>
               </div>
@@ -78,10 +78,10 @@ export async function RoleQuickFactsBlock({
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                <span className="body-sm font-medium text-primary">
                   Active remote roles:{" "}
                 </span>
-                <span className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="body-sm text-secondary">
                   {facts.activeOpportunities.toLocaleString()}
                   {facts.demandSummary && ` (${facts.demandSummary.toLowerCase()})`}
                 </span>
@@ -100,10 +100,10 @@ export async function RoleQuickFactsBlock({
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                <span className="body-sm font-medium text-primary">
                   Market trend:{" "}
                 </span>
-                <span className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="body-sm text-secondary">
                   {facts.marketTrend === "up" && "Trending up"}
                   {facts.marketTrend === "down" && "Trending down"}
                   {facts.marketTrend === "flat" && "Stable"}
@@ -122,10 +122,10 @@ export async function RoleQuickFactsBlock({
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                <span className="body-sm font-medium text-primary">
                   Core tech:{" "}
                 </span>
-                <span className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="body-sm text-secondary">
                   {facts.dominantTechStack.join(" · ")}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export async function RoleQuickFactsBlock({
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-slate-700 dark:text-slate-300">
+                <span className="body-sm text-secondary">
                   {facts.remoteFriendliness}
                   {facts.levelSummary && facts.remoteFriendliness && ", "}
                   {facts.levelSummary && facts.levelSummary.toLowerCase()}
