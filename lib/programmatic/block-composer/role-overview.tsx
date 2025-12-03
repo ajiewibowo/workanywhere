@@ -136,14 +136,14 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
       {/* Tech snapshot chips */}
       {techSnapshot.length > 0 && (
         <div className="mt-6">
-          <p className="text-sm text-white/70 font-medium mb-3">
+          <p className="text-sm text-wa-muted font-medium mb-3">
             Key skills & technologies:
           </p>
           <div className="flex flex-wrap gap-1.5">
             {techSnapshot.map((tech, index) => (
               <span
                 key={index}
-                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-white/5 text-white/90 border border-white/10"
+                className="inline-flex items-center rounded-full border border-wa-subtle bg-wa-surface-2 px-3 py-1 text-xs font-medium text-wa-secondary transition-colors duration-150 hover:border-wa-strong"
               >
                 {tech}
               </span>
