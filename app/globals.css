@@ -26,6 +26,33 @@
   --heading-primary: 15, 23, 42;    /* slate-900 */
   --border-subtle: 203, 213, 225;   /* slate-300 */
   --bg-card: 255, 255, 255;
+
+  /* =========================================================
+     WA.PRO VISUAL TOKEN SYSTEM v1 — DUAL MODE
+     ========================================================= */
+
+  /* Surfaces (Light Mode) */
+  --wa-surface-0: 255 255 255;
+  --wa-surface-1: 248 250 252;
+  --wa-surface-2: 241 245 249;
+
+  /* Text (Light Mode) */
+  --wa-text-primary: 15 23 42;
+  --wa-text-secondary: 51 65 85;
+  --wa-text-muted: 100 116 139;
+
+  /* Borders (Light Mode) */
+  --wa-border-subtle: 226 232 240;
+  --wa-border-strong: 203 213 225;
+
+  /* Accents Soft (Light Mode) */
+  --wa-accent-info: 56 189 248;
+  --wa-accent-success: 34 197 94;
+  --wa-accent-warning: 234 179 8;
+
+  /* Shadows (Light Mode) */
+  --wa-shadow-1: 0 0 0 / 0.05;
+  --wa-shadow-2: 0 0 0 / 0.08;
 }
 
 .dark {
@@ -54,6 +81,33 @@
   --heading-primary: 248, 250, 252; /* slate-50 */
   --border-subtle: 30, 41, 59;      /* slate-800 */
   --bg-card: 17, 24, 39;            /* slate-900 */
+
+  /* =========================================================
+     WA.PRO DARK MODE OVERRIDES
+     ========================================================= */
+
+  /* Surfaces */
+  --wa-surface-0: 3 7 18;
+  --wa-surface-1: 13 17 23;
+  --wa-surface-2: 22 27 34;
+
+  /* Text */
+  --wa-text-primary: 248 250 252;
+  --wa-text-secondary: 226 232 240;
+  --wa-text-muted: 148 163 184;
+
+  /* Borders */
+  --wa-border-subtle: 30 41 59;
+  --wa-border-strong: 51 65 85;
+
+  /* Accent Soft */
+  --wa-accent-info: 125 211 252;
+  --wa-accent-success: 74 222 128;
+  --wa-accent-warning: 250 204 21;
+
+  /* Shadows */
+  --wa-shadow-1: 0 0 0 / 0.4;
+  --wa-shadow-2: 0 0 0 / 0.5;
 }
 
 @theme inline {
@@ -179,4 +233,24 @@ body {
 .body-xs {
   font-size: 0.75rem;
   color: rgb(var(--text-muted));
+}
+
+/* =========================================================
+   WA.PRO UTILITY CLASSES
+   ========================================================= */
+
+@layer utilities {
+  .bg-wa-surface-0 { background-color: rgb(var(--wa-surface-0)); }
+  .bg-wa-surface-1 { background-color: rgb(var(--wa-surface-1)); }
+  .bg-wa-surface-2 { background-color: rgb(var(--wa-surface-2)); }
+
+  .text-wa-primary   { color: rgb(var(--wa-text-primary)); }
+  .text-wa-secondary { color: rgb(var(--wa-text-secondary)); }
+  .text-wa-muted     { color: rgb(var(--wa-text-muted)); }
+
+  .border-wa-subtle { border-color: rgb(var(--wa-border-subtle)); }
+  .border-wa-strong { border-color: rgb(var(--wa-border-strong)); }
+
+  .shadow-wa-1 { box-shadow: 0 1px 2px var(--wa-shadow-1); }
+  .shadow-wa-2 { box-shadow: 0 2px 4px var(--wa-shadow-2); }
 }

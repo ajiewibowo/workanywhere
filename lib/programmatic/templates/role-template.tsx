@@ -11,6 +11,7 @@ import { RoleRelatedRolesBlock } from "../block-composer/role-related-roles";
 import { RoleInternalLinksBlock } from "../block-composer/role-internal-links";
 import { RoleJsonLd } from "../block-composer/role-jsonld";
 import { getRoleSalary } from "../data/salary-static";
+import { CareerClusterNavigation } from "../block-composer/career-cluster-navigation";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -89,29 +90,30 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           categoryLabel: config.label,
         }}
       />
-      <div className="container mx-auto px-4 lg:px-4 xl:px-0 pt-4 pb-12 sm:pt-6 sm:pb-16 max-w-6xl">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+      <div className="mx-auto w-full max-w-[1152px] px-4 lg:px-8 pt-10 pb-14">
+        <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* LEFT COLUMN - Main Content */}
-          <div className="order-1 lg:order-1 lg:col-span-2 space-y-8">
+          <div className="space-y-12">
             <RoleOverviewBlock config={config} />
             <RoleSalaryBlock roleSlug={config.slug} />
-            <div className="h-px border-subtle my-8" />
+            <div className="h-px border-wa-subtle my-12" />
             <RoleRelatedRolesBlock roleSlug={config.slug} />
             <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
+            <CareerClusterNavigation />
           </div>
 
           {/* RIGHT COLUMN - Sidebar */}
-          <div className="order-2 lg:order-2 lg:col-span-1 space-y-8">
+          <aside className="space-y-16">
             <RoleQuickFactsBlock roleSlug={config.slug} />
             <RoleSkillsBlock config={config} />
             <RoleMarketInsightsBlock roleSlug={config.slug} />
             <RoleJobTrendBlock roleSlug={config.slug} />
             <RoleKeywordsBlock roleSlug={config.slug} />
-          </div>
+          </aside>
         </div>
 
         {/* Full Width - Below 2-Column Layout */}
-        <div className="order-3 mt-10 sm:mt-12 border-t border-subtle pt-8 sm:pt-10">
+        <div className="order-3 mt-12 border-t border-wa-subtle pt-12">
           <LiveJobsBlock role={config} jobs={jobs} />
         </div>
       </div>

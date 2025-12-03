@@ -16,15 +16,13 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   // Fallback if not enough historical data
   if (trendData.points.length < 5) {
     return (
-      <section className="mb-8">
-        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
-          <h2 className="h3 mb-3">
-            Job Trends
-          </h2>
-          <p className="body-sm text-muted">
-            Not enough historical data to show trends for this role yet.
-          </p>
-        </div>
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+        <h2 className="text-base font-semibold mb-3 text-wa-primary">
+          Job Trends
+        </h2>
+        <p className="text-sm text-wa-muted">
+          Not enough historical data to show trends for this role yet.
+        </p>
       </section>
     );
   }
@@ -70,50 +68,48 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   const trend = trendConfig[trendData.trendDirection];
 
   return (
-    <section className="mb-8">
-      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
-        <h2 className="h3 mb-3">
-          Job Trends (Last 30 Days)
-        </h2>
-        <p className="body-sm text-muted mb-5">
-          Historical demand signals for this role.
-        </p>
+    <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+      <h2 className="text-base font-semibold mb-3 text-wa-primary">
+        Job Trends (Last 30 Days)
+      </h2>
+      <p className="text-sm text-wa-muted mb-5">
+        Historical demand signals for this role.
+      </p>
 
-        {/* Stats Row */}
-        <div className="flex items-center gap-4 mb-4">
-          {/* Total Jobs */}
-          <div>
-            <div className="h2">
-              {trendData.total30d.toLocaleString()}
-            </div>
-            <div className="body-sm text-muted">
-              roles added
-            </div>
+      {/* Stats Row */}
+      <div className="flex items-center gap-4 mb-4">
+        {/* Total Jobs */}
+        <div>
+          <div className="text-3xl font-bold text-wa-primary">
+            {trendData.total30d.toLocaleString()}
           </div>
-
-          {/* Trend Direction Badge */}
-          <div className={trend.chipClass}>
-            {trend.label}
+          <div className="text-sm text-wa-muted">
+            roles added
           </div>
         </div>
 
-        {/* Sparkline Chart */}
-        <div className="w-full overflow-hidden">
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-12 text-slate-900 dark:text-slate-50"
-            preserveAspectRatio="none"
-          >
-            <polyline
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              points={points}
-            />
-          </svg>
+        {/* Trend Direction Badge */}
+        <div className={trend.chipClass}>
+          {trend.label}
         </div>
+      </div>
+
+      {/* Sparkline Chart */}
+      <div className="w-full overflow-hidden">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-12 text-wa-muted"
+          preserveAspectRatio="none"
+        >
+          <polyline
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={points}
+          />
+        </svg>
       </div>
     </section>
   );
