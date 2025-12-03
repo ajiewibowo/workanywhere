@@ -113,16 +113,16 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
   const techSnapshot = getTechSnapshot(config.slug);
 
   return (
-    <section className="mb-8">
-      <h1 className="h1 mb-4">{config.h1}</h1>
+    <section className="mb-20">
+      <h1 className="h1">{config.h1}</h1>
 
       {/* Short SEO blurb */}
-      <p className="mt-2 max-w-xl body-md text-secondary mb-4">
+      <p className="mt-3 max-w-xl body-md text-secondary">
         {blurb}
       </p>
 
       {/* Badges row */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mt-4">
         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
           ✓ Remote-friendly
         </span>
@@ -135,7 +135,7 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
 
       {/* Tech snapshot chips */}
       {techSnapshot.length > 0 && (
-        <div className="mt-4">
+        <div className="mt-6">
           <p className="body-sm text-muted font-medium mb-3">
             Key skills & technologies:
           </p>

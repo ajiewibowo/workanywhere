@@ -3,7 +3,13 @@
     "allow": [
       "Bash(npx tsc:*)",
       "Bash(pnpm dev)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(pnpm eslint:*)",
+      "Bash(pnpm next build:*)",
+      "Bash(timeout /t 10 /nobreak)",
+      "Bash(ping:*)"
     ],
     "deny": [],
     "ask": []

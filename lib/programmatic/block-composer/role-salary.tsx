@@ -16,7 +16,7 @@ export function RoleSalaryBlock({ roleSlug }: RoleSalaryBlockProps) {
     return (
       <section className="mb-8">
         <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-          <h2 className="h3 mb-2">Salary Snapshot</h2>
+          <h2 className="text-xl font-semibold mb-4">Salary Snapshot</h2>
           <p className="body-sm text-muted">
             Salary insights coming soon for this role.
           </p>
@@ -35,7 +35,7 @@ export function RoleSalaryBlock({ roleSlug }: RoleSalaryBlockProps) {
   return (
     <section className="mb-8">
       <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-        <h2 className="h3 mb-3">Salary Snapshot</h2>
+        <h2 className="text-xl font-semibold mb-4">Salary Snapshot</h2>
 
         {/* Salary range display */}
         <div className="mb-4">

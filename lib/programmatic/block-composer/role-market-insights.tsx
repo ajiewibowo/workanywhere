@@ -20,7 +20,7 @@ export async function RoleMarketInsightsBlock({
     return (
       <section className="mb-8">
         <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
-          <h2 className="h3 mb-3">
+          <h2 className="text-xl font-semibold mb-4">
             Market Insights
           </h2>
           <p className="body-sm text-muted">
@@ -34,7 +34,7 @@ export async function RoleMarketInsightsBlock({
   return (
     <section className="mb-8">
       <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
-        <h2 className="h3 mb-3">
+        <h2 className="text-xl font-semibold mb-4">
           Market Insights
         </h2>
 

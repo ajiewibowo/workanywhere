@@ -36,10 +36,10 @@ export async function RoleRelatedRolesBlock({
 
   return (
     <section className="mb-8">
-      <h2 className="h3 mb-3">
+      <h2 className="h3 mb-6">
         Related Roles
       </h2>
-      <div className="grid grid-cols-1 gap-4 sm:gap-5">
+      <div className="space-y-8">
         {relatedRoles.map((role) => {
           const roleConfig = resolveProgrammaticRole(role.slug);
           const roleUrl = roleConfig?.path || `/remote-jobs/${role.slug}`;
@@ -49,7 +49,7 @@ export async function RoleRelatedRolesBlock({
             <Link
               key={role.slug}
               href={roleUrl}
-              className="flex flex-col rounded-2xl border border-subtle bg-card p-4 sm:p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition dark:hover:border-slate-600"
+              className="flex flex-col rounded-2xl border border-subtle bg-card p-6 sm:p-7 min-h-[144px] shadow-sm hover:border-slate-300 hover:shadow-md transition dark:hover:border-slate-600"
             >
               {/* Header: Title + Similarity */}
               <div className="flex items-start justify-between space-y-1.5 mb-2">
