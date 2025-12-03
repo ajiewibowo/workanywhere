@@ -10,7 +10,10 @@
       "Bash(pnpm next build:*)",
       "Bash(timeout /t 10 /nobreak)",
       "Bash(ping:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(text-[11px] font-semibold)",
+      "Bash(bg-emerald-100 text-emerald-800)"
     ],
     "deny": [],
     "ask": []
