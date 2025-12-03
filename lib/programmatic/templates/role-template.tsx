@@ -18,48 +18,51 @@ interface RoleTemplateProps {
 }
 
 export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: config.seoTitle,
-    description: config.seoDescription,
-    url: config.canonicalUrl,
-    mainEntity: {
-      "@type": "ItemList",
-      name: config.seoTitle,
-      description: config.seoDescription,
-      numberOfItems: jobs.length,
-      itemListElement: jobs.map((job, index) => {
-        const item: Record<string, any> = {
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "JobPosting",
-            title: job.title,
-            hiringOrganization: {
-              "@type": "Organization",
-              name: job.company,
-            },
-            jobLocation: {
-              "@type": "Place",
-              name: job.location,
-            },
-          },
-        };
-        if (job.salary) {
-          item.item.baseSalary = {
-            "@type": "MonetaryAmount",
-            currency: "USD",
-            value: {
-              "@type": "QuantitativeValue",
-              value: job.salary,
-            },
-          };
-        }
-        return item;
-      }),
-    },
-  };
+  // DISABLED: Legacy CollectionPage JSON-LD with invalid JobPosting items
+  // This has been replaced with the new @graph JSON-LD engine
+  // (BreadcrumbList + Occupation + MonetaryAmountDistribution + FAQ)
+  // const jsonLd = {
+  //   "@context": "https://schema.org",
+  //   "@type": "CollectionPage",
+  //   name: config.seoTitle,
+  //   description: config.seoDescription,
+  //   url: config.canonicalUrl,
+  //   mainEntity: {
+  //     "@type": "ItemList",
+  //     name: config.seoTitle,
+  //     description: config.seoDescription,
+  //     numberOfItems: jobs.length,
+  //     itemListElement: jobs.map((job, index) => {
+  //       const item: Record<string, any> = {
+  //         "@type": "ListItem",
+  //         position: index + 1,
+  //         item: {
+  //           "@type": "JobPosting",
+  //           title: job.title,
+  //           hiringOrganization: {
+  //             "@type": "Organization",
+  //             name: job.company,
+  //           },
+  //           jobLocation: {
+  //             "@type": "Place",
+  //             name: job.location,
+  //           },
+  //         },
+  //       };
+  //       if (job.salary) {
+  //         item.item.baseSalary = {
+  //           "@type": "MonetaryAmount",
+  //           currency: "USD",
+  //           value: {
+  //             "@type": "QuantitativeValue",
+  //             value: job.salary,
+  //           },
+  //         };
+  //       }
+  //       return item;
+  //     }),
+  //   },
+  // };
 
   // Get skills and salary data for JSON-LD
   const skills = getSkillsForSlug(config.slug);
@@ -67,11 +70,12 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
 
   return (
     <>
-      <script
+      {/* DISABLED: Legacy CollectionPage JSON-LD script - replaced with new @graph engine */}
+      {/* <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      /> */}
       <RoleJsonLd
         input={{
           slug: config.slug,
