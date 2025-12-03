@@ -1,12 +1,16 @@
 import { ProgrammaticRoleConfig, ProgrammaticJobItem } from "../types";
 import { RoleOverviewBlock } from "../block-composer/role-overview";
 import { RoleSalaryBlock } from "../block-composer/role-salary";
-import { RoleSkillsBlock } from "../block-composer/role-skills";
+import { RoleQuickFactsBlock } from "../block-composer/role-quick-facts";
+import { RoleSkillsBlock, getSkillsForSlug } from "../block-composer/role-skills";
 import { RoleMarketInsightsBlock } from "../block-composer/role-market-insights";
 import { RoleJobTrendBlock } from "../block-composer/role-job-trend";
 import { RoleKeywordsBlock } from "../block-composer/role-keywords";
 import { LiveJobsBlock } from "../block-composer/live-jobs";
-import { RelatedRoles } from "../block-composer/related-roles";
+import { RoleRelatedRolesBlock } from "../block-composer/role-related-roles";
+import { RoleInternalLinksBlock } from "../block-composer/role-internal-links";
+import { RoleJsonLd } from "../block-composer/role-jsonld";
+import { getRoleSalary } from "../data/salary-static";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -57,6 +61,10 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
     },
   };
 
+  // Get skills and salary data for JSON-LD
+  const skills = getSkillsForSlug(config.slug);
+  const salaryData = getRoleSalary(config.slug);
+
   return (
     <>
       <script
@@ -64,15 +72,44 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        <RoleOverviewBlock config={config} />
-        <RoleSalaryBlock roleSlug={config.slug} />
-        <RoleSkillsBlock config={config} />
-        <RoleMarketInsightsBlock roleSlug={config.slug} />
-        <RoleJobTrendBlock roleSlug={config.slug} />
-        <RoleKeywordsBlock roleSlug={config.slug} />
-        <LiveJobsBlock role={config} jobs={jobs} />
-        <RelatedRoles slug={config.slug} />
+      <RoleJsonLd
+        input={{
+          slug: config.slug,
+          title: config.label,
+          description: config.seoDescription,
+          skills,
+          salaryMin: salaryData?.min,
+          salaryMax: salaryData?.max,
+          currency: "USD",
+          remoteFriendly: true,
+          categoryLabel: config.label,
+        }}
+      />
+      <div className="container mx-auto px-4 lg:px-4 xl:px-0 pt-4 pb-12 sm:pt-6 sm:pb-16 max-w-6xl">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+          {/* LEFT COLUMN - Main Content */}
+          <div className="order-1 lg:order-1 lg:col-span-2 space-y-8">
+            <RoleOverviewBlock config={config} />
+            <RoleSalaryBlock roleSlug={config.slug} />
+            <div className="h-px bg-slate-200 dark:bg-slate-800/60 my-8" />
+            <RoleRelatedRolesBlock roleSlug={config.slug} />
+            <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
+          </div>
+
+          {/* RIGHT COLUMN - Sidebar */}
+          <div className="order-2 lg:order-2 lg:col-span-1 space-y-8">
+            <RoleQuickFactsBlock roleSlug={config.slug} />
+            <RoleSkillsBlock config={config} />
+            <RoleMarketInsightsBlock roleSlug={config.slug} />
+            <RoleJobTrendBlock roleSlug={config.slug} />
+            <RoleKeywordsBlock roleSlug={config.slug} />
+          </div>
+        </div>
+
+        {/* Full Width - Below 2-Column Layout */}
+        <div className="order-3 mt-10 sm:mt-12 border-t border-slate-200 dark:border-slate-800/60 pt-8 sm:pt-10">
+          <LiveJobsBlock role={config} jobs={jobs} />
+        </div>
       </div>
     </>
   );

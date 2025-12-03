@@ -10,6 +10,76 @@ import { runStepSafe, sendCronSummaryToDiscord, type StepResult } from "@/app/ap
 import { getSiteUrl } from "@/lib/site";
 import { sendCronDiscordLog } from "@/lib/discord/cronLog";
 
+/**
+ * Fetch with retry, exponential backoff, and timeout safeguard
+ * @param url The URL to fetch
+ * @param options Fetch options (will be merged with default headers)
+ * @param maxRetries Maximum number of retries (default: 4, total 5 attempts)
+ * @returns Response object
+ */
+async function fetchWithRetry(
+  url: string,
+  options?: RequestInit,
+  maxRetries = 4,
+): Promise<Response> {
+  const maxAttempts = maxRetries + 1;
+  const delays = [0, 200, 500, 1000, 2000]; // exponential-ish backoff
+  const TIMEOUT_MS = 8000;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+      const response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          ...(options?.headers ?? {}),
+          "User-Agent": "WAPro-Healthcheck",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        },
+      });
+
+      clearTimeout(timeoutId);
+
+      // Retry on 429, 502, 503, 504
+      if (response.status === 429) {
+        console.error(`WAF/429 detected for ${url} (attempt ${attempt}/${maxAttempts})`);
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, delays[attempt] || 2000));
+          continue;
+        }
+      } else if ([502, 503, 504].includes(response.status)) {
+        console.error(`HTTP ${response.status} for ${url} (attempt ${attempt}/${maxAttempts})`);
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, delays[attempt] || 2000));
+          continue;
+        }
+      }
+
+      return response;
+    } catch (error: unknown) {
+      const err = error as Error;
+      const isTimeout = err?.name === "AbortError";
+      const isNetworkError = err?.message?.includes("fetch failed") || err?.message?.includes("network");
+
+      if (isTimeout || isNetworkError) {
+        console.error(`${isTimeout ? "Timeout" : "Network error"} for ${url} (attempt ${attempt}/${maxAttempts})`);
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, delays[attempt] || 2000));
+          continue;
+        }
+      }
+
+      // Non-retriable error
+      throw error;
+    }
+  }
+
+  throw new Error(`Failed to fetch ${url} after ${maxAttempts} attempts`);
+}
+
 async function checkSupabase(): Promise<void> {
   const supabaseUrl =
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -42,9 +112,12 @@ async function checkSitemap(): Promise<void> {
   const siteUrl = getSiteUrl();
   const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap.xml`;
 
-  const res = await fetch(sitemapUrl);
+  const res = await fetchWithRetry(sitemapUrl);
 
   if (!res.ok) {
+    if (res.status === 429) {
+      console.error(`WAF/429 detected for ${sitemapUrl}`);
+    }
     throw new Error(`Sitemap check failed: ${res.status} ${res.statusText}`);
   }
 }

@@ -17,11 +17,11 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   if (trendData.points.length < 5) {
     return (
       <section className="mb-8">
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-slate-50 dark:bg-slate-900/30 px-6 py-5">
-          <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900/30 dark:shadow-sm">
+          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
             Job Trends
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Not enough historical data to show trends for this role yet.
           </p>
         </div>
@@ -51,25 +51,19 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
     })
     .join(" ");
 
-  // Determine trend styling
+  // Determine trend styling (keeping semantic colors)
   const trendConfig = {
     up: {
       label: "Trending Up",
-      color: "text-emerald-500",
-      bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
-      borderColor: "border-emerald-200 dark:border-emerald-800",
+      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
     },
     down: {
       label: "Trending Down",
-      color: "text-rose-500",
-      bgColor: "bg-rose-100 dark:bg-rose-900/30",
-      borderColor: "border-rose-200 dark:border-rose-800",
+      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300",
     },
     flat: {
       label: "Stable",
-      color: "text-slate-400",
-      bgColor: "bg-slate-100 dark:bg-slate-800/30",
-      borderColor: "border-slate-200 dark:border-slate-700",
+      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300",
     },
   };
 
@@ -77,11 +71,11 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-slate-50 dark:bg-slate-900/30 px-6 py-5">
-        <h2 className="text-xl font-semibold mb-1 text-slate-900 dark:text-slate-100">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900/30 dark:shadow-sm">
+        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
           Job Trends (Last 30 Days)
         </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
+        <p className="text-sm text-slate-600 dark:text-slate-300 mb-5">
           Historical demand signals for this role.
         </p>
 
@@ -89,18 +83,16 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="flex items-center gap-4 mb-4">
           {/* Total Jobs */}
           <div>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
               {trendData.total30d.toLocaleString()}
             </div>
-            <div className="text-sm text-slate-600 dark:text-slate-400">
+            <div className="text-sm text-slate-600 dark:text-slate-300">
               roles added
             </div>
           </div>
 
           {/* Trend Direction Badge */}
-          <div
-            className={`inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium ${trend.bgColor} ${trend.color} border ${trend.borderColor}`}
-          >
+          <div className={trend.chipClass}>
             {trend.label}
           </div>
         </div>
@@ -109,7 +101,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="w-full overflow-hidden">
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-12 text-slate-900 dark:text-slate-100"
+            className="w-full h-12 text-slate-900 dark:text-slate-50"
             preserveAspectRatio="none"
           >
             <polyline

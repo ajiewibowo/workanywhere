@@ -21,22 +21,22 @@
 }
 
 .dark {
-  /* Dark mode colors */
+  /* Dark mode colors - Enhanced for readability */
   --background: #09090b;
-  --foreground: #fafafa;
+  --foreground: rgb(248 250 252);
   --card: #0f172a;
-  --card-foreground: #fafafa;
+  --card-foreground: rgb(241 245 249);
   --popover: #1e293b;
-  --popover-foreground: #fafafa;
+  --popover-foreground: rgb(248 250 252);
   --border: rgb(39 39 42);
   --muted: rgb(30 41 59);
   --muted-foreground: rgb(148 163 184);
   --primary: rgb(16 185 129);
   --primary-foreground: #09090b;
   --secondary: rgb(30 41 59);
-  --secondary-foreground: #fafafa;
+  --secondary-foreground: rgb(148 163 184);
   --accent: rgb(30 41 59);
-  --accent-foreground: #fafafa;
+  --accent-foreground: rgb(248 250 252);
   --ring: rgb(16 185 129);
 }
 
@@ -62,7 +62,6 @@
 
 body {
   background: var(--background);
-  color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 

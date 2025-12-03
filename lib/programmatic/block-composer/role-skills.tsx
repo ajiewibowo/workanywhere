@@ -309,7 +309,7 @@ const skillsBySlug: Record<string, string[]> = {
  * Get skills array for a given slug
  * Returns fallback generic skills if slug not found
  */
-function getSkillsForSlug(slug: string): string[] {
+export function getSkillsForSlug(slug: string): string[] {
   return skillsBySlug[slug] || [
     "Remote Work",
     "Communication",
