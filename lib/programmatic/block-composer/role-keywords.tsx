@@ -20,11 +20,11 @@ export function RoleKeywordsBlock({ roleSlug }: RoleKeywordsBlockProps) {
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900/30 dark:shadow-sm">
-        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
+      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
+        <h2 className="h3 mb-3">
           People Also Search For
         </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+        <p className="body-sm text-muted mb-4">
           Common search terms related to this role.
         </p>
 

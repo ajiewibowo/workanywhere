@@ -17,11 +17,11 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   if (trendData.points.length < 5) {
     return (
       <section className="mb-8">
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900/30 dark:shadow-sm">
-          <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
+        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
+          <h2 className="h3 mb-3">
             Job Trends
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="body-sm text-muted">
             Not enough historical data to show trends for this role yet.
           </p>
         </div>
@@ -71,11 +71,11 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900/30 dark:shadow-sm">
-        <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
+      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm">
+        <h2 className="h3 mb-3">
           Job Trends (Last 30 Days)
         </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300 mb-5">
+        <p className="body-sm text-muted mb-5">
           Historical demand signals for this role.
         </p>
 
@@ -83,10 +83,10 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         <div className="flex items-center gap-4 mb-4">
           {/* Total Jobs */}
           <div>
-            <div className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
+            <div className="h2">
               {trendData.total30d.toLocaleString()}
             </div>
-            <div className="text-sm text-slate-600 dark:text-slate-300">
+            <div className="body-sm text-muted">
               roles added
             </div>
           </div>

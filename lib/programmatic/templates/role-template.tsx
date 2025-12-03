@@ -91,7 +91,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           <div className="order-1 lg:order-1 lg:col-span-2 space-y-8">
             <RoleOverviewBlock config={config} />
             <RoleSalaryBlock roleSlug={config.slug} />
-            <div className="h-px bg-slate-200 dark:bg-slate-800/60 my-8" />
+            <div className="h-px border-subtle my-8" />
             <RoleRelatedRolesBlock roleSlug={config.slug} />
             <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
           </div>
@@ -107,7 +107,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         </div>
 
         {/* Full Width - Below 2-Column Layout */}
-        <div className="order-3 mt-10 sm:mt-12 border-t border-slate-200 dark:border-slate-800/60 pt-8 sm:pt-10">
+        <div className="order-3 mt-10 sm:mt-12 border-t border-subtle pt-8 sm:pt-10">
           <LiveJobsBlock role={config} jobs={jobs} />
         </div>
       </div>

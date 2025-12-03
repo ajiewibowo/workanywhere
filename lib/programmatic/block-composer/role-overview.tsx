@@ -114,10 +114,10 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
 
   return (
     <section className="mb-8">
-      <h1 className="text-[26px] leading-tight sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mb-4">{config.h1}</h1>
+      <h1 className="h1 mb-4">{config.h1}</h1>
 
       {/* Short SEO blurb */}
-      <p className="mt-2 max-w-xl text-sm sm:text-base text-slate-700 dark:text-slate-300 mb-4">
+      <p className="mt-2 max-w-xl body-md text-secondary mb-4">
         {blurb}
       </p>
 
@@ -136,7 +136,7 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
       {/* Tech snapshot chips */}
       {techSnapshot.length > 0 && (
         <div className="mt-4">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-400 mb-3">
+          <p className="body-sm text-muted font-medium mb-3">
             Key skills & technologies:
           </p>
           <div className="flex flex-wrap gap-1.5">
