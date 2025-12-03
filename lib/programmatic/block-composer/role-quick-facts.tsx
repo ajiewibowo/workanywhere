@@ -1,4 +1,4 @@
-import { getRoleQuickFacts } from "../data/get-role-quick-facts";
+import { getQuickFactsForRole } from "../data/role-quick-facts";
 import { ProgrammaticRoleSlug } from "../types";
 
 interface RoleQuickFactsBlockProps {
@@ -6,151 +6,53 @@ interface RoleQuickFactsBlockProps {
 }
 
 /**
- * Quick Facts Block v1 - Data-driven role summary
- * Shows 5-7 key facts: salary, active jobs, trend, tech, level, remote status
- * Server component - aggregates data from multiple sources
+ * Quick Facts Block v2 - Static Config-Based Approach
+ * Shows 6-8 key facts per role from static config
+ * Server component - synchronous, type-safe
  */
-export async function RoleQuickFactsBlock({
+export function RoleQuickFactsBlock({
   roleSlug,
 }: RoleQuickFactsBlockProps) {
-  const facts = await getRoleQuickFacts(roleSlug);
+  const facts = getQuickFactsForRole(roleSlug);
 
-  // Count how many facts we have
-  const factCount = [
-    facts.salaryRange,
-    facts.activeOpportunities,
-    facts.marketTrend,
-    facts.dominantTechStack,
-    facts.remoteFriendliness,
-    facts.levelSummary,
-    facts.demandSummary,
-  ].filter(Boolean).length;
-
-  // If no facts available, show minimal fallback
-  if (factCount === 0) {
-    return (
-      <section className="mb-8">
-        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-          <h2 className="h3 mb-3">
-            Quick Facts
-          </h2>
-          <p className="body-sm text-muted">
-            Quick facts are not available for this role yet.
-          </p>
-        </div>
-      </section>
-    );
+  if (!facts.length) {
+    return null;
   }
 
   return (
-    <section className="mb-8">
-      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-        <h2 className="h3 mb-3">
-          Quick Facts
-        </h2>
-
-        <div className="space-y-4">
-          {/* Salary Range */}
-          {facts.salaryRange && (
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                  $
-                </span>
+    <section
+      className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-sm
+                 text-slate-900 dark:text-slate-50"
+    >
+      <h2 className="mb-4 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+        Quick Facts
+      </h2>
+      <ul className="space-y-3">
+        {facts.map((fact) => (
+          <li
+            key={fact.id}
+            className="flex items-start justify-between gap-3"
+          >
+            <div className="flex-1">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {fact.label}
               </div>
-              <div className="flex-1 min-w-0">
-                <span className="body-sm font-medium text-primary">
-                  Salary range:{" "}
-                </span>
-                <span className="body-sm text-secondary">
-                  {facts.salaryRange}
-                </span>
+              <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                {fact.value}
               </div>
             </div>
-          )}
-
-          {/* Active Opportunities */}
-          {facts.activeOpportunities !== undefined && (
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                  #
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="body-sm font-medium text-primary">
-                  Active remote roles:{" "}
-                </span>
-                <span className="body-sm text-secondary">
-                  {facts.activeOpportunities.toLocaleString()}
-                  {facts.demandSummary && ` (${facts.demandSummary.toLowerCase()})`}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Market Trend */}
-          {facts.marketTrend && facts.marketTrend !== "unknown" && (
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                  {facts.marketTrend === "up" && "↑"}
-                  {facts.marketTrend === "down" && "↓"}
-                  {facts.marketTrend === "flat" && "→"}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="body-sm font-medium text-primary">
-                  Market trend:{" "}
-                </span>
-                <span className="body-sm text-secondary">
-                  {facts.marketTrend === "up" && "Trending up"}
-                  {facts.marketTrend === "down" && "Trending down"}
-                  {facts.marketTrend === "flat" && "Stable"}
-                  {" (last 30 days)"}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Core Tech Stack */}
-          {facts.dominantTechStack && facts.dominantTechStack.length > 0 && (
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                  {}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="body-sm font-medium text-primary">
-                  Core tech:{" "}
-                </span>
-                <span className="body-sm text-secondary">
-                  {facts.dominantTechStack.join(" · ")}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Level & Remote Status */}
-          {(facts.levelSummary || facts.remoteFriendliness) && (
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-0.5">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                  ✓
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="body-sm text-secondary">
-                  {facts.remoteFriendliness}
-                  {facts.levelSummary && facts.remoteFriendliness && ", "}
-                  {facts.levelSummary && facts.levelSummary.toLowerCase()}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+            {fact.tag && (
+              <span
+                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold
+                           bg-emerald-100 text-emerald-700
+                           dark:bg-emerald-500/10 dark:text-emerald-300"
+              >
+                {fact.tag}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
