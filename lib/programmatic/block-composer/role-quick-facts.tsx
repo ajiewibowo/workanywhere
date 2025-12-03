@@ -30,11 +30,11 @@ export async function RoleQuickFactsBlock({
   if (factCount === 0) {
     return (
       <section className="mb-8">
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 dark:border-slate-800/60 dark:bg-slate-900/40 dark:shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-700 dark:bg-slate-900/40 dark:shadow-md">
           <h2 className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase mb-3">
             Quick Facts
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Quick facts are not available for this role yet.
           </p>
         </div>
@@ -44,12 +44,12 @@ export async function RoleQuickFactsBlock({
 
   return (
     <section className="mb-8">
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900/40 shadow-sm p-5 sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 dark:border-slate-700 dark:bg-slate-900/40 dark:shadow-md">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">
           Quick Facts
         </h2>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {/* Salary Range */}
           {facts.salaryRange && (
             <div className="flex items-start gap-3">
