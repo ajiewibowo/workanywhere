@@ -14,13 +14,11 @@ export function RoleSalaryBlock({ roleSlug }: RoleSalaryBlockProps) {
   // Fallback if no salary data available
   if (!salaryData) {
     return (
-      <section className="mb-8">
-        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Salary Snapshot</h2>
-          <p className="body-sm text-muted">
-            Salary insights coming soon for this role.
-          </p>
-        </div>
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+        <h2 className="text-xl font-semibold mb-4 text-wa-primary">Salary Snapshot</h2>
+        <p className="text-sm text-wa-muted">
+          Salary insights coming soon for this role.
+        </p>
       </section>
     );
   }
@@ -33,29 +31,27 @@ export function RoleSalaryBlock({ roleSlug }: RoleSalaryBlockProps) {
   const periodLabel = salaryData.period === "year" ? "year" : "month";
 
   return (
-    <section className="mb-8">
-      <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-4 sm:p-6 dark:shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Salary Snapshot</h2>
+    <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+      <h2 className="text-xl font-semibold mb-4 text-wa-primary">Salary Snapshot</h2>
 
-        {/* Salary range display */}
-        <div className="mb-4">
-          <div className="h2">
-            ${formatSalary(salaryData.min)} – ${formatSalary(salaryData.max)}
-          </div>
-          <div className="body-sm text-muted mt-1">
-            per {periodLabel} ({salaryData.currency})
-          </div>
+      {/* Salary range display */}
+      <div className="mb-4">
+        <div className="text-3xl font-bold text-wa-primary">
+          ${formatSalary(salaryData.min)} – ${formatSalary(salaryData.max)}
         </div>
+        <div className="text-sm text-wa-muted mt-1">
+          per {periodLabel} ({salaryData.currency})
+        </div>
+      </div>
 
-        {/* Region info */}
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
-            {salaryData.region}
-          </span>
-          <span className="body-xs text-muted">
-            Based on market estimates for remote positions
-          </span>
-        </div>
+      {/* Region info */}
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle">
+          {salaryData.region}
+        </span>
+        <span className="text-xs text-wa-muted">
+          Based on market estimates for remote positions
+        </span>
       </div>
     </section>
   );

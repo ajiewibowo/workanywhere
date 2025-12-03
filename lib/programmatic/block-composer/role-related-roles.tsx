@@ -21,25 +21,23 @@ export async function RoleRelatedRolesBlock({
   // Empty state - no related roles found
   if (relatedRoles.length === 0) {
     return (
-      <section className="mb-8">
-        <div className="rounded-2xl border border-subtle bg-card dark:bg-card shadow-sm p-5 sm:p-6 dark:shadow-sm">
-          <h2 className="h3 mb-3">
-            Related Roles
-          </h2>
-          <p className="body-sm text-muted">
-            No related roles to show yet.
-          </p>
-        </div>
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-5 sm:p-6 transition-all duration-200">
+        <h2 className="text-xl font-semibold mb-3 text-wa-primary">
+          Related Roles
+        </h2>
+        <p className="text-sm text-wa-muted">
+          No related roles to show yet.
+        </p>
       </section>
     );
   }
 
   return (
-    <section className="mb-8">
-      <h2 className="h3 mb-6">
+    <section>
+      <h2 className="text-2xl font-semibold mb-6 text-wa-primary">
         Related Roles
       </h2>
-      <div className="space-y-8">
+      <div className="space-y-4">
         {relatedRoles.map((role) => {
           const roleConfig = resolveProgrammaticRole(role.slug);
           const roleUrl = roleConfig?.path || `/remote-jobs/${role.slug}`;
@@ -49,20 +47,20 @@ export async function RoleRelatedRolesBlock({
             <Link
               key={role.slug}
               href={roleUrl}
-              className="flex flex-col rounded-2xl border border-subtle bg-card p-6 sm:p-7 min-h-[144px] shadow-sm hover:border-slate-300 hover:shadow-md transition dark:hover:border-slate-600"
+              className="flex flex-col rounded-2xl bg-wa-surface-1 border border-wa-subtle p-6 sm:p-7 min-h-[144px] shadow-sm hover:bg-wa-surface-2 hover:border-wa-strong hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {/* Header: Title + Similarity */}
               <div className="flex items-start justify-between space-y-1.5 mb-2">
-                <h3 className="body-sm font-semibold text-primary flex-1">
+                <h3 className="text-sm font-semibold text-primary flex-1">
                   {role.title}
                 </h3>
-                <span className="ml-3 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <span className="ml-3 inline-flex items-center rounded-full bg-wa-surface-2 px-2 py-0.5 text-[11px] font-medium text-wa-muted border border-wa-subtle">
                   {similarityPercent}% match
                 </span>
               </div>
 
               {/* Reason */}
-              <p className="body-xs text-muted mb-3">
+              <p className="text-xs text-wa-muted mb-3">
                 {role.reason}
               </p>
 
@@ -72,13 +70,13 @@ export async function RoleRelatedRolesBlock({
                   {role.sharedSkills.slice(0, 5).map((skill, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+                      className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle"
                     >
                       {skill}
                     </span>
                   ))}
                   {role.sharedSkills.length > 5 && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium text-wa-muted">
                       +{role.sharedSkills.length - 5} more
                     </span>
                   )}

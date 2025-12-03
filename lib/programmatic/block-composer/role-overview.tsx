@@ -113,7 +113,7 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
   const techSnapshot = getTechSnapshot(config.slug);
 
   return (
-    <section className="mb-20">
+    <section className="pb-10">
       <h1 className="h1">{config.h1}</h1>
 
       {/* Short SEO blurb */}
@@ -123,11 +123,11 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
 
       {/* Badges row */}
       <div className="flex flex-wrap gap-2 mt-4">
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">
           ✓ Remote-friendly
         </span>
         {seniority && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
             {seniority} level
           </span>
         )}
@@ -136,14 +136,14 @@ export function RoleOverviewBlock({ config }: RoleOverviewBlockProps) {
       {/* Tech snapshot chips */}
       {techSnapshot.length > 0 && (
         <div className="mt-6">
-          <p className="body-sm text-muted font-medium mb-3">
+          <p className="text-sm text-white/70 font-medium mb-3">
             Key skills & technologies:
           </p>
           <div className="flex flex-wrap gap-1.5">
             {techSnapshot.map((tech, index) => (
               <span
                 key={index}
-                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-white/5 text-white/90 border border-white/10"
               >
                 {tech}
               </span>
