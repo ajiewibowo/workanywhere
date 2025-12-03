@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import {
   getRemoteJobsConfigOrFallback,
   remoteJobsConfig,
@@ -10,6 +11,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { resolveProgrammaticRole } from "@/lib/programmatic/entity-resolver";
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
+import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -25,8 +27,21 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  
-  // Check if this is a programmatic role first
+
+  // 🔐 Check RoleFactory first (v1 - Phase 6)
+  const roleConfig = getRoleConfig(slug);
+  if (roleConfig) {
+    const seo = resolveSeoForRole(roleConfig);
+    return {
+      title: seo.title,
+      description: seo.description,
+      alternates: {
+        canonical: seo.canonical,
+      },
+    };
+  }
+
+  // Check if this is a programmatic role (legacy resolver)
   const programmaticConfig = resolveProgrammaticRole(slug);
   if (programmaticConfig) {
     return {
@@ -65,13 +80,48 @@ export default async function RemoteJobsBySlugPage({
 }) {
   const { slug } = await params;
 
-  // Check if this is a programmatic role first
-  const programmaticConfig = resolveProgrammaticRole(slug);
-  if (programmaticConfig) {
-    const jobs = await loadProgrammaticJobsForRole(programmaticConfig.slug);
-    return <RoleTemplate config={programmaticConfig} jobs={jobs} />;
+  // 🚧 HARD GUARD: Role page hanya valid jika slug terdaftar di RoleFactory
+  const roleConfig = getRoleConfig(slug);
+
+  if (!roleConfig) {
+    return notFound(); // ❌ Jangan biarkan legacy placeholder jalan
   }
 
+  // ✅ Slug valid, proceed with RoleFactory data
+  const seo = resolveSeoForRole(roleConfig);
+
+  // Convert RoleFactory config to RoleTemplate format
+  const templateConfig = {
+    slug: roleConfig.slug as any, // Type will be expanded in Phase 6
+    label: roleConfig.title,
+    h1: roleConfig.title,
+    seoTitle: seo.title,
+    seoDescription: seo.description,
+    path: `/remote-jobs/${roleConfig.slug}`,
+    canonicalUrl: `https://www.workanywhere.pro${seo.canonical}`,
+  };
+
+  const jobs = await loadProgrammaticJobsForRole(roleConfig.slug as any);
+  return <RoleTemplate config={templateConfig} jobs={jobs} />;
+
+  /*
+    🚫 LEGACY FALLBACK DISABLED — Phase 6 RoleFactory adalah single source of truth
+
+    Semua logic di bawah ini dimatikan:
+    - resolveProgrammaticRole (legacy resolver)
+    - RemoteJobsCategoryRootPage (non-programmatic fallback)
+    - Auto-generated placeholder pages untuk unknown slugs
+
+    Jika slug tidak ada di RoleFactory → 404.
+  */
+
+  // Check if this is a programmatic role (legacy resolver)
+  // const programmaticConfig = resolveProgrammaticRole(slug);
+  // if (programmaticConfig) {
+  //   const jobs = await loadProgrammaticJobsForRole(programmaticConfig.slug);
+  //   return <RoleTemplate config={programmaticConfig} jobs={jobs} />;
+  // }
+
   // Fallback: existing page rendering for non-programmatic slugs
-  return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
+  // return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
 }
