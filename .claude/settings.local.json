@@ -13,7 +13,9 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(text-[11px] font-semibold)",
-      "Bash(bg-emerald-100 text-emerald-800)"
+      "Bash(bg-emerald-100 text-emerald-800)",
+      "Bash(mkdir:*)",
+      "Bash(pnpm tsx:*)"
     ],
     "deny": [],
     "ask": []
