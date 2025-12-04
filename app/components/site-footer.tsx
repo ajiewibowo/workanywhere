@@ -133,6 +133,16 @@ export async function SiteFooter() {
                 <h3 className="mb-1 font-semibold text-foreground">Tools</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li>
+                    <Link href="/tools/job-title-normalizer" className="hover:text-foreground transition-colors duration-150">
+                      Remote Job Title Normalizer
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/tools/resume-keyword-extractor" className="hover:text-foreground transition-colors duration-150">
+                      AI Resume Keyword Extractor
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/tools/remote-savings-calculator" className="hover:text-foreground transition-colors duration-150">
                       Remote Savings Calculator
                     </Link>
@@ -142,17 +152,9 @@ export async function SiteFooter() {
                       Time Zone Overlap Calculator
                     </Link>
                   </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <Link href="/knowledge-graph" className="hover:text-foreground transition-colors duration-150">
-                      Remote Work Knowledge Graph
-                    </Link>
-                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
-                      New
-                    </span>
-                  </li>
-                  <li>
-                    <Link href="/knowledge-graph/api" className="hover:text-foreground transition-colors duration-150">
-                      Knowledge Graph API
+                  <li className="pt-1">
+                    <Link href="/tools" className="hover:text-foreground transition-colors duration-150 text-xs">
+                      All tools →
                     </Link>
                   </li>
                 </ul>
