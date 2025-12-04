@@ -8,11 +8,11 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; category?: string; atsOnly?: string; sort?: string }>;
 }): Promise<Metadata> {
   const { page } = await params;
   const pageNumber = parseInt(page, 10);
-  
+
   // Page 1 should redirect to /, so canonical should be /
   if (pageNumber === 1) {
     return {
@@ -21,7 +21,7 @@ export async function generateMetadata({
       },
     };
   }
-  
+
   return {
     alternates: {
       canonical: buildCanonical(`/page/${pageNumber}`),
@@ -34,7 +34,7 @@ export default async function PaginatedHomePage({
   searchParams,
 }: {
   params: Promise<{ page: string }>;
-  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; atsOnly?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; employment_type?: string; skill?: string; category?: string; atsOnly?: string; sort?: string }>;
 }) {
   const { page } = await params;
   const sp = await searchParams;
@@ -46,30 +46,39 @@ export default async function PaginatedHomePage({
     notFound();
   }
 
-  // Redirect page 1 to homepage (preserve query params)
+  const q = (sp.q ?? "").trim();
+  const skill = typeof sp.skill === "string" ? sp.skill.trim() : undefined;
+  const category = typeof sp.category === "string" ? sp.category.trim() : undefined;
+  const employmentType = sp.employment_type || undefined;
+  const atsOnly = sp.atsOnly === 'true';
+  const sort = sp.sort === 'recent' ? 'recent' : 'posted';
+
+  // 🎯 Query Normalization: skill & category → q
+  // Priority: q > category > skill
+  let normalizedQuery = q;
+  if (!normalizedQuery && category) {
+    normalizedQuery = category;
+  }
+  if (!normalizedQuery && skill) {
+    normalizedQuery = skill;
+  }
+
+  // Redirect page 1 to homepage (preserve query params with normalized query)
   if (pageNumber === 1) {
     const queryParams = new URLSearchParams();
-    if (sp.q) queryParams.set("q", sp.q);
-    if (sp.employment_type) queryParams.set("employment_type", sp.employment_type);
-    if (sp.skill) queryParams.set("skill", sp.skill);
-    if (sp.atsOnly === 'true') queryParams.set("atsOnly", "true");
-    if (sp.sort) queryParams.set("sort", sp.sort);
+    if (normalizedQuery) queryParams.set("q", normalizedQuery);
+    if (employmentType) queryParams.set("employment_type", employmentType);
+    if (atsOnly) queryParams.set("atsOnly", "true");
+    if (sort && sort !== 'posted') queryParams.set("sort", sort);
     const queryString = queryParams.toString();
     redirect(queryString ? `/?${queryString}` : "/");
   }
 
-  const q = (sp.q ?? "").trim();
-  const employmentType = sp.employment_type || undefined;
-  const skill = typeof sp.skill === "string" ? sp.skill : undefined;
-  const atsOnly = sp.atsOnly === 'true';
-  const sort = sp.sort === 'recent' ? 'recent' : 'posted';
-
   return (
     <HomeRootPage
       page={pageNumber}
-      searchQuery={q || undefined}
+      searchQuery={normalizedQuery || undefined}
       employmentType={employmentType}
-      skill={skill}
       atsOnly={atsOnly}
       sort={sort}
     />

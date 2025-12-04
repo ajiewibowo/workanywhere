@@ -10,17 +10,15 @@ interface HomeRootPageProps {
   page: number;
   searchQuery?: string;
   employmentType?: string;
-  skill?: string;
   atsOnly?: boolean;
   sort?: 'posted' | 'recent';
 }
 
 // Helper function to build pagination URL
-function getPageHref(pageNum: number, searchQuery?: string, employmentType?: string, skill?: string, atsOnly?: boolean, sort?: 'posted' | 'recent'): string {
+function getPageHref(pageNum: number, searchQuery?: string, employmentType?: string, atsOnly?: boolean, sort?: 'posted' | 'recent'): string {
   const params = new URLSearchParams();
   if (searchQuery) params.set("q", searchQuery);
   if (employmentType) params.set("employment_type", employmentType);
-  if (skill) params.set("skill", skill);
   if (atsOnly) params.set("atsOnly", "true");
   if (sort && sort !== 'posted') params.set("sort", sort);
   const queryString = params.toString();
@@ -37,7 +35,6 @@ export async function HomeRootPage({
   page,
   searchQuery,
   employmentType,
-  skill,
   atsOnly = false,
   sort = 'posted',
 }: HomeRootPageProps) {
@@ -49,7 +46,6 @@ export async function HomeRootPage({
     searchQuery: q || undefined,
     page,
     employmentType,
-    skill,
     atsOnly,
     sort,
   });
@@ -187,7 +183,6 @@ export async function HomeRootPage({
                 className="flex-1 min-w-0 rounded-lg bg-muted border border-border px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               {employmentType && <input type="hidden" name="employment_type" value={employmentType} />}
-              {skill && <input type="hidden" name="skill" value={skill} />}
               {atsOnly && <input type="hidden" name="atsOnly" value="true" />}
               {sort && sort !== 'posted' && <input type="hidden" name="sort" value={sort} />}
               <button
@@ -214,26 +209,11 @@ export async function HomeRootPage({
             <p className="text-lg text-muted-foreground">
               {q
                 ? `No jobs found for "${q}". Try a different keyword.`
-                : skill
-                ? `No jobs found for skill "${skill}".`
                 : "No jobs found."}
             </p>
           </div>
         ) : (
           <>
-            {skill && (
-              <div className="mt-4 mb-4 flex items-center gap-2 text-sm">
-                <span className="rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1 text-xs font-medium dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-700">
-                  Filtering by skill: <span className="font-semibold">{skill}</span>
-                </span>
-                <Link
-                  href="/"
-                  className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  Clear
-                </Link>
-              </div>
-            )}
             <JobList jobs={jobs} />
 
             {/* Pagination */}
@@ -249,7 +229,7 @@ export async function HomeRootPage({
                       <>
                         {/* Previous Button */}
                         <Link
-                          href={getPageHref(page - 1, q, employmentType, skill, atsOnly, sort)}
+                          href={getPageHref(page - 1, q, employmentType, atsOnly, sort)}
                           aria-disabled={page === 1}
                           className={`px-3 py-1 rounded-md text-sm border border-border ${
                             page === 1
@@ -276,7 +256,7 @@ export async function HomeRootPage({
                           return (
                             <Link
                               key={item}
-                              href={getPageHref(item, q, employmentType, skill, atsOnly, sort)}
+                              href={getPageHref(item, q, employmentType, atsOnly, sort)}
                               className={[
                                 "px-3 py-1 rounded-md text-sm border border-border",
                                 item === page
@@ -291,7 +271,7 @@ export async function HomeRootPage({
 
                         {/* Next Button */}
                         <Link
-                          href={getPageHref(page + 1, q, employmentType, skill, atsOnly, sort)}
+                          href={getPageHref(page + 1, q, employmentType, atsOnly, sort)}
                           aria-disabled={page === totalPages}
                           className={`px-3 py-1 rounded-md text-sm border border-border ${
                             page === totalPages
@@ -558,10 +538,10 @@ export async function HomeRootPage({
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: "WorkAnywhere.pro",
-            url: "https://workanywhere.pro",
+            url: "https://www.workanywhere.pro",
             potentialAction: {
               "@type": "SearchAction",
-              target: "https://workanywhere.pro/?q={search_term_string}",
+              target: "https://www.workanywhere.pro/?q={search_term_string}",
               "query-input": "required name=search_term_string",
             },
           }),

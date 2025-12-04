@@ -6,19 +6,19 @@ export function buildBreadcrumbs(role: string) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://workanywhere.pro/"
+        item: "https://www.workanywhere.pro/"
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Remote Jobs",
-        item: "https://workanywhere.pro/remote-jobs"
+        item: "https://www.workanywhere.pro/remote-jobs"
       },
       {
         "@type": "ListItem",
         position: 3,
         name: `${role}`,
-        item: `https://workanywhere.pro/remote-jobs/${role.toLowerCase().replace(/ /g, "-")}`
+        item: `https://www.workanywhere.pro/remote-jobs/${role.toLowerCase().replace(/ /g, "-")}`
       }
     ]
   };

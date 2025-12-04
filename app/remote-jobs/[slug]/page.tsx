@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import {
   getRemoteJobsConfigOrFallback,
   remoteJobsConfig,
 } from "@/lib/remoteJobsConfig";
-import { buildCanonical } from "@/lib/seo";
 import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
-import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { resolveProgrammaticRole } from "@/lib/programmatic/entity-resolver";
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
@@ -14,6 +12,9 @@ import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
 import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
 import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-metadata";
 import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
+import { stringifyRoleSchemaGraphForPage } from "@/lib/programmatic/seo/role-schema-composer";
+import { getRedirectTarget } from "@/lib/programmatic/data/redirect-legacy-map";
+import { getSkillPath, isKnownSkill } from "@/lib/programmatic/data/skill-map";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -97,7 +98,27 @@ export default async function RemoteJobsBySlugPage({
   const roleConfig = getRoleConfig(slug);
 
   if (!roleConfig) {
-    return notFound(); // ❌ Jangan biarkan legacy placeholder jalan
+    // 🔄 LEGACY REDIRECT LOGIC: Check for redirects before 404
+    // 1. Check legacy category/role redirects (e.g., "remote-engineering-jobs")
+    const legacyTarget = getRedirectTarget(slug);
+    if (legacyTarget) {
+      redirect(legacyTarget); // 301 redirect to /jobs?q=...
+    }
+
+    // 2. Check if slug matches a known skill (e.g., "python", "react", "communication")
+    if (isKnownSkill(slug)) {
+      redirect(getSkillPath(slug)); // Redirect to /jobs?q=...
+    }
+
+    // 3. Check if slug is in remoteJobsConfig (skill or category)
+    const configItem = remoteJobsConfig.find((item) => item.slug === slug);
+    if (configItem) {
+      // Normalize all to use q= parameter for consistent search results
+      redirect(`/jobs?q=${slug}`);
+    }
+
+    // 4. Final fallback: redirect to /jobs (search page)
+    redirect("/jobs");
   }
 
   // ✅ Slug valid, proceed with RoleFactory data
@@ -133,12 +154,31 @@ export default async function RemoteJobsBySlugPage({
     skills: mergedSkills,
   });
 
+  // Deduplicate skills untuk Breadcrumb + FAQ
+  const uniqueSkills = Array.from(
+    new Set(mergedSkills.map((s) => s.trim()).filter(Boolean))
+  );
+
+  // 🎯 Generate Breadcrumb + FAQ JSON-LD (@graph)
+  const breadcrumbFaqJsonLd = stringifyRoleSchemaGraphForPage({
+    slug: roleConfig.slug,
+    title: roleConfig.title,
+    skills: uniqueSkills,
+    isRemoteNative: true,
+  });
+
   return (
     <>
       {/* JSON-LD Schema for Occupation */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString }}
+      />
+
+      {/* JSON-LD Schema for Breadcrumb + FAQ (@graph) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: breadcrumbFaqJsonLd }}
       />
 
       <RoleTemplate config={templateConfig} jobs={jobs} />

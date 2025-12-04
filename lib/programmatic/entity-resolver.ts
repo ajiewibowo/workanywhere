@@ -1,5 +1,45 @@
 import { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "./types";
 import { getSiteUrl } from "@/lib/site";
+import { getSkillPath } from "./data/skill-map";
+
+/**
+ * Get the canonical path for a role slug
+ * Always returns /remote-jobs/{slug} for now
+ * Future: may return query-based paths like /jobs?role={slug}
+ */
+export function getRolePath(slug: string): string {
+  return `/remote-jobs/${slug}`;
+}
+
+/**
+ * Resolve legacy skill slug to canonical search URL
+ * Used for redirecting old /remote-jobs/skills/{slug} → /jobs?q={slug}
+ * @param slug - Legacy skill slug (e.g., "python", "react", "node-js")
+ * @returns Canonical skill search URL (e.g., "/jobs?q=python")
+ */
+export function resolveLegacySkillSlug(slug: string): string {
+  return getSkillPath(slug);
+}
+
+/**
+ * Normalize skill parameter to canonical query parameter
+ * All skill searches should use q= for consistent results
+ * @param skill - Skill slug (e.g., "python", "react", "javascript")
+ * @returns Canonical search URL using q= parameter (e.g., "/jobs?q=python")
+ */
+export function normalizeQueryFromSkill(skill: string): string {
+  return `/jobs?q=${encodeURIComponent(skill)}`;
+}
+
+/**
+ * Normalize category parameter to canonical query parameter
+ * All category searches should use q= for consistent results
+ * @param category - Category slug (e.g., "engineering", "design", "marketing")
+ * @returns Canonical search URL using q= parameter (e.g., "/jobs?q=engineering")
+ */
+export function normalizeQueryFromCategory(category: string): string {
+  return `/jobs?q=${encodeURIComponent(category)}`;
+}
 
 /**
  * Resolves a role slug to its configuration

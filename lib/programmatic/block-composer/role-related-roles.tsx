@@ -3,6 +3,7 @@ import { getRelatedRoles } from "../graph/role-graph-builder";
 import { getRoleConfig } from "../role-factory/RoleFactory";
 import { getRoleSemantic } from "../semantic/role-semantic-store";
 import { ProgrammaticRoleSlug } from "../types";
+import { getRolePath } from "../entity-resolver";
 
 interface RoleRelatedRolesBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -101,7 +102,7 @@ export function RoleRelatedRolesBlock({
               <div className="flex-1 min-w-0">
                 <h3 className="text-base font-semibold mb-1">
                   <Link
-                    href={`/remote-jobs/${r.slug}`}
+                    href={getRolePath(r.slug)}
                     className="text-primary hover:underline"
                   >
                     {r.title}

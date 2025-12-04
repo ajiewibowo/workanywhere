@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getRelatedRolesForSlug } from "../role-linking/role-linking";
 import { Card, CardContent } from "@/app/components/ui/card";
+import { getRolePath } from "../entity-resolver";
 
 interface RelatedRolesProps {
   slug: string;
@@ -27,7 +28,7 @@ export async function RelatedRoles({ slug }: RelatedRolesProps) {
         {related.map((role) => (
           <Link
             key={role.slug}
-            href={`/remote-jobs/${role.slug}`}
+            href={getRolePath(role.slug)}
             className="block"
           >
             <Card className="h-full hover:shadow-md transition-shadow">

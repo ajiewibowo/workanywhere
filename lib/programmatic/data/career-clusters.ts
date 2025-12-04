@@ -14,7 +14,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "Backend Developer",
       "Frontend Developer",
     ],
-    href: "/remote-jobs/engineering",
+    href: "/jobs?q=engineering",
   },
   {
     id: "data-ai",
@@ -24,7 +24,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "Data Scientist",
       "Machine Learning Engineer",
     ],
-    href: "/remote-jobs/data",
+    href: "/jobs?q=data",
   },
   {
     id: "cloud-devops",
@@ -34,7 +34,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "DevOps Engineer",
       "Site Reliability Engineer",
     ],
-    href: "/remote-jobs/cloud",
+    href: "/jobs?q=cloud",
   },
   {
     id: "security",
@@ -44,7 +44,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "AppSec Engineer",
       "IAM Engineer",
     ],
-    href: "/remote-jobs/security",
+    href: "/jobs?q=security",
   },
   {
     id: "product",
@@ -54,7 +54,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "Product Designer",
       "Technical Program Manager",
     ],
-    href: "/remote-jobs/product",
+    href: "/jobs?q=product",
   },
   {
     id: "design",
@@ -64,7 +64,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "Product Designer",
       "Visual Designer",
     ],
-    href: "/remote-jobs/design",
+    href: "/jobs?q=design",
   },
   {
     id: "marketing",
@@ -74,7 +74,7 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "SEO Specialist",
       "Performance Marketer",
     ],
-    href: "/remote-jobs/marketing",
+    href: "/jobs?q=marketing",
   },
   {
     id: "customer-success",
@@ -84,6 +84,6 @@ export const CAREER_CLUSTERS: CareerCluster[] = [
       "Customer Success Manager",
       "Technical Support Engineer",
     ],
-    href: "/remote-jobs/support",
+    href: "/jobs?q=support",
   },
 ];
