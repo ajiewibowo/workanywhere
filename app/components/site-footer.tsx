@@ -4,6 +4,7 @@ import { SKILL_PAGES } from "@/lib/config/skill-pages";
 import { FOOTER_SKILL_CONFIG } from "@/lib/skillFooterConfig";
 import { getTopSkillsForFooter } from "@/lib/skills";
 import { FooterAd } from "@/app/_components/ads/FooterAd";
+import { getSkillPath } from "@/lib/programmatic/data/skill-map";
 
 const categoryPages = SKILL_PAGES.filter((p) => p.kind === "category");
 
@@ -31,7 +32,7 @@ export async function SiteFooter() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 <li>
                   <Link
-                    href="/remote-jobs/engineering"
+                    href="/jobs?q=engineering"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Engineering Jobs
@@ -55,7 +56,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/remote-jobs/sales"
+                    href="/jobs?q=sales"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Sales Jobs
@@ -63,7 +64,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/remote-jobs/marketing"
+                    href="/jobs?q=marketing"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Marketing Jobs
@@ -201,7 +202,7 @@ export async function SiteFooter() {
               {skills.map((skill) => (
                 <li key={skill.slug}>
                   <Link
-                    href={`/remote-jobs/${skill.slug}`}
+                    href={getSkillPath(skill.slug)}
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     {skill.label}

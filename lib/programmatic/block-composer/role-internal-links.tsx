@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getInternalLinksForRole } from "../data/role-internal-links";
+import { getRolePath } from "../entity-resolver";
 
 interface RoleInternalLinksBlockProps {
   roleSlug: string;
@@ -35,11 +36,14 @@ export function RoleInternalLinksBlock({
         {heading}
       </h2>
       <div className="rounded-2xl border border-subtle bg-card p-4 sm:p-5 shadow-sm">
-        <ul className="space-y-1">
-          {links.map((link) => (
+        <ul className="grid gap-2 md:grid-cols-2">
+          {links.map((link) => {
+            // Extract role slug from legacy path format
+            const roleSlug = link.slug.replace(/^\/remote-jobs\//, '');
+            return (
             <li key={link.slug}>
               <Link
-                href={link.slug}
+                href={getRolePath(roleSlug)}
                 className="group flex items-center justify-between rounded-xl px-2 py-2.5 body-sm text-secondary hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
               >
                 <div className="flex items-center gap-2 flex-1">
@@ -61,7 +65,8 @@ export function RoleInternalLinksBlock({
                 </div>
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </section>

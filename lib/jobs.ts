@@ -64,7 +64,6 @@ export interface GetJobsParams {
   searchQuery?: string;
   page?: number;
   employmentType?: string;
-  skill?: string;
   atsOnly?: boolean;
   includeOlder?: boolean;
   sort?: 'posted' | 'recent';
@@ -79,7 +78,6 @@ export async function getJobs({
   searchQuery,
   page = 1,
   employmentType,
-  skill,
   atsOnly = false,
   includeOlder = false,
   sort = 'posted',
@@ -148,6 +146,25 @@ export async function getJobs({
       );
     }
 
+    // 🎯 Apply search query filter (ILIKE on title, company, location)
+    // This MUST be applied BEFORE range() for correct filtering
+    if (searchQuery && searchQuery.trim() !== "") {
+      console.log("[getJobs] searchQuery =", searchQuery);
+      const likePattern = `%${searchQuery.trim()}%`;
+      query = query.or(
+        `title.ilike.${likePattern},company.ilike.${likePattern},location.ilike.${likePattern}`
+      );
+    }
+
+    // Apply other filters
+    if (employmentType) {
+      query = query.eq("employment_type", employmentType);
+    }
+
+    if (atsOnly) {
+      query = query.eq("is_ats", true);
+    }
+
     // Apply sorting based on sort parameter
     if (sort === 'posted') {
       query = query
@@ -157,30 +174,8 @@ export async function getJobs({
       query = query.order("created_at", { ascending: false });
     }
 
+    // Apply pagination (range) AFTER all filters
     query = query.range(from, to);
-
-    if (searchQuery) {
-      query = query.or(
-        `title.ilike.%${searchQuery}%,company.ilike.%${searchQuery}%,location.ilike.%${searchQuery}%`
-      );
-    }
-
-    if (employmentType) {
-      query = query.eq("employment_type", employmentType);
-    }
-
-    if (skill) {
-      // Filter by skill - use skills column (text[]) with contains
-      const trimmed = skill.trim();
-      if (trimmed) {
-        query = query.contains("skills", [trimmed]);
-      }
-    }
-
-    if (atsOnly) {
-      // Filter to only ATS jobs
-      query = query.eq("is_ats", true);
-    }
 
     const { data: jobRows, error, count } = await query;
 

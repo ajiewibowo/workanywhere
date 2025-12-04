@@ -1,22 +1,77 @@
 import Link from "next/link";
-import { getRelatedRolesForSlug } from "../role-linking/role-linking";
+import { getRelatedRoles } from "../graph/role-graph-builder";
+import { getRoleConfig } from "../role-factory/RoleFactory";
+import { getRoleSemantic } from "../semantic/role-semantic-store";
 import { ProgrammaticRoleSlug } from "../types";
-import { resolveProgrammaticRole } from "../entity-resolver";
+import { getRolePath } from "../entity-resolver";
 
 interface RoleRelatedRolesBlockProps {
   roleSlug: ProgrammaticRoleSlug;
 }
 
 /**
- * Related Roles Block v2
- * Displays related career paths based on knowledge graph + skill overlap
- * Server component - uses getRelatedRolesForSlug() engine
- * Part of Phase 4 Experience Layer - Related Roles feature
+ * Helper: Extract shared skills between two roles
+ * Uses semantic data (coreSkills + keywords fallback)
  */
-export async function RoleRelatedRolesBlock({
+function getSharedSkills(sourceSlug: string, targetSlug: string): string[] {
+  const source = getRoleSemantic(sourceSlug);
+  const target = getRoleSemantic(targetSlug);
+
+  if (!source || !target) return [];
+
+  const a = new Set(
+    (source.coreSkills ?? []).map((s) => s.toLowerCase().trim()),
+  );
+  const b = new Set(
+    (target.coreSkills ?? []).map((s) => s.toLowerCase().trim()),
+  );
+
+  const shared: string[] = [];
+  for (const skill of a) {
+    if (b.has(skill)) shared.push(skill);
+  }
+
+  // fallback ke keywords kalau coreSkills kosong
+  if (shared.length === 0) {
+    const ak = new Set(
+      (source.keywords ?? []).map((s) => s.toLowerCase().trim()),
+    );
+    const bk = new Set(
+      (target.keywords ?? []).map((s) => s.toLowerCase().trim()),
+    );
+    for (const kw of ak) {
+      if (bk.has(kw)) shared.push(kw);
+    }
+  }
+
+  return shared.slice(0, 3);
+}
+
+/**
+ * Related Roles Block v3 (Knowledge Graph v2)
+ * Displays related career paths using pre-built Knowledge Graph v2
+ * Server component - uses getRelatedRoles() from role-graph-builder
+ * Part of Phase 6 - Knowledge Graph v2 Integration
+ */
+export function RoleRelatedRolesBlock({
   roleSlug,
 }: RoleRelatedRolesBlockProps) {
-  const relatedRoles = await getRelatedRolesForSlug(roleSlug, 6);
+  // Get related roles from Knowledge Graph v2 (pre-built, instant lookup)
+  const graphRelated = getRelatedRoles(roleSlug, 6);
+
+  // Build rich related roles data with shared skills
+  const relatedRoles = graphRelated.map((item) => {
+    const cfg = getRoleConfig(item.slug);
+    const sharedSkills = getSharedSkills(roleSlug, item.slug);
+    const matchPercent = Math.round(item.score * 100);
+
+    return {
+      slug: item.slug,
+      title: cfg?.title ?? item.slug,
+      sharedSkills,
+      matchPercent,
+    };
+  });
 
   // Empty state - no related roles found
   if (relatedRoles.length === 0) {
@@ -37,54 +92,48 @@ export async function RoleRelatedRolesBlock({
       <h2 className="text-2xl font-semibold mb-6 text-wa-primary">
         Related Roles
       </h2>
-      <div className="space-y-4">
-        {relatedRoles.map((role) => {
-          const roleConfig = resolveProgrammaticRole(role.slug);
-          const roleUrl = roleConfig?.path || `/remote-jobs/${role.slug}`;
-          const similarityPercent = Math.round(role.combinedScore * 100);
-
-          return (
-            <Link
-              key={role.slug}
-              href={roleUrl}
-              className="flex flex-col rounded-2xl bg-wa-surface-1 border border-wa-subtle p-6 sm:p-7 min-h-[144px] shadow-sm hover:bg-wa-surface-2 hover:border-wa-strong hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              {/* Header: Title + Similarity */}
-              <div className="flex items-start justify-between space-y-1.5 mb-2">
-                <h3 className="text-sm font-semibold text-primary flex-1">
-                  {role.title}
+      <div className="grid gap-4 md:grid-cols-2">
+        {relatedRoles.map((r) => (
+          <div
+            key={r.slug}
+            className="flex flex-col rounded-2xl bg-wa-surface-1 border border-wa-subtle p-6 sm:p-7 shadow-sm hover:bg-wa-surface-2 hover:border-wa-strong hover:shadow-md transition-all duration-200"
+          >
+            <div className="flex justify-between items-start gap-4">
+              <div className="flex-1 min-w-0">
+                <h3 className="text-base font-semibold mb-1">
+                  <Link
+                    href={getRolePath(r.slug)}
+                    className="text-primary hover:underline"
+                  >
+                    {r.title}
+                  </Link>
                 </h3>
-                <span className="ml-3 inline-flex items-center rounded-full bg-wa-surface-2 px-2 py-0.5 text-[11px] font-medium text-wa-muted border border-wa-subtle">
-                  {similarityPercent}% match
-                </span>
+                {r.sharedSkills.length > 0 && (
+                  <p className="text-sm text-wa-muted mb-3">
+                    Shared expertise in {r.sharedSkills.join(", ")}.
+                  </p>
+                )}
+                {r.sharedSkills.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {r.sharedSkills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-full border border-wa-subtle px-2 py-0.5 text-xs text-wa-muted"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {/* Reason */}
-              <p className="text-xs text-wa-muted mb-3">
-                {role.reason}
-              </p>
-
-              {/* Shared Skills Badges (max 5) */}
-              {role.sharedSkills.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {role.sharedSkills.slice(0, 5).map((skill, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                  {role.sharedSkills.length > 5 && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium text-wa-muted">
-                      +{role.sharedSkills.length - 5} more
-                    </span>
-                  )}
-                </div>
-              )}
-            </Link>
-          );
-        })}
+              <span className="text-xs font-medium text-wa-muted whitespace-nowrap">
+                {typeof r.matchPercent === "number"
+                  ? `${r.matchPercent}% match`
+                  : "Match"}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

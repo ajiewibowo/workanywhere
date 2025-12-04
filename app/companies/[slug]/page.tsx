@@ -23,6 +23,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/too
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 import { Breadcrumbs } from '@/lib/seo/breadcrumbs';
 import { getCanonical } from '@/lib/seo/canonical';
+import { getSkillPath } from '@/lib/programmatic/data/skill-map';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 interface Job {
@@ -651,7 +652,7 @@ export default async function CompanyDetailPage({
                   <Tooltip key={skill} side="top">
                     <TooltipTrigger asChild>
                       <Link
-                        href={`/remote-jobs/${skillSlug}`}
+                        href={getSkillPath(skillSlug)}
                         className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
                       >
                         {skill}

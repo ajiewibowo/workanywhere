@@ -93,13 +93,11 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
       <div className="mx-auto w-full max-w-[1152px] px-4 lg:px-8 pt-10 pb-14">
         <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* LEFT COLUMN - Main Content */}
-          <div className="space-y-12">
+          <div className="space-y-12 lg:sticky lg:top-24">
             <RoleOverviewBlock config={config} />
             <RoleSalaryBlock roleSlug={config.slug} />
             <div className="h-px border-wa-subtle my-12" />
             <RoleRelatedRolesBlock roleSlug={config.slug} />
-            <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
-            <CareerClusterNavigation />
           </div>
 
           {/* RIGHT COLUMN - Sidebar */}
@@ -115,6 +113,12 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
         {/* Full Width - Below 2-Column Layout */}
         <div className="order-3 mt-12 border-t border-wa-subtle pt-12">
           <LiveJobsBlock role={config} jobs={jobs} />
+        </div>
+
+        {/* Full Width - More in Category and Career Clusters */}
+        <div className="mt-12 space-y-12">
+          <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
+          <CareerClusterNavigation />
         </div>
       </div>
     </>

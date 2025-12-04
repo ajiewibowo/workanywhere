@@ -1,0 +1,742 @@
+{
+  "frontend-developer": {
+    "slug": "frontend-developer",
+    "related": [
+      {
+        "slug": "react-developer",
+        "score": 0.5285714285714286
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "backend-developer": {
+    "slug": "backend-developer",
+    "related": [
+      {
+        "slug": "nodejs-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.43333333333333335
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "full-stack-developer": {
+    "slug": "full-stack-developer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.43333333333333335
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.43333333333333335
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "react-developer": {
+    "slug": "react-developer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.5285714285714286
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "nodejs-developer": {
+    "slug": "nodejs-developer",
+    "related": [
+      {
+        "slug": "backend-developer",
+        "score": 0.475
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.43333333333333335
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "cloud-engineer": {
+    "slug": "cloud-engineer",
+    "related": [
+      {
+        "slug": "devops-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "infrastructure-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "devops-engineer": {
+    "slug": "devops-engineer",
+    "related": [
+      {
+        "slug": "cloud-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "infrastructure-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "mobile-developer": {
+    "slug": "mobile-developer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "ios-developer": {
+    "slug": "ios-developer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "android-developer": {
+    "slug": "android-developer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "qa-engineer",
+        "score": 0.4
+      }
+    ]
+  },
+  "qa-engineer": {
+    "slug": "qa-engineer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      }
+    ]
+  },
+  "test-automation-engineer": {
+    "slug": "test-automation-engineer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "ios-developer",
+        "score": 0.4
+      },
+      {
+        "slug": "android-developer",
+        "score": 0.4
+      }
+    ]
+  },
+  "data-engineer": {
+    "slug": "data-engineer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "machine-learning-engineer": {
+    "slug": "machine-learning-engineer",
+    "related": [
+      {
+        "slug": "ai-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      }
+    ]
+  },
+  "ai-engineer": {
+    "slug": "ai-engineer",
+    "related": [
+      {
+        "slug": "machine-learning-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      }
+    ]
+  },
+  "infrastructure-engineer": {
+    "slug": "infrastructure-engineer",
+    "related": [
+      {
+        "slug": "cloud-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "security-engineer": {
+    "slug": "security-engineer",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "product-manager": {
+    "slug": "product-manager",
+    "related": [
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "mobile-developer",
+        "score": 0.3
+      }
+    ]
+  },
+  "ux-designer": {
+    "slug": "ux-designer",
+    "related": [
+      {
+        "slug": "ui-designer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      }
+    ]
+  },
+  "ui-designer": {
+    "slug": "ui-designer",
+    "related": [
+      {
+        "slug": "ux-designer",
+        "score": 0.4
+      },
+      {
+        "slug": "frontend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "backend-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "full-stack-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "react-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "nodejs-developer",
+        "score": 0.3
+      },
+      {
+        "slug": "cloud-engineer",
+        "score": 0.3
+      },
+      {
+        "slug": "devops-engineer",
+        "score": 0.3
+      }
+    ]
+  }
+}
