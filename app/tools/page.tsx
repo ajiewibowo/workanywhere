@@ -46,24 +46,18 @@ export default function ToolsIndexPage() {
         {toolsList.map((tool) => (
           <article
             key={tool.slug}
-            className="flex h-full flex-col justify-between rounded-xl border border-neutral-800 bg-neutral-900 p-4 shadow-sm text-neutral-50"
+            className="group flex h-full flex-col rounded-xl border border-neutral-800 bg-neutral-900 p-4 shadow-sm text-neutral-50 transition-colors hover:bg-neutral-800/60 cursor-pointer"
           >
-            <div className="space-y-2">
-              <h2 className="text-lg font-semibold text-neutral-50">
-                {tool.name}
-              </h2>
-              <p className="text-sm text-neutral-300">
-                {tool.description}
-              </p>
-            </div>
-            <div className="mt-4">
-              <Link
-                href={`/tools/${tool.slug}`}
-                className="text-sm font-medium text-neutral-100 underline-offset-2 hover:underline"
-              >
-                Open tool →
-              </Link>
-            </div>
+            <Link href={`/tools/${tool.slug}`} className="flex h-full flex-col">
+              <div className="space-y-2">
+                <h2 className="text-lg font-semibold text-neutral-50 group-hover:underline underline-offset-2">
+                  {tool.name}
+                </h2>
+                <p className="text-sm text-neutral-300">
+                  {tool.description}
+                </p>
+              </div>
+            </Link>
           </article>
         ))}
       </section>

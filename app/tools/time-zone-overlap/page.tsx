@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TimeZoneOverlapCalculator } from "@/app/components/tools/time-zone-overlap-calculator";
 import { buildCanonical } from "@/lib/seo";
+import { softwareApplicationSchema } from "@/lib/tools/schema/software-application";
 
 export const metadata: Metadata = {
   title: "Time Zone Overlap Calculator – WorkAnywhere.pro",
@@ -10,11 +11,36 @@ export const metadata: Metadata = {
   alternates: {
     canonical: buildCanonical("/tools/time-zone-overlap"),
   },
+  openGraph: {
+    title: "Time Zone Overlap Calculator – WorkAnywhere.pro",
+    description:
+      "Find the best meeting times for remote teams across different time zones. Calculate working hours overlap for better collaboration.",
+    url: "https://www.workanywhere.pro/tools/time-zone-overlap",
+    type: "website",
+  },
+  twitter: {
+    title: "Time Zone Overlap Calculator – WorkAnywhere.pro",
+    description:
+      "Calculate time zone overlap for remote teams. Find the best meeting times across different time zones.",
+  },
 };
 
 export default function TimeZoneOverlapPage() {
+  const softwareSchema = softwareApplicationSchema({
+    name: "Time Zone Overlap Calculator",
+    description:
+      "Find the best meeting times for remote teams across different time zones. Calculate working hours overlap for better collaboration.",
+    slug: "time-zone-overlap",
+  });
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareSchema),
+        }}
+      />
       <div className="mb-8 space-y-3">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Time Zone Overlap Calculator
