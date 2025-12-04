@@ -18,7 +18,9 @@
       "Bash(pnpm tsx:*)",
       "Bash(pnpm build:*)",
       "Bash(node:*)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(taskkill:*)",
+      "Bash(del /Q /F \"c:\\Projects\\workanywhere\\.next\\dev\\lock\")"
     ],
     "deny": [],
     "ask": []

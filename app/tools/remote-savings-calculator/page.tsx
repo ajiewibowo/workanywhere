@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Globe2, Sparkles, Clock } from "lucide-react";
 import { RemoteSavingsCalculator } from "@/app/components/tools/remote-savings-calculator";
 import { buildCanonical } from "@/lib/seo";
+import { softwareApplicationSchema } from "@/lib/tools/schema/software-application";
+import { remoteSavingsCalculatorHowToSchema } from "@/lib/tools/schema/howto";
 
 export const metadata: Metadata = {
   title: "Remote Savings Calculator – WorkAnywhere.pro",
@@ -11,11 +13,44 @@ export const metadata: Metadata = {
   alternates: {
     canonical: buildCanonical("/tools/remote-savings-calculator"),
   },
+  openGraph: {
+    title: "Remote Savings Calculator – WorkAnywhere.pro",
+    description:
+      "Calculate how much money you can save by working remotely versus working onsite. Compare monthly costs and see your potential yearly savings.",
+    url: "https://www.workanywhere.pro/tools/remote-savings-calculator",
+    type: "website",
+  },
+  twitter: {
+    title: "Remote Savings Calculator – WorkAnywhere.pro",
+    description:
+      "Calculate your remote work savings. See how much you can save monthly and yearly by working remotely.",
+  },
 };
 
 export default function RemoteSavingsCalculatorPage() {
+  const softwareSchema = softwareApplicationSchema({
+    name: "Remote Savings Calculator",
+    description:
+      "Calculate how much money you can save by working remotely versus working onsite. Compare monthly costs and see your potential yearly savings.",
+    slug: "remote-savings-calculator",
+  });
+
+  const howToSchema = remoteSavingsCalculatorHowToSchema();
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(howToSchema),
+        }}
+      />
       <div className="space-y-3 mb-8">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Remote Savings Calculator

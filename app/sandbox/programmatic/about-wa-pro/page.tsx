@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "What is WorkAnywhere.pro? – Remote Careers Engine",
   description:
     "Learn what WorkAnywhere.pro is, who it is built for, and how it helps remote-first professionals discover better remote job opportunities.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function AboutWaProPage() {
