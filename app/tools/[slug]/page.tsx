@@ -6,12 +6,62 @@ import { notFound } from "next/navigation";
 import { getToolDefinition, buildToolMetadata } from "@/lib/tools/engine";
 import { softwareApplicationSchema } from "@/lib/tools/schema/software-application";
 import { resumeKeywordExtractorHowToSchema } from "@/lib/tools/schema/howto";
-import Link from "next/link";
+import { getRecommendedJobs, type ToolCtaContext } from "@/lib/programmatic/job-recommendations";
+import { ToolCtaSection } from "@/lib/tools/components/ToolCtaSection";
+import { RecommendedJobsSection } from "@/lib/tools/components/RecommendedJobsSection";
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ q?: string }>;
 };
+
+// Mapping dasar slug → ToolCtaContext
+// NOTE: ini versi sederhana, belum pakai hasil compute (normalizedTitle/skills)
+function buildBasicToolCtaContextFromSlug(slug: string): ToolCtaContext | null {
+  // Normalizer
+  if (
+    slug === 'job-title-normalizer' ||
+    slug === 'remote-job-title-normalizer'
+  ) {
+    return {
+      type: 'job_title_normalizer',
+      title: 'Remote Job Title Normalizer',
+    };
+  }
+
+  // Resume Keyword Extractor
+  if (
+    slug === 'resume-keyword-extractor' ||
+    slug === 'ai-resume-keyword-extractor'
+  ) {
+    return {
+      type: 'resume_keyword_extractor',
+      title: 'AI Resume Keyword Extractor',
+    };
+  }
+
+  // Savings Calculator (sudah di route khusus, tapi kita handle juga biar konsisten)
+  if (slug === 'remote-savings-calculator') {
+    return {
+      type: 'remote_savings_calculator',
+      title: 'Remote Savings Calculator',
+    };
+  }
+
+  // Time Zone Overlap (jaga-jaga kalau ada slug dynamic juga)
+  if (
+    slug === 'time-zone-overlap' ||
+    slug === 'time-zone-overlap-calculator'
+  ) {
+    return {
+      type: 'time_zone_overlap',
+      title: 'Time Zone Overlap Calculator',
+    };
+  }
+
+  // Slug lain: tidak ada CTA context khusus
+  return null;
+}
 
 export async function generateMetadata({
   params,
@@ -46,6 +96,10 @@ export async function generateMetadata({
 
 export default async function ToolPage(props: ToolPageProps) {
   const { slug } = await props.params;
+
+  // Basic context dari slug
+  const baseCtaContext: ToolCtaContext | null = buildBasicToolCtaContextFromSlug(slug);
+
   const tool = getToolDefinition(slug);
 
   if (!tool) {
@@ -57,6 +111,30 @@ export default async function ToolPage(props: ToolPageProps) {
   const trimmedInput = query?.trim() ?? "";
 
   const output = trimmedInput ? await tool.generate(trimmedInput) : null;
+
+  // ⬇️ PERKAYA CONTEXT DARI OUTPUT (normalizedTitle / skills)
+  let effectiveCtaContext: ToolCtaContext | null = baseCtaContext;
+
+  if (baseCtaContext?.type === 'job_title_normalizer' && output && typeof output === 'string') {
+    // Output normalizer adalah string berisi normalized title
+    effectiveCtaContext = {
+      ...baseCtaContext,
+      normalizedTitle: output,
+    };
+  }
+
+  if (baseCtaContext?.type === 'resume_keyword_extractor' && output && Array.isArray(output)) {
+    // Output extractor adalah array keywords
+    effectiveCtaContext = {
+      ...baseCtaContext,
+      skills: output.slice(0, 10), // ambil maksimal 10 skill
+    };
+  }
+
+  // ⬇️ AMBIL RECOMMENDED JOBS (hanya kalau ada context dan ada output)
+  const recommendedJobs = effectiveCtaContext && output
+    ? await getRecommendedJobs(effectiveCtaContext, { limit: 5 })
+    : [];
 
   const schema = softwareApplicationSchema({
     name: tool.name,
@@ -156,25 +234,13 @@ export default async function ToolPage(props: ToolPageProps) {
         </div>
       </section>
 
-      <section className="space-y-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
-        <p className="font-medium text-neutral-900 dark:text-neutral-100">
-          Continue with WorkAnywhere.pro
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/remote-jobs"
-            className="text-neutral-700 underline-offset-2 hover:underline dark:text-neutral-100"
-          >
-            Browse all remote jobs →
-          </Link>
-          <Link
-            href="/remote-jobs/software-engineer"
-            className="text-neutral-700 underline-offset-2 hover:underline dark:text-neutral-100"
-          >
-            Explore Software Engineer roles →
-          </Link>
-        </div>
-      </section>
+      {/* CTA Section setelah hasil tool */}
+      {effectiveCtaContext && output ? (
+        <ToolCtaSection context={effectiveCtaContext} />
+      ) : null}
+
+      {/* Recommended Jobs di bawah tool */}
+      <RecommendedJobsSection jobs={recommendedJobs} />
 
       <script
         type="application/ld+json"

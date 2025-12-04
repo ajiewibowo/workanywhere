@@ -3,6 +3,9 @@ import Link from "next/link";
 import { TimeZoneOverlapCalculator } from "@/app/components/tools/time-zone-overlap-calculator";
 import { buildCanonical } from "@/lib/seo";
 import { softwareApplicationSchema } from "@/lib/tools/schema/software-application";
+import { ToolCtaSection } from "@/lib/tools/components/ToolCtaSection";
+import { RecommendedJobsSection } from "@/lib/tools/components/RecommendedJobsSection";
+import { getRecommendedJobs, type ToolCtaContext } from "@/lib/programmatic/job-recommendations";
 
 export const metadata: Metadata = {
   title: "Time Zone Overlap Calculator – WorkAnywhere.pro",
@@ -25,13 +28,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TimeZoneOverlapPage() {
+export default async function TimeZoneOverlapPage() {
   const softwareSchema = softwareApplicationSchema({
     name: "Time Zone Overlap Calculator",
     description:
       "Find the best meeting times for remote teams across different time zones. Calculate working hours overlap for better collaboration.",
     slug: "time-zone-overlap",
   });
+
+  const ctaContext: ToolCtaContext = {
+    type: 'time_zone_overlap',
+    title: 'Time Zone Overlap Calculator',
+  };
+
+  const recommendedJobs = await getRecommendedJobs(ctaContext, { limit: 5 });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
@@ -52,6 +62,10 @@ export default function TimeZoneOverlapPage() {
       </div>
 
       <TimeZoneOverlapCalculator />
+
+      <ToolCtaSection context={ctaContext} />
+
+      <RecommendedJobsSection jobs={recommendedJobs} />
 
       {/* Closing CTA section */}
       <section className="mt-12 md:mt-16">
