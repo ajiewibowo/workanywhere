@@ -20,7 +20,11 @@
       "Bash(node:*)",
       "Bash(npx eslint:*)",
       "Bash(taskkill:*)",
-      "Bash(del /Q /F \"c:\\Projects\\workanywhere\\.next\\dev\\lock\")"
+      "Bash(del /Q /F \"c:\\Projects\\workanywhere\\.next\\dev\\lock\")",
+      "Bash(dir /s /b app*calculator* app*normalizer* app*extractor* app*overlap*)",
+      "Bash(timeout /t 30 /nobreak)",
+      "Bash(timeout:*)",
+      "Bash(pnpm tsc:*)"
     ],
     "deny": [],
     "ask": []

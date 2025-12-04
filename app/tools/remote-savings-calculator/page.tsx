@@ -5,6 +5,9 @@ import { RemoteSavingsCalculator } from "@/app/components/tools/remote-savings-c
 import { buildCanonical } from "@/lib/seo";
 import { softwareApplicationSchema } from "@/lib/tools/schema/software-application";
 import { remoteSavingsCalculatorHowToSchema } from "@/lib/tools/schema/howto";
+import { ToolCtaSection } from "@/lib/tools/components/ToolCtaSection";
+import { RecommendedJobsSection } from "@/lib/tools/components/RecommendedJobsSection";
+import { getRecommendedJobs, type ToolCtaContext } from "@/lib/programmatic/job-recommendations";
 
 export const metadata: Metadata = {
   title: "Remote Savings Calculator – WorkAnywhere.pro",
@@ -27,7 +30,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RemoteSavingsCalculatorPage() {
+export default async function RemoteSavingsCalculatorPage() {
   const softwareSchema = softwareApplicationSchema({
     name: "Remote Savings Calculator",
     description:
@@ -36,6 +39,13 @@ export default function RemoteSavingsCalculatorPage() {
   });
 
   const howToSchema = remoteSavingsCalculatorHowToSchema();
+
+  const ctaContext: ToolCtaContext = {
+    type: 'remote_savings_calculator',
+    title: 'Remote Savings Calculator',
+  };
+
+  const recommendedJobs = await getRecommendedJobs(ctaContext, { limit: 5 });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-16">
@@ -62,6 +72,10 @@ export default function RemoteSavingsCalculatorPage() {
         </p>
       </div>
       <RemoteSavingsCalculator />
+
+      <ToolCtaSection context={ctaContext} />
+
+      <RecommendedJobsSection jobs={recommendedJobs} />
 
       {/* Educational section */}
       <section className="mt-12 space-y-8 md:mt-16">
