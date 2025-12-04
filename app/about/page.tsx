@@ -33,10 +33,34 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function AboutWaProPage() {
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.workanywhere.pro/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "About",
+        "item": "https://www.workanywhere.pro/about"
+      }
+    ]
+  };
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10 sm:py-12 lg:py-16 space-y-12">
-      {/* Hero */}
-      <section className="space-y-4">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <main className="mx-auto max-w-5xl px-6 py-10 sm:py-12 lg:py-16 space-y-12">
+        {/* Hero */}
+        <section className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
           About WorkAnywhere.pro
         </p>
@@ -183,7 +207,14 @@ export default function AboutWaProPage() {
         </ul>
         <p className="max-w-3xl text-sm leading-relaxed text-neutral-400 sm:text-[0.95rem]">
           Over time, the goal is simple: fewer tabs, fewer dead ends, more
-          high-quality remote opportunities.
+          high-quality remote opportunities. Start exploring{" "}
+          <Link href="/remote-jobs" className="text-emerald-300 hover:text-emerald-200 underline">
+            remote jobs
+          </Link>{" "}
+          or learn more about{" "}
+          <Link href="/how-it-works" className="text-emerald-300 hover:text-emerald-200 underline">
+            how our platform works
+          </Link>.
         </p>
       </section>
 
@@ -229,6 +260,7 @@ export default function AboutWaProPage() {
         </div>
       </section>
     </main>
+    </>
   );
 }
 

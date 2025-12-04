@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "How WorkAnywhere.pro Works – Remote Careers Engine Pipeline",
   description:
     "Understand how WorkAnywhere.pro discovers, normalizes, enriches, and ranks remote jobs using ATS sync, programmatic SEO, and AI-powered relevance.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function HowItWorksPage() {

@@ -32,10 +32,34 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function HowItWorksPage() {
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.workanywhere.pro/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "How It Works",
+        "item": "https://www.workanywhere.pro/how-it-works"
+      }
+    ]
+  };
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10 sm:py-12 lg:py-16 space-y-12">
-      {/* Hero */}
-      <section className="space-y-4">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <main className="mx-auto max-w-5xl px-6 py-10 sm:py-12 lg:py-16 space-y-12">
+        {/* Hero */}
+        <section className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
           How it works
         </p>
@@ -231,6 +255,16 @@ export default function HowItWorksPage() {
             Recompute rankings as new jobs and signals are added to the system.
           </li>
         </ul>
+        <p className="max-w-3xl text-sm leading-relaxed text-neutral-400 sm:text-[0.95rem]">
+          Ready to see it in action? Browse{" "}
+          <Link href="/remote-jobs/software-engineer" className="text-emerald-300 hover:text-emerald-200 underline">
+            remote software engineer roles
+          </Link>{" "}
+          or explore{" "}
+          <Link href="/remote-jobs" className="text-emerald-300 hover:text-emerald-200 underline">
+            all remote job categories
+          </Link>.
+        </p>
       </section>
 
       {/* Pipeline diagram */}
@@ -287,5 +321,6 @@ export default function HowItWorksPage() {
         </div>
       </section>
     </main>
+    </>
   );
 }
