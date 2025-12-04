@@ -85,9 +85,53 @@ export default function RootLayout({
   const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
+  // Organization & WebSite Schema for entity signals
+  const baseUrl = getSiteUrl();
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://www.workanywhere.pro/#organization",
+    "name": "WorkAnywhere.pro",
+    "url": baseUrl,
+    "logo": `${baseUrl}/favicon/android-icon-192x192.png`,
+    "description": "Remote careers engine that discovers, ranks, and organizes remote jobs from ATS and company career pages for remote-first professionals.",
+    "sameAs": [
+      "https://twitter.com/workanywherepro",
+    ],
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://www.workanywhere.pro/#website",
+    "name": "WorkAnywhere.pro",
+    "url": baseUrl,
+    "publisher": {
+      "@id": "https://www.workanywhere.pro/#organization"
+    },
+    "description": "Discover legit remote jobs from real companies worldwide. Built for makers, freelancers, and digital nomads who work anywhere.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": `${baseUrl}/remote-jobs?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} antialiased`}>
+        {/* Organization & WebSite JSON-LD Schema */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <div className="flex min-h-screen flex-col">
             <Navbar />

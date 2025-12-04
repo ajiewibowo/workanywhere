@@ -76,6 +76,22 @@ export async function SiteFooter() {
             {/* Guides and Tools */}
             <div className="mt-6 space-y-4 text-sm">
               <div>
+                <h3 className="mb-1 font-semibold text-foreground">About</h3>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  <li>
+                    <Link href="/about" className="hover:text-foreground transition-colors duration-150">
+                      What is WorkAnywhere.pro?
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/how-it-works" className="hover:text-foreground transition-colors duration-150">
+                      How it works
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
                 <h3 className="mb-1 font-semibold text-foreground">Guides</h3>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li>
@@ -295,6 +311,10 @@ export async function SiteFooter() {
             <span>·</span>
             <Link href="/about" className="hover:text-foreground transition-colors duration-150">
               About
+            </Link>
+            <span>·</span>
+            <Link href="/how-it-works" className="hover:text-foreground transition-colors duration-150">
+              How it works
             </Link>
             <span>·</span>
             <Link href="/contact" className="hover:text-foreground transition-colors duration-150">
