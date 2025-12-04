@@ -12,6 +12,8 @@ import { resolveProgrammaticRole } from "@/lib/programmatic/entity-resolver";
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
 import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
+import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-metadata";
+import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
 
 export const revalidate = 3600; // ISR: revalidate every hour
 
@@ -31,12 +33,23 @@ export async function generateMetadata({
   // 🔐 Check RoleFactory first (v1 - Phase 6)
   const roleConfig = getRoleConfig(slug);
   if (roleConfig) {
-    const seo = resolveSeoForRole(roleConfig);
+    // Use buildRoleMetadata for semantic-enhanced metadata
+    const meta = buildRoleMetadata(slug);
+
     return {
-      title: seo.title,
-      description: seo.description,
+      title: meta.title,
+      description: meta.description,
+      openGraph: {
+        ...meta.openGraph,
+        url: `https://www.workanywhere.pro/remote-jobs/${slug}`,
+        type: "website",
+      },
+      twitter: {
+        ...meta.twitter,
+        card: "summary",
+      },
       alternates: {
-        canonical: seo.canonical,
+        canonical: `/remote-jobs/${slug}`,
       },
     };
   }
@@ -102,7 +115,35 @@ export default async function RemoteJobsBySlugPage({
   };
 
   const jobs = await loadProgrammaticJobsForRole(roleConfig.slug as any);
-  return <RoleTemplate config={templateConfig} jobs={jobs} />;
+
+  // 🎯 Generate JSON-LD Schema for role page
+  const semantic = getRoleSemantic(slug);
+
+  // Gabungkan skills dari semantic.coreSkills + defaultFilters.keywords
+  const skillsFromSemantic = (semantic && Array.isArray(semantic.coreSkills))
+    ? semantic.coreSkills as string[]
+    : [];
+  const skillsFromConfig = roleConfig.defaultFilters?.keywords ?? [];
+  const mergedSkills = [...skillsFromSemantic, ...skillsFromConfig];
+
+  const jsonLdString = stringifyRoleJsonLd({
+    slug: roleConfig.slug,
+    title: roleConfig.title,
+    description: seo.description,
+    skills: mergedSkills,
+  });
+
+  return (
+    <>
+      {/* JSON-LD Schema for Occupation */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString }}
+      />
+
+      <RoleTemplate config={templateConfig} jobs={jobs} />
+    </>
+  );
 
   /*
     🚫 LEGACY FALLBACK DISABLED — Phase 6 RoleFactory adalah single source of truth

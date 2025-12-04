@@ -16,7 +16,9 @@
       "Bash(bg-emerald-100 text-emerald-800)",
       "Bash(mkdir:*)",
       "Bash(pnpm tsx:*)",
-      "Bash(pnpm build:*)"
+      "Bash(pnpm build:*)",
+      "Bash(node:*)",
+      "Bash(npx eslint:*)"
     ],
     "deny": [],
     "ask": []

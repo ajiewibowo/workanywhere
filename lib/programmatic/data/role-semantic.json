@@ -1,7 +1,7 @@
 {
   "frontend-developer": {
     "slug": "frontend-developer",
-    "shortSummary": "Frontend Developer remote jobs across global teams.",
+    "shortSummary": "Remote Frontend Developer jobs working with React, TypeScript, and modern UI frameworks.",
     "coreSkills": [
       "react",
       "typescript",
@@ -17,9 +17,14 @@
     "searchIntents": [
       "remote frontend developer jobs",
       "frontend developer remote roles",
-      "work from home frontend developer jobs"
+      "work from home frontend developer jobs",
+      "react developer remote",
+      "typescript frontend engineer",
+      "next.js remote jobs",
+      "frontend developer work from home",
+      "senior frontend engineer remote"
     ],
-    "marketContext": "Remote Frontend Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Frontend engineers are critical for shipping polished product experiences across SaaS, fintech, and consumer apps. Demand is strong for engineers who can turn complex requirements into fast, accessible interfaces.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
@@ -29,7 +34,7 @@
   },
   "backend-developer": {
     "slug": "backend-developer",
-    "shortSummary": "Backend Developer remote jobs across global teams.",
+    "shortSummary": "Remote Backend Developer jobs building APIs and scalable services with Node.js, Python, Go, and cloud databases.",
     "coreSkills": [
       "node",
       "api",
@@ -45,426 +50,579 @@
     "searchIntents": [
       "remote backend developer jobs",
       "backend developer remote roles",
-      "work from home backend developer jobs"
+      "work from home backend developer jobs",
+      "node.js backend engineer remote",
+      "python backend jobs work from home",
+      "senior backend developer remote",
+      "api developer remote jobs",
+      "microservices backend engineer"
     ],
-    "marketContext": "Remote Backend Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Backend engineers power the core systems behind modern SaaS, APIs, and internal platforms. Companies look for engineers who can design reliable services, own data flows, and keep systems healthy in production.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:40:46.994Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "ai-engineer": {
     "slug": "ai-engineer",
-    "shortSummary": "AI Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote AI Engineer jobs focusing on LLMs, retrieval, embeddings, and modern AI production systems.",
+    "coreSkills": [
+      "llm",
+      "embedding",
+      "rag"
+    ],
     "keywords": [
+      "ai engineer",
+      "llm engineer",
+      "rag",
       "AI Engineer remote jobs",
       "AI Engineer roles"
     ],
     "searchIntents": [
       "remote ai engineer jobs",
       "ai engineer remote roles",
-      "work from home ai engineer jobs"
+      "work from home ai engineer jobs",
+      "llm engineer remote",
+      "rag engineer remote position",
+      "gen ai engineer work from home",
+      "ai ml engineer remote jobs",
+      "vector database engineer remote"
     ],
-    "marketContext": "Remote AI Engineer roles are in demand across global companies, especially for teams building modern ai ml systems.",
+    "marketContext": "AI engineers design and ship applications built on LLMs, vector search, and RAG pipelines. Teams look for people who can combine prompt design, model selection, evaluation, and robust backend integration.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:40:46.994Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "full-stack-developer": {
     "slug": "full-stack-developer",
-    "shortSummary": "Full Stack Developer remote jobs across global teams.",
+    "shortSummary": "Remote Full Stack Developer roles covering both frontend and backend across modern web stacks.",
     "coreSkills": [
-      "react",
-      "node",
-      "typescript"
+      "frontend",
+      "backend",
+      "full-stack"
     ],
     "keywords": [
-      "react",
-      "node",
-      "typescript",
+      "full stack",
+      "frontend backend",
+      "web developer",
       "Full Stack Developer remote jobs",
       "Full Stack Developer roles"
     ],
     "searchIntents": [
       "remote full stack developer jobs",
-      "full stack developer remote roles",
-      "work from home full stack developer jobs"
+      "full stack javascript engineer remote",
+      "react node full stack remote",
+      "full stack typescript jobs",
+      "senior full stack engineer remote",
+      "full stack web developer work from home"
     ],
-    "marketContext": "Remote Full Stack Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Full stack engineers are prized in lean product teams that move fast from idea to shipped features. They often own vertical slices end-to-end, from database schema to UI and DX.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.840Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "react-developer": {
     "slug": "react-developer",
-    "shortSummary": "React Developer remote jobs across global teams.",
+    "shortSummary": "Remote React Developer jobs building rich interfaces with React, hooks, and modern frontend tooling.",
     "coreSkills": [
       "react",
-      "next.js",
-      "typescript"
+      "hooks",
+      "frontend"
     ],
     "keywords": [
       "react",
-      "next.js",
-      "typescript",
+      "react hooks",
+      "react js",
       "React Developer remote jobs",
       "React Developer roles"
     ],
     "searchIntents": [
-      "remote react developer jobs",
-      "react developer remote roles",
-      "work from home react developer jobs"
+      "react developer remote jobs",
+      "remote react frontend engineer",
+      "react typescript remote position",
+      "senior react developer work from home",
+      "react next.js engineer remote",
+      "react js remote jobs worldwide"
     ],
-    "marketContext": "Remote React Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "React remains the dominant frontend library for fast-moving product teams. Companies look for engineers who understand component design, performance, and how to keep large React codebases sane.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.841Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "nodejs-developer": {
     "slug": "nodejs-developer",
-    "shortSummary": "Node.js Developer remote jobs across global teams.",
+    "shortSummary": "Remote Node.js Developer roles focused on APIs, services, and backend tooling in JavaScript and TypeScript.",
     "coreSkills": [
       "node",
       "api",
-      "express"
+      "backend"
     ],
     "keywords": [
       "node",
-      "api",
-      "express",
+      "node.js",
+      "api backend",
       "Node.js Developer remote jobs",
       "Node.js Developer roles"
     ],
     "searchIntents": [
-      "remote node.js developer jobs",
-      "node.js developer remote roles",
-      "work from home node.js developer jobs"
+      "node.js developer remote jobs",
+      "remote node backend engineer",
+      "node typescript api developer",
+      "senior node.js engineer remote",
+      "node microservices remote position",
+      "node developer work from home"
     ],
-    "marketContext": "Remote Node.js Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Node.js powers a huge share of modern APIs, backends, and internal tools. Teams need engineers who can design reliable services, manage async workloads, and integrate with cloud infrastructure.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.842Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "cloud-engineer": {
     "slug": "cloud-engineer",
-    "shortSummary": "Cloud Engineer remote jobs across global teams.",
+    "shortSummary": "Remote Cloud Engineer jobs designing and operating infrastructure on AWS, GCP, Azure, and modern cloud stacks.",
     "coreSkills": [
       "aws",
       "gcp",
-      "terraform"
+      "azure"
     ],
     "keywords": [
+      "cloud",
       "aws",
       "gcp",
-      "terraform",
+      "azure",
       "Cloud Engineer remote jobs",
       "Cloud Engineer roles"
     ],
     "searchIntents": [
       "remote cloud engineer jobs",
-      "cloud engineer remote roles",
-      "work from home cloud engineer jobs"
+      "aws cloud engineer remote",
+      "gcp cloud engineer work from home",
+      "azure cloud engineer remote position",
+      "cloud infrastructure engineer remote",
+      "cloud platform engineer jobs"
     ],
-    "marketContext": "Remote Cloud Engineer roles are in demand across global companies, especially for teams building modern infra systems.",
+    "marketContext": "Cloud engineers help teams ship and operate secure, scalable infrastructure without over-spending. They build landing zones, networking, security controls, and infrastructure automation for product teams.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.843Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "devops-engineer": {
     "slug": "devops-engineer",
-    "shortSummary": "DevOps Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote DevOps Engineer roles focused on CI/CD, observability, and production reliability for modern apps.",
+    "coreSkills": [
+      "ci/cd",
+      "kubernetes",
+      "monitoring"
+    ],
     "keywords": [
+      "devops",
+      "ci/cd",
+      "kubernetes",
       "DevOps Engineer remote jobs",
       "DevOps Engineer roles"
     ],
     "searchIntents": [
       "remote devops engineer jobs",
-      "devops engineer remote roles",
-      "work from home devops engineer jobs"
+      "devops aws remote",
+      "ci cd engineer remote position",
+      "kubernetes devops remote",
+      "site reliability devops jobs",
+      "senior devops engineer work from home"
     ],
-    "marketContext": "Remote DevOps Engineer roles are in demand across global companies, especially for teams building modern infra systems.",
+    "marketContext": "DevOps engineers sit between development and operations, owning pipelines, deployments, monitoring, and incident response. Strong DevOps practices let teams ship faster with less downtime.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.845Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "mobile-developer": {
     "slug": "mobile-developer",
-    "shortSummary": "Mobile Developer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Mobile Developer jobs building iOS and Android apps with native and cross-platform frameworks.",
+    "coreSkills": [
+      "ios",
+      "android",
+      "react native"
+    ],
     "keywords": [
+      "mobile developer",
+      "ios android",
+      "react native",
       "Mobile Developer remote jobs",
       "Mobile Developer roles"
     ],
     "searchIntents": [
       "remote mobile developer jobs",
-      "mobile developer remote roles",
-      "work from home mobile developer jobs"
+      "react native developer remote",
+      "flutter mobile engineer remote",
+      "ios android developer work from home",
+      "senior mobile engineer remote",
+      "mobile app developer remote jobs"
     ],
-    "marketContext": "Remote Mobile Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Mobile engineers turn product ideas into polished apps that run on phones and tablets worldwide. Teams look for experience with app store delivery, performance, and platform-specific UX patterns.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.845Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "ios-developer": {
     "slug": "ios-developer",
-    "shortSummary": "iOS Developer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote iOS Developer jobs building native apps with Swift, SwiftUI, and the Apple ecosystem.",
+    "coreSkills": [
+      "swift",
+      "swiftui",
+      "ios"
+    ],
     "keywords": [
+      "ios developer",
+      "swift",
+      "swiftui",
       "iOS Developer remote jobs",
       "iOS Developer roles"
     ],
     "searchIntents": [
       "remote ios developer jobs",
-      "ios developer remote roles",
-      "work from home ios developer jobs"
+      "swift developer remote",
+      "senior ios engineer work from home",
+      "swiftui ios developer remote",
+      "ios mobile app developer remote",
+      "ios engineer worldwide remote jobs"
     ],
-    "marketContext": "Remote iOS Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "iOS engineers ship high-quality apps for the Apple ecosystem, from consumer experiences to internal tools. Teams value strong UIKit/SwiftUI skills and experience with performance, offline, and app store review.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.846Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "android-developer": {
     "slug": "android-developer",
-    "shortSummary": "Android Developer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Android Developer roles building native experiences with Kotlin, Jetpack, and modern Android tooling.",
+    "coreSkills": [
+      "kotlin",
+      "android",
+      "jetpack"
+    ],
     "keywords": [
+      "android developer",
+      "kotlin",
+      "jetpack",
       "Android Developer remote jobs",
       "Android Developer roles"
     ],
     "searchIntents": [
       "remote android developer jobs",
-      "android developer remote roles",
-      "work from home android developer jobs"
+      "kotlin android engineer remote",
+      "android app developer work from home",
+      "senior android developer remote",
+      "android kotlin remote position",
+      "android engineer worldwide remote"
     ],
-    "marketContext": "Remote Android Developer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Android engineers power apps used on millions of devices across markets. Companies seek developers comfortable with Kotlin, Jetpack libraries, testing, and handling a wide range of devices and OS versions.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.847Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "qa-engineer": {
     "slug": "qa-engineer",
-    "shortSummary": "QA Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote QA Engineer jobs focused on testing, quality gates, and safeguarding releases.",
+    "coreSkills": [
+      "testing",
+      "test planning",
+      "regression"
+    ],
     "keywords": [
+      "qa engineer",
+      "software tester",
+      "quality assurance",
       "QA Engineer remote jobs",
       "QA Engineer roles"
     ],
     "searchIntents": [
       "remote qa engineer jobs",
-      "qa engineer remote roles",
-      "work from home qa engineer jobs"
+      "software tester remote",
+      "manual qa tester work from home",
+      "qa analyst remote position",
+      "quality assurance engineer remote",
+      "remote qa jobs entry level"
     ],
-    "marketContext": "Remote QA Engineer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "QA engineers help teams ship confidently by designing test strategies, regression suites, and quality checks. They often work closely with product and engineering to prevent bugs before they reach users.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.848Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "test-automation-engineer": {
     "slug": "test-automation-engineer",
-    "shortSummary": "Test Automation Engineer remote jobs across global teams.",
+    "shortSummary": "Remote Test Automation Engineer roles building automated test suites for web, mobile, and APIs.",
     "coreSkills": [
       "automation",
-      "playwright",
-      "cypress"
+      "selenium",
+      "playwright"
     ],
     "keywords": [
-      "automation",
-      "playwright",
-      "cypress",
+      "test automation",
+      "qa automation",
+      "selenium",
       "Test Automation Engineer remote jobs",
       "Test Automation Engineer roles"
     ],
     "searchIntents": [
       "remote test automation engineer jobs",
-      "test automation engineer remote roles",
-      "work from home test automation engineer jobs"
+      "automation qa engineer remote",
+      "selenium automation tester remote",
+      "playwright cypress engineer remote",
+      "api test automation remote",
+      "qa automation work from home"
     ],
-    "marketContext": "Remote Test Automation Engineer roles are in demand across global companies, especially for teams building modern software engineering systems.",
+    "marketContext": "Automation engineers turn repetitive test flows into reliable suites that run on every commit. They often focus on tools like Playwright, Cypress, Selenium, or mobile test frameworks to keep regressions out.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.849Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "data-engineer": {
     "slug": "data-engineer",
-    "shortSummary": "Data Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Data Engineer jobs building reliable data pipelines, warehouses, and analytics platforms.",
+    "coreSkills": [
+      "sql",
+      "spark",
+      "etl"
+    ],
     "keywords": [
+      "data engineer",
+      "etl",
+      "spark",
       "Data Engineer remote jobs",
       "Data Engineer roles"
     ],
     "searchIntents": [
       "remote data engineer jobs",
-      "data engineer remote roles",
-      "work from home data engineer jobs"
+      "spark data engineer remote",
+      "data pipeline engineer work from home",
+      "etl engineer remote position",
+      "big data engineer remote jobs",
+      "senior data engineer remote"
     ],
-    "marketContext": "Remote Data Engineer roles are in demand across global companies, especially for teams building modern data systems.",
+    "marketContext": "Data engineers connect product events, databases, and third-party tools into clean data models. Companies rely on them to power BI dashboards, analytics, experimentation, and machine learning systems.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.850Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "machine-learning-engineer": {
     "slug": "machine-learning-engineer",
-    "shortSummary": "Machine Learning Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Machine Learning Engineer roles deploying ML models and building end-to-end ML pipelines.",
+    "coreSkills": [
+      "ml",
+      "model deployment",
+      "ml pipelines"
+    ],
     "keywords": [
+      "machine learning engineer",
+      "ml engineer",
+      "mlops",
       "Machine Learning Engineer remote jobs",
       "Machine Learning Engineer roles"
     ],
     "searchIntents": [
       "remote machine learning engineer jobs",
-      "machine learning engineer remote roles",
-      "work from home machine learning engineer jobs"
+      "ml engineer remote",
+      "mlops engineer work from home",
+      "deep learning engineer remote",
+      "data science ml engineer remote",
+      "production machine learning remote jobs"
     ],
-    "marketContext": "Remote Machine Learning Engineer roles are in demand across global companies, especially for teams building modern ai ml systems.",
+    "marketContext": "ML engineers bridge the gap between research and production, turning models into real products. They work on feature pipelines, model serving, monitoring, and continual improvement of ML systems.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.851Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "infrastructure-engineer": {
     "slug": "infrastructure-engineer",
-    "shortSummary": "Infrastructure Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Infrastructure Engineer roles owning core systems, networking, and platform reliability.",
+    "coreSkills": [
+      "linux",
+      "networking",
+      "infrastructure"
+    ],
     "keywords": [
+      "infrastructure engineer",
+      "systems engineer",
+      "platform engineer",
       "Infrastructure Engineer remote jobs",
       "Infrastructure Engineer roles"
     ],
     "searchIntents": [
       "remote infrastructure engineer jobs",
-      "infrastructure engineer remote roles",
-      "work from home infrastructure engineer jobs"
+      "platform infrastructure engineer remote",
+      "systems engineer work from home",
+      "linux infrastructure engineer remote",
+      "network infrastructure remote jobs",
+      "senior infrastructure engineer remote"
     ],
-    "marketContext": "Remote Infrastructure Engineer roles are in demand across global companies, especially for teams building modern infra systems.",
+    "marketContext": "Infrastructure engineers keep the foundations of a company’s stack reliable and secure. They work on networking, storage, compute, and internal platforms used by product teams every day.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.852Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "security-engineer": {
     "slug": "security-engineer",
-    "shortSummary": "Security Engineer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Security Engineer jobs securing applications, infrastructure, and customer data.",
+    "coreSkills": [
+      "appsec",
+      "cloud security",
+      "threat modeling"
+    ],
     "keywords": [
+      "security engineer",
+      "application security",
+      "cloud security",
       "Security Engineer remote jobs",
       "Security Engineer roles"
     ],
     "searchIntents": [
       "remote security engineer jobs",
-      "security engineer remote roles",
-      "work from home security engineer jobs"
+      "application security engineer remote",
+      "cloud security engineer work from home",
+      "product security engineer remote",
+      "security operations remote jobs",
+      "senior security engineer remote"
     ],
-    "marketContext": "Remote Security Engineer roles are in demand across global companies, especially for teams building modern security systems.",
+    "marketContext": "Security engineers help companies ship fast without exposing customers to risk. They work on threat modeling, secure coding practices, incident response, and hardening infrastructure against attacks.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.853Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "product-manager": {
     "slug": "product-manager",
-    "shortSummary": "Product Manager remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote Product Manager roles owning strategy, roadmaps, and outcomes for digital products.",
+    "coreSkills": [
+      "strategy",
+      "roadmapping",
+      "stakeholder management"
+    ],
     "keywords": [
+      "product manager",
+      "pm",
+      "product owner",
       "Product Manager remote jobs",
       "Product Manager roles"
     ],
     "searchIntents": [
       "remote product manager jobs",
-      "product manager remote roles",
-      "work from home product manager jobs"
+      "senior product manager remote",
+      "saas product manager work from home",
+      "technical product manager remote",
+      "b2b product manager remote jobs",
+      "group product manager remote"
     ],
-    "marketContext": "Remote Product Manager roles are in demand across global companies, especially for teams building modern product systems.",
+    "marketContext": "Product managers align teams on what to build and why, balancing user needs, technical constraints, and business goals. Remote PMs are especially common in SaaS, devtools, fintech, and B2B platforms.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.854Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "ux-designer": {
     "slug": "ux-designer",
-    "shortSummary": "UX Designer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote UX Designer jobs crafting user journeys, flows, and research-driven product experiences.",
+    "coreSkills": [
+      "ux",
+      "user research",
+      "prototyping"
+    ],
     "keywords": [
+      "ux designer",
+      "user experience",
+      "product designer",
       "UX Designer remote jobs",
       "UX Designer roles"
     ],
     "searchIntents": [
       "remote ux designer jobs",
-      "ux designer remote roles",
-      "work from home ux designer jobs"
+      "user experience designer remote",
+      "ux researcher remote position",
+      "product designer remote jobs",
+      "senior ux designer work from home",
+      "ux ui designer remote"
     ],
-    "marketContext": "Remote UX Designer roles are in demand across global companies, especially for teams building modern design systems.",
+    "marketContext": "UX designers work closely with PMs and engineers to understand user needs, test ideas, and refine interaction patterns. Strong UX is a core differentiator for modern SaaS and consumer products.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.855Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   },
   "ui-designer": {
     "slug": "ui-designer",
-    "shortSummary": "UI Designer remote jobs across global teams.",
-    "coreSkills": [],
+    "shortSummary": "Remote UI Designer roles focused on visual systems, design language, and polished interfaces.",
+    "coreSkills": [
+      "ui",
+      "visual design",
+      "design systems"
+    ],
     "keywords": [
+      "ui designer",
+      "visual designer",
+      "design system",
       "UI Designer remote jobs",
       "UI Designer roles"
     ],
     "searchIntents": [
       "remote ui designer jobs",
-      "ui designer remote roles",
-      "work from home ui designer jobs"
+      "ui visual designer remote",
+      "design system designer remote",
+      "product ui designer work from home",
+      "senior ui designer remote position",
+      "ui designer remote jobs worldwide"
     ],
-    "marketContext": "Remote UI Designer roles are in demand across global companies, especially for teams building modern design systems.",
+    "marketContext": "UI designers translate brand and product goals into clean, consistent interfaces. Teams rely on them to own design systems, component libraries, and the visual quality of every screen.",
     "meta": {
       "source": "seed-from-config",
       "confidence": "low",
-      "lastUpdated": "2025-12-03T13:43:00.856Z",
+      "lastUpdated": "2025-12-03T13:41:10.845Z",
       "schemaVersion": 1
     }
   }
