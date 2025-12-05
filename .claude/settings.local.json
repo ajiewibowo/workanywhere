@@ -27,7 +27,8 @@
       "Bash(pnpm tsc:*)",
       "Bash(del /Q /F \"lib\\programmatic\\data\\keywords.test.ts\" \"lib\\programmatic\\data\\categoryMap.test.ts\" \"lib\\programmatic\\search\\normalizeQuery.test.ts\")",
       "Bash(echo:*)",
-      "Bash(\"app\\remote-jobs\\[slug]\\page.tsx\")"
+      "Bash(\"app\\remote-jobs\\[slug]\\page.tsx\")",
+      "Bash(findstr:*)"
     ],
     "deny": [],
     "ask": []
