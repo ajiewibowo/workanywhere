@@ -68,7 +68,9 @@
     "enrich:generate-html": "tsx cli/enrich-generate-html.ts",
     "linkedin:worker": "tsx cli/linkedin-worker.ts",
     "seed:linkedin-posts": "tsx cli/seed-linkedin-posts.ts",
-    "programmatic:bulk": "tsx scripts/run-programmatic-bulk.ts"
+    "programmatic:bulk": "tsx scripts/run-programmatic-bulk.ts",
+    "qa:enrichment": "tsx lib/sandbox/programmatic/enrichment-qa.ts",
+    "qa:enrichment:llm": "tsx lib/sandbox/programmatic/enrichment-llm-qa.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",

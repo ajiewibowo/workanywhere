@@ -28,7 +28,9 @@
       "Bash(del /Q /F \"lib\\programmatic\\data\\keywords.test.ts\" \"lib\\programmatic\\data\\categoryMap.test.ts\" \"lib\\programmatic\\search\\normalizeQuery.test.ts\")",
       "Bash(echo:*)",
       "Bash(\"app\\remote-jobs\\[slug]\\page.tsx\")",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(dir /s /b \"lib\\programmatic\\ai-enrichment\\*\")",
+      "Bash(npx tsx:*)"
     ],
     "deny": [],
     "ask": []
