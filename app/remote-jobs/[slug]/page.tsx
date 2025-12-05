@@ -271,9 +271,9 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       {/* -------------------------------------------------- */}
       <section id="faq" className="space-y-4">
         <h2 className="role-heading">FAQ</h2>
-        {keyword.faq_questions?.length && keyword.faq_answers?.length ? (
+        {keyword.faq?.length && keyword.faq_answers?.length ? (
           <div className="space-y-3">
-            {keyword.faq_questions.map((q: string, i: number) => (
+            {keyword.faq.map((q: string, i: number) => (
               <div key={i} className="role-surface rounded-xl p-4 border role-border">
                 <p className="text-sm font-medium role-text-primary">
                   {q}
@@ -292,13 +292,13 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       {/* -------------------------------------------------- */}
       {/* FRESHNESS & BRAND CONTEXT                          */}
       {/* -------------------------------------------------- */}
-      <FreshnessBlock keyword={keyword} />
-      <BrandContextBlock keyword={keyword} />
+      <FreshnessBlock />
+      <BrandContextBlock />
 
       {/* -------------------------------------------------- */}
       {/* CTA                                                */}
       {/* -------------------------------------------------- */}
-      <RoleJobsCta keyword={keyword} />
+      <RoleJobsCta hasJobs={false} title={keyword.title} />
     </div>
   );
 }
