@@ -49,6 +49,21 @@ export const ROLES: ProgrammaticRoleConfig[] = [
     flags: { priority: "high" },
   }),
 
+  // --- SANDBOX CORE ROLES (Phase 15B) ---
+  createRoleConfig({
+    slug: "software-engineer",
+    title: "Software Engineer",
+    seoDescription:
+      "Remote Software Engineer jobs designing, building, and maintaining software systems across the stack, from backend services to user-facing applications.",
+    category: "software-engineering",
+    defaultFilters: {
+      seniority: "mid",
+      remoteLevel: "remote-only",
+      keywords: ["software", "engineer", "code", "system-design"],
+    },
+    flags: { priority: "high", featured: true },
+  }),
+
   createRoleConfig({
     slug: "full-stack-developer",
     title: "Full Stack Developer",
