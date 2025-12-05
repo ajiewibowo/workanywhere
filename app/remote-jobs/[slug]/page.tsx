@@ -3,6 +3,8 @@
 import "../role-tokens.css";
 
 import type { Metadata } from "next";
+
+// 🔹 Keyword Engine (Phase 10–12)
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
@@ -16,7 +18,18 @@ import {
 } from "@/lib/programmatic/templates/role-blocks";
 import { RoleJobsCta } from "@/lib/programmatic/templates/role-cta";
 
-// ⚠️ Next.js 15/16: params sekarang Promise
+// 🔹 RoleFactory + RoleTemplate (Phase 6 layout canggih)
+import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
+import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
+import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
+import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-metadata";
+import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
+import { stringifyRoleSchemaGraphForPage } from "@/lib/programmatic/seo/role-schema-composer";
+
+// --------------------------------------------------
+// TYPES
+// --------------------------------------------------
+
 type PageParams = {
   params: Promise<{
     slug: string;
@@ -24,35 +37,165 @@ type PageParams = {
 };
 
 // --------------------------------------------------
-// METADATA GENERATOR
+// LEGACY SLUG MAP (Phase 6–9 → Phase 10+)
 // --------------------------------------------------
-export async function generateMetadata(
-  { params }: PageParams
-): Promise<Metadata> {
-  // ⬇️ WAJIB: await params dulu
-  const { slug } = await params;
 
-  const keyword = getKeywordData(slug);
-  return generateKeywordMetadata(keyword);
+const LEGACY_SLUG_MAP: Record<string, string> = {
+  // Old short slugs → canonical Phase 10+ slugs
+  "software-engineer": "remote-software-engineer",
+  "product-manager": "remote-product-manager",
+  "project-manager": "remote-project-manager",
+  "customer-support": "remote-customer-support",
+  "content-writer": "remote-content-writer",
+
+  "frontend-engineer": "remote-frontend-developer",
+  "backend-developer": "remote-backend-developer",
+  "fullstack-developer": "remote-fullstack-developer",
+
+  // UX / design aliases
+  "ux-designer": "remote-ux-ui-designer",
+  "graphic-designer": "remote-product-designer",
+};
+
+function resolveSlug(raw: string): string {
+  return LEGACY_SLUG_MAP[raw] ?? raw;
 }
 
 // --------------------------------------------------
-// PAGE COMPONENT
+// METADATA GENERATOR (HYBRID)
 // --------------------------------------------------
-export default async function KeywordPage({ params }: PageParams) {
-  // ⬇️ WAJIB: await params dulu
-  const { slug } = await params;
+// 1) Coba RoleFactory dulu → metadata super kaya (Phase 6).
+// 2) Kalau tidak ada, fallback ke Keyword Engine (Phase 12).
+// 3) Kalau tetap tidak ada, fallback generic.
 
-  const keyword = getKeywordData(slug);
-  const parentCategory = getParentCategory(slug);
+export async function generateMetadata(
+  { params }: PageParams
+): Promise<Metadata> {
+  const { slug } = await params;
+  const resolvedSlug = resolveSlug(slug);
+
+  // 1) RoleFactory branch (layout canggih)
+  const roleConfig = getRoleConfig(resolvedSlug);
+  if (roleConfig) {
+    const meta = buildRoleMetadata(resolvedSlug);
+
+    return {
+      title: meta.title,
+      description: meta.description,
+      openGraph: {
+        ...meta.openGraph,
+        url: `https://www.workanywhere.pro/remote-jobs/${resolvedSlug}`,
+        type: "website",
+      },
+      twitter: {
+        ...meta.twitter,
+        card: "summary",
+      },
+      alternates: {
+        canonical: `/remote-jobs/${roleConfig.slug}`,
+      },
+    };
+  }
+
+  // 2) Keyword metadata (Phase 10–12)
+  const keyword = getKeywordData(resolvedSlug);
+  if (keyword) {
+    return generateKeywordMetadata(keyword);
+  }
+
+  // 3) Generic fallback (unknown slug)
+  return {
+    title: "Remote Jobs | WorkAnywhere.pro",
+    description:
+      "Find curated remote jobs from verified companies worldwide. Updated daily.",
+  };
+}
+
+// --------------------------------------------------
+// PAGE COMPONENT (HYBRID LAYOUT)
+// --------------------------------------------------
+// 1) Kalau slug ada di RoleFactory → pakai RoleTemplate (layout backend canggih dll).
+// 2) Kalau tidak ada → pakai layout keyword Phase 12 (role-tokens).
+
+export default async function RemoteJobsHybridPage({ params }: PageParams) {
+  const { slug } = await params;
+  const resolvedSlug = resolveSlug(slug);
+
+  // 1) ROLEFACTORY BRANCH (Phase 6 layout canggih)
+  const roleConfig = getRoleConfig(resolvedSlug);
+
+  if (roleConfig) {
+    const seo = resolveSeoForRole(roleConfig);
+
+    const templateConfig = {
+      slug: roleConfig.slug as any,
+      label: roleConfig.title,
+      h1: roleConfig.title,
+      seoTitle: seo.title,
+      seoDescription: seo.description,
+      path: `/remote-jobs/${roleConfig.slug}`,
+      canonicalUrl: `https://www.workanywhere.pro${seo.canonical}`,
+    };
+
+    const jobs = await loadProgrammaticJobsForRole(roleConfig.slug as any);
+
+    const semantic = getRoleSemantic(resolvedSlug);
+
+    const skillsFromSemantic = semantic && Array.isArray(semantic.coreSkills)
+      ? (semantic.coreSkills as string[])
+      : [];
+
+    const skillsFromConfig = roleConfig.defaultFilters?.keywords ?? [];
+
+    const mergedSkills = [...skillsFromSemantic, ...skillsFromConfig];
+
+    const jsonLdString = stringifyRoleJsonLd({
+      slug: roleConfig.slug,
+      title: roleConfig.title,
+      description: seo.description,
+      skills: mergedSkills,
+    });
+
+    const uniqueSkills = Array.from(
+      new Set(mergedSkills.map((s) => s.trim()).filter(Boolean))
+    );
+
+    const breadcrumbFaqJsonLd = stringifyRoleSchemaGraphForPage({
+      slug: roleConfig.slug,
+      title: roleConfig.title,
+      skills: uniqueSkills,
+      isRemoteNative: true,
+    });
+
+    return (
+      <>
+        {/* JSON-LD Schema for Occupation */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString }}
+        />
+
+        {/* JSON-LD Schema for Breadcrumb + FAQ (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: breadcrumbFaqJsonLd }}
+        />
+
+        <RoleTemplate config={templateConfig} jobs={jobs} />
+      </>
+    );
+  }
+
+  // 2) KEYWORD BRANCH (Phase 10–12 role tokens)
+  const keyword = getKeywordData(resolvedSlug);
+  const parentCategory = getParentCategory(resolvedSlug);
 
   if (!keyword) {
     return (
       <div className="remote-role-page max-w-3xl mx-auto py-20">
         <h1 className="text-2xl font-bold role-text-primary">Keyword Not Found</h1>
         <p className="mt-4 role-text-secondary">
-          This keyword does not exist in the WorkAnywhere.pro canonical
-          dictionary.
+          This keyword does not exist in the WorkAnywhere.pro canonical dictionary.
         </p>
       </div>
     );
@@ -60,7 +203,6 @@ export default async function KeywordPage({ params }: PageParams) {
 
   return (
     <div className="remote-role-page max-w-3xl mx-auto py-12 space-y-12 text-zinc-900 dark:text-zinc-50">
-  
       {/* -------------------------------------------------- */}
       {/* HERO SECTION                                       */}
       {/* -------------------------------------------------- */}
@@ -84,7 +226,9 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* AI CANONICAL SUMMARY (PLACEHOLDER – Phase 11)      */}
       {/* -------------------------------------------------- */}
       <section id="ai-summary" className="space-y-3">
-        <h2 className="mt-8 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">Overview</h2>
+        <h2 className="mt-8 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">
+          Overview
+        </h2>
         <p className="mt-2 text-sm leading-relaxed text-zinc-200">
           {/* Placeholder Phase 11 */}
         </p>
@@ -94,11 +238,15 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* PROBLEMS / PAIN POINTS BLOCK                       */}
       {/* -------------------------------------------------- */}
       <section id="problems" className="space-y-3">
-        <h3 className="mt-6 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">Common Challenges</h3>
+        <h3 className="mt-6 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">
+          Common Challenges
+        </h3>
         {keyword.problems?.length ? (
           <ul className="mt-2 space-y-1">
             {keyword.problems.map((p: string, i: number) => (
-              <li key={i} className="text-sm text-zinc-200">{p}</li>
+              <li key={i} className="text-sm text-zinc-200">
+                {p}
+              </li>
             ))}
           </ul>
         ) : (
@@ -110,9 +258,7 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* NEW: GETTING STARTED / SKILLS / TITLES             */}
       {/* -------------------------------------------------- */}
       <GettingStartedBlock keyword={keyword} />
-
       <SkillsBlock keyword={keyword} />
-
       <TitlesBlock keyword={keyword} />
 
       {/* -------------------------------------------------- */}
@@ -125,60 +271,34 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* -------------------------------------------------- */}
       <section id="faq" className="space-y-4">
         <h2 className="role-heading">FAQ</h2>
-
-        {keyword.faq?.length ? (
-          <ul className="space-y-3">
-            {keyword.faq.map((question: string, i: number) => (
-              <li key={i} className="text-sm role-text-primary">
-                <p className="font-medium">{question}</p>
-                <p className="text-sm role-text-secondary">
-                  {/* Placeholder AI-generated FAQ answers */}
+        {keyword.faq_questions?.length && keyword.faq_answers?.length ? (
+          <div className="space-y-3">
+            {keyword.faq_questions.map((q: string, i: number) => (
+              <div key={i} className="role-surface rounded-xl p-4 border role-border">
+                <p className="text-sm font-medium role-text-primary">
+                  {q}
                 </p>
-              </li>
+                <p className="mt-2 text-sm role-text-secondary">
+                  {keyword.faq_answers?.[i] ?? ""}
+                </p>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
           <p className="text-sm role-text-muted" />
         )}
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* JOB LIST BLOCK / CTA FALLBACK                      */}
+      {/* FRESHNESS & BRAND CONTEXT                          */}
       {/* -------------------------------------------------- */}
-      <RoleJobsCta
-        hasJobs={false}
-        title={keyword.title}
-        fallbackHref="/remote-jobs"
-      />
+      <FreshnessBlock keyword={keyword} />
+      <BrandContextBlock keyword={keyword} />
 
       {/* -------------------------------------------------- */}
-      {/* FRESHNESS + BRAND CONTEXT                          */}
+      {/* CTA                                                */}
       {/* -------------------------------------------------- */}
-      <FreshnessBlock />
-      <BrandContextBlock />
-
-      {/* -------------------------------------------------- */}
-      {/* INTERNAL NAVIGATION / RELATED LINKS                */}
-      {/* -------------------------------------------------- */}
-      <footer className="pt-8 border-t border-zinc-200 dark:border-zinc-700 space-y-3">
-        {keyword.related_keywords?.length ? (
-          <p className="text-xs role-text-muted">
-            Related keywords:{" "}
-            <span className="font-medium">
-              {keyword.related_keywords.join(", ")}
-            </span>
-          </p>
-        ) : null}
-
-        {keyword.related_categories?.length ? (
-          <p className="text-xs role-text-muted">
-            Related categories:{" "}
-            <span className="font-medium">
-              {keyword.related_categories.join(", ")}
-            </span>
-          </p>
-        ) : null}
-      </footer>
+      <RoleJobsCta keyword={keyword} />
     </div>
   );
 }

@@ -71,10 +71,10 @@
 
 .remote-role-page .role-surface,
 .remote-role-page .role-surface * {
-  color: #1c1917 !important; /* zinc-900-ish */
+  color: #0a0a0a !important; /* zinc-900 — ideal kontras */
 }
 
 .dark .remote-role-page .role-surface,
 .dark .remote-role-page .role-surface * {
-  color: #1c1917 !important; /* zinc-900-ish */
+  color: #0a0a0a !important; /* tetap hitam karena background putih */
 }
