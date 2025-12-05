@@ -1,208 +1,182 @@
+// app/remote-jobs/[slug]/page.tsx
+
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { getKeywordData } from "@/lib/programmatic/data/keywords";
+import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
+import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
 import {
-  getRemoteJobsConfigOrFallback,
-  remoteJobsConfig,
-} from "@/lib/remoteJobsConfig";
-import { getTierSCategoryConfig } from "@/lib/categories/tierSCategoryMap";
-import { buildMetadata } from "@/lib/seo/metadata";
-import { resolveProgrammaticRole } from "@/lib/programmatic/entity-resolver";
-import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
-import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
-import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
-import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-metadata";
-import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
-import { stringifyRoleSchemaGraphForPage } from "@/lib/programmatic/seo/role-schema-composer";
-import { getRedirectTarget } from "@/lib/programmatic/data/redirect-legacy-map";
-import { getSkillPath, isKnownSkill } from "@/lib/programmatic/data/skill-map";
+  GettingStartedBlock,
+  SkillsBlock,
+  TitlesBlock,
+  SubqueryAnswerBlock,
+  FreshnessBlock,
+  BrandContextBlock,
+} from "@/lib/programmatic/templates/role-blocks";
+import { RoleJobsCta } from "@/lib/programmatic/templates/role-cta";
 
-export const revalidate = 3600; // ISR: revalidate every hour
+// ⚠️ Next.js 15/16: params sekarang Promise
+type PageParams = {
+  params: Promise<{
+    slug: string;
+  }>;
+};
 
-export async function generateStaticParams() {
-  // Only prebuild canonical slugs from config
-  // Fallback slugs will be generated on-demand via ISR
-  return remoteJobsConfig.map((item) => ({ slug: item.slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+// --------------------------------------------------
+// METADATA GENERATOR
+// --------------------------------------------------
+export async function generateMetadata(
+  { params }: PageParams
+): Promise<Metadata> {
+  // ⬇️ WAJIB: await params dulu
   const { slug } = await params;
 
-  // 🔐 Check RoleFactory first (v1 - Phase 6)
-  const roleConfig = getRoleConfig(slug);
-  if (roleConfig) {
-    // Use buildRoleMetadata for semantic-enhanced metadata
-    const meta = buildRoleMetadata(slug);
-
-    return {
-      title: meta.title,
-      description: meta.description,
-      openGraph: {
-        ...meta.openGraph,
-        url: `https://www.workanywhere.pro/remote-jobs/${slug}`,
-        type: "website",
-      },
-      twitter: {
-        ...meta.twitter,
-        card: "summary",
-      },
-      alternates: {
-        canonical: `/remote-jobs/${slug}`,
-      },
-    };
-  }
-
-  // Check if this is a programmatic role (legacy resolver)
-  const programmaticConfig = resolveProgrammaticRole(slug);
-  if (programmaticConfig) {
-    return {
-      title: programmaticConfig.seoTitle,
-      description: programmaticConfig.seoDescription,
-      alternates: {
-        canonical: programmaticConfig.canonicalUrl,
-      },
-    };
-  }
-
-  // Fallback: existing metadata logic for non-programmatic slugs
-  const config = getRemoteJobsConfigOrFallback(slug);
-  const tierSConfig = getTierSCategoryConfig(slug);
-
-  // Use Tier S metadata if available, otherwise fallback to existing logic
-  const title = tierSConfig
-    ? `${tierSConfig.title} | WorkAnywhere.pro`
-    : `${config.label} Remote Jobs | WorkAnywhere.pro`;
-  const description = tierSConfig
-    ? tierSConfig.intent
-    : config.description ||
-      `Find curated remote ${config.label.toLowerCase()} jobs from verified companies worldwide. Updated daily.`;
-
-  return buildMetadata("roleCategory", {
-    title,
-    description,
-    pathname: `/remote-jobs/${slug}`,
-  });
+  const keyword = getKeywordData(slug);
+  return generateKeywordMetadata(keyword);
 }
 
-export default async function RemoteJobsBySlugPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+// --------------------------------------------------
+// PAGE COMPONENT
+// --------------------------------------------------
+export default async function KeywordPage({ params }: PageParams) {
+  // ⬇️ WAJIB: await params dulu
   const { slug } = await params;
 
-  // 🚧 HARD GUARD: Role page hanya valid jika slug terdaftar di RoleFactory
-  const roleConfig = getRoleConfig(slug);
+  const keyword = getKeywordData(slug);
+  const parentCategory = getParentCategory(slug);
 
-  if (!roleConfig) {
-    // 🔄 LEGACY REDIRECT LOGIC: Check for redirects before 404
-    // 1. Check legacy category/role redirects (e.g., "remote-engineering-jobs")
-    const legacyTarget = getRedirectTarget(slug);
-    if (legacyTarget) {
-      redirect(legacyTarget); // 301 redirect to /jobs?q=...
-    }
-
-    // 2. Check if slug matches a known skill (e.g., "python", "react", "communication")
-    if (isKnownSkill(slug)) {
-      redirect(getSkillPath(slug)); // Redirect to /jobs?q=...
-    }
-
-    // 3. Check if slug is in remoteJobsConfig (skill or category)
-    const configItem = remoteJobsConfig.find((item) => item.slug === slug);
-    if (configItem) {
-      // Normalize all to use q= parameter for consistent search results
-      redirect(`/jobs?q=${slug}`);
-    }
-
-    // 4. Final fallback: redirect to /jobs (search page)
-    redirect("/jobs");
+  if (!keyword) {
+    return (
+      <div className="max-w-3xl mx-auto py-20">
+        <h1 className="text-2xl font-bold">Keyword Not Found</h1>
+        <p className="mt-4 text-gray-600">
+          This keyword does not exist in the WorkAnywhere.pro canonical
+          dictionary.
+        </p>
+      </div>
+    );
   }
-
-  // ✅ Slug valid, proceed with RoleFactory data
-  const seo = resolveSeoForRole(roleConfig);
-
-  // Convert RoleFactory config to RoleTemplate format
-  const templateConfig = {
-    slug: roleConfig.slug as any, // Type will be expanded in Phase 6
-    label: roleConfig.title,
-    h1: roleConfig.title,
-    seoTitle: seo.title,
-    seoDescription: seo.description,
-    path: `/remote-jobs/${roleConfig.slug}`,
-    canonicalUrl: `https://www.workanywhere.pro${seo.canonical}`,
-  };
-
-  const jobs = await loadProgrammaticJobsForRole(roleConfig.slug as any);
-
-  // 🎯 Generate JSON-LD Schema for role page
-  const semantic = getRoleSemantic(slug);
-
-  // Gabungkan skills dari semantic.coreSkills + defaultFilters.keywords
-  const skillsFromSemantic = (semantic && Array.isArray(semantic.coreSkills))
-    ? semantic.coreSkills as string[]
-    : [];
-  const skillsFromConfig = roleConfig.defaultFilters?.keywords ?? [];
-  const mergedSkills = [...skillsFromSemantic, ...skillsFromConfig];
-
-  const jsonLdString = stringifyRoleJsonLd({
-    slug: roleConfig.slug,
-    title: roleConfig.title,
-    description: seo.description,
-    skills: mergedSkills,
-  });
-
-  // Deduplicate skills untuk Breadcrumb + FAQ
-  const uniqueSkills = Array.from(
-    new Set(mergedSkills.map((s) => s.trim()).filter(Boolean))
-  );
-
-  // 🎯 Generate Breadcrumb + FAQ JSON-LD (@graph)
-  const breadcrumbFaqJsonLd = stringifyRoleSchemaGraphForPage({
-    slug: roleConfig.slug,
-    title: roleConfig.title,
-    skills: uniqueSkills,
-    isRemoteNative: true,
-  });
 
   return (
-    <>
-      {/* JSON-LD Schema for Occupation */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdString }}
+    <div className="max-w-3xl mx-auto py-12 space-y-12">
+      {/* -------------------------------------------------- */}
+      {/* HERO SECTION                                       */}
+      {/* -------------------------------------------------- */}
+      <header className="space-y-4">
+        <h1 className="text-3xl font-bold tracking-tight">
+          {keyword.title}
+        </h1>
+
+        {parentCategory && (
+          <p className="text-xs uppercase tracking-wide text-gray-500">
+            Category:{" "}
+            <span className="font-semibold">{parentCategory}</span>
+          </p>
+        )}
+
+        <p className="text-gray-700 text-base leading-relaxed">
+          {keyword.description}
+        </p>
+      </header>
+
+      {/* -------------------------------------------------- */}
+      {/* AI CANONICAL SUMMARY (PLACEHOLDER – Phase 11)      */}
+      {/* -------------------------------------------------- */}
+      <section id="ai-summary" className="space-y-3">
+        <h2 className="text-xl font-semibold">Overview</h2>
+        <p className="text-gray-700 text-sm leading-relaxed">
+          {/* Placeholder Phase 11 */}
+        </p>
+      </section>
+
+      {/* -------------------------------------------------- */}
+      {/* PROBLEMS / PAIN POINTS BLOCK                       */}
+      {/* -------------------------------------------------- */}
+      <section id="problems" className="space-y-3">
+        <h2 className="text-xl font-semibold">Common Challenges</h2>
+        {keyword.problems?.length ? (
+          <ul className="list-disc ml-6 text-gray-700 text-sm space-y-1">
+            {keyword.problems.map((p: string, i: number) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-gray-600" />
+        )}
+      </section>
+
+      {/* -------------------------------------------------- */}
+      {/* NEW: GETTING STARTED / SKILLS / TITLES             */}
+      {/* -------------------------------------------------- */}
+      <GettingStartedBlock keyword={keyword} />
+
+      <SkillsBlock keyword={keyword} />
+
+      <TitlesBlock keyword={keyword} />
+
+      {/* -------------------------------------------------- */}
+      {/* AI SUBQUERY BLOCKS (NOW WITH QUICK ANSWERS)        */}
+      {/* -------------------------------------------------- */}
+      <SubqueryAnswerBlock keyword={keyword} />
+
+      {/* -------------------------------------------------- */}
+      {/* FAQ SECTION                                        */}
+      {/* -------------------------------------------------- */}
+      <section id="faq" className="space-y-4">
+        <h2 className="text-xl font-semibold">FAQ</h2>
+
+        {keyword.faq?.length ? (
+          <ul className="space-y-3">
+            {keyword.faq.map((question: string, i: number) => (
+              <li key={i} className="text-sm text-gray-800">
+                <p className="font-medium">{question}</p>
+                <p className="text-gray-600 text-sm">
+                  {/* Placeholder AI-generated FAQ answers */}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-gray-600" />
+        )}
+      </section>
+
+      {/* -------------------------------------------------- */}
+      {/* JOB LIST BLOCK / CTA FALLBACK                      */}
+      {/* -------------------------------------------------- */}
+      <RoleJobsCta
+        hasJobs={false}
+        title={keyword.title}
+        fallbackHref="/remote-jobs"
       />
 
-      {/* JSON-LD Schema for Breadcrumb + FAQ (@graph) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbFaqJsonLd }}
-      />
+      {/* -------------------------------------------------- */}
+      {/* FRESHNESS + BRAND CONTEXT                          */}
+      {/* -------------------------------------------------- */}
+      <FreshnessBlock />
+      <BrandContextBlock />
 
-      <RoleTemplate config={templateConfig} jobs={jobs} />
-    </>
+      {/* -------------------------------------------------- */}
+      {/* INTERNAL NAVIGATION / RELATED LINKS                */}
+      {/* -------------------------------------------------- */}
+      <footer className="pt-8 border-t border-gray-200 space-y-3">
+        {keyword.related_keywords?.length ? (
+          <p className="text-xs text-gray-600">
+            Related keywords:{" "}
+            <span className="font-medium">
+              {keyword.related_keywords.join(", ")}
+            </span>
+          </p>
+        ) : null}
+
+        {keyword.related_categories?.length ? (
+          <p className="text-xs text-gray-600">
+            Related categories:{" "}
+            <span className="font-medium">
+              {keyword.related_categories.join(", ")}
+            </span>
+          </p>
+        ) : null}
+      </footer>
+    </div>
   );
-
-  /*
-    🚫 LEGACY FALLBACK DISABLED — Phase 6 RoleFactory adalah single source of truth
-
-    Semua logic di bawah ini dimatikan:
-    - resolveProgrammaticRole (legacy resolver)
-    - RemoteJobsCategoryRootPage (non-programmatic fallback)
-    - Auto-generated placeholder pages untuk unknown slugs
-
-    Jika slug tidak ada di RoleFactory → 404.
-  */
-
-  // Check if this is a programmatic role (legacy resolver)
-  // const programmaticConfig = resolveProgrammaticRole(slug);
-  // if (programmaticConfig) {
-  //   const jobs = await loadProgrammaticJobsForRole(programmaticConfig.slug);
-  //   return <RoleTemplate config={programmaticConfig} jobs={jobs} />;
-  // }
-
-  // Fallback: existing page rendering for non-programmatic slugs
-  // return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
 }
