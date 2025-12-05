@@ -24,25 +24,7 @@ export type ExpertInsightBlock = {
 export async function generateExpertInsightBlock(
   context: EnrichmentContext
 ): Promise<ExpertInsightBlock> {
-  const prompt = buildEnrichmentPrompt(
-    context,
-    {
-      purpose: "Generate an expert-level insight block for a remote career role page.",
-      maxTokens: 200,
-    },
-    `
-Produce a single "Expert Insight" section for this role.
-
-Requirements:
-- Explain 1–3 nuanced points that experienced professionals in this role usually learn the hard way.
-- Focus on remote-work realities, collaboration, and hiring expectations.
-- Do NOT repeat the full overview. Add depth, not repetition.
-- Avoid buzzwords and fluff. Be concrete and practical.
-- Write in 2–3 short paragraphs.
-- Do NOT mention WA.pro explicitly.
-- Do NOT use headings, just plain paragraphs.
-`.trim()
-  );
+  const prompt = buildEnrichmentPrompt(context);
 
   const id = `expert_insight_${context.keywordSlug || "unknown"}`;
 
