@@ -11,10 +11,10 @@ export function GettingStartedBlock({ keyword }: KeywordProps) {
 
   return (
     <section className="mt-12 space-y-4">
-      <h2 className="text-sm font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-400 uppercase">
+      <h2 className="role-heading">
         How to Get Started
       </h2>
-      <div className="space-y-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+      <div className="space-y-2 text-sm leading-relaxed role-text-primary">
         {keyword.getting_started.map((line, idx) => (
           <p key={idx}>{line}</p>
         ))}
@@ -28,14 +28,14 @@ export function SkillsBlock({ keyword }: KeywordProps) {
 
   return (
     <section className="mt-12 space-y-4">
-      <h2 className="text-sm font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-400 uppercase">
+      <h2 className="role-heading">
         Core Skills to Focus On
       </h2>
       <ul className="grid gap-2 text-sm md:grid-cols-2">
         {keyword.core_skills.map((skill, idx) => (
           <li
             key={idx}
-            className="flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-zinc-800 dark:border-zinc-800/70 dark:bg-zinc-900/60 dark:text-zinc-100"
+            className="flex items-center rounded-md role-border role-surface px-3 py-2 role-text-primary"
           >
             {skill}
           </li>
@@ -50,14 +50,14 @@ export function TitlesBlock({ keyword }: KeywordProps) {
 
   return (
     <section className="mt-12 space-y-4">
-      <h2 className="text-sm font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-400 uppercase">
+      <h2 className="role-heading">
         Typical Remote Job Titles
       </h2>
       <ul className="flex flex-wrap gap-2 text-sm">
         {keyword.typical_titles.map((title, idx) => (
           <li
             key={idx}
-            className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-zinc-800 dark:border-zinc-800/70 dark:bg-zinc-900/70 dark:text-zinc-100"
+            className="rounded-full role-border role-surface px-3 py-1 role-text-primary"
           >
             {title}
           </li>
@@ -83,19 +83,19 @@ export function SubqueryAnswerBlock({ keyword }: KeywordProps) {
 
   return (
     <section className="mt-12 space-y-4">
-      <h2 className="text-sm font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-400 uppercase">
+      <h2 className="role-heading">
         Quick Answers to Key Questions
       </h2>
       <div className="space-y-4">
         {items.map((item, idx) => (
           <article
             key={idx}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800/70 dark:bg-zinc-900/60"
+            className="rounded-lg role-border role-surface p-4"
           >
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-semibold role-text-primary">
               {item.question}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+            <p className="mt-2 text-sm leading-relaxed role-text-secondary">
               {item.answer}
             </p>
           </article>
@@ -113,10 +113,10 @@ export function FreshnessBlock({ updatedAt }: FreshnessProps) {
   const label = updatedAt ?? new Date().toISOString().slice(0, 10);
 
   return (
-    <section className="mt-16 border-t border-zinc-200 pt-6 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+    <section className="mt-16 border-t border-zinc-200 dark:border-zinc-700 pt-6 text-xs role-text-muted">
       <p>
         Last updated:{" "}
-        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+        <span className="font-medium role-text-primary">
           {label}
         </span>
       </p>
@@ -130,7 +130,7 @@ export function FreshnessBlock({ updatedAt }: FreshnessProps) {
 
 export function BrandContextBlock() {
   return (
-    <section className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+    <section className="mt-2 text-xs role-text-muted">
       <p>
         WorkAnywhere.pro is a remote careers engine, not just a job board. We
         combine live job data, company context, and AI-assisted insights to help

@@ -1,0 +1,80 @@
+@reference "../globals.css";
+
+/* Fallback global: semua teks di role page harus terbaca jelas */
+.remote-role-page,
+.remote-role-page h1,
+.remote-role-page h2,
+.remote-role-page h3,
+.remote-role-page h4,
+.remote-role-page p,
+.remote-role-page li,
+.remote-role-page span {
+  @apply text-zinc-900 dark:text-zinc-50;
+}
+
+/* Typography Tokens – override fallback kalau dipakai */
+/* Primary text */
+.remote-role-page .role-text-primary {
+  @apply text-zinc-900 dark:text-zinc-50;
+}
+
+/* Secondary text (sedikit lebih soft, tapi tetap very readable) */
+.remote-role-page .role-text-secondary {
+  @apply text-zinc-700 dark:text-zinc-200;
+}
+
+/* Muted text (helper, label kecil) */
+.remote-role-page .role-text-muted {
+  @apply text-zinc-500 dark:text-zinc-400;
+}
+
+/* Section label */
+.remote-role-page .role-heading {
+  @apply text-xs font-semibold tracking-[0.16em] text-zinc-600 dark:text-zinc-300 uppercase;
+}
+
+/* Card background */
+.remote-role-page .role-surface {
+  @apply bg-zinc-50 dark:bg-zinc-900;
+}
+
+/* Card border */
+.remote-role-page .role-border {
+  @apply border border-zinc-200 dark:border-zinc-700;
+}
+
+/* === EMERGENCY READABILITY FIX – bypass Tailwind === */
+
+/* Default (light mode): teks gelap */
+.remote-role-page h1,
+.remote-role-page h2,
+.remote-role-page h3,
+.remote-role-page h4,
+.remote-role-page p,
+.remote-role-page li,
+.remote-role-page span {
+  color: #020617; /* zinc-950-ish */
+}
+
+/* Dark mode: paksa semua teks jadi terang */
+.dark .remote-role-page h1,
+.dark .remote-role-page h2,
+.dark .remote-role-page h3,
+.dark .remote-role-page h4,
+.dark .remote-role-page p,
+.dark .remote-role-page li,
+.dark .remote-role-page span {
+  color: #f9fafb; /* hampir putih */
+}
+
+/* === Restore text color for card/surface blocks (white backgrounds) === */
+
+.remote-role-page .role-surface,
+.remote-role-page .role-surface * {
+  color: #1c1917 !important; /* zinc-900-ish */
+}
+
+.dark .remote-role-page .role-surface,
+.dark .remote-role-page .role-surface * {
+  color: #1c1917 !important; /* zinc-900-ish */
+}

@@ -1,5 +1,7 @@
 // app/remote-jobs/[slug]/page.tsx
 
+import "../role-tokens.css";
+
 import type { Metadata } from "next";
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
@@ -46,9 +48,9 @@ export default async function KeywordPage({ params }: PageParams) {
 
   if (!keyword) {
     return (
-      <div className="max-w-3xl mx-auto py-20">
-        <h1 className="text-2xl font-bold">Keyword Not Found</h1>
-        <p className="mt-4 text-gray-600">
+      <div className="remote-role-page max-w-3xl mx-auto py-20">
+        <h1 className="text-2xl font-bold role-text-primary">Keyword Not Found</h1>
+        <p className="mt-4 role-text-secondary">
           This keyword does not exist in the WorkAnywhere.pro canonical
           dictionary.
         </p>
@@ -57,23 +59,23 @@ export default async function KeywordPage({ params }: PageParams) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-12 space-y-12">
+    <div className="remote-role-page max-w-3xl mx-auto py-12 space-y-12 text-zinc-900 dark:text-zinc-50">
+  
       {/* -------------------------------------------------- */}
       {/* HERO SECTION                                       */}
       {/* -------------------------------------------------- */}
       <header className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-3xl font-semibold text-zinc-50">
           {keyword.title}
         </h1>
 
         {parentCategory && (
-          <p className="text-xs uppercase tracking-wide text-gray-500">
-            Category:{" "}
-            <span className="font-semibold">{parentCategory}</span>
+          <p className="mt-1 text-xs text-zinc-400 uppercase tracking-[0.16em]">
+            CATEGORY: {parentCategory}
           </p>
         )}
 
-        <p className="text-gray-700 text-base leading-relaxed">
+        <p className="mt-2 text-sm text-zinc-200">
           {keyword.description}
         </p>
       </header>
@@ -82,8 +84,8 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* AI CANONICAL SUMMARY (PLACEHOLDER – Phase 11)      */}
       {/* -------------------------------------------------- */}
       <section id="ai-summary" className="space-y-3">
-        <h2 className="text-xl font-semibold">Overview</h2>
-        <p className="text-gray-700 text-sm leading-relaxed">
+        <h2 className="mt-8 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">Overview</h2>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-200">
           {/* Placeholder Phase 11 */}
         </p>
       </section>
@@ -92,15 +94,15 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* PROBLEMS / PAIN POINTS BLOCK                       */}
       {/* -------------------------------------------------- */}
       <section id="problems" className="space-y-3">
-        <h2 className="text-xl font-semibold">Common Challenges</h2>
+        <h3 className="mt-6 text-xs font-semibold tracking-[0.16em] text-zinc-400 uppercase">Common Challenges</h3>
         {keyword.problems?.length ? (
-          <ul className="list-disc ml-6 text-gray-700 text-sm space-y-1">
+          <ul className="mt-2 space-y-1">
             {keyword.problems.map((p: string, i: number) => (
-              <li key={i}>{p}</li>
+              <li key={i} className="text-sm text-zinc-200">{p}</li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-600" />
+          <p className="text-sm role-text-muted" />
         )}
       </section>
 
@@ -122,21 +124,21 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* FAQ SECTION                                        */}
       {/* -------------------------------------------------- */}
       <section id="faq" className="space-y-4">
-        <h2 className="text-xl font-semibold">FAQ</h2>
+        <h2 className="role-heading">FAQ</h2>
 
         {keyword.faq?.length ? (
           <ul className="space-y-3">
             {keyword.faq.map((question: string, i: number) => (
-              <li key={i} className="text-sm text-gray-800">
+              <li key={i} className="text-sm role-text-primary">
                 <p className="font-medium">{question}</p>
-                <p className="text-gray-600 text-sm">
+                <p className="text-sm role-text-secondary">
                   {/* Placeholder AI-generated FAQ answers */}
                 </p>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-600" />
+          <p className="text-sm role-text-muted" />
         )}
       </section>
 
@@ -158,9 +160,9 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* -------------------------------------------------- */}
       {/* INTERNAL NAVIGATION / RELATED LINKS                */}
       {/* -------------------------------------------------- */}
-      <footer className="pt-8 border-t border-gray-200 space-y-3">
+      <footer className="pt-8 border-t border-zinc-200 dark:border-zinc-700 space-y-3">
         {keyword.related_keywords?.length ? (
-          <p className="text-xs text-gray-600">
+          <p className="text-xs role-text-muted">
             Related keywords:{" "}
             <span className="font-medium">
               {keyword.related_keywords.join(", ")}
@@ -169,7 +171,7 @@ export default async function KeywordPage({ params }: PageParams) {
         ) : null}
 
         {keyword.related_categories?.length ? (
-          <p className="text-xs text-gray-600">
+          <p className="text-xs role-text-muted">
             Related categories:{" "}
             <span className="font-medium">
               {keyword.related_categories.join(", ")}
