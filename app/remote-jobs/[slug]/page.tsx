@@ -4,6 +4,14 @@ import type { Metadata } from "next";
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
+import {
+  GettingStartedBlock,
+  SkillsBlock,
+  TitlesBlock,
+  SubqueryAnswerBlock,
+  FreshnessBlock,
+  BrandContextBlock,
+} from "@/lib/programmatic/templates/role-blocks";
 
 // ⚠️ Next.js 15/16: params sekarang Promise
 type PageParams = {
@@ -96,22 +104,18 @@ export default async function KeywordPage({ params }: PageParams) {
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* AI SUBQUERY BLOCKS (Atomic H3 Sections)            */}
+      {/* NEW: GETTING STARTED / SKILLS / TITLES             */}
       {/* -------------------------------------------------- */}
-      <section id="subqueries" className="space-y-6">
-        <h2 className="text-xl font-semibold">Key Questions & Insights</h2>
+      <GettingStartedBlock keyword={keyword} />
 
-        {keyword.ai_subqueries?.map((q: string, i: number) => (
-          <article key={i} className="space-y-2">
-            <h3 className="font-semibold text-base">
-              {q}
-            </h3>
-            <p className="text-gray-700 text-sm leading-relaxed">
-              {/* Placeholder AI answer per subquery */}
-            </p>
-          </article>
-        ))}
-      </section>
+      <SkillsBlock keyword={keyword} />
+
+      <TitlesBlock keyword={keyword} />
+
+      {/* -------------------------------------------------- */}
+      {/* AI SUBQUERY BLOCKS (NOW WITH QUICK ANSWERS)        */}
+      {/* -------------------------------------------------- */}
+      <SubqueryAnswerBlock keyword={keyword} />
 
       {/* -------------------------------------------------- */}
       {/* FAQ SECTION                                        */}
@@ -139,12 +143,18 @@ export default async function KeywordPage({ params }: PageParams) {
       {/* JOB LIST BLOCK                                     */}
       {/* -------------------------------------------------- */}
       {/* Kalau sudah import: JobListForKeywordBlock, aktifkan ini */}
-      {/* 
+      {/*
       <section id="job-list" className="space-y-3">
         <h2 className="text-xl font-semibold">Remote Jobs</h2>
         <JobListForKeywordBlock keyword={keyword} />
       </section>
       */}
+
+      {/* -------------------------------------------------- */}
+      {/* FRESHNESS + BRAND CONTEXT                          */}
+      {/* -------------------------------------------------- */}
+      <FreshnessBlock />
+      <BrandContextBlock />
 
       {/* -------------------------------------------------- */}
       {/* INTERNAL NAVIGATION / RELATED LINKS                */}
