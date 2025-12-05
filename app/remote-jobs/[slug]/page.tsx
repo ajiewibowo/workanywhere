@@ -12,6 +12,7 @@ import {
   FreshnessBlock,
   BrandContextBlock,
 } from "@/lib/programmatic/templates/role-blocks";
+import { RoleJobsCta } from "@/lib/programmatic/templates/role-cta";
 
 // ⚠️ Next.js 15/16: params sekarang Promise
 type PageParams = {
@@ -140,15 +141,13 @@ export default async function KeywordPage({ params }: PageParams) {
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* JOB LIST BLOCK                                     */}
+      {/* JOB LIST BLOCK / CTA FALLBACK                      */}
       {/* -------------------------------------------------- */}
-      {/* Kalau sudah import: JobListForKeywordBlock, aktifkan ini */}
-      {/*
-      <section id="job-list" className="space-y-3">
-        <h2 className="text-xl font-semibold">Remote Jobs</h2>
-        <JobListForKeywordBlock keyword={keyword} />
-      </section>
-      */}
+      <RoleJobsCta
+        hasJobs={false}
+        title={keyword.title}
+        fallbackHref="/remote-jobs"
+      />
 
       {/* -------------------------------------------------- */}
       {/* FRESHNESS + BRAND CONTEXT                          */}
