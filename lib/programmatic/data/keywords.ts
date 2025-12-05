@@ -36,10 +36,6 @@ export interface Keyword {
   core_skills: string[];
   typical_titles: string[];
   faq_answers: string[];
-  overview?: string;
-  brand_context?: string;
-  lastUpdatedISO?: string;
-  faq_questions?: string[];
 }
 
 export const KEYWORDS: Keyword[] = [
@@ -88,17 +84,8 @@ export const KEYWORDS: Keyword[] = [
       "Operations Assistant"
     ],
     faq_answers: [
-      "You can start by targeting roles that focus on simple, repeatable tasks such as data entry, customer support, or virtual assistance. Combine a strong, clean resume, a clear LinkedIn profile, and a few portfolio samples or small projects to prove you can follow instructions and show up reliably.",
-      "You do not need perfect English, but you must be understandable and able to write clear, simple messages. Focus on basic grammar, polite tone, and quick responses. Many companies care more about reliability, attitude, and communication clarity than native-level fluency.",
-      "The easiest entry-level remote jobs often include virtual assistant, basic data entry, chat support, content moderation, and simple social media support. These roles typically provide structured tasks, training, and a stable way to build remote-work experience."
-    ],
-    overview: "Entry-level remote jobs are starter roles where you can learn on the job, support simple workflows, and build experience without commuting to an office.",
-    brand_context: "WorkAnywhere.pro helps you turn entry-level remote roles into a real career path. We surface legit companies, highlight skills you can grow from zero, and give you salary and role insights so you do not get stuck in low-pay gigs forever.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "How can I get an entry-level remote job with no experience?",
-      "Do I need perfect English to qualify for entry-level remote roles?",
-      "Which entry-level remote jobs are easiest to start with?"
+      "You qualify for entry-level roles by showing basic skills, clear communication, and consistency, even without deep experience.",
+      "Entry-level remote jobs are competitive, but candidates who apply regularly and show real effort stand out quickly."
     ]
   },
   {
@@ -136,17 +123,8 @@ export const KEYWORDS: Keyword[] = [
       "Virtual Assistant (Entry-Level)"
     ],
     faq_answers: [
-      "Yes, they exist, but you need to filter carefully. Some companies genuinely invest in beginners for support, operations, or junior roles, while others hide unrealistic expectations behind 'no experience needed'. Always check company reputation, contract details, and pay structure.",
-      "Start with universal skills: basic computer literacy, written communication, using productivity tools like Google Workspace, and simple task management. From there, stack one career skill such as customer support, sales development, content ops, or basic design.",
-      "Absolutely. Many senior remote professionals started in low-barrier roles and used them as stepping stones. If you show up consistently, learn fast, and keep improving your skills, no-experience roles can convert into full-time, specialized, and better-paying careers."
-    ],
-    overview: "No-experience remote jobs are roles designed for people who are new to the workforce or switching careers and willing to learn on the job.",
-    brand_context: "WorkAnywhere.pro specializes in surfacing remote roles where companies explicitly welcome beginners. We help you filter out scammy listings, focus on legit employers, and understand which skills to build first so you can move from no experience to in-demand talent.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Are no-experience remote jobs actually real?",
-      "What skills should I learn first if I have no experience?",
-      "Can no-experience remote roles grow into a long-term career?"
+      "Yes, you can get hired remotely with zero experience if you show you can learn fast and communicate clearly.",
+      "A small project or simple portfolio page often helps more than a long CV with no real examples."
     ]
   },
   {
@@ -186,17 +164,8 @@ export const KEYWORDS: Keyword[] = [
       "Admin Support Specialist"
     ],
     faq_answers: [
-      "On a typical day you might manage email, update calendars, book calls, prepare simple reports, update spreadsheets, and follow up with clients or partners. The best VAs also anticipate problems, keep stakeholders informed, and reduce mental load for the people they support.",
-      "Office experience helps, but it is not mandatory. What matters is: strong communication, attention to detail, consistent availability, and the ability to learn tools like Google Calendar, Notion, Trello, or CRM systems. You can practice these on your own before applying.",
-      "Rates vary by region and skill level. Entry-level VAs may start with modest hourly pay, while specialized VAs who handle operations, marketing support, or executive assistance can earn significantly more, especially with stable long-term clients or full-time contracts."
-    ],
-    overview: "Remote virtual assistant jobs focus on handling schedules, inboxes, simple research, and admin tasks for founders, teams, or small businesses.",
-    brand_context: "WorkAnywhere.pro helps aspiring virtual assistants understand real client expectations, typical rates, and the tech stack used in professional VA work. We highlight roles that value reliability and proactive support instead of treating VAs as disposable cheap labor.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What does a remote virtual assistant do day to day?",
-      "Do I need previous office experience to become a virtual assistant?",
-      "How much can a remote virtual assistant earn?"
+      "You can start as a virtual assistant by learning basic admin tools and offering simple services to small clients or founders.",
+      "Clients care more about reliability, response time, and clarity than about degrees or certifications."
     ]
   },
   {
@@ -236,17 +205,8 @@ export const KEYWORDS: Keyword[] = [
       "Live Chat Agent"
     ],
     faq_answers: [
-      "Core skills include active listening, empathy, clear written communication, and the ability to stay calm under pressure. You also need to follow procedures accurately, navigate multiple tools at once, and summarize issues clearly for engineering or product teams.",
-      "It can be challenging when you deal with upset customers, but a good company gives you scripts, boundaries, and escalation paths so you are not alone. Taking breaks, using templates, and not taking messages personally helps you stay stable in the long term.",
-      "Yes. Many people move from support into customer success, product ops, marketing, or QA. Your deep exposure to user pain points can become a powerful advantage if you learn to document issues clearly and collaborate with cross-functional teams."
-    ],
-    overview: "Remote customer support jobs focus on helping users via chat, email, or calls, solving issues, and protecting the relationship between the company and its customers.",
-    brand_context: "WorkAnywhere.pro curates remote customer support roles that are not just ticket factories. We help you find companies that invest in training, use clear playbooks, and offer growth paths into QA, product, success, or operations roles.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What skills are essential for remote customer support jobs?",
-      "Is remote customer support work emotionally draining?",
-      "Can I grow beyond customer support into other roles?"
+      "Many remote support jobs include typing tests because speed and accuracy strongly affect response time.",
+      "Support roles are often beginner-friendly if you can stay calm, follow playbooks, and communicate in a friendly, professional way."
     ]
   },
   {
@@ -285,17 +245,8 @@ export const KEYWORDS: Keyword[] = [
       "Back Office Assistant"
     ],
     faq_answers: [
-      "You mostly need strong attention to detail, basic spreadsheet skills, and the ability to follow formatting rules. Being comfortable with tools like Excel, Google Sheets, and simple web forms is usually enough to start.",
-      "Be careful with listings that ask for upfront payments, vague job descriptions, or unrealistic earnings for simple work. Always research the company, check reviews, and prefer platforms or employers with clear contracts and payment terms.",
-      "Yes. Data entry can be a way into operations, analytics support, or administrative roles. As you learn how data is used, you can grow into QA, reporting, or coordinator positions that offer more responsibility and better pay."
-    ],
-    overview: "Remote data entry jobs involve entering, cleaning, and validating information in spreadsheets, CRMs, or internal tools with high accuracy.",
-    brand_context: "WorkAnywhere.pro helps you separate low-quality data entry gigs from legitimate roles with stable workloads and fair pay. We highlight companies that care about process, documentation, and training instead of rushing you through unrealistic volumes.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Do I need advanced technical skills for remote data entry?",
-      "How can I avoid scams when applying for data entry jobs?",
-      "Can data entry experience lead to higher-level roles?"
+      "Typing speed helps you qualify for more data entry roles, but accuracy is usually more important than raw speed.",
+      "Data entry can be a solid starting point for beginners who want remote work and are comfortable with repetitive tasks."
     ]
   },
   {
@@ -334,17 +285,8 @@ export const KEYWORDS: Keyword[] = [
       "Team Assistant"
     ],
     faq_answers: [
-      "The lines often blur, but administrative assistants are usually more embedded in internal processes, documentation, and reporting, while virtual assistants often support individuals or small teams. Admin roles may involve more compliance, records, and internal coordination.",
-      "No, but prior office or operations experience is helpful. If you are new, focus on learning document management, scheduling, basic finance processes, and strong written communication. Show that you are reliable and organized across time zones.",
-      "Common tools include Google Workspace, Microsoft 365, Slack, Zoom, Notion, task managers like Asana or Trello, and sometimes basic accounting or HR systems. You do not need to master everything, but you should be comfortable learning new tools quickly."
-    ],
-    overview: "Remote administrative assistant jobs keep teams organized by handling documents, reports, scheduling, and coordination tasks behind the scenes.",
-    brand_context: "WorkAnywhere.pro helps you translate classic admin skills into remote-ready capabilities. We show you which tools modern teams use and how to present your experience in a way that matches remote-first companies.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What is the difference between an administrative assistant and a virtual assistant?",
-      "Do I need corporate background to work as a remote admin assistant?",
-      "Which tools should I learn for remote administrative roles?"
+      "Prior office experience helps, but you can compensate with strong organization skills and references from smaller projects.",
+      "Admin assistant roles reward people who keep teams on track and communicate clearly, even without big-company backgrounds."
     ]
   },
   {
@@ -383,17 +325,8 @@ export const KEYWORDS: Keyword[] = [
       "Implementation Manager"
     ],
     faq_answers: [
-      "Remote PMs rely more on documentation, written updates, and clear async communication instead of hallway conversations. You need to design processes that work across time zones and make sure stakeholders have visibility even when you are offline.",
-      "Core skills include planning, risk management, stakeholder communication, and the ability to translate strategy into concrete tasks. In remote setups you also need strong async writing, tool fluency, and empathy for teams working in different time zones.",
-      "Certifications like PMP or Scrum can help, but they are not mandatory. Many hiring managers care more about your track record: shipped projects, clear reporting, and the ability to keep teams focused and unblocked in a distributed environment."
-    ],
-    overview: "Remote project manager jobs are responsible for planning work, aligning teams, tracking progress, and delivering outcomes on time across distributed teams.",
-    brand_context: "WorkAnywhere.pro helps remote project managers understand how expectations change in async, global teams. We surface roles that value clarity, documentation, and realistic scope management, not just endless meetings and fire fighting.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What does a remote project manager do differently from an on-site PM?",
-      "Which skills are critical for remote project management?",
-      "Do I need a certification to get a remote project manager role?"
+      "PMP is not strictly required for most remote PM roles, especially in startups and smaller companies.",
+      "What matters most is your ability to move projects forward, communicate clearly, and manage scope and risks."
     ]
   },
   {
@@ -433,17 +366,8 @@ export const KEYWORDS: Keyword[] = [
       "Product Strategist"
     ],
     faq_answers: [
-      "Yes, many PMs come from roles like engineering, design, marketing, or operations. You need to show that you can understand user problems, write clear specs, prioritize trade-offs, and work with cross-functional teams in a structured way.",
-      "Remote PMs must lean heavily on written documents, structured discovery, and async alignment instead of quick in-person chats. You need strong product sense plus the ability to bring clarity through specs, roadmaps, and crisp updates.",
-      "Common entry paths include engineering, UX/design, data analysis, customer success, and founder/operator roles. If you already work close to users and product decisions, you can reposition your experience towards a product management narrative."
-    ],
-    overview: "Remote product manager jobs focus on understanding user problems, prioritizing features, and coordinating teams to build the right solutions.",
-    brand_context: "WorkAnywhere.pro helps remote PMs and aspiring PMs find roles where product work is driven by real user insights, not just stakeholder opinions. We highlight companies that support async discovery, data-informed decisions, and clear product strategy.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Can I become a remote product manager without prior PM title?",
-      "What changes when doing product management fully remote?",
-      "Which backgrounds transition well into remote product management?"
+      "Product management is remote-friendly, especially in SaaS and tech companies that already work asynchronously.",
+      "Transitioning into PM is easier if you already have experience in engineering, design, operations, or analytics."
     ]
   },
   {
@@ -483,17 +407,8 @@ export const KEYWORDS: Keyword[] = [
       "Web Developer"
     ],
     faq_answers: [
-      "You should be comfortable with HTML, CSS, JavaScript or TypeScript, and at least one major framework such as React. Most teams also expect familiarity with version control, basic testing, and collaboration with designers and backend engineers.",
-      "A portfolio is strongly recommended. It does not have to be fancy, but it should show real interfaces, clean code, and before/after improvements. Employers want proof that you can ship usable, maintainable frontends.",
-      "Yes, but competition is high. Juniors who succeed remotely usually have strong self-management, clear communication, and a portfolio that proves they can deliver value even without constant supervision."
-    ],
-    overview: "Remote frontend developer jobs focus on building user interfaces, components, and interactions for web or mobile applications.",
-    brand_context: "WorkAnywhere.pro helps frontend developers target remote roles that value quality, DX, and design collaboration. We highlight stacks, frameworks, and expectations so you can position your portfolio for modern, product-led companies.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What skills do companies expect from remote frontend developers?",
-      "Is a portfolio required for remote frontend roles?",
-      "Can junior frontend developers work fully remote?"
+      "React is still a core skill for many remote frontend jobs, especially for modern SaaS companies.",
+      "A focused portfolio with 3 to 5 clean projects often matters more than long lists of frameworks."
     ]
   },
   {
@@ -532,17 +447,8 @@ export const KEYWORDS: Keyword[] = [
       "Backend Software Engineer"
     ],
     faq_answers: [
-      "Most roles expect solid knowledge of at least one backend language (like Node.js, Python, Go, or Java), database fundamentals, and API design. Familiarity with authentication, logging, and monitoring is also valuable.",
-      "You do not have to be a full DevOps engineer, but understanding CI/CD, containerization, and basic cloud concepts will make you far more effective. It also helps build trust that you can own services end-to-end.",
-      "Yes, if you can show personal projects, open-source contributions, or internships that demonstrate you can design and maintain real services. Employers look for evidence of ownership and reliability more than a long CV."
-    ],
-    overview: "Remote backend developer jobs focus on APIs, data models, performance, and the infrastructure behind applications.",
-    brand_context: "WorkAnywhere.pro helps backend developers find remote roles where they can work on meaningful systems instead of random quick fixes. We show you typical stacks, hosting environments, and problem spaces so you can target the right opportunities.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What technologies should I know for remote backend roles?",
-      "How important is DevOps knowledge for backend developers?",
-      "Can I work remote as a backend dev with limited production experience?"
+      "Node.js can be enough for backend roles if you show strong fundamentals and can design clean APIs.",
+      "Backend developers who understand databases, security basics, and observability are in high demand for remote roles."
     ]
   },
   {
@@ -581,17 +487,8 @@ export const KEYWORDS: Keyword[] = [
       "Web Engineer"
     ],
     faq_answers: [
-      "Companies expect you to be comfortable building UI, wiring APIs, working with databases, and debugging across the stack. You do not need to know every tool, but you must be confident moving between layers and collaborating with specialists.",
-      "Both matter. Having a core strength (such as frontend UX or backend architecture) plus working knowledge of the other side is often ideal. Remote teams appreciate engineers who can unblock themselves and move a feature forward without waiting on others.",
-      "Prepare 2–3 stories where you owned a feature or system across frontend and backend. Show how you designed the solution, chose trade-offs, and collaborated with designers, PMs, or other engineers."
-    ],
-    overview: "Remote fullstack developer jobs cover both frontend experiences and backend logic, often in lean teams that value ownership.",
-    brand_context: "WorkAnywhere.pro helps fullstack developers showcase the depth and breadth of their work. We emphasize projects where you own features end-to-end, making it easier for remote-first companies to trust your impact.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What do companies expect from a remote fullstack developer?",
-      "Is it better to be deeply specialized or broadly fullstack?",
-      "How can I present my fullstack skills in interviews?"
+      "Backend experience is helpful for fullstack jobs, but you can grow into it from a frontend-heavy background.",
+      "Fullstack roles are valuable for smaller teams that need engineers who can ship complete features by themselves."
     ]
   },
   {
@@ -631,17 +528,8 @@ export const KEYWORDS: Keyword[] = [
       "Platform Engineer"
     ],
     faq_answers: [
-      "In practice the terms overlap, but 'software engineer' can imply broader responsibility: understanding requirements, designing systems, and owning quality and operations. The exact scope depends on the company and team size.",
-      "Not always. Some roles require heavy overlap with a core timezone, but many remote-first companies design async workflows. You usually need at least a few hours of overlap for meetings and deep collaboration.",
-      "Visibility comes from clear communication: progress updates, thoughtful comments, good documentation, and proactive problem-solving. Remote engineers who ship consistently and communicate clearly tend to get more trust and autonomy."
-    ],
-    overview: "Remote software engineer jobs span design, implementation, testing, and maintenance of software systems across various stacks.",
-    brand_context: "WorkAnywhere.pro helps software engineers navigate the wide landscape of remote roles. We highlight roles by stack, domain, and seniority so you can focus on opportunities that match your strengths and growth direction.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What is the difference between 'software engineer' and 'developer' in remote roles?",
-      "Do remote software engineers need to overlap fully with US hours?",
-      "How can I stay visible and trusted as a remote engineer?"
+      "Global remote hiring is competitive, but strong fundamentals and a few solid projects can still stand out.",
+      "Many remote SWE roles value clarity, communication, and ownership just as much as pure coding skill."
     ]
   },
   {
@@ -681,17 +569,8 @@ export const KEYWORDS: Keyword[] = [
       "API Engineer"
     ],
     faq_answers: [
-      "For web roles, frameworks like Django and FastAPI are popular. For data-related roles, familiarity with pandas, SQL, and basic ETL concepts is valuable. Many teams also expect experience with testing and packaging.",
-      "Yes. Python is used in backend APIs, automation, DevOps tooling, integrations, and internal platforms, not just data science. Remote companies often need Python engineers to glue systems together and keep workflows reliable.",
-      "A mix of clean GitHub repos, small but real-world projects, and contributions to libraries or tools can go a long way. Show that you can write maintainable code and handle typical problems like configuration, logging, and error handling."
-    ],
-    overview: "Remote Python developer jobs focus on building backend services, data pipelines, automation scripts, or ML tooling with Python.",
-    brand_context: "WorkAnywhere.pro helps Python developers find remote roles in web, data, and automation. We highlight opportunities where Python is a core part of the stack rather than a side script nobody maintains.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Which Python frameworks should I learn for remote roles?",
-      "Are there many remote Python jobs outside of data science?",
-      "How can I prove my Python skills to remote employers?"
+      "Django can be enough for many Python jobs, especially in web and API-heavy environments.",
+      "Python developers who blend web, automation, and data skills are especially valuable for remote-first teams."
     ]
   },
   {
@@ -731,17 +610,8 @@ export const KEYWORDS: Keyword[] = [
       "Web Frontend Developer"
     ],
     faq_answers: [
-      "Next.js has become a common expectation for web React roles, but not every company requires it. Understanding server-side rendering, routing, and basic performance patterns will make you more competitive.",
-      "Show a few focused projects that demonstrate state management, API integration, routing, and good UX. Highlight thoughtful components, error states, and accessibility rather than just flashy UI.",
-      "Differentiate yourself with strong fundamentals, clear code, and understanding of performance and accessibility. Writing about your work, contributing to small libraries, or building internal tools can also make you stand out."
-    ],
-    overview: "Remote React developer jobs focus on building interactive, performant user interfaces using React and its ecosystem.",
-    brand_context: "WorkAnywhere.pro helps React developers find remote roles at companies that care about UX and code quality. We surface roles that use modern tooling, not just legacy create-react-apps glued together.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Do remote React roles require Next.js experience?",
-      "What should I include in my React portfolio?",
-      "How do I stand out in a crowded remote React job market?"
+      "React remains one of the most in-demand skills for frontend roles, even with new frameworks appearing.",
+      "Developers who combine React with TypeScript and Next.js usually have stronger remote opportunities."
     ]
   },
   {
@@ -781,17 +651,8 @@ export const KEYWORDS: Keyword[] = [
       "Content Marketer"
     ],
     faq_answers: [
-      "Common remote roles include content marketing, SEO, paid media, lifecycle marketing, product marketing, and social media management. Some teams hire generalists, especially in early-stage startups.",
-      "Specialization helps, but being T-shaped is powerful: have one deep area (like content or paid) plus working knowledge of adjacent channels. Remote teams appreciate marketers who can collaborate across functions and understand the full funnel.",
-      "Collaboration happens through shared briefs, async docs, and regular syncs. Strong remote marketers bring structured insights from campaigns into product and sales conversations so the whole company learns from customer behavior."
-    ],
-    overview: "Remote marketing jobs span content, performance, growth, product marketing, and community across digital channels.",
-    brand_context: "WorkAnywhere.pro helps marketers find remote roles where impact is measured by outcomes, not just vanity metrics. We highlight companies that value experimentation, clear hypotheses, and long-term brand building.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What types of remote marketing roles are most common?",
-      "Do I need to specialize to get a good remote marketing job?",
-      "How do remote marketers collaborate with product and sales?"
+      "Marketing is remote-friendly because many channels and tools are fully online.",
+      "Degrees help less than real campaigns, measurable results, and clear case studies."
     ]
   },
   {
@@ -831,17 +692,8 @@ export const KEYWORDS: Keyword[] = [
       "Blog Writer"
     ],
     faq_answers: [
-      "Niche expertise helps you charge more and work with better clients, but you can start broader. Over time, many successful remote writers pick a domain like SaaS, fintech, HR, or developer tools and go deep.",
-      "Set clear floors for your rates, avoid clients who pay per word at unsustainable levels, and track the impact of your content on signups, demos, or engagement. The more business impact you can prove, the less you compete purely on price.",
-      "Include pieces that show depth, structure, and clear outcomes. Case studies, long-form guides, email sequences, and product-led content often perform better than generic blog posts when hiring managers review your work."
-    ],
-    overview: "Remote content writer jobs focus on producing articles, guides, scripts, or copy that attract, educate, and convert audiences.",
-    brand_context: "WorkAnywhere.pro helps writers position themselves beyond generic SEO content. We highlight remote roles that value expertise, clear voice, and measurable impact on pipeline or product adoption.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Do I need niche expertise to be a remote content writer?",
-      "How do I avoid being stuck in low-paying writing gigs?",
-      "What should a strong content writing portfolio include?"
+      "SEO knowledge is not strictly required, but it helps content get discovered and makes you more valuable.",
+      "Companies still hire human writers for voice, nuance, and expertise that generic AI output cannot match."
     ]
   },
   {
@@ -881,17 +733,8 @@ export const KEYWORDS: Keyword[] = [
       "Account Executive (Junior)"
     ],
     faq_answers: [
-      "Yes, many SDR and BDR roles are remote-friendly. If you are new, focus on building resilience, communication skills, and familiarity with CRM tools. A willingness to learn, follow scripts, and iterate quickly is crucial.",
-      "Common tools include CRMs (like HubSpot or Salesforce), email sequencing tools, dialers, LinkedIn, and meeting platforms like Zoom. You will also use internal tools for playbooks, training, and reporting.",
-      "Most companies pay commissions via standard payroll, often with monthly or quarterly payouts based on closed deals or qualified opportunities. Always ask for clear written details on quota, accelerators, and clawback rules before accepting an offer."
-    ],
-    overview: "Remote sales jobs involve reaching out to prospects, running calls, managing pipelines, and closing deals without being in the same room as your customers.",
-    brand_context: "WorkAnywhere.pro helps remote sales professionals and beginners find roles with clear compensation structures and realistic targets. We highlight companies that invest in enablement, not just burn reps through impossible quotas.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Can I start a sales career fully remote?",
-      "What tools do remote sales teams use every day?",
-      "How are commissions handled in remote sales roles?"
+      "SDR work can be stressful because it is metrics-driven, but it can also open doors to higher-paying sales roles.",
+      "People who are resilient, curious, and consistent often grow very quickly in remote sales careers."
     ]
   },
   {
@@ -931,17 +774,8 @@ export const KEYWORDS: Keyword[] = [
       "Content Manager"
     ],
     faq_answers: [
-      "You do not need to be active everywhere, but you should understand how major platforms work and where your target audience spends time. Most roles focus on a core set of 1–3 platforms that matter most for the brand.",
-      "Success is usually measured through engagement quality, reach in the right audience, traffic or signups, and brand perception. Mature teams look at contribution to pipeline, not just likes.",
-      "Yes. Many people move from social media into content strategy, brand marketing, community, or lifecycle roles. Your understanding of audience behavior is a strong asset across the marketing organization."
-    ],
-    overview: "Remote social media manager jobs focus on planning, creating, and analyzing content across platforms like Instagram, LinkedIn, TikTok, or X.",
-    brand_context: "WorkAnywhere.pro helps social media managers escape pure posting chaos. We highlight roles that include strategy, analytics, and collaboration with brand, product, and support teams—not just 'post 10 times a day' expectations.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Do I need to be on every platform to be a social media manager?",
-      "How is success measured in remote social media roles?",
-      "Can social media management lead to broader marketing roles?"
+      "SEO knowledge is helpful but not mandatory; understanding how algorithms surface content is more critical.",
+      "Strong SMMs combine creative ideas with consistent posting and data-driven iteration."
     ]
   },
   {
@@ -981,17 +815,8 @@ export const KEYWORDS: Keyword[] = [
       "Interaction Designer"
     ],
     faq_answers: [
-      "You do not have to be a full developer, but understanding frontend constraints and being able to talk to engineers helps a lot. Basic knowledge of how designs translate into components makes collaboration smoother.",
-      "Focus on case studies that show the problem, your process, and the outcome. Recruiters want to see how you think, not just polished screens. Include research insights, iterations, and how your work affected metrics or user behavior.",
-      "Remote designers rely on async tools: design systems, shared Figma files, Loom walkthroughs, and structured documentation. Clear communication and regular check-ins with PMs and engineers are key to avoiding misalignment."
-    ],
-    overview: "Remote UX/UI designer jobs blend user research, interaction design, and visual design to create usable, attractive digital experiences.",
-    brand_context: "WorkAnywhere.pro helps designers find remote roles that respect UX thinking, not just quick pixels. We highlight companies with real discovery, design systems, and collaboration with product and engineering.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "Do remote UX/UI designers need to code?",
-      "What should a remote UX/UI portfolio focus on?",
-      "How do designers collaborate effectively in remote teams?"
+      "Designers do not need to code to be effective, but understanding how interfaces are implemented helps collaboration.",
+      "Remote UX and UI roles are in demand, but portfolios with clear stories matter more than visual polish alone."
     ]
   },
   {
@@ -1031,17 +856,8 @@ export const KEYWORDS: Keyword[] = [
       "UX/UI Product Designer"
     ],
     faq_answers: [
-      "Product designers often own the end-to-end experience for a problem space: understanding users, mapping flows, designing interfaces, and partnering on success metrics. UX/UI roles may focus more on research or visual design individually.",
-      "In strong teams, yes. Product designers join discovery calls, help frame problems, explore solutions, and run experiments. Remote setups rely heavily on their ability to document insights and collaborate asynchronously.",
-      "Highlight projects where you shaped what to build, not only how it looks. Show trade-offs, metrics, and how you collaborated with PMs or engineers. Explain why you chose certain flows, not just that they look good."
-    ],
-    overview: "Remote product designer jobs sit at the intersection of UX, UI, and product strategy, helping teams ship experiences that solve real problems.",
-    brand_context: "WorkAnywhere.pro helps product designers position themselves as strategic partners, not just interface makers. We highlight remote roles where designers are involved in discovery, prioritization, and experimentation.",
-    lastUpdatedISO: "2025-12-05",
-    faq_questions: [
-      "What is the difference between a product designer and a UX/UI designer?",
-      "Do remote product designers participate in product strategy?",
-      "How can I show product thinking in my portfolio?"
+      "Product design is not beginner-friendly in most companies, but you can grow into it from UX, UI, or front-of-house roles.",
+      "Product designers who align with business goals and user outcomes are highly valued in remote-first product teams."
     ]
   }
 ];

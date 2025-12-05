@@ -30,7 +30,10 @@
       "Bash(\"app\\remote-jobs\\[slug]\\page.tsx\")",
       "Bash(findstr:*)",
       "Bash(dir /s /b \"lib\\programmatic\\ai-enrichment\\*\")",
-      "Bash(npx tsx:*)"
+      "Bash(npx tsx:*)",
+      "Bash(dir /s /b old-role-page*.tsx)",
+      "Bash(where:*)",
+      "Bash(del /F old-role-page-213bdb6.tsx old-role-page-a901210.tsx old-role-page-6ae2f58.tsx)"
     ],
     "deny": [],
     "ask": []

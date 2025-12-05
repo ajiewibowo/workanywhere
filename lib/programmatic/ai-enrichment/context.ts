@@ -70,13 +70,11 @@ export function buildEnrichmentContextFromKeywordSlug(
   // FAQ mapping:
   // - Prioritas pakai faq_questions + faq_answers jika tersedia.
   // - Kalau tidak ada faq_questions, pakai faq sebagai pertanyaan.
-  const faqQuestions = keyword.faq_questions && keyword.faq_questions.length > 0
-    ? keyword.faq_questions
-    : keyword.faq ?? [];
+  const faqQuestions = keyword.faq ?? [];
 
   const faqAnswers = keyword.faq_answers ?? [];
 
-  const faq = faqQuestions.map((q, index) => ({
+  const faq = faqQuestions.map((q: string, index: number) => ({
     q,
     a: faqAnswers[index] ?? "",
   }));
@@ -84,15 +82,15 @@ export function buildEnrichmentContextFromKeywordSlug(
   return {
     keywordSlug: slug,
     keyword: keyword.title || slug.replace(/-/g, " "),
-    overview: keyword.overview ?? keyword.description ?? "",
+    overview: keyword.description ?? "",
     problems: keyword.problems ?? [],
     gettingStarted: keyword.getting_started ?? [],
     skills: keyword.core_skills ?? [],
     titles: keyword.typical_titles ?? [],
     subqueries: keyword.ai_subqueries ?? [],
     faq,
-    brandContext: keyword.brand_context ?? "",
-    lastUpdatedISO: keyword.lastUpdatedISO ?? new Date().toISOString(),
+    brandContext: "",
+    lastUpdatedISO: new Date().toISOString(),
     centroidVector: undefined,
     personaTags: [],
   };
