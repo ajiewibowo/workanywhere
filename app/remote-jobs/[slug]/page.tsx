@@ -4,12 +4,12 @@ import type { Metadata } from "next";
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
-import { JobListForKeywordBlock } from "@/lib/programmatic/block-composer/job-list-for-keyword";
 
+// ⚠️ Next.js 15/16: params sekarang Promise
 type PageParams = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 // --------------------------------------------------
@@ -18,8 +18,10 @@ type PageParams = {
 export async function generateMetadata(
   { params }: PageParams
 ): Promise<Metadata> {
-  const keyword = getKeywordData(params.slug);
+  // ⬇️ WAJIB: await params dulu
+  const { slug } = await params;
 
+  const keyword = getKeywordData(slug);
   return generateKeywordMetadata(keyword);
 }
 
@@ -27,8 +29,11 @@ export async function generateMetadata(
 // PAGE COMPONENT
 // --------------------------------------------------
 export default async function KeywordPage({ params }: PageParams) {
-  const keyword = getKeywordData(params.slug);
-  const parentCategory = getParentCategory(params.slug);
+  // ⬇️ WAJIB: await params dulu
+  const { slug } = await params;
+
+  const keyword = getKeywordData(slug);
+  const parentCategory = getParentCategory(slug);
 
   if (!keyword) {
     return (
@@ -65,21 +70,17 @@ export default async function KeywordPage({ params }: PageParams) {
       </header>
 
       {/* -------------------------------------------------- */}
-      {/* AI CANONICAL SUMMARY (PLACEHOLDER  Phase 11)      */}
+      {/* AI CANONICAL SUMMARY (PLACEHOLDER – Phase 11)      */}
       {/* -------------------------------------------------- */}
       <section id="ai-summary" className="space-y-3">
         <h2 className="text-xl font-semibold">Overview</h2>
         <p className="text-gray-700 text-sm leading-relaxed">
-          {/*
-            Placeholder:
-            Nanti akan diisi oleh LLM Enrichment Engine (Phase 11)
-            dengan canonical summary berbasis embeddings & job market data.
-          */}
+          {/* Placeholder Phase 11 */}
         </p>
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* PROBLEMS / PAIN POINTS BLOCK                      */}
+      {/* PROBLEMS / PAIN POINTS BLOCK                       */}
       {/* -------------------------------------------------- */}
       <section id="problems" className="space-y-3">
         <h2 className="text-xl font-semibold">Common Challenges</h2>
@@ -90,14 +91,12 @@ export default async function KeywordPage({ params }: PageParams) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-600">
-            {/* Optional: fallback jika belum ada problems */}
-          </p>
+          <p className="text-sm text-gray-600" />
         )}
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* AI SUBQUERY BLOCKS (Atomic H3 Sections)           */}
+      {/* AI SUBQUERY BLOCKS (Atomic H3 Sections)            */}
       {/* -------------------------------------------------- */}
       <section id="subqueries" className="space-y-6">
         <h2 className="text-xl font-semibold">Key Questions & Insights</h2>
@@ -108,10 +107,7 @@ export default async function KeywordPage({ params }: PageParams) {
               {q}
             </h3>
             <p className="text-gray-700 text-sm leading-relaxed">
-              {/*
-                Placeholder:
-                Nanti akan diisi AI answer per subquery (Phase 11).
-              */}
+              {/* Placeholder AI answer per subquery */}
             </p>
           </article>
         ))}
@@ -129,28 +125,26 @@ export default async function KeywordPage({ params }: PageParams) {
               <li key={i} className="text-sm text-gray-800">
                 <p className="font-medium">{question}</p>
                 <p className="text-gray-600 text-sm">
-                  {/*
-                    Placeholder:
-                    Nanti akan diisi AI-generated FAQ answers.
-                  */}
+                  {/* Placeholder AI-generated FAQ answers */}
                 </p>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-600">
-            {/* Optional: fallback jika belum ada FAQ */}
-          </p>
+          <p className="text-sm text-gray-600" />
         )}
       </section>
 
       {/* -------------------------------------------------- */}
-      {/* JOB LIST BLOCK (pakai JobListForKeywordBlock)      */}
+      {/* JOB LIST BLOCK                                     */}
       {/* -------------------------------------------------- */}
+      {/* Kalau sudah import: JobListForKeywordBlock, aktifkan ini */}
+      {/* 
       <section id="job-list" className="space-y-3">
         <h2 className="text-xl font-semibold">Remote Jobs</h2>
         <JobListForKeywordBlock keyword={keyword} />
       </section>
+      */}
 
       {/* -------------------------------------------------- */}
       {/* INTERNAL NAVIGATION / RELATED LINKS                */}
