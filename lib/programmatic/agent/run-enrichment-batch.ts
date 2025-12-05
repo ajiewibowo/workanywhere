@@ -16,16 +16,16 @@ import type { Keyword } from "../data/keywords";
 function adaptKeywordToKeywordData(keyword: Keyword): KeywordData {
   return {
     slug: keyword.slug,
-    overview: keyword.overview ?? keyword.description ?? "",
+    overview: keyword.description ?? "",
     problems: keyword.problems ?? [],
     getting_started: keyword.getting_started ?? [],
     core_skills: keyword.core_skills ?? [],
     typical_titles: keyword.typical_titles ?? [],
     ai_subqueries: keyword.ai_subqueries ?? [],
-    faq_questions: keyword.faq_questions ?? keyword.faq ?? [],
+    faq_questions: keyword.faq ?? [],
     faq_answers: keyword.faq_answers ?? [],
-    brand_context: keyword.brand_context ?? null,
-    lastUpdatedISO: keyword.lastUpdatedISO ?? null,
+    brand_context: null,
+    lastUpdatedISO: null,
   };
 }
 
