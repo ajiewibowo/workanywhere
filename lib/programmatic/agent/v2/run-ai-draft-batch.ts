@@ -6,6 +6,7 @@ import { postDiscord } from "@/lib/discord";
 import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard";
 import { shouldAcceptRewrite } from "@/lib/programmatic/agent/safety/output_gatekeeper";
 import { logEditorialEntry } from "@/lib/programmatic/agent/editorial/log-editorial";
+import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator/evaluator-md";
 
 export interface RunAiDraftBatchOptions {
   mode: "rewrite";
@@ -125,9 +126,10 @@ export async function runAiDraftBatch(
         continue;
       }
 
-      // Safety check: before vs after
+      // Phase 18 — run evaluator BEFORE safety layer
       const before = draft.draft_md;
       const after = rewriteResult.markdown;
+      const evalResult = await evaluateRewrite(before, after);
       const safety = runRewriteSafety(before, after);
 
       await logEditorialEntry({
@@ -135,7 +137,11 @@ export async function runAiDraftBatch(
         before,
         after,
         score: safety.score,
-        reasons: safety.reasons,
+        reasons: [
+          ...safety.reasons,
+          `EvalOverall=${evalResult.overall_score}`,
+          ...evalResult.reasons,
+        ],
         safety_ok: safety.ok,
       });
 
