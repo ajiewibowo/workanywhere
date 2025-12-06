@@ -1,5 +1,7 @@
-export function normalizeRoleSlug(slug: string) {
-  if (!slug) return "";
+import { ProgrammaticRoleSlug } from "../types";
+
+export function normalizeRoleSlug(slug: string): ProgrammaticRoleSlug {
+  if (!slug) return "" as ProgrammaticRoleSlug;
 
   const before = slug;
 
@@ -15,5 +17,5 @@ export function normalizeRoleSlug(slug: string) {
     console.debug("[RoleSlugNorm]", { before, after });
   }
 
-  return after;
+  return after as ProgrammaticRoleSlug;
 }

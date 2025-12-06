@@ -1,9 +1,10 @@
 import { getRoleSalary } from "../data/salary-static";
 import { rolesConfig } from "../data/roles.config";
 import { normalizeRoleSlug } from "../utils/normalize-role-slug";
+import { ProgrammaticRoleSlug } from "../types";
 
 interface RoleSalaryBlockProps {
-  roleSlug: string;
+  roleSlug: ProgrammaticRoleSlug;
 }
 
 /**
