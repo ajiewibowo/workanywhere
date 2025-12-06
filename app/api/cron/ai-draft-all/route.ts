@@ -7,6 +7,8 @@ import OpenAI from "openai";
 import { estimateCostFromUsage } from "@/lib/ai/cost";
 import { wordCount, fleschReadingEase } from "@/lib/content/textQuality";
 import { postDiscord } from "@/lib/discord";
+import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard";
+import { shouldAcceptRewrite } from "@/lib/programmatic/agent/safety/output_gatekeeper";
 
 export const runtime = "nodejs";
 
@@ -353,6 +355,20 @@ export async function runDraftBatch(params: {
             items.push({
               slug: draft.slug,
               error: rewriteResult.reason || "Failed to rewrite",
+            });
+            continue;
+          }
+
+          // Safety check: before vs after
+          const before = draft.draft_md;
+          const after = rewriteResult.markdown;
+          const safety = runRewriteSafety(before, after);
+
+          if (!shouldAcceptRewrite(safety)) {
+            console.log("[Safety BLOCK]", draft.slug, safety);
+            items.push({
+              slug: draft.slug,
+              error: "safety-block",
             });
             continue;
           }
