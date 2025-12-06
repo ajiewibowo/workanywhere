@@ -1,5 +1,6 @@
 import { getQuickFactsForRole } from "../data/role-quick-facts";
 import { ProgrammaticRoleSlug } from "../types";
+import { normalizeRoleSlug } from "../utils/normalize-role-slug";
 
 interface RoleQuickFactsBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -13,7 +14,8 @@ interface RoleQuickFactsBlockProps {
 export function RoleQuickFactsBlock({
   roleSlug,
 }: RoleQuickFactsBlockProps) {
-  const facts = getQuickFactsForRole(roleSlug);
+  const normalizedSlug = normalizeRoleSlug(roleSlug);
+  const facts = getQuickFactsForRole(normalizedSlug);
 
   if (!facts.length) {
     return null;

@@ -6,6 +6,7 @@ import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factor
 import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/programmatic/types";
+import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug";
 
 type PageProps = {
   params: Promise<{
@@ -17,11 +18,17 @@ type PageProps = {
 // Route: /sandbox/programmatic/roles/[slug]
 export default async function SandboxRolePage({ params }: PageProps) {
   const { slug } = await params;
+  const rawSlug = slug;
+  const normalizedSlug = normalizeRoleSlug(rawSlug);
 
-  const roleConfig = getRoleConfig(slug);
+  const roleConfig = getRoleConfig(normalizedSlug);
 
   // Logging kecil untuk debug (aman, cuma di server)
-  console.log("[RoleSandbox] slug=", slug, "found=", !!roleConfig);
+  if (process.env.NODE_ENV === "development" && rawSlug !== normalizedSlug) {
+    console.log("[RoleSandbox] slug normalized:", { rawSlug, normalizedSlug, found: !!roleConfig });
+  } else {
+    console.log("[RoleSandbox] slug=", normalizedSlug, "found=", !!roleConfig);
+  }
 
   if (!roleConfig) {
     // 404 sandbox aja, nggak ngaruh ke publik

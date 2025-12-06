@@ -12,6 +12,7 @@ import { RoleInternalLinksBlock } from "../block-composer/role-internal-links";
 import { RoleJsonLd } from "../block-composer/role-jsonld";
 import { getRoleSalary } from "../data/salary-static";
 import { CareerClusterNavigation } from "../block-composer/career-cluster-navigation";
+import { normalizeRoleSlug } from "../utils/normalize-role-slug";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -48,6 +49,9 @@ function getSafeMarketInsights(role: any): MarketInsightsSafe {
 }
 
 export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
+  // Normalize slug for consistent roleConfig access
+  const normalizedSlug = normalizeRoleSlug(config.slug);
+
   // DISABLED: Legacy CollectionPage JSON-LD with invalid JobPosting items
   // This has been replaced with the new @graph JSON-LD engine
   // (BreadcrumbList + Occupation + MonetaryAmountDistribution + FAQ)
@@ -114,9 +118,9 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
     !!safeMarketInsights.trend ||
     !!safeMarketInsights.ai_impact;
 
-  // Get skills and salary data for JSON-LD
-  const skills = getSkillsForSlug(config.slug);
-  const salaryData = getRoleSalary(config.slug);
+  // Get skills and salary data for JSON-LD (using normalized slug)
+  const skills = getSkillsForSlug(normalizedSlug);
+  const salaryData = getRoleSalary(normalizedSlug);
 
   return (
     <>
@@ -128,7 +132,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
       /> */}
       <RoleJsonLd
         input={{
-          slug: config.slug,
+          slug: normalizedSlug,
           title: config.label,
           description: config.seoDescription,
           skills,
@@ -144,18 +148,18 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           {/* LEFT COLUMN - Main Content */}
           <div className="space-y-12 lg:sticky lg:top-24">
             <RoleOverviewBlock config={config} />
-            <RoleSalaryBlock roleSlug={config.slug} />
+            <RoleSalaryBlock roleSlug={normalizedSlug} />
             <div className="h-px border-wa-subtle my-12" />
-            <RoleRelatedRolesBlock roleSlug={config.slug} />
+            <RoleRelatedRolesBlock roleSlug={normalizedSlug} />
           </div>
 
           {/* RIGHT COLUMN - Sidebar */}
           <aside className="space-y-16">
-            <RoleQuickFactsBlock roleSlug={config.slug} />
+            <RoleQuickFactsBlock roleSlug={normalizedSlug} />
             <RoleSkillsBlock config={config} />
-            <RoleMarketInsightsBlock roleSlug={config.slug} />
-            <RoleJobTrendBlock roleSlug={config.slug} />
-            <RoleKeywordsBlock roleSlug={config.slug} />
+            <RoleMarketInsightsBlock roleSlug={normalizedSlug} />
+            <RoleJobTrendBlock roleSlug={normalizedSlug} />
+            <RoleKeywordsBlock roleSlug={normalizedSlug} />
           </aside>
         </div>
 
@@ -166,7 +170,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
 
         {/* Full Width - More in Category and Career Clusters */}
         <div className="mt-12 space-y-12">
-          <RoleInternalLinksBlock roleSlug={config.slug} categoryLabel={config.label} />
+          <RoleInternalLinksBlock roleSlug={normalizedSlug} categoryLabel={config.label} />
           <CareerClusterNavigation />
         </div>
       </div>

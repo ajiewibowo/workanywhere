@@ -1,5 +1,6 @@
 import { getRoleSalary } from "../data/salary-static";
 import { rolesConfig } from "../data/roles.config";
+import { normalizeRoleSlug } from "../utils/normalize-role-slug";
 
 interface RoleSalaryBlockProps {
   roleSlug: string;
@@ -10,8 +11,9 @@ interface RoleSalaryBlockProps {
  * Server component - no client-side logic
  */
 export function RoleSalaryBlock({ roleSlug }: RoleSalaryBlockProps) {
-  const salaryData = getRoleSalary(roleSlug);
-  const config = rolesConfig[roleSlug];
+  const normalizedSlug = normalizeRoleSlug(roleSlug);
+  const salaryData = getRoleSalary(normalizedSlug);
+  const config = rolesConfig[normalizedSlug];
 
   // Fallback to rolesConfig if salary-static doesn't have data
   const salaryRange =
