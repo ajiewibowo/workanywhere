@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { isAuthorized } from "../_helpers";
 import { getAllDrafts, updateDraft } from "@/lib/repos/articleDraftsRepo";
 import { withUsage, extractText } from "@/lib/ai/withUsage";
-import { rewriteForReadabilityMarkdown } from "@/lib/ai/readabilityRewrite";
 import OpenAI from "openai";
 import { estimateCostFromUsage } from "@/lib/ai/cost";
 import { wordCount, fleschReadingEase } from "@/lib/content/textQuality";
 import { postDiscord } from "@/lib/discord";
+import { runAiDraftBatch } from "@/lib/programmatic/agent/v2/run-ai-draft-batch";
 
 export const runtime = "nodejs";
 
@@ -178,6 +178,11 @@ export async function runDraftBatch(params: {
   const mode = params.mode ?? "generate";
   const force = params.force ?? false;
 
+  // If mode is "rewrite", delegate to the extracted function
+  if (mode === "rewrite") {
+    return runAiDraftBatch({ mode: "rewrite", limit });
+  }
+
   const startedAt = Date.now();
 
   try {
@@ -338,65 +343,6 @@ export async function runDraftBatch(params: {
             flesch: result.flesch,
             tokens: result.tokens,
             cost_usd: result.costUsd,
-          });
-        }
-      } else if (mode === "rewrite") {
-        // Rewrite mode: simplify existing draft_md
-        if (draft.status === "ready_for_gpt5" && draft.draft_md) {
-          const rewriteResult = await rewriteForReadabilityMarkdown({
-            markdown: draft.draft_md,
-            targetFlesch: 60,
-            minWords: 400,
-          });
-
-          if (!rewriteResult.ok || !rewriteResult.markdown) {
-            items.push({
-              slug: draft.slug,
-              error: rewriteResult.reason || "Failed to rewrite",
-            });
-            continue;
-          }
-
-          const wc = wordCount(rewriteResult.markdown);
-          const flesch = fleschReadingEase(rewriteResult.markdown);
-
-          const { error: updateError } = await updateDraft(draft.slug, {
-            draft_md: rewriteResult.markdown,
-            word_count: wc,
-            flesch: flesch,
-          });
-
-          if (updateError) {
-            items.push({
-              slug: draft.slug,
-              error: `Failed to update: ${updateError.message}`,
-            });
-            continue;
-          }
-
-          successfulSlugs.push(draft.slug);
-          const usage = rewriteResult.usage;
-          if (usage) {
-            totalInTokens += usage.prompt_tokens || 0;
-            totalOutTokens += usage.completion_tokens || 0;
-            totalCost += estimateCostFromUsage(usage);
-          }
-
-          items.push({
-            slug: draft.slug,
-            wc,
-            flesch,
-            tokens: usage ? {
-              in: usage.prompt_tokens || 0,
-              out: usage.completion_tokens || 0,
-              total: usage.total_tokens || 0,
-            } : undefined,
-            cost_usd: usage ? estimateCostFromUsage(usage) : undefined,
-          });
-        } else {
-          items.push({
-            slug: draft.slug,
-            error: "Rewrite mode requires status=ready_for_gpt5 and draft_md exists",
           });
         }
       }

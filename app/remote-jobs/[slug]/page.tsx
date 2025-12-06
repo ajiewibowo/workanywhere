@@ -3,6 +3,7 @@
 import "../role-tokens.css";
 
 import type { Metadata } from "next";
+import Link from "next/link";
 
 // 🔹 Keyword Engine (Phase 10–12)
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
@@ -56,6 +57,11 @@ const LEGACY_SLUG_MAP: Record<string, string> = {
   "ux-designer": "remote-ux-ui-designer",
   "graphic-designer": "remote-product-designer",
 };
+
+const KEYWORD_TO_ROLE_SLUG: Record<string, string> = {};
+Object.entries(LEGACY_SLUG_MAP).forEach(([legacy, canonical]) => {
+  KEYWORD_TO_ROLE_SLUG[canonical] = legacy;
+});
 
 function resolveSlug(raw: string): string {
   return LEGACY_SLUG_MAP[raw] ?? raw;
@@ -181,6 +187,16 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
           dangerouslySetInnerHTML={{ __html: breadcrumbFaqJsonLd }}
         />
 
+        {/* Role insights CTA (Phase 15B.2) */}
+        <div className="max-w-[1152px] mx-auto px-4 lg:px-8 pt-10">
+          <Link
+            href={`/remote-jobs/${roleConfig.slug}/insights`}
+            className="text-sm font-medium text-wa-primary hover:underline inline-block"
+          >
+            View detailed role insights →
+          </Link>
+        </div>
+
         <RoleTemplate config={templateConfig} jobs={jobs} />
       </>
     );
@@ -189,6 +205,8 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   // 2) KEYWORD BRANCH (Phase 10–12 role tokens)
   const keyword = getKeywordData(resolvedSlug);
   const parentCategory = getParentCategory(resolvedSlug);
+  const insightsRoleSlug = KEYWORD_TO_ROLE_SLUG[resolvedSlug] ?? null;
+  const hideInsightsCta = resolvedSlug === "remote-frontend-developer";
 
   if (!keyword) {
     return (
@@ -220,6 +238,18 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
         <p className="mt-2 text-sm text-zinc-200">
           {keyword.description}
         </p>
+
+        {insightsRoleSlug && !hideInsightsCta && (
+          <div className="mt-3">
+            <Link
+              href={`/remote-jobs/${insightsRoleSlug}/insights`}
+              className="inline-flex items-center gap-1 rounded-full border border-wa-primary/40 bg-wa-surface-2 px-3 py-1.5 text-xs font-medium text-wa-primary hover:bg-wa-primary hover:text-wa-surface-1 transition"
+            >
+              <span>View detailed role insights</span>
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
+        )}
       </header>
 
       {/* -------------------------------------------------- */}

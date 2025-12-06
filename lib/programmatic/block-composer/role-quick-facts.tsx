@@ -1,5 +1,6 @@
 import { getQuickFactsForRole } from "../data/role-quick-facts";
 import { ProgrammaticRoleSlug } from "../types";
+import { normalizeRoleSlug } from "../utils/normalize-role-slug";
 
 interface RoleQuickFactsBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -13,7 +14,8 @@ interface RoleQuickFactsBlockProps {
 export function RoleQuickFactsBlock({
   roleSlug,
 }: RoleQuickFactsBlockProps) {
-  const facts = getQuickFactsForRole(roleSlug);
+  const normalizedSlug = normalizeRoleSlug(roleSlug);
+  const facts = getQuickFactsForRole(normalizedSlug);
 
   if (!facts.length) {
     return null;
@@ -34,10 +36,12 @@ export function RoleQuickFactsBlock({
             className="flex items-start justify-between gap-3 pt-3 first:pt-0 first:border-0"
           >
             <div className="flex-1">
-              <div className="text-[11px] font-medium uppercase tracking-wide text-wa-muted">
-                {fact.label}
-              </div>
-              <div className="mt-0.5 text-sm font-semibold text-wa-primary">
+              {fact.label && (
+                <div className="text-[11px] font-medium uppercase tracking-wide text-wa-muted">
+                  {fact.label}
+                </div>
+              )}
+              <div className={fact.label ? "mt-0.5 text-sm font-semibold text-wa-primary" : "text-sm font-semibold text-wa-primary"}>
                 {fact.value}
               </div>
             </div>

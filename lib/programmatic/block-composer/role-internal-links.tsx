@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getInternalLinksForRole } from "../data/role-internal-links";
 import { getRolePath } from "../entity-resolver";
+import { ProgrammaticRoleSlug } from "../types";
 
 interface RoleInternalLinksBlockProps {
-  roleSlug: string;
+  roleSlug: ProgrammaticRoleSlug;
   categoryLabel?: string;
 }
 
