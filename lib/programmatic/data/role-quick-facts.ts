@@ -3,6 +3,8 @@
  * Type-safe, synchronous data for sidebar quick facts
  */
 
+import { rolesConfig } from "./roles.config";
+
 export type QuickFactSeverity = "neutral" | "good" | "warning";
 
 export type QuickFactIcon =
@@ -189,8 +191,32 @@ export const ROLE_QUICK_FACTS: RoleQuickFactsMap = {
 
 /**
  * Get quick facts for a specific role slug
- * Returns empty array if role not found
+ * 
+ * Priority:
+ * 1. If structured metrics exist (ROLE_QUICK_FACTS) → use them (e.g., Cloud Engineer)
+ * 2. If quick_facts array exists in rolesConfig → convert to RoleQuickFact[]
+ * 3. Otherwise → return empty array
  */
 export function getQuickFactsForRole(slug: string): RoleQuickFact[] {
-  return ROLE_QUICK_FACTS[slug] ?? [];
+  // 1) Path lama – kalau ada structured metrics, tetap gunakan behaviour existing
+  const structuredFacts = ROLE_QUICK_FACTS[slug];
+  if (structuredFacts && structuredFacts.length > 0) {
+    return structuredFacts;
+  }
+
+  // 2) Fallback – pakai quick_facts dari rolesConfig
+  const config = rolesConfig[slug];
+  const quickFacts = config?.quick_facts ?? [];
+
+  if (!quickFacts.length) {
+    return []; // genuinely no facts → return empty
+  }
+
+  // Convert string array to RoleQuickFact[] format
+  return quickFacts.map((text, index) => ({
+    id: `fact-${index}`,
+    label: "", // Empty label for bullet-style facts
+    value: text,
+    severity: "neutral" as QuickFactSeverity,
+  }));
 }

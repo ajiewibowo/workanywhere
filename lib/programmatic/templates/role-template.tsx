@@ -18,6 +18,35 @@ interface RoleTemplateProps {
   jobs: ProgrammaticJobItem[];
 }
 
+/**
+ * Defensive helper: Normalize array values (handles null, undefined, single values, arrays)
+ */
+function asArray<T>(value: T[] | T | null | undefined): T[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  return [value];
+}
+
+/**
+ * Defensive helper: Safe market insights structure
+ */
+type MarketInsightsSafe = {
+  demand_level?: string;
+  hiring_countries: string[];
+  trend?: string;
+  ai_impact?: string;
+};
+
+function getSafeMarketInsights(role: any): MarketInsightsSafe {
+  const raw = role?.market_insights || {};
+  return {
+    demand_level: raw.demand_level ?? undefined,
+    hiring_countries: asArray<string>(raw.hiring_countries ?? []),
+    trend: raw.trend ?? undefined,
+    ai_impact: raw.ai_impact ?? undefined,
+  };
+}
+
 export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
   // DISABLED: Legacy CollectionPage JSON-LD with invalid JobPosting items
   // This has been replaced with the new @graph JSON-LD engine
@@ -64,6 +93,26 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
   //     }),
   //   },
   // };
+
+  // Defensive normalization: Ensure jobs is always a safe array
+  const safeJobs = Array.isArray(jobs) ? jobs : [];
+
+  // Defensive normalization: Extract extended role data if available (for future use)
+  const extendedRoleData = (config as any);
+  const salary = extendedRoleData?.salary_range ?? null;
+  const safeSalary =
+    salary && typeof salary === "object" && typeof salary.min === "number" && typeof salary.max === "number"
+      ? salary
+      : null;
+
+  const safeSkillClusters = asArray<string>(extendedRoleData?.skill_clusters);
+  const safeRelatedRoles = asArray<string>(extendedRoleData?.related_roles);
+  const safeMarketInsights = getSafeMarketInsights(extendedRoleData);
+
+  const hasMarketInsights =
+    safeMarketInsights.hiring_countries.length > 0 ||
+    !!safeMarketInsights.trend ||
+    !!safeMarketInsights.ai_impact;
 
   // Get skills and salary data for JSON-LD
   const skills = getSkillsForSlug(config.slug);
@@ -112,7 +161,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
 
         {/* Full Width - Below 2-Column Layout */}
         <div className="order-3 mt-12 border-t border-wa-subtle pt-12">
-          <LiveJobsBlock role={config} jobs={jobs} />
+          <LiveJobsBlock role={config} jobs={safeJobs} />
         </div>
 
         {/* Full Width - More in Category and Career Clusters */}
