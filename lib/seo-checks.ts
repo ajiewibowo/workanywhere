@@ -9,6 +9,59 @@ import * as cheerio from "cheerio";
 
 const baseUrl = getSiteUrl();
 
+// ────────────────────────────────────────────────────────────
+// Vercel Bot Protection bypass helpers
+// ────────────────────────────────────────────────────────────
+
+const VERCEL_AUTOMATION_BYPASS_SECRET =
+  process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+
+if (!VERCEL_AUTOMATION_BYPASS_SECRET) {
+  // Di local/dev ini wajar banget nggak ke-set.
+  // Di production worker, sebaiknya DISET supaya nggak kepentok Vercel Bot Protection.
+  console.warn(
+    "[seo-checks] VERCEL_AUTOMATION_BYPASS_SECRET is not set – SEO checks may be blocked by Vercel Bot Protection in production."
+  );
+}
+
+function buildSeoRequestHeaders(userAgent: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "User-Agent": userAgent,
+  };
+
+  if (VERCEL_AUTOMATION_BYPASS_SECRET) {
+    headers["x-vercel-protection-bypass"] =
+      VERCEL_AUTOMATION_BYPASS_SECRET;
+  }
+
+  return headers;
+}
+
+/**
+ * Low-level fetch helper yang otomatis menambahkan:
+ * - User-Agent khusus
+ * - x-vercel-protection-bypass (kalau secret tersedia)
+ */
+async function fetchWithBypass(
+  url: string,
+  userAgent: string,
+  init?: RequestInit
+): Promise<Response> {
+  const baseHeaders = buildSeoRequestHeaders(userAgent);
+  const extraHeaders = (init?.headers || {}) as Record<string, string>;
+
+  const res = await fetch(url, {
+    redirect: "follow",
+    ...init,
+    headers: {
+      ...extraHeaders,
+      ...baseHeaders, // pastikan UA + bypass selalu menang
+    },
+  });
+
+  return res;
+}
+
 export type CanonicalCheckResult = {
   total: number;
   success: number;
@@ -38,13 +91,18 @@ export type SeoHealthResult = {
  */
 async function fetchSeoJobSlugs(limit = 3): Promise<string[]> {
   try {
-    const res = await fetch(`${baseUrl}/api/seo-jobs?limit=${limit}`, {
-      headers: { "User-Agent": "WorkAnywhereSEO/1.0" },
-      cache: "no-store",
-    });
+    const res = await fetchWithBypass(
+      `${baseUrl}/api/seo-jobs?limit=${limit}`,
+      "WorkAnywhereSEO/1.0",
+      {
+        cache: "no-store",
+      }
+    );
 
     if (!res.ok) {
-      console.warn(`[seo-checks] Failed to fetch SEO jobs: ${res.status} ${res.statusText}`);
+      console.warn(
+        `[seo-checks] Failed to fetch SEO jobs: ${res.status} ${res.statusText}`
+      );
       return [];
     }
 
@@ -102,12 +160,10 @@ export async function runCanonicalCheck(): Promise<CanonicalCheckResult> {
     const expectedCanonical = buildCanonical(pathname);
 
     try {
-      const res = await fetch(url, {
-        redirect: "follow",
-        headers: {
-          "User-Agent": "WorkAnywhere-Canonical-Verifier/1.0",
-        },
-      });
+      const res = await fetchWithBypass(
+        url,
+        "WorkAnywhere-Canonical-Verifier/1.0"
+      );
 
       if (!res.ok) {
         details.push({
@@ -120,6 +176,22 @@ export async function runCanonicalCheck(): Promise<CanonicalCheckResult> {
       }
 
       const html = await res.text();
+      const lower = html.toLowerCase();
+
+      // Safety net kalau somehow masih kena bot protection
+      if (
+        lower.includes("bot protection") ||
+        lower.includes("vercel bot protection")
+      ) {
+        details.push({
+          url,
+          ok: false,
+          message: "Vercel Bot Protection page detected",
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        continue;
+      }
+
       const $ = cheerio.load(html);
 
       const canonicalInDom = $('link[rel="canonical"]').attr("href")?.trim();
@@ -284,7 +356,9 @@ function checkOgTags($: ReturnType<typeof cheerio.load>): {
   missing?: string[];
 } {
   const ogTitle = $('meta[property="og:title"]').attr("content")?.trim();
-  const ogDescription = $('meta[property="og:description"]').attr("content")?.trim();
+  const ogDescription = $('meta[property="og:description"]')
+    .attr("content")
+    ?.trim();
   const ogImage = $('meta[property="og:image"]').attr("content")?.trim();
 
   const missing: string[] = [];
@@ -304,7 +378,10 @@ function checkOgTags($: ReturnType<typeof cheerio.load>): {
   return { ok: true, warning: false, message: "title/description/image OK" };
 }
 
-function checkJobPostingJsonLd($: ReturnType<typeof cheerio.load>, pathname: string): {
+function checkJobPostingJsonLd(
+  $: ReturnType<typeof cheerio.load>,
+  pathname: string
+): {
   ok: boolean;
   warning: boolean;
   message: string;
@@ -382,12 +459,10 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
     };
 
     try {
-      const res = await fetch(url, {
-        redirect: "follow",
-        headers: {
-          "User-Agent": "WorkAnywhere-SEO-Health-Check/1.0",
-        },
-      });
+      const res = await fetchWithBypass(
+        url,
+        "WorkAnywhere-SEO-Health-Check/1.0"
+      );
 
       const statusCheck = checkStatusCode(res.status);
       detail.statusOk = statusCheck.ok;
@@ -403,6 +478,21 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       }
 
       const html = await res.text();
+      const htmlLower = html.toLowerCase();
+
+      // Safety net kalau tetep kena halaman Bot Protection
+      if (
+        htmlLower.includes("bot protection") ||
+        htmlLower.includes("vercel bot protection")
+      ) {
+        detail.messages.push(
+          "ERROR: Vercel Bot Protection page detected"
+        );
+        details.push(detail);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        continue;
+      }
+
       const $ = cheerio.load(html);
 
       // Run all checks
@@ -410,7 +500,9 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       detail.canonicalOk = canonicalCheck.ok;
       if (!canonicalCheck.ok) {
         detail.messages.push(
-          canonicalCheck.warning ? `WARNING: Canonical ${canonicalCheck.message}` : `ERROR: Canonical ${canonicalCheck.message}`
+          canonicalCheck.warning
+            ? `WARNING: Canonical ${canonicalCheck.message}`
+            : `ERROR: Canonical ${canonicalCheck.message}`
         );
       }
 
@@ -418,7 +510,9 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       detail.titleOk = titleCheck.ok;
       if (!titleCheck.ok || titleCheck.warning) {
         detail.messages.push(
-          titleCheck.warning ? `WARNING: Title ${titleCheck.message}` : `ERROR: Title ${titleCheck.message}`
+          titleCheck.warning
+            ? `WARNING: Title ${titleCheck.message}`
+            : `ERROR: Title ${titleCheck.message}`
         );
       }
 
@@ -426,7 +520,9 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       detail.descriptionOk = descCheck.ok;
       if (!descCheck.ok || descCheck.warning) {
         detail.messages.push(
-          descCheck.warning ? `WARNING: Description ${descCheck.message}` : `ERROR: Description ${descCheck.message}`
+          descCheck.warning
+            ? `WARNING: Description ${descCheck.message}`
+            : `ERROR: Description ${descCheck.message}`
         );
       }
 
@@ -434,7 +530,9 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       detail.h1Ok = h1Check.ok;
       if (!h1Check.ok || h1Check.warning) {
         detail.messages.push(
-          h1Check.warning ? `WARNING: H1 ${h1Check.message}` : `ERROR: H1 ${h1Check.message}`
+          h1Check.warning
+            ? `WARNING: H1 ${h1Check.message}`
+            : `ERROR: H1 ${h1Check.message}`
         );
       }
 
@@ -442,7 +540,9 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
       detail.ogOk = ogCheck.ok;
       if (!ogCheck.ok || ogCheck.warning) {
         detail.messages.push(
-          ogCheck.warning ? `WARNING: OG tags ${ogCheck.message}` : `ERROR: OG tags ${ogCheck.message}`
+          ogCheck.warning
+            ? `WARNING: OG tags ${ogCheck.message}`
+            : `ERROR: OG tags ${ogCheck.message}`
         );
       }
 
@@ -451,13 +551,17 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
         detail.jobPostingOk = jobPostingCheck.ok;
         if (!jobPostingCheck.ok || jobPostingCheck.warning) {
           detail.messages.push(
-            jobPostingCheck.warning ? `WARNING: JobPosting JSON-LD ${jobPostingCheck.message}` : `ERROR: JobPosting JSON-LD ${jobPostingCheck.message}`
+            jobPostingCheck.warning
+              ? `WARNING: JobPosting JSON-LD ${jobPostingCheck.message}`
+              : `ERROR: JobPosting JSON-LD ${jobPostingCheck.message}`
           );
         }
       }
     } catch (error) {
       detail.statusOk = false;
-      detail.messages.push(`ERROR: ${error instanceof Error ? error.message : String(error)}`);
+      detail.messages.push(
+        `ERROR: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
 
     details.push(detail);
@@ -491,4 +595,3 @@ export async function runSeoHealthCheck(): Promise<SeoHealthResult> {
     details,
   };
 }
-

@@ -1,11 +1,17 @@
 // lib/programmatic/agent/enhancer/enhancer-v1.ts
 import OpenAI from "openai";
+import {
+  generateLayoutV1,
+  type LayoutEngineOutput,
+} from "@/lib/programmatic/layout/layout-engine-v1";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export interface EnhancementResult {
   enhanced: string;
   reasons: string[];
+  // Phase 25/26: optional layout info (non-breaking)
+  layout?: LayoutEngineOutput;
 }
 
 export async function enhanceContentV1(input: {
@@ -74,7 +80,14 @@ FORMAT:
     .map((r) => r.replace(/^- /, "").trim())
     .filter(Boolean);
 
-  return { enhanced, reasons };
+  // --- Phase 25/26 skeleton: generate layout metadata (no content change) ---
+  const layout = generateLayoutV1({
+    slug,
+    // V1: belum punya evaluation di enhancer, jadi kirim undefined dulu.
+    evaluation: undefined,
+  });
+  
+  return { enhanced, reasons, layout };
 }
 
 function extractTag(text: string, tag: string): string {
@@ -83,4 +96,3 @@ function extractTag(text: string, tag: string): string {
   if (start === -1 || end === -1) return "";
   return text.substring(start + tag.length + 2, end).trim();
 }
-

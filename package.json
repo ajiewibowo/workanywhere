@@ -71,7 +71,8 @@
     "programmatic:bulk": "tsx scripts/run-programmatic-bulk.ts",
     "qa:enrichment": "tsx lib/sandbox/programmatic/enrichment-qa.ts",
     "qa:enrichment:llm": "tsx lib/sandbox/programmatic/enrichment-llm-qa.ts",
-    "cron:ai-draft-all": "tsx cron/ai-draft-all.ts"
+    "cron:ai-draft-all": "tsx cron/ai-draft-all.ts",
+    "orchestrator:batch": "tsx scripts/run-orchestrator-batch.ts"
   },
   "dependencies": {
     "@next/env": "^16.0.7",
@@ -82,7 +83,6 @@
     "cheerio": "^1.1.2",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
-    "dotenv": "^17.2.3",
     "fast-xml-parser": "^5.3.2",
     "framer-motion": "^12.23.24",
     "googleapis": "^118.0.0",
@@ -126,6 +126,7 @@
     "@types/sanitize-html": "^2.16.0",
     "@types/unist": "^3.0.3",
     "baseline-browser-mapping": "^2.8.32",
+    "dotenv": "^17.2.3",
     "eslint": "^9",
     "eslint-config-next": "16.0.7",
     "tailwindcss": "^4",
