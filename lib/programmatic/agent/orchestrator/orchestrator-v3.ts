@@ -8,6 +8,7 @@ import { insertEditorialQueue } from "@/lib/programmatic/editorial/insertEditori
 import { estimateCostFromUsage } from "@/lib/ai/cost";
 import { runReasoner } from "@/lib/programmatic/agent/reasoner/reasoner-v1";
 import { enhanceContentV1 } from "@/lib/programmatic/agent/enhancer/enhancer-v1";
+import { applyFactBlockV2 } from "@/lib/programmatic/injection/factblock/v2/factblock-runner";
 
 function safeMergeReasons(...reasonArrays: any[][]): string[] {
   return reasonArrays
@@ -85,6 +86,34 @@ export async function runRewriteOrchestration(
       stage: "rewrite",
       error: typeof e === "string" ? e : JSON.stringify(e, null, 2),
     };
+  }
+
+  // ---------------------------------------------
+  // FACTBLOCK STAGE (Phase 23)
+  // ---------------------------------------------
+  try {
+    const factRes = applyFactBlockV2(draft, {
+      roleSlug: input.slug,
+    });
+
+    draft = factRes.content;
+
+    logger.logStage({
+      stage: "factblock",
+      ok: true,
+      durationMs: 0, // deterministic + no async calls
+      costUsd: 0,
+      reasons: [],
+      diagnostics: factRes.diagnostics,
+    });
+  } catch (err) {
+    logger.logStage({
+      stage: "factblock",
+      ok: false,
+      durationMs: 0,
+      costUsd: 0,
+      reasons: [`FACTBLOCK_ERROR: ${(err as Error).message}`],
+    });
   }
 
   // ---------------------------------------------
