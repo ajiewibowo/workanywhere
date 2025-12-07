@@ -7,6 +7,7 @@ import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard"
 import { shouldAcceptRewrite } from "@/lib/programmatic/agent/safety/output_gatekeeper";
 import { logEditorialEntry } from "@/lib/programmatic/agent/editorial/log-editorial";
 import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator/evaluator-md";
+import { runQualityPolicy } from "@/lib/programmatic/agent/policy/quality-policy";
 
 export interface RunAiDraftBatchOptions {
   mode: "rewrite";
@@ -132,16 +133,25 @@ export async function runAiDraftBatch(
       const evalResult = await evaluateRewrite(before, after);
       const safety = runRewriteSafety(before, after);
 
+      // Combine base reasons (safety + evaluator)
+      const reasons: string[] = [
+        ...safety.reasons,
+        `EvalOverall=${evalResult.overall_score}`,
+        ...evalResult.reasons,
+      ];
+
+      // Phase 19 — apply Quality Policy (no hard block yet, just tagging)
+      const { pass, policyReasons } = runQualityPolicy(evalResult, reasons);
+      if (!pass && policyReasons.length > 0) {
+        reasons.push(...policyReasons);
+      }
+
       await logEditorialEntry({
         slug: draft.slug,
         before,
         after,
         score: safety.score,
-        reasons: [
-          ...safety.reasons,
-          `EvalOverall=${evalResult.overall_score}`,
-          ...evalResult.reasons,
-        ],
+        reasons,
         safety_ok: safety.ok,
       });
 
