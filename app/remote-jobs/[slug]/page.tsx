@@ -4,11 +4,13 @@ import "../role-tokens.css";
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import Markdown from "react-markdown";
 
 // 🔹 Keyword Engine (Phase 10–12)
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { getParentCategory } from "@/lib/programmatic/data/categoryMap";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
+import { resolveRoleOrCategoryPage } from "@/lib/programmatic/adapter/resolve-role-or-category";
 import {
   GettingStartedBlock,
   SkillsBlock,
@@ -201,14 +203,38 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       </>
     );
   }
+  
+// 2) CATEGORY FALLBACK CHECK (before keyword check)
+const categoryResult = await resolveRoleOrCategoryPage(resolvedSlug);
 
-  // 2) KEYWORD BRANCH (Phase 10–12 role tokens)
+if (categoryResult.found && categoryResult.html) {
+  return (
+    <div className="remote-role-page max-w-3xl mx-auto py-12">
+      <div className="prose prose-invert max-w-none">
+        <Markdown>{categoryResult.html}</Markdown>
+      </div>
+    </div>
+  );
+}
+
+  // 3) KEYWORD BRANCH (Phase 10–12 role tokens)
   const keyword = getKeywordData(resolvedSlug);
   const parentCategory = getParentCategory(resolvedSlug);
   const insightsRoleSlug = KEYWORD_TO_ROLE_SLUG[resolvedSlug] ?? null;
   const hideInsightsCta = resolvedSlug === "remote-frontend-developer";
 
   if (!keyword) {
+    // Use adapter's not found fallback HTML if available
+    if (categoryResult.html) {
+      return (
+        <div className="remote-role-page max-w-3xl mx-auto py-12">
+          <div className="prose prose-invert max-w-none">
+            <Markdown>{categoryResult.html}</Markdown>
+          </div>
+        </div>
+      );
+    }
+    // Default not found message
     return (
       <div className="remote-role-page max-w-3xl mx-auto py-20">
         <h1 className="text-2xl font-bold role-text-primary">Keyword Not Found</h1>
