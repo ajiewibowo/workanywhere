@@ -9,6 +9,7 @@ import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator";
 import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard";
 import { runReasoner } from "@/lib/programmatic/agent/reasoner/reasoner-v1";
 import { runQualityPolicy } from "@/lib/programmatic/agent/policy/quality-policy";
+import { runPhase28Enrichment } from "@/lib/programmatic/enrichment/phase28-orchestrator-hook";
 
 export interface RewriteLoopOptions {
   maxPasses?: number; // default: 3
@@ -263,6 +264,46 @@ export async function runSemanticRewriteLoop(
     // ===============================
     currentDraft = enhanced;
     currentEvaluation = evaluation;
+  }
+
+  // ===============================
+  // PHASE 28 ENRICHMENT HOOK
+  // ===============================
+  // Apply knowledge fusion layer after loop completes
+  // This enriches the final draft with facts, skills, and market signals
+  try {
+    // Create model adapter for enrichment hook
+    const modelAdapter = {
+      generateText: async (params: {
+        model: string;
+        max_tokens: number;
+        temperature: number;
+        messages: Array<{ role: string; content: string }>;
+      }) => {
+        const systemMsg = params.messages.find((m) => m.role === "system")?.content || "";
+        const userMsg = params.messages.find((m) => m.role === "user")?.content || "";
+        const result = await callModel({ system: systemMsg, user: userMsg });
+        return {
+          text: () => result,
+        };
+      },
+    };
+
+    const enriched = await runPhase28Enrichment({
+      role: context.slug,
+      dataset: context.facts || context.dataset || {},
+      skills: context.skills || {},
+      model: modelAdapter,
+      originalMarkdown: bestDraft,
+    });
+
+    // Update bestDraft with enriched content
+    bestDraft = enriched.markdown;
+  } catch (err: any) {
+    // If enrichment fails, continue with original draft
+    if (opts.debug) {
+      console.log(`[Phase 28] Enrichment failed: ${err.message}`);
+    }
   }
 
   const finalPass = passes[passes.length - 1];

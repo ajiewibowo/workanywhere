@@ -13,17 +13,60 @@
 import { runSemanticRewriteLoop } from "@/lib/programmatic/agent/orchestrator/orchestrator-semantic-loop-v1";
 import { loadProgrammaticRoleDraft } from "@/lib/programmatic/data/load-programmatic-role-draft";
 import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator";
+import fs from "fs";
 
 type QaSample = {
   slug: string;
 };
 
 const QA_SAMPLES: QaSample[] = [
+  // Engineering / Data
   { slug: "remote-software-engineer" },
+  { slug: "remote-backend-engineer" },
+  { slug: "remote-frontend-engineer" },
+  { slug: "remote-devops-engineer" },
+  { slug: "remote-fullstack-engineer" },
+  { slug: "remote-data-analyst" },
+  { slug: "remote-data-scientist" },
+  { slug: "remote-data-engineer" },
+
+  // Product / Project
   { slug: "remote-product-manager" },
+  { slug: "remote-product-owner" },
+  { slug: "remote-project-manager" },
+  { slug: "remote-business-analyst" },
+
+  // Design / UX
   { slug: "remote-ui-ux-designer" },
-  // Tambah slug lain kalau perlu
+  { slug: "remote-graphic-designer" },
+  { slug: "remote-ux-researcher" },
+
+  // Marketing / Content
+  { slug: "remote-marketing-manager" },
+  { slug: "remote-content-writer" },
+  { slug: "remote-copywriter" },
+
+  // Sales / CS
+  { slug: "remote-sales-representative" },
+  { slug: "remote-sales-manager" },
+  { slug: "remote-customer-support" },
+  { slug: "remote-customer-success-manager" },
+
+  // HR / People / Finance
+  { slug: "remote-hr-manager" },
+  { slug: "remote-recruiter" },
+  { slug: "remote-finance-analyst" },
+  { slug: "remote-accountant" },
+
+  // QA / Mobile / Security / Architect
+  { slug: "remote-qa-engineer" },
+  { slug: "remote-mobile-developer" },
+  { slug: "remote-cybersecurity-analyst" },
+  { slug: "remote-solutions-architect" },
 ];
+
+const OUTPUT_DIR = "qa-results";
+const OUTPUT_PATH = `${OUTPUT_DIR}/phase27-loop-ext.json`;
 
 export interface QaLoopResultSummary {
   slug: string;
@@ -76,11 +119,20 @@ export async function runSemanticLoopQaForSlug(
   }
 
   // 2) Jalankan loop
-  const loopResult = await runSemanticRewriteLoop(originalDraft, context, {
-    maxPasses: 3,
-    debug: true,
-    useRealModel: false, // Set to true untuk use real OpenAI API
-  });
+  const loopResult = await runSemanticRewriteLoop(
+    originalDraft,
+    {
+      ...context,
+      slug,
+      evaluation: baselineEvaluation,
+    },
+    {
+      debug: true,
+      maxPasses: 3,
+      minPasses: 2, // QA mode: paksa minimal 2 pass untuk lihat efek multi-pass
+      useRealModel: false, // set true kalau mau pakai OpenAI real model
+    }
+  );
 
   const finalPass = loopResult.passes[loopResult.passes.length - 1];
 
@@ -101,14 +153,11 @@ export async function runSemanticLoopQaForSlug(
 
   logQaResult(summary);
 
-  // Print detailed pass info
+  // Print detailed pass info (deterministic format)
   console.log(`\n  Passes detail:`);
   for (const pass of loopResult.passes) {
     console.log(
-      `    Pass ${pass.pass}: score=${pass.score.toFixed(2)}, ` +
-        `growth=${pass.growthRatio.toFixed(2)}x, ` +
-        `decision=${pass.decision}, ` +
-        `missing=${pass.missingSections.length} sections`
+      `    PASS ${pass.pass} | score=${pass.score.toFixed(2)} | growth=${pass.growthRatio.toFixed(2)}x | decision=${pass.decision} | missing=${pass.missingSections.length}`
     );
   }
 
@@ -132,7 +181,7 @@ export async function runSemanticLoopQaBatch(): Promise<void> {
     }
   }
 
-  // Ringkasan akhir (opsional)
+  // Ringkasan akhir
   const avgGain =
     results.length > 0
       ? results.reduce((sum, r) => sum + r.scoreGain, 0) / results.length
@@ -143,6 +192,15 @@ export async function runSemanticLoopQaBatch(): Promise<void> {
       `Total roles: ${results.length}\n` +
       `Avg score gain: ${avgGain.toFixed(2)}\n`
   );
+
+  // Simpan hasil ke JSON untuk analisis lanjut
+  try {
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+    fs.writeFileSync(OUTPUT_PATH, JSON.stringify(results, null, 2), "utf-8");
+    console.log(`Saved JSON → ${OUTPUT_PATH}`);
+  } catch (err) {
+    console.error("Failed to write QA JSON output:", err);
+  }
 }
 
 // Optional: auto-run jika dipanggil langsung via tsx

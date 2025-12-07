@@ -1,0 +1,272 @@
+[
+  {
+    "slug": "remote-software-engineer",
+    "originalScore": 7.8,
+    "finalScore": 7.8,
+    "scoreGain": 0,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 2.339861751152074
+  },
+  {
+    "slug": "remote-backend-engineer",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.901898734177215
+  },
+  {
+    "slug": "remote-frontend-engineer",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 5.047169811320755
+  },
+  {
+    "slug": "remote-devops-engineer",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.837579617834395
+  },
+  {
+    "slug": "remote-fullstack-engineer",
+    "originalScore": 7,
+    "finalScore": 8.4,
+    "scoreGain": 1.4000000000000004,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 5.1375
+  },
+  {
+    "slug": "remote-data-analyst",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.873376623376624
+  },
+  {
+    "slug": "remote-data-scientist",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 5.246794871794871
+  },
+  {
+    "slug": "remote-data-engineer",
+    "originalScore": 7,
+    "finalScore": 8.4,
+    "scoreGain": 1.4000000000000004,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 5.112903225806452
+  },
+  {
+    "slug": "remote-product-manager",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.232484076433121
+  },
+  {
+    "slug": "remote-product-owner",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.370967741935484
+  },
+  {
+    "slug": "remote-project-manager",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 4.143312101910828
+  },
+  {
+    "slug": "remote-business-analyst",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.044303797468355
+  },
+  {
+    "slug": "remote-ui-ux-designer",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.83974358974359
+  },
+  {
+    "slug": "remote-graphic-designer",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.655063291139241
+  },
+  {
+    "slug": "remote-ux-researcher",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.012903225806451
+  },
+  {
+    "slug": "remote-marketing-manager",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.581761006289308
+  },
+  {
+    "slug": "remote-content-writer",
+    "originalScore": 7.8,
+    "finalScore": 7.8,
+    "scoreGain": 0,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 4.160256410256411
+  },
+  {
+    "slug": "remote-copywriter",
+    "originalScore": 7.8,
+    "finalScore": 7.6,
+    "scoreGain": -0.20000000000000018,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.9835526315789473
+  },
+  {
+    "slug": "remote-sales-representative",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.191358024691358
+  },
+  {
+    "slug": "remote-sales-manager",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 4.632258064516129
+  },
+  {
+    "slug": "remote-customer-support",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 3.962025316455696
+  },
+  {
+    "slug": "remote-customer-success-manager",
+    "originalScore": 7,
+    "finalScore": 7.6,
+    "scoreGain": 0.5999999999999996,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.6325301204819276
+  },
+  {
+    "slug": "remote-hr-manager",
+    "originalScore": 7,
+    "finalScore": 6.6,
+    "scoreGain": -0.40000000000000036,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.8059210526315788
+  },
+  {
+    "slug": "remote-recruiter",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.072847682119205
+  },
+  {
+    "slug": "remote-finance-analyst",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 5.455414012738854
+  },
+  {
+    "slug": "remote-accountant",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.480263157894737
+  },
+  {
+    "slug": "remote-qa-engineer",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 4.4411764705882355
+  },
+  {
+    "slug": "remote-mobile-developer",
+    "originalScore": 7.8,
+    "finalScore": 8.2,
+    "scoreGain": 0.39999999999999947,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 2,
+    "growthRatio": 3.9683544303797467
+  },
+  {
+    "slug": "remote-cybersecurity-analyst",
+    "originalScore": 7.8,
+    "finalScore": 8.4,
+    "scoreGain": 0.6000000000000005,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 4.53680981595092
+  },
+  {
+    "slug": "remote-solutions-architect",
+    "originalScore": 7,
+    "finalScore": 8.2,
+    "scoreGain": 1.1999999999999993,
+    "finalDecision": "EDITORIAL_REVIEW",
+    "passCount": 3,
+    "growthRatio": 4.574534161490683
+  }
+]
