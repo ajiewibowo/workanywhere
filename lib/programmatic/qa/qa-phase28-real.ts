@@ -56,7 +56,7 @@ A: Placeholder.
 // Replace with real orchestrator model injection later.
 // ---------------------------------------------------------------------
 const model = {
-  async generateText({ messages }) {
+  async generateText({ messages }: { messages: any[] }) {
     return {
       text: () =>
         "This is a placeholder model output for QA. Replace with real model in orchestrator.",
