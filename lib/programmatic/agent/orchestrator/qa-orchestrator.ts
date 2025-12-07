@@ -42,12 +42,11 @@ async function runQA() {
       slug: "software-engineer",
       sourceContent: SAMPLE_CONTENT,
       metadata: {},
-      dryRun: true, // safe mode: DB skip, no external effect
     });
 
     // Print final output
     console.log("\n================ FINAL OUTPUT ================\n");
-    console.log(result.draft ?? result.enhanced ?? "(no content)");
+    console.log(result.draft ?? "(no content)");
 
     // Print logs
     console.log("\n================ PIPELINE LOGS ================\n");
@@ -69,7 +68,8 @@ async function runQA() {
 
     // Print reasoner decision
     console.log("=============== DECISION ===============\n");
-    console.log(result.reasoner);
+    console.log("Decision:", result.decision);
+    console.log("Reasons:", result.decisionReasons);
     console.log("\nDONE ✅");
 
   } catch (err) {

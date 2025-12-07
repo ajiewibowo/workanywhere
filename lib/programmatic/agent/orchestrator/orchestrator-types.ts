@@ -10,6 +10,7 @@ export type StageLog = {
   durationMs: number;
   costUsd?: number;
   reasons: string[];
+  diagnostics?: any;
 };
 
 export type RewriteOutput = {

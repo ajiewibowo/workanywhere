@@ -1,7 +1,7 @@
 import { RewriteInput, RewriteOutput } from "./orchestrator-types";
 import { createStageLogger } from "./orchestrator-logger";
 import { rewriteForReadabilityMarkdown } from "@/lib/ai/readabilityRewrite";
-import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator/evaluator-md";
+import { evaluateRewrite } from "@/lib/programmatic/agent/evaluator";
 import { runQualityPolicy } from "@/lib/programmatic/agent/policy/quality-policy";
 import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard";
 import { insertEditorialQueue } from "@/lib/programmatic/editorial/insertEditorialQueue";

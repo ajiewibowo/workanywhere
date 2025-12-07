@@ -17,6 +17,7 @@ export function createStageLogger() {
     durationMs: number;
     costUsd?: number;
     reasons?: any[];
+    diagnostics?: any;
   }) {
     logs.push({
       stage: params.stage,
@@ -24,6 +25,7 @@ export function createStageLogger() {
       durationMs: params.durationMs,
       costUsd: params.costUsd ?? 0,
       reasons: sanitizeReasons(params.reasons),
+      diagnostics: params.diagnostics,
     });
   }
 
