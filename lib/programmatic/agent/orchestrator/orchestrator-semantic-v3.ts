@@ -77,18 +77,37 @@ const mockCallRewriteModel: ModelCallFn = async ({ system, user }) => {
 };
 
 const realCallRewriteModel: ModelCallFn = async ({ system, user }) => {
-  const client = process.openai; // sudah setup global di project
-  const res = await client.chat.completions.create({
-    model: "gpt-4o-mini",
-    temperature: 0.2,
-    max_tokens: 800,
-    messages: [
-      { role: "system", content: system },
-      { role: "user", content: user },
-    ],
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENAI_API_KEY is not set");
+  }
+
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      temperature: 0.2,
+      max_tokens: 800,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+    }),
   });
 
-  return res.choices?.[0]?.message?.content ?? "";
+  if (!response.ok) {
+    throw new Error(`OpenAI API error: ${response.status}`);
+  }
+
+  const json = await response.json() as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+
+  return json.choices?.[0]?.message?.content ?? "";
 };
 
 // ---------------------------------------------------------------

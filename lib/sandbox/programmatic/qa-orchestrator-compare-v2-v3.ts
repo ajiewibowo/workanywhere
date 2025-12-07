@@ -63,7 +63,7 @@ async function run() {
 
     const oldScore = oldResult.evaluation?.overall_score ?? null;
     const oldDecision = extractDecisionFromResult(oldResult);
-    const oldLength = (oldResult.enhanced ?? oldResult.draft ?? "").length;
+    const oldLength = (oldResult.draft ?? "").length;
 
     // --- Orchestrator semantic (rewrite v3) ---
     const newResult = await runSemanticOrchestration({
