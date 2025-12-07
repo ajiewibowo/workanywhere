@@ -10,6 +10,7 @@ import { runRewriteSafety } from "@/lib/programmatic/agent/safety/rewrite_guard"
 import { runReasoner } from "@/lib/programmatic/agent/reasoner/reasoner-v1";
 import { runQualityPolicy } from "@/lib/programmatic/agent/policy/quality-policy";
 import { runPhase28Enrichment } from "@/lib/programmatic/enrichment/phase28-orchestrator-hook";
+import { runPhase29InternalLinks } from "@/lib/programmatic/enrichment/phase29-orchestrator-hook";
 
 export interface RewriteLoopOptions {
   maxPasses?: number; // default: 3
@@ -303,6 +304,25 @@ export async function runSemanticRewriteLoop(
     // If enrichment fails, continue with original draft
     if (opts.debug) {
       console.log(`[Phase 28] Enrichment failed: ${err.message}`);
+    }
+  }
+
+  // ===============================
+  // PHASE 29 INTERNAL LINKS HOOK
+  // ===============================
+  // Apply internal linking after Phase 28 enrichment
+  try {
+    const phase29 = runPhase29InternalLinks({
+      slug: context.slug,
+      originalMarkdown: bestDraft,
+    });
+
+    // Update bestDraft with Phase 29 internal links
+    bestDraft = phase29.markdown;
+  } catch (err: any) {
+    // If Phase 29 fails, continue with Phase 28 enriched content
+    if (opts.debug) {
+      console.log(`[Phase 29] Internal links failed: ${err.message}`);
     }
   }
 

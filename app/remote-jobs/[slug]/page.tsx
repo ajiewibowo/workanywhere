@@ -28,6 +28,7 @@ import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-metadata";
 import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
 import { stringifyRoleSchemaGraphForPage } from "@/lib/programmatic/seo/role-schema-composer";
+import { loadEnrichedRoleContent } from "@/lib/programmatic/agent/role-content-loader";
 
 // --------------------------------------------------
 // TYPES
@@ -129,10 +130,15 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
   const resolvedSlug = resolveSlug(slug);
 
+  // 🔹 PANGGIL ORCHESTRATOR DI SINI, BUKAN DI DALAM if (roleConfig)
+  const enriched = await loadEnrichedRoleContent(resolvedSlug);
+  console.log("DEBUG_ENRICHED_PAGE", resolvedSlug, enriched.diagnostics);
+
   // 1) ROLEFACTORY BRANCH (Phase 6 layout canggih)
   const roleConfig = getRoleConfig(resolvedSlug);
 
   if (roleConfig) {
+    console.log("DEBUG_ROLE_BRANCH", resolvedSlug, roleConfig.slug);  
     const seo = resolveSeoForRole(roleConfig);
 
     const templateConfig = {
@@ -145,13 +151,16 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       canonicalUrl: `https://www.workanywhere.pro${seo.canonical}`,
     };
 
-    const jobs = await loadProgrammaticJobsForRole(roleConfig.slug as any);
+    const jobs = await loadProgrammaticJobsForRole(
+      roleConfig.slug as any
+    );
 
     const semantic = getRoleSemantic(resolvedSlug);
 
-    const skillsFromSemantic = semantic && Array.isArray(semantic.coreSkills)
-      ? (semantic.coreSkills as string[])
-      : [];
+    const skillsFromSemantic =
+      semantic && Array.isArray(semantic.coreSkills)
+        ? (semantic.coreSkills as string[])
+        : [];
 
     const skillsFromConfig = roleConfig.defaultFilters?.keywords ?? [];
 
@@ -200,6 +209,15 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
         </div>
 
         <RoleTemplate config={templateConfig} jobs={jobs} />
+
+        {/* 🔹 markdown AI hasil Phase 26–29 */}
+        {enriched.markdown && (
+          <section className="remote-role-page max-w-3xl mx-auto py-12">
+            <div className="prose prose-invert max-w-none">
+              <Markdown>{enriched.markdown}</Markdown>
+            </div>
+          </section>
+        )}
       </>
     );
   }
@@ -355,6 +373,15 @@ if (categoryResult.found && categoryResult.html) {
       {/* CTA                                                */}
       {/* -------------------------------------------------- */}
       <RoleJobsCta hasJobs={false} title={keyword.title} />
+
+      {/* 🔹 markdown AI hasil Phase 26–29 */}
+      {enriched.markdown && (
+        <section className="remote-role-page max-w-3xl mx-auto py-12">
+          <div className="prose prose-invert max-w-none">
+            <Markdown>{enriched.markdown}</Markdown>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
