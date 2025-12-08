@@ -25,53 +25,55 @@ export async function enrichFactsV3({
 
     // ------- Salary Processing -------
     const salary = dataset.salary;
-    let salaryLine = "- Salary range data unavailable.";
+    const blocks: string[] = [];
 
     if (salary && salary.min && salary.max) {
       const currency = salary.currency || "USD";
-      salaryLine = `- Typical salary ranges between **${currency} ${salary.min.toLocaleString()} – ${salary.max.toLocaleString()}**.`;
+      blocks.push(`- Typical salary ranges between **${currency} ${salary.min.toLocaleString()} – ${salary.max.toLocaleString()}**.`);
       diagnostics.push("facts-v3:salary:ok");
     } else {
       diagnostics.push("facts-v3:salary:fallback");
     }
 
     // ------- Demand YoY -------
-    let demandLine = "- Remote demand trend unavailable.";
     if (typeof dataset.demandYoY === "number") {
-      demandLine = `- Remote demand for this role grew by **${dataset.demandYoY}% YoY**.`;
+      blocks.push(`- Remote demand for this role grew by **${dataset.demandYoY}% YoY**.`);
       diagnostics.push("facts-v3:demand:ok");
     } else {
       diagnostics.push("facts-v3:demand:fallback");
     }
 
     // ------- Hiring Velocity -------
-    let hiringLine = "- Hiring velocity data unavailable.";
     if (dataset.hiringVelocity) {
       const hv = dataset.hiringVelocity;
-      hiringLine = `- Hiring velocity for this role is **${hv}** in most remote teams.`;
+      blocks.push(`- Hiring velocity for this role is **${hv}** in most remote teams.`);
       diagnostics.push("facts-v3:velocity:ok");
     } else {
       diagnostics.push("facts-v3:velocity:fallback");
     }
 
     // ------- Tech Stacks (deterministic list) -------
-    let techLine = "- Typical tech stacks unavailable.";
     if (dataset.techStacks && dataset.techStacks.length > 0) {
       const joined = dataset.techStacks.slice(0, 8).join(", ");
-      techLine = `- Common tech stacks/tools for this role include: **${joined}**.`;
+      blocks.push(`- Common tech stacks/tools for this role include: **${joined}**.`);
       diagnostics.push("facts-v3:tech:ok");
     } else {
       diagnostics.push("facts-v3:tech:fallback");
+    }
+
+    // ❗ Hanya tampilkan block jika ADA data nyata
+    if (blocks.length === 0) {
+      return {
+        markdown: "",
+        diagnostics,
+      };
     }
 
     // ------- Final Markdown -------
     const markdown = `
 ## Market Facts
 
-${demandLine}
-${salaryLine}
-${hiringLine}
-${techLine}
+${blocks.join("\n")}
 
 `.trim();
 

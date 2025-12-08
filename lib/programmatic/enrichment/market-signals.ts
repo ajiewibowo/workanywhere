@@ -43,12 +43,15 @@ Rules:
       diagnostics.push("market-signals:llm:ok");
     } catch (err: any) {
       diagnostics.push(`market-signals:llm:fallback:${err.message}`);
+      // Don't set fallback - let it be empty
+    }
 
-      llmOutput = `
-Hiring for this role shows steady activity across remote-friendly teams. 
-Demand is influenced by team structure, product maturity, and engineering velocity. 
-Different industries adopt this role at varying speeds, but overall remote adoption remains strong.
-      `.trim();
+    // ❗ Jika tidak ada signal → hide block
+    if (!llmOutput || llmOutput.length < 20) {
+      return {
+        markdown: "",
+        diagnostics,
+      };
     }
 
     const markdown = `

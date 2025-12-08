@@ -21,23 +21,19 @@ export async function enrichSkillsFusionV2({
     // -------------------------------------------------
     // 1) Deterministic Core Skills (max 5)
     // -------------------------------------------------
-    const coreSkills =
-      skills?.core?.slice(0, 5) ??
-      ["Communication", "Problem-solving", "Teamwork"]; // fallback
+    // ❗ Jika tidak ada data skills → jangan tampilkan block
+    if (!skills?.core || skills.core.length === 0) {
+      return {
+        markdown: "",
+        diagnostics: ["skills-fusion-v2:no-skills"],
+      };
+    }
 
+    const coreSkills = skills.core.slice(0, 5);
     diagnostics.push(`skills-fusion:core:${coreSkills.length}`);
 
     // -------------------------------------------------
-    // 2) Base paragraph (fallback)
-    // -------------------------------------------------
-    let baseParagraph = `
-This role requires strong capability in ${coreSkills
-      .slice(0, 3)
-      .join(", ")}. Skill depth will be enhanced as more structured data becomes available.
-`.trim();
-
-    // -------------------------------------------------
-    // 3) LLM-Enhanced Insight (bounded, safe)
+    // 2) LLM-Enhanced Insight (bounded, safe)
     // -------------------------------------------------
     let llmParagraph = "";
 
@@ -70,18 +66,31 @@ Output plain text only.
       diagnostics.push("skills-fusion-v2:llm:ok");
     } catch (err: any) {
       diagnostics.push(`skills-fusion-v2:llm:fallback:${err.message}`);
-      llmParagraph = baseParagraph;
+      // Don't set fallback - let it be empty
+    }
+
+    // ❗ Summary hanya muncul jika LLM memberikan output valid
+    const summary = llmParagraph && llmParagraph.length > 20
+      ? llmParagraph
+      : "";
+
+    // ❗ Jika tidak ada summary & tidak ada skills → hide
+    if (coreSkills.length === 0 && !summary) {
+      return {
+        markdown: "",
+        diagnostics,
+      };
     }
 
     // -------------------------------------------------
-    // 4) Final Markdown Block
+    // 3) Final Markdown Block
     // -------------------------------------------------
     const markdown = `
 ## Skill Insights
 
-${llmParagraph}
+${summary ? summary + "\n" : ""}
 
-**Core skills for this role:** ${coreSkills.join(", ")}.
+${coreSkills.map(s => `• ${s}`).join("\n")}
 `.trim();
 
     diagnostics.push("skills-fusion-v2:complete");

@@ -29,10 +29,19 @@ import { buildRoleMetadata, getRoleSemantic } from "@/lib/programmatic/seo/role-
 import { stringifyRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
 import { stringifyRoleSchemaGraphForPage } from "@/lib/programmatic/seo/role-schema-composer";
 import { loadEnrichedRoleContent } from "@/lib/programmatic/agent/role-content-loader";
+import { cleanPhase28Templates } from "@/lib/programmatic/enrichment/phase28-template-cleaner";
 
 // --------------------------------------------------
 // TYPES
 // --------------------------------------------------
+
+// --------------------------------------------------
+// HELPER: Check if enrichment block is empty
+// --------------------------------------------------
+function isEnrichmentBlockEmpty(md: string, header: string): boolean {
+  const section = md.split(header)[1]?.split("##")[0] ?? "";
+  return section.replace(/[^a-zA-Z0-9]/g, "").length < 10;
+}
 
 type PageParams = {
   params: Promise<{
@@ -134,6 +143,17 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const enriched = await loadEnrichedRoleContent(resolvedSlug);
   console.log("DEBUG_ENRICHED_PAGE", resolvedSlug, enriched.diagnostics);
 
+  let cleanedMarkdown = cleanPhase28Templates(enriched.markdown ?? "");
+  
+  // Additional cleanup: remove fallback "unavailable" messages
+  cleanedMarkdown = cleanedMarkdown
+    .replace(/Remote demand.*unavailable\./gi, "")
+    .replace(/Salary range data unavailable\./gi, "")
+    .replace(/Hiring velocity data unavailable\./gi, "")
+    .replace(/Typical tech stacks unavailable\./gi, "")
+    .replace(/Max 120 words\./gi, "")
+    .replace(/Max 80 words\./gi, "");
+
   // 1) ROLEFACTORY BRANCH (Phase 6 layout canggih)
   const roleConfig = getRoleConfig(resolvedSlug);
 
@@ -211,10 +231,11 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
         <RoleTemplate config={templateConfig} jobs={jobs} />
 
         {/* 🔹 markdown AI hasil Phase 26–29 */}
-        {enriched.markdown && (
+        {cleanedMarkdown && 
+         cleanedMarkdown.trim().length > 0 && (
           <section className="remote-role-page max-w-3xl mx-auto py-12">
             <div className="prose prose-invert max-w-none">
-              <Markdown>{enriched.markdown}</Markdown>
+              <Markdown>{cleanedMarkdown}</Markdown>
             </div>
           </section>
         )}
@@ -375,10 +396,11 @@ if (categoryResult.found && categoryResult.html) {
       <RoleJobsCta hasJobs={false} title={keyword.title} />
 
       {/* 🔹 markdown AI hasil Phase 26–29 */}
-      {enriched.markdown && (
+      {cleanedMarkdown && 
+       cleanedMarkdown.trim().length > 0 && (
         <section className="remote-role-page max-w-3xl mx-auto py-12">
           <div className="prose prose-invert max-w-none">
-            <Markdown>{enriched.markdown}</Markdown>
+            <Markdown>{cleanedMarkdown}</Markdown>
           </div>
         </section>
       )}
