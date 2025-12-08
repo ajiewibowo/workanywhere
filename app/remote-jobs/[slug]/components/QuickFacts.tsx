@@ -1,18 +1,29 @@
 // app/remote-jobs/[slug]/components/QuickFacts.tsx
 
-import type { RoleSlotPayload } from "@/lib/programmatic/slots/types";
+import type { PremiumSlots } from "@/lib/programmatic/slots/slot-mapper";
 
 interface QuickFactsProps {
-  slots: RoleSlotPayload;
+  slots: PremiumSlots;
 }
 
 export default function QuickFacts({ slots }: QuickFactsProps) {
   const salaryLow = slots.salary?.low;
   const salaryHigh = slots.salary?.high;
+  const mi = slots.marketInsights as any;
 
-  const techStacks = slots.marketFacts?.techStacks || [];
-  const hiringCompanies = slots.marketFacts?.hiringCompanies || [];
-  const demandYoY = slots.marketFacts?.demandYoY || null;
+  // Demand YoY: support new + old shape
+  const demandYoY =
+    mi?.trend ??
+    mi?.trendLabel ??
+    "stable";
+
+  // Active roles: support roles / activeRoles
+  const activeRoles: number =
+    typeof mi?.roles === "number"
+      ? mi.roles
+      : typeof mi?.activeRoles === "number"
+      ? mi.activeRoles
+      : 0;
 
   return (
     <aside className="w-full lg:w-80">
@@ -29,29 +40,24 @@ export default function QuickFacts({ slots }: QuickFactsProps) {
         </div>
 
         {/* Active Remote Roles - Optional field */}
-        {(() => {
-          const activeRoles = (slots.marketFacts as any)?.activeRoles || (slots.marketFacts as any)?.activeRemoteRoles;
-          if (activeRoles === undefined || activeRoles === null) return null;
-          
-          const displayValue = typeof activeRoles === "number" 
-            ? activeRoles.toLocaleString() 
-            : String(activeRoles);
-          
-          return (
-            <div>
-              <div className="text-wa-text-secondary text-sm mb-1">Active Remote Roles</div>
-              <div className="flex items-center gap-2 text-wa-text-primary">
-                <span className="font-medium">{displayValue}</span>
-                <span className="px-2 py-0.5 text-xs rounded bg-green-900/30 text-green-300">
-                  High demand
-                </span>
-              </div>
+        {activeRoles !== null && activeRoles !== undefined && (
+          <div>
+            <div className="text-wa-text-secondary text-sm mb-1">Active Remote Roles</div>
+            <div className="flex items-center gap-2 text-wa-text-primary">
+              <span className="font-medium">
+                {typeof activeRoles === "number" 
+                  ? activeRoles.toLocaleString() 
+                  : String(activeRoles)}
+              </span>
+              <span className="px-2 py-0.5 text-xs rounded bg-green-900/30 text-green-300">
+                High demand
+              </span>
             </div>
-          );
-        })()}
+          </div>
+        )}
 
         {/* Market Trend */}
-        {demandYoY !== null && (
+        {demandYoY !== null && typeof demandYoY === "number" && (
           <div>
             <div className="text-wa-text-secondary text-sm mb-1">Market Trend</div>
             <div className="text-wa-text-primary flex items-center gap-2">
@@ -68,35 +74,6 @@ export default function QuickFacts({ slots }: QuickFactsProps) {
                 </span>
               )}
             </div>
-          </div>
-        )}
-
-        {/* Tech Stacks */}
-        {techStacks.length > 0 && (
-          <div>
-            <div className="text-wa-text-secondary text-sm mb-2">Core Tech</div>
-            <div className="flex flex-wrap gap-2">
-              {techStacks.slice(0, 6).map((t) => (
-                <span
-                  key={t}
-                  className="px-2 py-1 rounded bg-wa-surface-3 text-wa-text-primary/80 text-xs border border-wa-border"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Hiring Companies */}
-        {hiringCompanies.length > 0 && (
-          <div>
-            <div className="text-wa-text-secondary text-sm mb-2">Top Hiring Companies</div>
-            <ul className="text-wa-text-primary/80 text-sm list-disc ml-4 space-y-1">
-              {hiringCompanies.slice(0, 5).map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
           </div>
         )}
 

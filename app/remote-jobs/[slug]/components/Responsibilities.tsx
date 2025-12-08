@@ -1,9 +1,9 @@
 // app/remote-jobs/[slug]/components/Responsibilities.tsx
 
-import type { RoleSlotPayload } from "@/lib/programmatic/slots/types";
+import type { PremiumSlots } from "@/lib/programmatic/slots/slot-mapper";
 
 interface ResponsibilitiesProps {
-  slots: RoleSlotPayload;
+  slots: PremiumSlots;
 }
 
 export default function Responsibilities({ slots }: ResponsibilitiesProps) {
@@ -19,15 +19,9 @@ export default function Responsibilities({ slots }: ResponsibilitiesProps) {
         Key Responsibilities
       </h2>
 
-      <ul className="space-y-3">
+      <ul className="space-y-2 text-sm">
         {responsibilities.map((responsibility, index) => (
-          <li
-            key={index}
-            className="flex items-start gap-3 text-wa-text-secondary"
-          >
-            <span className="text-wa-accent mt-1.5">•</span>
-            <span className="leading-relaxed">{responsibility}</span>
-          </li>
+          <li key={index}>{responsibility}</li>
         ))}
       </ul>
     </section>

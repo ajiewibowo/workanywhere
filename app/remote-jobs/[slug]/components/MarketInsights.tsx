@@ -1,33 +1,44 @@
 // app/remote-jobs/[slug]/components/MarketInsights.tsx
 
-import type { RoleSlotPayload } from "@/lib/programmatic/slots/types";
+import type { PremiumSlots } from "@/lib/programmatic/slots/slot-mapper";
 
 interface MarketInsightsProps {
-  slots: RoleSlotPayload;
+  slots: PremiumSlots;
 }
 
 export default function MarketInsights({ slots }: MarketInsightsProps) {
-  // Ensure marketInsights is always a string
-  const marketInsights = typeof slots.marketInsights === "string" 
-    ? slots.marketInsights 
-    : typeof slots.marketInsights === "object" && slots.marketInsights !== null
-    ? JSON.stringify(slots.marketInsights)
-    : "";
-  
-  // Ensure marketSignals is always a string
-  const marketSignals = typeof slots.marketSignals === "string" 
-    ? slots.marketSignals 
-    : typeof slots.marketSignals === "object" && slots.marketSignals !== null
-    ? JSON.stringify(slots.marketSignals)
-    : "";
+  const raw = slots.marketInsights as any;
 
-  // Extract structured data from marketFacts if available
-  const marketFacts = slots.marketFacts;
-  const marketTrend = marketFacts?.demandYoY;
-  const activeRemoteRoles = (marketFacts as any)?.activeRemoteRoles || (marketFacts as any)?.activeRoles;
+  // Trend: support new + old shape
+  const trend: "up" | "down" | "stable" =
+    raw?.trend === "up" || raw?.trend === "down"
+      ? raw.trend
+      : raw?.trendLabel === "up"
+      ? "up"
+      : raw?.trendLabel === "down"
+      ? "down"
+      : "stable";
 
-  // Kalau semua kosong, ga usah render
-  if (!marketInsights && !marketSignals && marketTrend === null && !activeRemoteRoles) {
+  // Roles: support activeRoles / roles
+  const roles: number =
+    typeof raw?.roles === "number"
+      ? raw.roles
+      : typeof raw?.activeRoles === "number"
+      ? raw.activeRoles
+      : 0;
+
+  // Velocity / demand level
+  const velocity: string | null =
+    typeof raw?.velocity === "string"
+      ? raw.velocity
+      : typeof raw?.demandLevel === "string"
+      ? raw.demandLevel
+      : null;
+
+  const marketSignals = slots.marketSignals;
+
+  // Don't render if all data is empty
+  if (trend === null && velocity === null && roles === null && !marketSignals) {
     return null;
   }
 
@@ -44,37 +55,42 @@ export default function MarketInsights({ slots }: MarketInsightsProps) {
         </div>
 
         {/* Market Trend */}
-        {marketTrend !== null && typeof marketTrend === "number" && (
+        {trend !== null && (
           <div>
             <div className="text-wa-text-secondary text-xs mb-1 uppercase tracking-wide">
               Market Trend
             </div>
             <div className="text-wa-text-primary/90 text-sm font-medium">
-              {marketTrend > 0 ? `Up ${marketTrend}%` : `Down ${Math.abs(marketTrend)}%`}
+              {typeof trend === "number" 
+                ? (trend > 0 ? `Up ${trend}%` : `Down ${Math.abs(trend)}%`)
+                : String(trend)}
+            </div>
+          </div>
+        )}
+
+        {/* Velocity */}
+        {velocity !== null && (
+          <div>
+            <div className="text-wa-text-secondary text-xs mb-1 uppercase tracking-wide">
+              Velocity
+            </div>
+            <div className="text-wa-text-primary/90 text-sm font-medium">
+              {velocity ? String(velocity) : "No data"}
             </div>
           </div>
         )}
 
         {/* Active Remote Roles */}
-        {activeRemoteRoles !== undefined && activeRemoteRoles !== null && (
+        {roles !== null && (
           <div>
             <div className="text-wa-text-secondary text-xs mb-1 uppercase tracking-wide">
               Active Remote Roles
             </div>
             <div className="text-wa-text-primary/90 text-sm font-medium">
-              {typeof activeRemoteRoles === "number" 
-                ? activeRemoteRoles.toLocaleString() 
-                : String(activeRemoteRoles)}
+              {typeof roles === "number" 
+                ? roles.toLocaleString() 
+                : String(roles)}
             </div>
-          </div>
-        )}
-
-        {/* Market Insights Text */}
-        {marketInsights && (
-          <div className="mt-2">
-            <p className="text-wa-text-secondary leading-relaxed text-sm md:text-base">
-              {marketInsights}
-            </p>
           </div>
         )}
 

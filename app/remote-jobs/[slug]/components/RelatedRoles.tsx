@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { capitalizeSlug } from "@/lib/utils/capitalize-slug";
-import type { RoleSlotPayload } from "@/lib/programmatic/slots/types";
+import type { PremiumSlots } from "@/lib/programmatic/slots/slot-mapper";
 
 interface RelatedRolesProps {
-  slots: RoleSlotPayload;
+  slots: PremiumSlots;
 }
 
 export default function RelatedRoles({ slots }: RelatedRolesProps) {

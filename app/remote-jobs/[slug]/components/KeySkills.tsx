@@ -1,16 +1,16 @@
 // app/remote-jobs/[slug]/components/KeySkills.tsx
 
-import type { RoleSlotPayload } from "@/lib/programmatic/slots/types";
+import type { PremiumSlots } from "@/lib/programmatic/slots/slot-mapper";
 
 interface KeySkillsProps {
-  slots: RoleSlotPayload;
+  slots: PremiumSlots;
 }
 
 export default function KeySkills({ slots }: KeySkillsProps) {
   const skills = slots.keySkills || [];
 
   if (!skills.length) {
-    return null; // recover-safe
+    return null;
   }
 
   return (
@@ -19,21 +19,11 @@ export default function KeySkills({ slots }: KeySkillsProps) {
         Key Skills
       </h2>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         {skills.map((skill) => (
           <span
             key={skill}
-            className="
-              px-3 py-1.5 
-              bg-wa-surface-2 
-              text-wa-text-primary/90 
-              border border-wa-border
-              rounded-full 
-              text-sm 
-              shadow-sm
-              hover:bg-wa-surface-3 
-              transition
-            "
+            className="rounded-full px-3 py-1 text-sm bg-wa-surface-2 text-wa-text-primary"
           >
             {skill}
           </span>

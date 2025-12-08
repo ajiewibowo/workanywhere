@@ -12,18 +12,11 @@ import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMeta
 import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
 import { buildRoleMetadata } from "@/lib/programmatic/seo/role-metadata";
 
-// 🔹 Slot Engine - Data-only rendering
-import { loadRoleSlots } from "@/lib/programmatic/slots/loadRoleSlots";
-import {
-  HeroSection,
-  QuickFacts,
-  SalarySnapshot,
-  KeySkills,
-  Responsibilities,
-  MarketInsights,
-  RelatedRoles,
-  JobTrends,
-} from "./components";
+// 🔹 Hybrid Role Page - Insights UI + SEO Blocks
+import { getRoleInsightsData } from "@/lib/roles/get-role-insights-data";
+import { loadSeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
+import { RoleInsightsSection } from "./components/insights-ui/RoleInsightsSection";
+import { SeoSection } from "./components/seo-blocks/SeoSection";
 
 // --------------------------------------------------
 // TYPES
@@ -211,11 +204,14 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
   const resolvedSlug = resolveSlug(slug);
 
-  // 🔹 Load prewarmed slots from DB (0% LLM, data-only)
-  const slots = await loadRoleSlots(slug);
+  // 🔹 Load insights data (reuses logic from /insights page)
+  const insightsData = await getRoleInsightsData(resolvedSlug);
 
-  // If no slots found, show minimal fallback
-  if (!slots) {
+  // 🔹 Load SEO blocks from slot engine (prewarmed slots from DB)
+  const seoBlocks = await loadSeoBlocks(resolvedSlug);
+
+  // If no insights data found, show minimal fallback
+  if (!insightsData) {
     return (
       <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
         <div className="text-center py-12">
@@ -230,26 +226,11 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     );
   }
 
-  // 🔹 Render Insights Layout (100% data-driven, no rewrite/enhance/evaluate calls)
+  // 🔹 Render Hybrid Role Page: Insights UI + SEO Blocks
   return (
-    <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        {/* LEFT CONTENT */}
-        <div className="lg:col-span-8 space-y-8">
-          <HeroSection slug={slug} slots={slots} />
-          <SalarySnapshot slots={slots} />
-          <KeySkills slots={slots} />
-          <Responsibilities slots={slots} />
-          <RelatedRoles slots={slots} />
-        </div>
-
-        {/* RIGHT SIDEBAR */}
-        <div className="lg:col-span-4 space-y-8">
-          <QuickFacts slots={slots} />
-          <MarketInsights slots={slots} />
-          <JobTrends slots={slots} />
-        </div>
-      </div>
-    </div>
+    <>
+      <RoleInsightsSection data={insightsData} />
+      <SeoSection blocks={seoBlocks} />
+    </>
   );
 }

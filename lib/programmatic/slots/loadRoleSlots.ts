@@ -2,15 +2,16 @@
 
 import { loadRoleSlotsFromDB } from "./persistence";
 import { normalizeSlots } from "./slot-normalizer";
-import type { RoleSlotPayload } from "./types";
+import { mapRoleSlots } from "./slot-mapper";
+import type { PremiumSlots } from "./slot-mapper";
 
 /**
- * Load role slots from DB and return normalized structure for UI rendering.
+ * Load role slots from DB and return premium mapped structure for UI rendering.
  * This is the ONLY function that should be called from page.tsx.
  * 
  * Returns null if slots not found in DB.
  */
-export async function loadRoleSlots(slug: string): Promise<RoleSlotPayload | null> {
+export async function loadRoleSlots(slug: string): Promise<PremiumSlots | null> {
   // Load from DB (prewarmed slots)
   const dbSlots = await loadRoleSlotsFromDB(slug);
   
@@ -18,8 +19,11 @@ export async function loadRoleSlots(slug: string): Promise<RoleSlotPayload | nul
     return null;
   }
 
-  // Normalize to ensure all fields are properly typed and safe for rendering
+  // Normalize to ensure all fields are properly typed and safe
   const normalized = normalizeSlots(dbSlots);
   
-  return normalized;
+  // Map to premium format for UI rendering
+  const mapped = mapRoleSlots(normalized);
+  
+  return mapped;
 }

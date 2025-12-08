@@ -30,6 +30,7 @@ import {
 
 import { extractSlotsFromMarkdown } from "./extract-slots";
 import { tryCatchPhase } from "./safety";
+import { getRoleMetrics } from "../data/role-metrics";
 
 /**
  * Phase 31 – Slot JSON Engine Migration
@@ -86,6 +87,40 @@ export async function generateRoleSlots(
   if (debug) {
     console.log("[Phase31] Extracted slots for:", roleSlug);
   }
+
+  // --- METRICS INJECTION (STEP 3.5) ---
+  const metrics = await getRoleMetrics(roleSlug);
+  
+  // Inject metrics into rawSlots
+  rawSlots.salary = {
+    low: metrics.salaryLow,
+    median: metrics.salaryMedian,
+    high: metrics.salaryHigh,
+    currency: "USD",
+  };
+
+  // Add quickFacts data (will be mapped in slot-mapper)
+  (rawSlots as any).quickFacts = {
+    activeRoles: metrics.activeRoles,
+    dominantTech: metrics.dominantTech,
+    remoteStatus: metrics.remoteStatus,
+    seniority: metrics.seniority,
+  };
+
+  // Add marketStats data
+  (rawSlots as any).marketStats = {
+    activeRoles: metrics.activeRoles,
+    trendLabel: metrics.trendLabel,
+    dominantTech: metrics.dominantTech,
+  };
+
+  // Add jobTrends data
+  (rawSlots as any).jobTrends = {
+    jobsLast30d: metrics.jobsLast30d,
+    trendLabel: metrics.trendLabel,
+  };
+
+  console.log("[METRICS_INJECT]", roleSlug, metrics);
 
   // normalize for premium layout
   const slots = normalizeSlots(rawSlots);

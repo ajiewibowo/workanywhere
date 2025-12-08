@@ -7,7 +7,7 @@ import { RoleSlotPayload, FAQItem } from "./types";
  */
 
 export function normalizeSlots(raw: RoleSlotPayload): RoleSlotPayload {
-  return {
+  const normalized: RoleSlotPayload = {
     overview: cleanOverview(raw.overview),
     keySkills: cleanBullets(raw.keySkills, 6),
     responsibilities: cleanBullets(raw.responsibilities, 5),
@@ -27,6 +27,20 @@ export function normalizeSlots(raw: RoleSlotPayload): RoleSlotPayload {
       topSkills: [],
     },
   };
+  
+  // Preserve injected metrics fields (quickFacts, marketStats, jobTrends)
+  const rawAny = raw as any;
+  if (rawAny.quickFacts) {
+    (normalized as any).quickFacts = rawAny.quickFacts;
+  }
+  if (rawAny.marketStats) {
+    (normalized as any).marketStats = rawAny.marketStats;
+  }
+  if (rawAny.jobTrends) {
+    (normalized as any).jobTrends = rawAny.jobTrends;
+  }
+  
+  return normalized;
 }
 
 // -------------------------------------------

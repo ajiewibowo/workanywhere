@@ -8,3 +8,4 @@ export { default as Responsibilities } from "./Responsibilities";
 export { default as MarketInsights } from "./MarketInsights";
 export { default as RelatedRoles } from "./RelatedRoles";
 export { default as JobTrends } from "./JobTrends";
+export { default as Overview } from "./Overview";
