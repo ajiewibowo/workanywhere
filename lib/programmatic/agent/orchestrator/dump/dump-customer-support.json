@@ -1,0 +1,29 @@
+{
+  "slug": "customer-support",
+  "markdown_before_fix": "## Role Overview\nThis section provides an overview of the customer support role, highlighting its significance within the organization and the essential functions it includes.\n\n## Key Insights for This Role\nUnderstanding customer support nuances is crucial for delivering exceptional service. Key insights include recognizing customer needs, employing effective communication strategies, and demonstrating empathy in issue resolution.\n\n## Key Responsibilities\nThe primary responsibilities of a customer support representative include:\n\n- **Responding to Customer Inquiries**: Addressing questions and concerns promptly and accurately.\n- **Issue Resolution**: Identifying and resolving customer problems efficiently to enhance satisfaction.\n- **Feedback Collection**: Gathering customer feedback to inform service improvements and product development.\n\n## Skills & Tools\nTo excel in the customer support role, the following skills and tools are essential:\n\n- **Communication Skills**: Strong verbal and written abilities to convey information clearly.\n- **Problem-Solving Skills**: The capacity to analyze issues and develop effective solutions.\n- **Customer Relationship Management (CRM) Software**: Proficiency in using CRM tools to track interactions and manage customer data effectively.\n\n## Market Facts\n\n- Remote demand trend unavailable.\n- Salary range data unavailable.\n- Hiring velocity data unavailable.\n- Typical tech stacks unavailable.\n\n## Skill Insights\n\n- Max 80 words.\n- Focus ONLY on skills relevant to customer support.\n\n## Market Signals\n\n- Max 120 words.\n- Mention general hiring trends in customer support roles.",
+  "markdown_after_fix": "## Role Overview\nThis section provides an overview of the customer support role, highlighting its significance within the organization and essential functions.\n\n## Key Insights for This Role\nUnderstanding customer support nuances is crucial for delivering exceptional service. Key insights include recognizing customer needs, using effective communication strategies, and demonstrating empathy in resolving issues.\n\n## Key Responsibilities\nThe primary responsibilities of a customer support representative include:\n\n- **Responding to Customer Inquiries**: Addressing questions and concerns promptly and accurately.\n- **Issue Resolution**: Identifying and resolving customer problems efficiently to enhance satisfaction.\n- **Feedback Collection**: Gathering customer feedback to inform service improvements and product development.\n\n## Skills & Tools\nTo excel in the customer support role, the following skills and tools are essential:\n\n- **Communication Skills**: Strong verbal and written abilities to convey information clearly.\n- **Problem-Solving Skills**: The capacity to analyze issues and develop effective solutions.\n- **Customer Relationship Management (CRM) Software**: Proficiency in using CRM tools to track interactions and manage customer data.\n\n## Market Facts\n\n- Remote demand trend unavailable.\n- Salary range data unavailable.\n- Hiring velocity data unavailable.\n- Typical tech stacks unavailable.\n\n## Skill Insights\n\n- Max 80 words.\n- Focus ONLY on skills relevant to customer support.\n\n## Market Signals\n\n- Max 120 words.\n- Mention general hiring trends in customer support roles.",
+  "evaluation_before": {
+    "clarity_score": 8,
+    "structure_score": 9,
+    "factual_depth_score": 8,
+    "seo_score": 7,
+    "alignment_score": 9,
+    "overall_score": 8.2,
+    "flags": [],
+    "reasons": []
+  },
+  "evaluation_after": {
+    "styleScore": 8,
+    "clarityScore": 7,
+    "toneScore": 8,
+    "readabilityScore": 7,
+    "diagnostics": []
+  },
+  "fixed": true,
+  "diagnostics": [
+    "style_fix_triggered:min_score_6",
+    "fix_applied_successfully",
+    "post_fix_validation_passed",
+    "fix_applied_ok"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "product-manager",
+  "markdown_before_fix": "## Role Overview\nThe Product Manager guides product development and success throughout its lifecycle. This role involves collaborating with engineering, design, marketing, and sales teams to ensure the product meets customer needs and aligns with the company's strategic objectives.\n\n## Key Insights for This Role\nUnderstanding the Product Manager's responsibilities is essential for success. Key insights include the importance of customer feedback, market research, and agile methodologies in driving product innovation.\n\n### Customer-Centric Approach\nA successful Product Manager prioritizes customer needs and preferences, ensuring the product delivers value and effectively addresses pain points.\n\n### Market Awareness\nStaying informed about industry trends and competitor offerings is crucial for making informed decisions that enhance product positioning.\n\n## Key Responsibilities\nThe primary responsibilities of a Product Manager include:\n\n- Defining the product vision and strategy.\n- Conducting market research to identify opportunities and threats.\n- Collaborating with development teams to prioritize features.\n- Monitoring product performance and iterating based on user feedback.\n\n## Skills & Tools\nTo excel as a Product Manager, a diverse skill set is required, including:\n\n- Strong analytical and problem-solving abilities.\n- Excellent communication and interpersonal skills.\n- Proficiency in project management tools and methodologies, such as Agile and Scrum.\n- Familiarity with data analysis tools to track product metrics.\n\n## Product Metrics & Impact Areas\nMeasuring product success is vital for continuous improvement. Key metrics include:\n\n- User engagement and satisfaction scores.\n- Conversion rates and sales performance.\n- Retention rates and customer lifetime value.\n\nBy analyzing these metrics, Product Managers can make data-driven decisions that enhance offerings and drive growth.\n\n## Market Facts\n\n- Remote demand trend unavailable.\n- Salary range data unavailable.\n- Hiring velocity data unavailable.\n- Typical tech stacks unavailable.\n\n## Skill Insights\n\n- Max 80 words.\n- Focus ONLY on skills re...\n\n## Market Signals\n\n- Max 120 words.\n- Mention: general hir...",
+  "markdown_after_fix": "## Role Overview\nThe Product Manager guides product development and success throughout its lifecycle. This role involves collaborating with engineering, design, marketing, and sales teams to ensure the product meets customer needs and aligns with the company's strategic objectives.\n\n## Key Insights for This Role\nUnderstanding the Product Manager's responsibilities is essential for success. Key insights include the importance of customer feedback, market research, and agile methodologies in driving product innovation.\n\n### Customer-Centric Approach\nA successful Product Manager prioritizes customer needs and preferences, ensuring the product delivers value and effectively addresses pain points.\n\n### Market Awareness\nStaying informed about industry trends and competitor offerings is crucial for making informed decisions that enhance product positioning.\n\n## Key Responsibilities\nThe primary responsibilities of a Product Manager include:\n\n- Defining the product vision and strategy.\n- Conducting market research to identify opportunities and threats.\n- Collaborating with development teams to prioritize features.\n- Monitoring product performance and iterating based on user feedback.\n\n## Skills & Tools\nTo excel as a Product Manager, a diverse skill set is required, including:\n\n- Strong analytical and problem-solving abilities.\n- Excellent communication and interpersonal skills.\n- Proficiency in project management tools and methodologies, such as Agile and Scrum.\n- Familiarity with data analysis tools to track product metrics.\n\n## Product Metrics & Impact Areas\nMeasuring product success is vital for continuous improvement. Key metrics include:\n\n- User engagement and satisfaction scores.\n- Conversion rates and sales performance.\n- Retention rates and customer lifetime value.\n\nBy analyzing these metrics, Product Managers can make data-driven decisions that enhance offerings and drive growth.\n\n## Market Facts\n\n- Remote demand trend unavailable.\n- Salary range data unavailable.\n- Hiring velocity data unavailable.\n- Typical tech stacks unavailable.\n\n## Skill Insights\n\n- Max 80 words.\n- Focus ONLY on skills re...\n\n## Market Signals\n\n- Max 120 words.\n- Mention: general hir...",
+  "evaluation_before": {
+    "clarity_score": 9,
+    "structure_score": 9,
+    "factual_depth_score": 8,
+    "seo_score": 7,
+    "alignment_score": 9,
+    "overall_score": 8.4,
+    "flags": [],
+    "reasons": []
+  },
+  "evaluation_after": {
+    "styleScore": 7,
+    "clarityScore": 7,
+    "toneScore": 8,
+    "readabilityScore": 7,
+    "diagnostics": []
+  },
+  "fixed": false,
+  "diagnostics": [
+    "style_ok:no_fix_needed"
+  ]
+}
