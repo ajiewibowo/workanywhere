@@ -1,4 +1,4 @@
-import { RoleSlotPayload } from "./types";
+import { RoleSlotPayload, FAQItem } from "./types";
 
 /**
  * Sanitizes AI output into clean, premium-format UI content.
@@ -104,17 +104,12 @@ export function normalizeArray(items: (string | null | undefined)[] | null | und
   return Array.from(new Set(cleaned));
 }
 
-export type FAQItem = {
-  question: string;
-  answer: string;
-};
-
 export function normalizeFAQ(items: FAQItem[] | null | undefined): FAQItem[] {
   if (!items) return [];
   return items
     .map((item) => ({
-      question: normalizeText(item.question),
-      answer: normalizeText(item.answer),
+      q: normalizeText(item.q),
+      a: normalizeText(item.a),
     }))
-    .filter((item) => item.question && item.answer);
+    .filter((item) => item.q && item.a);
 }

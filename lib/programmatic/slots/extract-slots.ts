@@ -1,6 +1,6 @@
 // lib/programmatic/slots/extract-slots.ts
 
-import { normalizeText, normalizeArray, normalizeFAQ } from "./slot-normalizer";
+import { normalizeText, normalizeFAQ } from "./slot-normalizer";
 
 import type { RoleSlotPayload, SkillInsightsJSON, MarketFactsJSON } from "./types";
 
