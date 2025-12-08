@@ -8,6 +8,7 @@ import { loadProgrammaticRoleDraft } from "@/lib/programmatic/data/load-programm
 type EnrichedRoleContent = {
   markdown: string;
   diagnostics: string[];
+  phase28Facts?: any; // Dataset used in Phase 28 enrichment
 };
 
 export async function loadEnrichedRoleContent(
@@ -23,6 +24,7 @@ export async function loadEnrichedRoleContent(
       return {
         markdown: "",
         diagnostics: ["orchestrator:empty-draft"],
+        phase28Facts: null,
       };
     }
 
@@ -63,11 +65,13 @@ export async function loadEnrichedRoleContent(
     return {
       markdown,
       diagnostics,
+      phase28Facts: result?.phase28Facts ?? null,
     };
   } catch (err: any) {
     return {
       markdown: "",
       diagnostics: [`orchestrator:error:${err.message ?? "unknown"}`],
+      phase28Facts: null,
     };
   }
 }

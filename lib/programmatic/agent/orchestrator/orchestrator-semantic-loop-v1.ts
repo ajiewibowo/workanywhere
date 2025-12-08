@@ -34,6 +34,7 @@ export interface RewriteLoopResult {
     growthRatio: number;
     missingSections: string[];
   }>;
+  phase28Facts?: any; // Dataset used in Phase 28 enrichment
 }
 
 // Model callers
@@ -206,6 +207,7 @@ export async function runSemanticRewriteLoop(
   // ===============================
   // PHASE 28 ENRICHMENT HOOK
   // ===============================
+  let phase28Facts: any = null;
   try {
     const modelAdapter = {
       generateText: async (params: {
@@ -221,9 +223,13 @@ export async function runSemanticRewriteLoop(
       },
     };
 
+    // Store dataset for Phase 33 - wiring real marketFacts
+    const dataset = context.facts || context.dataset || {};
+    phase28Facts = dataset;
+
     const enriched = await runPhase28Enrichment({
       role: context.slug,
-      dataset: context.facts || context.dataset || {},
+      dataset,
       skills: context.skills || {},
       model: modelAdapter,
       originalMarkdown: bestDraft,
@@ -261,5 +267,6 @@ export async function runSemanticRewriteLoop(
     finalEvaluation: finalPass?.evaluation,
     finalDecision: finalPass?.decision ?? "REVIEW",
     passes,
+    phase28Facts,
   };
 }
