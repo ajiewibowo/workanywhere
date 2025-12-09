@@ -8,6 +8,9 @@ export interface StepResult {
   error?: string;
 }
 
+// User-Agent khusus supaya bisa dibypass di Vercel Firewall
+const HEALTHCHECK_USER_AGENT = "WAPro-Healthcheck";
+
 export function isAuthorized(req: Request): boolean {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret) {
@@ -65,13 +68,18 @@ export async function runPingSitemap(): Promise<void> {
   const siteUrl =
     process.env.SITE_URL ??
     process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://workanywhere.pro";
+    "https://www.workanywhere.pro";
 
   const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap.xml`;
 
   console.log(`[cron] 🔍 Checking sitemap health at: ${sitemapUrl}`);
 
-  const res = await fetch(sitemapUrl);
+  const res = await fetch(sitemapUrl, {
+    headers: {
+      "User-Agent": HEALTHCHECK_USER_AGENT,
+    },
+    cache: "no-store",
+  });
 
   if (res.ok) {
     console.log("[cron] ✅ Sitemap is reachable and returned a 2xx status.");
@@ -94,7 +102,9 @@ export async function sendCronSummaryToDiscord(
   try {
     const webhookUrl = process.env.DISCORD_WEBHOOK_AI_ARTICLES;
     if (!webhookUrl) {
-      console.warn("[cron] DISCORD_WEBHOOK_AI_ARTICLES not set, skipping Discord summary");
+      console.warn(
+        "[cron] DISCORD_WEBHOOK_AI_ARTICLES not set, skipping Discord summary"
+      );
       return;
     }
 
@@ -107,7 +117,9 @@ export async function sendCronSummaryToDiscord(
     const allFailed = failedCount === total && total > 0;
 
     const statusEmoji = allOk ? "✅" : someFailed ? "⚠️" : "❌";
-    const title = `${statusEmoji} [${cronName}] ${allOk ? "OK" : someFailed ? "PARTIAL" : "FAILED"} (${successCount}/${total} steps OK)`;
+    const title = `${statusEmoji} [${cronName}] ${
+      allOk ? "OK" : someFailed ? "PARTIAL" : "FAILED"
+    } (${successCount}/${total} steps OK)`;
 
     // Build a short list of step lines like:
     // • enrich-jobs: ✅ 111.7s
@@ -127,4 +139,3 @@ export async function sendCronSummaryToDiscord(
     console.error("[cron] Failed to send Discord summary", err);
   }
 }
-

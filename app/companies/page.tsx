@@ -12,10 +12,11 @@ export const metadata: Metadata = buildMetadata("company", {
 export default async function CompaniesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; active?: string }>;
+  searchParams: Promise<{ q?: string; search?: string; active?: string }>;
 }) {
   const params = await searchParams;
-  const search = params.q;
+  // Support both 'q' and 'search' query parameters
+  const search = params.search ?? params.q;
   const activeOnly = params.active === '1' || params.active === 'true';
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CompanyLogo } from "../components/company-logo";
@@ -43,16 +44,41 @@ function getRemotePolicyVariant(remotePolicy: string | null): "success" | "info"
 }
 
 export function CompaniesList({ companies }: CompaniesListProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  // Initialize search from URL params (supports both 'search' and 'q')
+  const initialSearch = searchParams.get("search") ?? searchParams.get("q") ?? "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
 
   // Filter states
   const [hiringFilter, setHiringFilter] = useState<'all' | 'active' | 'fully-remote'>('all');
   const [sizeFilter, setSizeFilter] = useState<'all' | '1-50' | '51-200' | '201-500' | '500+'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'tech' | 'saas' | 'fintech' | 'ai'>('all');
 
-  // Update search query
+  // Update search query locally
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
+  };
+
+  // Submit handler to update URL
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const params = new URLSearchParams(Array.from(searchParams.entries()));
+
+    if (searchQuery.trim().length > 0) {
+      params.set("search", searchQuery.trim());
+    } else {
+      params.delete("search");
+    }
+
+    const query = params.toString();
+
+    startTransition(() => {
+      router.push(query ? `/companies?${query}` : "/companies");
+    });
   };
 
   // Client-side filtering
@@ -149,15 +175,24 @@ export function CompaniesList({ companies }: CompaniesListProps) {
       {/* Search Bar and Filters */}
       <div className="mb-4 md:mb-8 space-y-2">
         {/* Row 1: Search Input */}
-        <div>
-          <Input
-            type="text"
-            placeholder="Search companies…"
-            value={searchQuery}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="max-w-md"
-          />
-        </div>
+        <form onSubmit={handleSearchSubmit} className="w-full">
+          <div className="flex gap-2 max-w-md">
+            <Input
+              type="text"
+              placeholder="Search companies…"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="flex-1"
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              className="shrink-0"
+            >
+              Search
+            </Button>
+          </div>
+        </form>
 
         {/* Row 2: Compact Filter Bar (all filter groups in one row) - Hidden on mobile */}
         <div className="hidden md:flex md:flex-wrap md:items-center md:gap-2 md:gap-3 md:mt-1">
