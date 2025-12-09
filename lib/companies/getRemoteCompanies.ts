@@ -49,10 +49,21 @@ export async function getRemoteCompanies(opts: {
   page?: number;
   searchQuery?: string | null;
   activeOnly?: boolean;
+  // Support generic params from callers that use `search` instead of `searchQuery`
+  search?: string | null;
 }): Promise<GetRemoteCompaniesResult> {
   const page = opts.page ?? 1;
-  const searchQuery = opts.searchQuery?.trim();
+
+  // Support both `searchQuery` and `search` field (defensive)
+  const rawSearch =
+    (typeof opts.searchQuery === "string" ? opts.searchQuery : null) ??
+    (typeof opts.search === "string" ? opts.search : null) ??
+    "";
+
+  const searchQuery = rawSearch.trim();
   const activeOnly = opts.activeOnly ?? false;
+
+  console.log("[getRemoteCompanies] searchQuery =", searchQuery);
 
   try {
     const supabase = createServerClient();
@@ -67,15 +78,20 @@ export async function getRemoteCompanies(opts: {
       .select('*', { count: 'exact' })
       .neq('slug', 'unknown-company'); // Exclude internal fallback company
 
+    // Only show companies with at least 1 open position
+    // query = query.gt('total_open_positions', 0);
+
     // Apply "actively hiring" filter if requested
     if (activeOnly) {
       query = query.eq('actively_hiring', true);
     }
 
     // Apply search filter if provided
-    // Search in both company name and domain (case-insensitive)
-    if (searchQuery) {
-      query = query.or(`name.ilike.%${searchQuery}%,domain.ilike.%${searchQuery}%`);
+    // Search in company name, domain, and tagline (case-insensitive)
+    if (searchQuery.length > 0) {
+      query = query.or(
+        `name.ilike.%${searchQuery}%,domain.ilike.%${searchQuery}%,slug.ilike.%${searchQuery}%`
+      );
     }
 
     // Order by total_open_positions DESC (companies with most jobs first)
@@ -89,6 +105,17 @@ export async function getRemoteCompanies(opts: {
 
     // Execute query
     const { data, error, count } = await query;
+
+    if (error) {
+      console.error("[getRemoteCompanies] supabase error:", error);
+    }
+
+    console.log(
+      "[getRemoteCompanies] result slugs for searchQuery =",
+      searchQuery,
+      "=>",
+      (data ?? []).map((c) => c.slug)
+    );
 
     if (error) {
       console.error('Error fetching remote companies from view:', error);
