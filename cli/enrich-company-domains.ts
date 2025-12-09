@@ -31,6 +31,29 @@ interface Company {
 }
 
 /**
+ * Check if a domain is already assigned to another company.
+ * Returns the company data if found, null otherwise.
+ */
+async function findCompanyByDomain(
+  supabase: any,
+  domain: string
+): Promise<{ id: string; name: string } | null> {
+  const { data, error } = await supabase
+    .from("companies")
+    .select("id, name")
+    .eq("domain", domain)
+    .limit(1)
+    .maybeSingle();
+
+  if (error && error.code !== "PGRST116") {
+    // PGRST116 = no rows found in PostgREST
+    console.error(`⚠️ Error checking existing domain "${domain}":`, error);
+  }
+
+  return data ?? null;
+}
+
+/**
  * Search for a company domain using Logo.dev Search API.
  * Returns the best matching domain or null if not found.
  * Throws an error for network/API failures (to distinguish from "not found").
@@ -148,6 +171,7 @@ export async function runEnrichCompanyDomains(): Promise<void> {
   // Track statistics
   let enrichedCount = 0;
   let noMatchCount = 0;
+  let conflictCount = 0;
   let updateErrorCount = 0;
   let skippedCount = 0;
   let errorCount = 0;
@@ -165,15 +189,15 @@ export async function runEnrichCompanyDomains(): Promise<void> {
 
     console.log(`🔍 Enriching domain for: ${name} (slug: ${company.slug})`);
 
-    let domain: string | null = null;
+    let suggestedDomainRaw: string | null = null;
 
     try {
-      domain = await searchDomainForCompanyName(company.name, logoDevSecret);
+      suggestedDomainRaw = await searchDomainForCompanyName(company.name, logoDevSecret);
     } catch (err) {
       // Network/API error occurred
       errorCount++;
       console.error(`❌ Error calling Logo.dev for "${name}":`, err);
-      
+
       // Mark as error so it can be retried later
       const { error: errorUpdateError } = await supabase
         .from("companies")
@@ -195,7 +219,9 @@ export async function runEnrichCompanyDomains(): Promise<void> {
       continue;
     }
 
-    if (!domain) {
+    const suggestedDomain = suggestedDomainRaw?.toLowerCase().trim();
+
+    if (!suggestedDomain) {
       // No domain found (but API call succeeded)
       console.warn(`⚠️ No domain found for "${name}"\n`);
       noMatchCount++;
@@ -219,11 +245,47 @@ export async function runEnrichCompanyDomains(): Promise<void> {
       continue;
     }
 
-    // Domain found - update with success status
+    // 1) Check if company already has this exact domain → SKIP
+    if (company.domain && company.domain.toLowerCase().trim() === suggestedDomain) {
+      console.log(
+        `⏭️  Skip update for "${name}", domain already set (${company.domain})\n`
+      );
+      skippedCount++;
+      continue;
+    }
+
+    // 2) Check if another company already uses this domain → CONFLICT
+    const existing = await findCompanyByDomain(supabase, suggestedDomain);
+    if (existing && existing.id !== company.id) {
+      console.log(
+        `⚠️ Conflict: "${name}" → ${suggestedDomain} already used by "${existing.name}". Marking as conflict.\n`
+      );
+      conflictCount++;
+
+      // Mark as conflict without updating the domain field
+      const { error: conflictError } = await supabase
+        .from("companies")
+        .update({
+          domain_enrichment_status: "conflict",
+          domain_enriched_at: new Date().toISOString(),
+        })
+        .eq("id", company.id);
+
+      if (conflictError) {
+        console.error(
+          `❌ Error marking conflict for "${name}":`,
+          conflictError.message
+        );
+        updateErrorCount++;
+      }
+      continue;
+    }
+
+    // 3) Safe to update domain
     const { error: updateError } = await supabase
       .from("companies")
       .update({
-        domain,
+        domain: suggestedDomain,
         domain_enrichment_status: "success",
         domain_enriched_at: new Date().toISOString(),
       })
@@ -239,7 +301,7 @@ export async function runEnrichCompanyDomains(): Promise<void> {
       continue;
     }
 
-    console.log(`✅ Set domain for "${name}" → ${domain}\n`);
+    console.log(`✅ Set domain for "${name}" → ${suggestedDomain}\n`);
     enrichedCount++;
   }
 
@@ -251,12 +313,15 @@ export async function runEnrichCompanyDomains(): Promise<void> {
   console.log(`   • Companies processed: ${companies.length}`);
   console.log(`   • Domains set: ${enrichedCount}`);
   console.log(`   • No match (marked as not_found): ${noMatchCount}`);
+  if (conflictCount > 0) {
+    console.log(`   • Conflicts (domain already used): ${conflictCount}`);
+  }
   if (errorCount > 0) {
     console.log(`   • API/Network errors (marked as error): ${errorCount}`);
   }
   console.log(`   • Update errors: ${updateErrorCount}`);
   if (skippedCount > 0) {
-    console.log(`   • Skipped (missing name): ${skippedCount}`);
+    console.log(`   • Skipped (already set or missing name): ${skippedCount}`);
   }
   console.log(`   • Duration: ${durationSec.toFixed(2)}s`);
   console.log("────────────────────────────────");
