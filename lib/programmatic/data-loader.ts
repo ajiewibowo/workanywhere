@@ -5,6 +5,7 @@ import { createServerClient } from "@/lib/supabase/server";
 // Legacy import kept for reference but not used directly:
 // import { rerankJobsByEmbedding } from "./embedding-reranker";
 import { rankJobsForRoleV5 } from "@/lib/sandbox/programmatic/ranking-adapter";
+import { normalizeJob } from "./data/job-normalizer";
 
 /**
  * Loads real jobs from Supabase for a given programmatic role
@@ -41,10 +42,13 @@ export async function loadProgrammaticJobsForRole(
         salary,
         slug,
         posted_at,
+        created_at,
+        updated_at,
         companies (
           id,
           name,
-          slug
+          slug,
+          logo_url
         )
       `
       )
@@ -141,6 +145,12 @@ export async function loadProgrammaticJobsForRole(
         url: `/jobs/${job.slug}`,
         isRemote,
         keywordScore: normalizedKeywordScore,
+        // Pass raw data for enrichment
+        posted_at: job.posted_at,
+        created_at: job.created_at,
+        updated_at: job.updated_at,
+        remote_type: job.remote_type,
+        companies: company,
       };
     });
 
@@ -151,7 +161,29 @@ export async function loadProgrammaticJobsForRole(
     // Take top 12 after ranking (adapter already sorts by finalScore)
     const jobs = rerankedJobs.slice(0, 12);
 
-    return jobs;
+    // Enrich jobs dengan logo, badges, timestamp yang sudah normalized
+    const enrichedJobs = jobs.map((job: any) => {
+      try {
+        const normalized = normalizeJob(job);
+        return {
+          ...job,
+          company_logo_url: normalized.company_logo_url,
+          posted_at: normalized.posted_at,
+          badges: normalized.badges,
+        };
+      } catch (err) {
+        console.error("[loadProgrammaticJobsForRole] normalizeJob error:", err);
+        return job;
+      }
+    });
+
+    // Sort by latest posted_at (most recent first)
+    enrichedJobs.sort((a, b) => {
+      if (!a.posted_at || !b.posted_at) return 0;
+      return new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime();
+    });
+
+    return enrichedJobs;
   } catch (error) {
     console.error(
       `[loadProgrammaticJobsForRole] Error fetching jobs for ${slug}:`,

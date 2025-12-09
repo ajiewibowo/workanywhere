@@ -47,17 +47,18 @@ export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1152px] px-4 lg:px-8 pt-10 pb-14">
-      <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {/* LEFT COLUMN - Main Content */}
-        <div className="space-y-12 lg:sticky lg:top-24">
+      {/* --- TWO COLUMN LAYOUT (STICKY LEFT) --- */}
+      <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
+        {/* LEFT COLUMN – STICKY */}
+        <div className="flex-1 lg:sticky lg:top-28 self-start space-y-10">
           <HeroInsights config={templateConfig} />
           <SalarySnapshotInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
           <div className="h-px border-wa-subtle my-12" />
           <RelatedRolesInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
         </div>
 
-        {/* RIGHT COLUMN - Sidebar */}
-        <aside className="space-y-16">
+        {/* RIGHT SIDEBAR – NORMAL SCROLL */}
+        <aside className="w-full lg:w-[340px] space-y-8">
           <QuickFactsInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
           <KeySkillsInsights config={templateConfig} />
           <MarketInsightsBlock roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
