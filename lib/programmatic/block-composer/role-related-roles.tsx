@@ -4,6 +4,7 @@ import { getRoleConfig } from "../role-factory/RoleFactory";
 import { getRoleSemantic } from "../semantic/role-semantic-store";
 import { ProgrammaticRoleSlug } from "../types";
 import { getRolePath } from "../entity-resolver";
+import { SectionHeading } from "../templates/Heading";
 
 interface RoleRelatedRolesBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -89,46 +90,44 @@ export function RoleRelatedRolesBlock({
 
   return (
     <section>
-      <h2 className="text-2xl font-semibold mb-6 text-wa-primary">
-        Related Roles
-      </h2>
-      <div className="grid gap-4 md:grid-cols-2">
+      <SectionHeading>Related Roles</SectionHeading>
+      <div className="grid gap-4 md:gap-5 md:grid-cols-2">
         {relatedRoles.map((r) => (
           <div
             key={r.slug}
-            className="flex flex-col rounded-2xl bg-wa-surface-1 border border-wa-subtle p-6 sm:p-7 shadow-sm hover:bg-wa-surface-2 hover:border-wa-strong hover:shadow-md transition-all duration-200"
+            className="flex flex-col rounded-xl bg-wa-surface-1 border border-wa-subtle p-5 md:p-6 shadow-sm hover:bg-wa-surface-2 hover:border-wa-strong hover:shadow-md transition-all duration-200"
           >
-            <div className="flex justify-between items-start gap-4">
-              <div className="flex-1 min-w-0">
-                <h3 className="text-base font-semibold mb-1">
+            <div className="flex justify-between items-start gap-3">
+              <div className="flex-1 min-w-0 space-y-2">
+                <h3 className="text-base font-semibold leading-snug">
                   <Link
                     href={getRolePath(r.slug)}
-                    className="text-primary hover:underline"
+                    className="text-wa-primary hover:text-wa-primary/80 transition-colors"
                   >
                     {r.title}
                   </Link>
                 </h3>
                 {r.sharedSkills.length > 0 && (
-                  <p className="text-sm text-wa-muted mb-3">
-                    Shared expertise in {r.sharedSkills.join(", ")}.
-                  </p>
-                )}
-                {r.sharedSkills.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {r.sharedSkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-wa-subtle px-2 py-0.5 text-xs text-wa-muted"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                  <>
+                    <p className="text-sm leading-relaxed text-wa-muted">
+                      Shared expertise in {r.sharedSkills.join(", ")}.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {r.sharedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-wa-subtle bg-wa-surface-2 px-2.5 py-0.5 text-xs text-wa-secondary"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
               <span className="text-xs font-medium text-wa-muted whitespace-nowrap">
                 {typeof r.matchPercent === "number"
-                  ? `${r.matchPercent}% match`
+                  ? `${r.matchPercent}%`
                   : "Match"}
               </span>
             </div>
