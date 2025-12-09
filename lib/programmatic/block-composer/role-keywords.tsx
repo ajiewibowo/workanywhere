@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getInternalLinksForRole } from "../data/role-internal-links";
 import { ProgrammaticRoleSlug } from "../types";
 import { getRolePath } from "../entity-resolver";
+import { BlockHeading } from "../templates/Heading";
 
 interface RoleKeywordsBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -23,14 +24,12 @@ export function RoleKeywordsBlock({ roleSlug }: RoleKeywordsBlockProps) {
 
   return (
     <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
-      <h2 className="text-base font-semibold mb-3 text-wa-primary">
-        People Also Search For
-      </h2>
-      <p className="text-sm text-wa-muted mb-4">
+      <BlockHeading>People Also Search For</BlockHeading>
+      <p className="text-sm md:text-base leading-relaxed text-wa-muted mb-4">
         Related roles you might be interested in.
       </p>
 
-      <div className="flex flex-wrap gap-1.5 mt-3">
+      <div className="flex flex-wrap gap-2">
         {links.map((link) => {
           // Extract role slug from legacy path format
           const roleSlug = link.slug.replace(/^\/remote-jobs\//, '');
@@ -38,7 +37,7 @@ export function RoleKeywordsBlock({ roleSlug }: RoleKeywordsBlockProps) {
           <Link
             key={link.slug}
             href={getRolePath(roleSlug)}
-            className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle hover:bg-wa-surface-2 hover:border-wa-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle hover:bg-wa-surface-2 hover:border-wa-strong transition-colors"
           >
             {link.label}
           </Link>

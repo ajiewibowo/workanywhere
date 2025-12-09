@@ -1,152 +1,165 @@
 // lib/programmatic/seo/role-jsonld.ts
+// JSON-LD v2 generator for role pages (Occupation + WebPage + Breadcrumb + mini JobPosting list)
 
-/**
- * Input minimal untuk membangun JSON-LD schema Occupation
- * untuk role pages WA.pro.
- */
-export interface RoleJsonLdInput {
+import type { NormalizedJob } from "../data/job-normalizer";
+
+export type RoleJsonLdInput = {
   slug: string;
-  title: string;
-  /**
-   * Description utama, biasanya dari:
-   * - semantic.shortSummary
-   * - atau role.seoDescription
-   */
-  description?: string | null;
-  /**
-   * Skills gabungan dari:
-   * - semantic.coreSkills
-   * - RoleConfig (keySkills / keywords / dsb.)
-   */
-  skills?: string[];
-}
+  roleName: string;
+  summary?: string | null;
+  metrics?: {
+    salaryLow?: number | null;
+    salaryHigh?: number | null;
+    salaryMedian?: number | null;
+    activeRoles?: number | null;
+    jobsLast30d?: number | null;
+    remoteStatus?: string | null;
+    trendLabel?: string | null;
+  };
+  skills?: string[] | null;
+  jobs?: NormalizedJob[] | null;
+};
 
-/**
- * Base URL canonical WA.pro.
- * NOTE: kalau suatu saat domain berubah, cukup update di sini.
- */
-const BASE_URL = "https://www.workanywhere.pro";
-
-/**
- * Utility kecil: trim + drop string kosong/null.
- */
-function normalizeDescription(
-  value: string | null | undefined
-): string | undefined {
-  if (!value) return undefined;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-/**
- * Utility: normalisasi list skills
- * - buang null/empty
- * - trim
- * - deduplicate (case-insensitive sederhana)
- * - batasi max N skill
- */
-function normalizeSkills(
-  skills: string[] | undefined,
-  max = 10
-): string[] | undefined {
-  if (!skills || skills.length === 0) return undefined;
-
-  const seen = new Set<string>();
-  const result: string[] = [];
-
-  for (const raw of skills) {
-    if (!raw) continue;
-    const trimmed = raw.trim();
-    if (!trimmed) continue;
-
-    const key = trimmed.toLowerCase();
-    if (seen.has(key)) continue;
-
-    seen.add(key);
-    result.push(trimmed);
-
-    if (result.length >= max) break;
-  }
-
-  return result.length > 0 ? result : undefined;
-}
-
-/**
- * Utility: build fallback description ketika:
- * - semantic description kosong
- * - seoDescription kosong
- *
- * Menggunakan kombinasi title + skills (kalau ada).
- */
-function buildFallbackDescription(
-  title: string,
-  skills: string[] | undefined
-): string {
-  const base = `Remote ${title} roles on WorkAnywhere.pro.`;
-
-  if (!skills || skills.length === 0) {
-    return base;
-  }
-
-  const topSkills = skills.slice(0, 3).join(", ");
-  return `${base} Typical roles work with ${topSkills}.`;
-}
-
-/**
- * Membangun object JSON-LD Occupation untuk role.
- *
- * Catatan:
- * - Tidak ada side-effect / IO.
- * - Tidak bergantung ke Next.js / React.
- * - Hanya compose object plain JS.
- */
-export function buildRoleJsonLd(
-  input: RoleJsonLdInput
-): Record<string, unknown> {
-  const slug = input.slug.trim();
-  const title = input.title.trim();
-
-  // Safety: minimal guard, kalau sampai kosong, fallback generik.
-  const safeTitle = title.length > 0 ? title : "Remote Role";
-  const safeSlug = slug.length > 0 ? slug : "remote-role";
-
-  const normalizedSkills = normalizeSkills(input.skills, 10);
-  const primaryDescription = normalizeDescription(input.description ?? undefined);
+export function buildRoleJsonLd(input: RoleJsonLdInput): string {
+  const baseUrl = "https://workanywhere.pro";
+  const url = `${baseUrl}/remote-jobs/${input.slug}`;
 
   const description =
-    primaryDescription ?? buildFallbackDescription(safeTitle, normalizedSkills);
+    input.summary ||
+    `Remote ${input.roleName} jobs from global companies, with salary insights and market demand.`;
 
-  const url = `${BASE_URL}/remote-jobs/${safeSlug}`;
+  const skills = (input.skills || []).filter(Boolean);
 
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
+  const occupation: any = {
     "@type": "Occupation",
-    name: safeTitle,
-    url,
-    description,
-    occupationalCategory: `Remote ${safeTitle}`,
-    occupationLocation: {
-      "@type": "DefinedRegion",
-      name: "Remote",
+    "@id": `${url}#occupation`,
+    "name": input.roleName,
+    "description": description,
+    "occupationLocation": {
+      "@type": "Country",
+      "name": "Remote",
     },
   };
 
-  if (normalizedSkills && normalizedSkills.length > 0) {
-    schema.skills = normalizedSkills;
+  // Salary block
+  if (input.metrics?.salaryLow || input.metrics?.salaryHigh) {
+    occupation.estimatedSalary = {
+      "@type": "MonetaryAmount",
+      "currency": "USD",
+      "value": {
+        "@type": "QuantitativeValue",
+        ...(input.metrics.salaryLow
+          ? { minValue: input.metrics.salaryLow }
+          : {}),
+        ...(input.metrics.salaryHigh
+          ? { maxValue: input.metrics.salaryHigh }
+          : {}),
+      },
+    };
   }
 
-  return schema;
+  if (skills.length > 0) {
+    occupation.skills = skills;
+  }
+
+  if (input.metrics?.activeRoles) {
+    occupation.occupationLocation = {
+      "@type": "Country",
+      "name": "Remote",
+      "numberOfEmployees": input.metrics.activeRoles,
+    };
+  }
+
+  const webPage = {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    "url": url,
+    "name": `${input.roleName} – Remote Jobs | WorkAnywhere.pro`,
+    "description": description,
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "WorkAnywhere.pro",
+      "url": baseUrl,
+    },
+  };
+
+  const breadcrumb = {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": baseUrl,
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Remote Jobs",
+        "item": `${baseUrl}/remote-jobs`,
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": input.roleName,
+        "item": url,
+      },
+    ],
+  };
+
+  const jobPostings = buildJobPostingList(url, input.jobs || []);
+
+  const graph = [webPage, breadcrumb, occupation, ...jobPostings];
+
+  return JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@graph": graph,
+    },
+    null,
+    2
+  );
 }
 
-/**
- * Helper untuk mengubah schema object menjadi string JSON
- * yang siap di-inject ke:
- *
- * <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
- */
-export function stringifyRoleJsonLd(input: RoleJsonLdInput): string {
-  const schema = buildRoleJsonLd(input);
+function buildJobPostingList(pageUrl: string, jobs: NormalizedJob[]): any[] {
+  if (!jobs || jobs.length === 0) return [];
 
-  // JSON.stringify tanpa indentation untuk payload kecil & rapi.
-  return JSON.stringify(schema);
+  const topJobs = jobs.slice(0, 3); // mini sample saja
+
+  return topJobs.map((job, index) => {
+    const date = job.posted_at ? new Date(job.posted_at) : null;
+
+    return {
+      "@type": "JobPosting",
+      "@id": `${pageUrl}#job-${index + 1}`,
+      "title": job.title,
+      "description": `${job.title} at ${job.company} (remote role from WorkAnywhere.pro).`,
+      "hiringOrganization": {
+        "@type": "Organization",
+        "name": job.company,
+      },
+      ...(job.location
+        ? {
+            jobLocation: {
+              "@type": "Place",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": job.location,
+              },
+            },
+          }
+        : {}),
+      "employmentType": "FULL_TIME",
+      "jobLocationType": "TELECOMMUTE",
+      ...(date && !isNaN(date.getTime())
+        ? { datePosted: date.toISOString().split("T")[0] }
+        : {}),
+      "applicantLocationRequirements": {
+        "@type": "Country",
+        "name": "Remote",
+      },
+      "directApply": true,
+    };
+  });
 }

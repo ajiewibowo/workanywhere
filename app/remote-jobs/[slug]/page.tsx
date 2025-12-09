@@ -18,6 +18,11 @@ import { loadSeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
 import { RoleInsightsSection } from "./components/insights-ui/RoleInsightsSection";
 import { SeoSection } from "./components/seo-blocks/SeoSection";
 
+// 🔹 JSON-LD Schema (Phase 12)
+import { buildRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
+import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
+import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
+
 // --------------------------------------------------
 // TYPES
 // --------------------------------------------------
@@ -226,9 +231,34 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     );
   }
 
+  // 🔹 Load jobs for JSON-LD JobPosting schema
+  const jobs = await loadProgrammaticJobsForRole(resolvedSlug as ProgrammaticRoleSlug);
+
+  // 🔹 Build JSON-LD schema (WebPage + BreadcrumbList + Occupation + JobPosting)
+  const jsonLd = buildRoleJsonLd({
+    slug: resolvedSlug,
+    roleName: insightsData.title,
+    summary: insightsData.overview,
+    metrics: {
+      salaryLow: insightsData.salary.low,
+      salaryHigh: insightsData.salary.high,
+      salaryMedian: insightsData.salary.median,
+      activeRoles: insightsData.metrics.activeRoles,
+      jobsLast30d: insightsData.metrics.jobsLast30d,
+      remoteStatus: insightsData.quickFacts.remoteStatus,
+      trendLabel: insightsData.metrics.trendLabel,
+    },
+    skills: insightsData.keySkills,
+    jobs,
+  });
+
   // 🔹 Render Hybrid Role Page: Insights UI + SEO Blocks
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
       <RoleInsightsSection data={insightsData} />
       <SeoSection blocks={seoBlocks} />
     </>
