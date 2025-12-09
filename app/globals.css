@@ -254,3 +254,46 @@ body {
   .shadow-wa-1 { box-shadow: 0 1px 2px var(--wa-shadow-1); }
   .shadow-wa-2 { box-shadow: 0 2px 4px var(--wa-shadow-2); }
 }
+
+/* =========================================================
+   WA.PRO SEO SECTION DARK MODE OVERRIDES
+   Nuclear option: Force dark backgrounds with !important
+   ========================================================= */
+
+.dark .wa-seo-card {
+  background-color: rgb(15 15 18) !important;  /* Almost black, neutral-950-ish */
+  border-color: rgb(39 39 42) !important;       /* neutral-800 */
+  color: rgb(228 228 231) !important;           /* neutral-200 */
+}
+
+.dark .wa-seo-card h2,
+.dark .wa-seo-card h3 {
+  color: rgb(244 244 245) !important;           /* neutral-50 - almost white */
+}
+
+/* Ensure all text inside SEO cards is readable in dark mode */
+.dark .wa-seo-card p,
+.dark .wa-seo-card li,
+.dark .wa-seo-card span,
+.dark .wa-seo-card div {
+  color: rgb(229 231 235) !important;           /* neutral-200 - light grey */
+}
+
+.dark .wa-seo-card button span {
+  color: rgb(244 244 245) !important;           /* Button text - almost white */
+}
+
+.dark .wa-seo-card small {
+  color: rgb(161 161 170) !important;           /* neutral-400 - muted */
+}
+
+.dark .wa-seo-pill {
+  background-color: rgb(9 9 11) !important;     /* neutral-950 - almost black */
+  border-color: rgb(63 63 70) !important;       /* neutral-700 */
+  color: rgb(228 228 231) !important;           /* neutral-200 */
+}
+
+/* SEO block section headings in dark mode */
+.dark .wa-seo-heading {
+  color: rgb(244 244 245) !important;           /* neutral-50 - almost white for max readability */
+}

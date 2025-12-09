@@ -202,8 +202,8 @@ export async function generateMetadata(
 // 1) Kalau slug ada di RoleFactory → pakai RoleTemplatePremium (layout role canggih).
 // 2) Kalau tidak ada → pakai layout keyword Phase 12 (role-tokens).
 
-// ISR: Revalidate setiap 24 jam
-export const revalidate = 86400; // 24 hours
+// ISR: Revalidate setiap 30 menit (optimized for freshness + cache hit)
+export const revalidate = 1800; // 30 minutes
 
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;

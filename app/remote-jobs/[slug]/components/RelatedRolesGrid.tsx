@@ -1,39 +1,64 @@
-export default function RelatedRolesGrid({ roles }: { roles: string }) {
-  if (!roles || roles.length < 5) return null;
+// Related Roles Grid v2 - Cleaner, responsive, optimized for SEO
 
-  const links = roles
-    .split("*")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+interface RelatedRolesGridProps {
+  roles: string | string[];
+}
 
-  if (links.length === 0) return null;
+export default function RelatedRolesGrid({ roles }: RelatedRolesGridProps) {
+  // Handle both string (old format) and array (new format)
+  let rolesList: string[] = [];
+
+  if (typeof roles === "string") {
+    if (!roles || roles.length < 5) return null;
+    rolesList = roles
+      .split("*")
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+  } else if (Array.isArray(roles)) {
+    rolesList = roles.filter((r) => r && r.trim().length > 0);
+  }
+
+  if (rolesList.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-      {links.map((l, idx) => {
-        const label = l.replace(/\[(.*?)\]\(.*?\)/, "$1");
-        const url = l.match(/\((.*?)\)/)?.[1] ?? "#";
+    <section className="mt-10 mb-8 space-y-4">
+      <h2 className="text-xl font-semibold tracking-tight">Related Remote Roles</h2>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {rolesList.slice(0, 8).map((roleItem, idx) => {
+          // Handle markdown format [label](url) or plain slug
+          const isMarkdown = roleItem.includes("[") && roleItem.includes("]");
+          const label = isMarkdown
+            ? roleItem.replace(/\[(.*?)\]\(.*?\)/, "$1")
+            : roleItem.replace(/-/g, " ");
+          const slug = isMarkdown
+            ? roleItem.match(/\((.*?)\)/)?.[1]?.replace(/.*\//, "") ?? roleItem
+            : roleItem;
+          const url = `/remote-jobs/${slug}`;
 
-        return (
-          <a
-            key={idx}
-            href={url}
-            className="
-              px-4 py-3 rounded-lg 
-              bg-gray-900 border border-gray-800 
-              hover:bg-gray-800 hover:border-gray-700
-              transition-all text-sm
-              flex items-center justify-between
-              group
-            "
-          >
-            <span className="text-gray-200 group-hover:text-white">{label}</span>
-            <span className="opacity-0 group-hover:opacity-100 transition text-blue-400">
-              →
-            </span>
-          </a>
-        );
-      })}
-    </div>
+          return (
+            <a
+              key={idx}
+              href={url}
+              className="
+                block
+                rounded-lg
+                border
+                border-wa-surface-3
+                bg-wa-surface-1
+                p-3
+                hover:bg-wa-surface-2
+                hover:border-wa-accent
+                transition-all
+                duration-200
+              "
+            >
+              <div className="text-sm font-medium tracking-tight capitalize">
+                {label}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
   );
 }

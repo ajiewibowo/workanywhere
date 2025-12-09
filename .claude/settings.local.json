@@ -36,7 +36,8 @@
       "Bash(del /F old-role-page-213bdb6.tsx old-role-page-a901210.tsx old-role-page-6ae2f58.tsx)",
       "Bash(pnpm add:*)",
       "Bash(git push)",
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "Bash(del /Q /F \".next\\dev\\lock\")"
     ],
     "deny": [],
     "ask": []
