@@ -1,117 +1,166 @@
 /**
- * WA.pro SEO-lite generator (FINAL SIMPLE VERSION)
- * - English
- * - no AI-slop
- * - uses OpenAI + Supabase directly
+ * WA.pro SEO-lite generator (Enrichment Lite v2 — with slots)
+ * -----------------------------------------------------------
+ * - SIMPLE: 1 layer → Generator → Supabase → DONE
+ * - NO evaluator, NO fixer, NO governance chain
+ * - Menulis ke:
+ *    - faq
+ *    - market_signals
+ *    - skill_insights
+ *    - long_form
+ *    - slots (agar UI lama langsung kebaca)
  */
 
 import dotenv from "dotenv";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
 
-// Load .env.local (kalau sudah diinject global, ini tetap aman)
 dotenv.config({ path: ".env.local" });
 
-const role = process.argv[2];
+const roleSlug = process.argv[2];
 
-if (!role) {
+if (!roleSlug) {
   console.error("Usage: pnpm tsx cli/generate-role-seo-lite.ts <role-slug>");
   process.exit(1);
 }
 
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.error(
-    "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local",
-  );
+  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
   process.exit(1);
 }
 
-// Supabase client (service role) – direct, tanpa lib/supabase/*
+if (!process.env.OPENAI_API_KEY) {
+  console.error("Missing OPENAI_API_KEY");
+  process.exit(1);
+}
+
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
-  {
-    auth: { persistSession: false },
-  },
+  { auth: { persistSession: false } }
 );
 
-// OpenAI client
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-async function generateSeoLite(roleSlug: string) {
-  const prompt = `
-Generate SEO-lite content for the role "${roleSlug}".
+/* ------------------------- Helper ------------------------- */
 
-STYLE RULES:
-- Clean, simple, natural English.
-- Zero AI tone. No corporate fluff.
-- Avoid clichés and generic filler.
-- FAQ answers: max 2 short sentences.
-- Bullet points: 4–8 words.
-- Long form: max 3 short sentences.
+function slugToTitle(slug: string): string {
+  return slug
+    .split("-")
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join(" ");
+}
 
-IMPORTANT - skillInsights MUST be:
-- Array of short skill phrases (3-6 words each)
-- Each item is a standalone skill phrase
-- NO colons (:)
-- NO sentence fragments like "Core skills:" or "and solid technical fundamentals."
-- NO multi-line sentences split across items
+/* ------------------------- Prompt ------------------------- */
 
-Good examples:
-- "Problem-solving & clear communication"
-- "Modern frontend stack (React, TypeScript)"
-- "Async collaboration in remote teams"
-- "API design & microservices architecture"
+function buildPrompt(roleTitle: string, roleSlug: string) {
+  return `
+Generate SEO-lite content for a remote role: "${roleTitle}" (slug: ${roleSlug}).
 
-Bad examples (DO NOT DO THIS):
-- "Core skills: problem-solving," (has colon, incomplete)
-- "and solid technical fundamentals." (sentence fragment)
-- "You need to be good at coding" (too wordy)
+STYLE:
+- Clean, concise, natural English.
+- No AI tone, no corporate fluff.
+- No clichés ("in today's world", "nowadays").
+- No filler phrases.
+- Keep every output role-specific.
+- Bullet items: 4–8 words.
+- FAQ answers: max 2 sentences.
 
-JSON OUTPUT ONLY:
+JSON OUTPUT ONLY (no markdown, no explanation):
 {
+  "overview": "2–3 sentences, max ~70 words, role-specific",
+  "marketSignals": ["...", "...", "..."],
+  "skillInsights": ["short skill phrase 1", "short skill phrase 2", "short skill phrase 3", "short skill phrase 4"],
   "faq": [
     { "q": "...", "a": "..." },
     { "q": "...", "a": "..." },
     { "q": "...", "a": "..." }
   ],
-  "marketSignals": ["...", "...", "..."],
-  "skillInsights": ["short skill phrase 1", "short skill phrase 2", "short skill phrase 3", "short skill phrase 4"],
-  "longForm": "..."
+  "longForm": "1–2 short paragraphs, max ~180 words"
 }
+
+HARD RULES:
+- Overview must mention remote work context.
+- skillInsights MUST be an array of short skill phrases (3–6 words).
+- No colons inside skillInsights items.
+- No incomplete sentence fragments.
+- Make this unique to ${roleTitle}, not generic.
 `;
+}
 
-  const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    temperature: 0.5,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: "Write concise, human, non-AI-slop text." },
-      { role: "user", content: prompt },
-    ],
-  });
+/* ------------------------- Main ------------------------- */
 
-  const data = JSON.parse(res.choices[0].message.content);
+async function generate(roleSlug: string) {
+  const roleTitle = slugToTitle(roleSlug);
 
-  const { error } = await supabase
-    .from("role_enriched")
-    .upsert({
-      slug: roleSlug, // ✅ pakai kolom "slug" dari schema
+  console.log("────────────────────────────────────────────");
+  console.log(`🚀 Generating SEO-lite enrichment for: ${roleTitle}`);
+  console.log("────────────────────────────────────────────");
+
+  try {
+    const prompt = buildPrompt(roleTitle, roleSlug);
+
+    const res = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0.4,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: "Return clean JSON only. No explanation." },
+        { role: "user", content: prompt },
+      ],
+    });
+
+    const data = JSON.parse(res.choices[0].message.content);
+
+    /* ---- Minimal validation ---- */
+    if (!data.overview || typeof data.overview !== "string") {
+      throw new Error("Invalid output: missing 'overview'");
+    }
+    if (!Array.isArray(data.faq) || data.faq.length < 1) {
+      throw new Error("Invalid output: FAQ missing or malformed");
+    }
+
+    console.log("✨ Preview of parsed output:");
+    console.log(JSON.stringify(data, null, 2));
+
+    console.log("💾 Saving to Supabase…");
+
+    // Shape slots yang cocok dengan pipeline lama
+    const slots = {
+      overview: data.overview,
       faq: data.faq,
-      market_signals: data.marketSignals,
-      skill_insights: data.skillInsights,
-      long_form: data.longForm,
+      marketSignals: data.marketSignals ?? [],
+      skillInsights: data.skillInsights ?? [],
+      longForm: data.longForm ?? "",
+      // duplikat snake_case untuk compatibility lama (kalau loader/normalizer masih pakai ini)
+      market_signals: data.marketSignals ?? [],
+      skill_insights: data.skillInsights ?? [],
+      long_form: data.longForm ?? "",
+      pathways: [], // kosong tapi ada key-nya supaya UI tidak meledak
+    };
+
+    const { error } = await supabase.from("role_enriched").upsert({
+      slug: roleSlug,
+      faq: data.faq,
+      market_signals: data.marketSignals ?? [],
+      skill_insights: data.skillInsights ?? [],
+      long_form: data.longForm ?? "",
+      slots,
       updated_at: new Date().toISOString(),
     });
 
-  if (error) {
-    console.error("❌ Supabase error:", error);
+    if (error) {
+      console.error("❌ Supabase error:", error);
+      process.exit(1);
+    }
+
+    console.log(`✅ SEO-lite enrichment saved for: ${roleSlug}`);
+  } catch (err: any) {
+    console.error("❌ Failed:", err.message ?? err);
     process.exit(1);
   }
-
-  console.log(`✅ SEO-lite saved for: ${roleSlug}`);
 }
 
-generateSeoLite(role);
+generate(roleSlug);

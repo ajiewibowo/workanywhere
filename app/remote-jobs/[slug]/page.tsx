@@ -93,21 +93,23 @@ function extractSection(md: string, header: string) {
     "Market Facts",
     "Market Signals",
     "Related Roles",
-    "FAQ"
+    "FAQ",
   ];
 
   // Normalize markdown into lines
-  const lines = md.split("\n").map(l => l.trim());
+  const lines = md.split("\n").map((l) => l.trim());
 
   // Find index of the requested header
-  const startIndex = lines.findIndex(l => l.toLowerCase().startsWith(header.toLowerCase()));
+  const startIndex = lines.findIndex((l) =>
+    l.toLowerCase().startsWith(header.toLowerCase()),
+  );
 
   if (startIndex === -1) return "";
 
   // Find the next header to know where this section ends
   let endIndex = lines.length;
   for (let i = startIndex + 1; i < lines.length; i++) {
-    if (headers.some(h => lines[i].toLowerCase().startsWith(h.toLowerCase()))) {
+    if (headers.some((h) => lines[i].toLowerCase().startsWith(h.toLowerCase()))) {
       endIndex = i;
       break;
     }
@@ -153,9 +155,7 @@ function resolveSlug(raw: string): string {
 // METADATA GENERATOR (HYBRID)
 // --------------------------------------------------
 
-export async function generateMetadata(
-  { params }: PageParams
-): Promise<Metadata> {
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
   const { slug } = await params;
   const resolvedSlug = resolveSlug(slug);
 
@@ -215,40 +215,58 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   // 🔹 Load SEO blocks from slot engine (prewarmed slots from DB)
   const seoBlocks = await loadSeoBlocks(resolvedSlug);
 
-  // If no insights data found, show minimal fallback
-  if (!insightsData) {
+  // 🔹 Cek apakah kita punya konten SEO yang beneran
+  const hasSeoContent =
+    !!seoBlocks &&
+    (
+      (seoBlocks.faq && seoBlocks.faq.length > 0) ||
+      !!seoBlocks.marketSignals ||
+      !!seoBlocks.skillInsights ||
+      !!seoBlocks.longForm
+    );
+
+  // 1) Bener-bener nggak ada apa-apa → fallback full
+  if (!insightsData && !hasSeoContent) {
     return (
       <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
         <div className="text-center py-12">
           <h1 className="text-2xl font-semibold text-wa-text-primary mb-2">
             Content is being prepared
           </h1>
-          <p className="text-wa-text-secondary">
-            Please check back shortly.
-          </p>
+          <p className="text-wa-text-secondary">Please check back shortly.</p>
         </div>
       </div>
     );
   }
 
-  // 🔹 Load jobs for JSON-LD JobPosting schema
-  const jobs = await loadProgrammaticJobsForRole(resolvedSlug as ProgrammaticRoleSlug);
+  // 2) Gak ada insights tapi SEO blocks ada → render SEO section saja
+  if (!insightsData && hasSeoContent) {
+    return (
+      <>
+        <SeoSection blocks={seoBlocks} />
+      </>
+    );
+  }
 
-  // 🔹 Build JSON-LD schema (WebPage + BreadcrumbList + Occupation + JobPosting)
+  // 3) Insights ada → full hybrid layout seperti biasa
+  const jobs = await loadProgrammaticJobsForRole(
+    resolvedSlug as ProgrammaticRoleSlug,
+  );
+
   const jsonLd = buildRoleJsonLd({
     slug: resolvedSlug,
-    roleName: insightsData.title,
-    summary: insightsData.overview,
+    roleName: insightsData!.title,
+    summary: insightsData!.overview,
     metrics: {
-      salaryLow: insightsData.salary.low,
-      salaryHigh: insightsData.salary.high,
-      salaryMedian: insightsData.salary.median,
-      activeRoles: insightsData.metrics.activeRoles,
-      jobsLast30d: insightsData.metrics.jobsLast30d,
-      remoteStatus: insightsData.quickFacts.remoteStatus,
-      trendLabel: insightsData.metrics.trendLabel,
+      salaryLow: insightsData!.salary.low,
+      salaryHigh: insightsData!.salary.high,
+      salaryMedian: insightsData!.salary.median,
+      activeRoles: insightsData!.metrics.activeRoles,
+      jobsLast30d: insightsData!.metrics.jobsLast30d,
+      remoteStatus: insightsData!.quickFacts.remoteStatus,
+      trendLabel: insightsData!.metrics.trendLabel,
     },
-    skills: insightsData.keySkills,
+    skills: insightsData!.keySkills,
     jobs,
   });
 
@@ -259,7 +277,7 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <RoleInsightsSection data={insightsData} />
+      <RoleInsightsSection data={insightsData!} />
       <SeoSection blocks={seoBlocks} />
     </>
   );

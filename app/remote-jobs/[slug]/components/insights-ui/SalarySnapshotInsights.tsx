@@ -1,12 +1,12 @@
 // app/remote-jobs/[slug]/components/insights-ui/SalarySnapshotInsights.tsx
 
 import { RoleSalaryBlock } from "@/lib/programmatic/block-composer/role-salary";
-import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
+import type { RoleInsightsData } from "@/lib/roles/get-role-insights-data";
 
 interface SalarySnapshotInsightsProps {
-  roleSlug: ProgrammaticRoleSlug;
+  insights: RoleInsightsData;
 }
 
-export function SalarySnapshotInsights({ roleSlug }: SalarySnapshotInsightsProps) {
-  return <RoleSalaryBlock roleSlug={roleSlug} />;
+export function SalarySnapshotInsights({ insights }: SalarySnapshotInsightsProps) {
+  return <RoleSalaryBlock insights={insights} />;
 }

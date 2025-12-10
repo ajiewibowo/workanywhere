@@ -128,6 +128,51 @@ export const ROLE_QUICK_FACTS: RoleQuickFactsMap = {
       severity: "good",
     },
   ],
+  "product-manager": [
+    {
+      id: "salary",
+      label: "Salary range",
+      value: "$90,000 – $180,000 (USD, global remote)",
+      icon: "salary",
+      severity: "good",
+    },
+    {
+      id: "demand",
+      label: "Active remote roles",
+      value: "200 open roles",
+      icon: "demand",
+      tag: "High demand",
+      severity: "good",
+    },
+    {
+      id: "trend",
+      label: "Market trend",
+      value: "Trending up (last 30 days)",
+      icon: "trend",
+      severity: "good",
+    },
+    {
+      id: "tech",
+      label: "Core focus",
+      value: "Roadmaps · Strategy · User research · Analytics",
+      icon: "tech",
+      severity: "neutral",
+    },
+    {
+      id: "remote",
+      label: "Remote work",
+      value: "100% remote-friendly",
+      icon: "remote",
+      severity: "good",
+    },
+    {
+      id: "seniority",
+      label: "Seniority level",
+      value: "Mid–Senior level",
+      icon: "seniority",
+      severity: "neutral",
+    },
+  ],
   "cloud-engineer": [
     {
       id: "salary",

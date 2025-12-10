@@ -52,9 +52,9 @@ export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
         {/* LEFT COLUMN – STICKY */}
         <div className="flex-1 lg:sticky lg:top-28 self-start space-y-10">
           <HeroInsights config={templateConfig} />
-          <SalarySnapshotInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
+          <SalarySnapshotInsights insights={data} />
           <div className="h-px border-wa-subtle my-12" />
-          <RelatedRolesInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
+          <RelatedRolesInsights relatedRoles={data.relatedRoles} />
         </div>
 
         {/* RIGHT SIDEBAR – NORMAL SCROLL */}

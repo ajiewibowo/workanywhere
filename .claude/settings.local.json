@@ -37,7 +37,10 @@
       "Bash(pnpm add:*)",
       "Bash(git push)",
       "Bash(dir:*)",
-      "Bash(del /Q /F \".next\\dev\\lock\")"
+      "Bash(del /Q /F \".next\\dev\\lock\")",
+      "Bash(git checkout:*)",
+      "Bash(if not exist libprogrammaticrelated mkdir libprogrammaticrelated)",
+      "Bash(test:*)"
     ],
     "deny": [],
     "ask": []
