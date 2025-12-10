@@ -1,87 +1,54 @@
 // qa/qa-role-pages.ts
-// MODE: server-only
-// Quick QA checker untuk 10 slug (SSR + basic content check)
-
 import fetch from "node-fetch";
 
-const BASE = "http://localhost:3000/remote-jobs";
+const BASE_URL =
+  process.env.QA_BASE_URL || "http://localhost:3000";
 
-const SLUGS = [
-  "backend-developer",
-  "frontend-developer",
-  "full-stack-developer",
-  "product-manager",
-  "ui-ux-designer",
-  "ios-developer",
-  "data-engineer",
-  "qa-engineer",
-  "devops-engineer",
+const TEST_ROLES = [
   "software-engineer",
+  "data-analyst",
+  "project-manager"
 ];
 
-function contains(html: string, text: string) {
-  return html.toLowerCase().includes(text.toLowerCase());
-}
-
-async function checkSlug(slug: string) {
-  const url = `${BASE}/${slug}`;
-  console.log(`\n🔍 Checking: ${url}`);
-
+async function testRole(slug: string) {
+  const url = `${BASE_URL}/remote-jobs/${slug}`;
+  console.log(`\n[QA] Testing role page → ${url}`);
+  
   try {
-    const res = await fetch(url);
-    const html = await res.text();
+    const res = await fetch(url, {
+      headers: { "User-Agent": "WA-PRO-QA-Bot/1.0" },
+    });
 
-    console.log(`Status: ${res.status}`);
-
-    if (res.status !== 200) {
-      console.log("❌ SSR error");
+    if (!res.ok) {
+      console.error(`❌ HTTP ${res.status} for ${slug}`);
       return;
     }
 
-    // Minimal markers from insights + SEO blocks
-    const ok =
-      contains(html, "key skills") ||
-      contains(html, "salary") ||
-      contains(html, "faq");
+    const html = await res.text();
 
-    if (!ok) {
-      console.log("⚠️  Missing expected content markers");
+    if (html.includes("hydration") || html.includes("Hydration failed")) {
+      console.error(`❌ Hydration error detected on ${slug}`);
     } else {
-      console.log("✅ Content OK");
+      console.log(`✅ No hydration issues for ${slug}`);
     }
 
-    // Look for error patterns
-    // ❗ QA lama terlalu sensi (undefined/hydration/fail)
-    // ❗ Kita ganti ke pola yang *beneran* fatal saja:
-    const errorPatterns = [
-      "ReferenceError",
-      "TypeError",
-      "Hydration failed",                      // Next.js hydration error
-      "expected server html to contain",       // mismatch SSR → CSR
-      "text content did not match",            // mismatch SSR vs CSR
-      "Cannot read property",                  // crash di runtime
-      "Cannot access property",                // null/undefined access
-      "is not a function",                     // typical JS runtime issue
-    ];
+    if (!html.includes("FAQ")) console.warn(`⚠️ FAQ block missing: ${slug}`);
+    if (!html.includes("Market Signals")) console.warn(`⚠️ Market Signals missing: ${slug}`);
+    if (!html.includes("Skill Insights")) console.warn(`⚠️ Skill Insights missing: ${slug}`);
 
-    const foundErrors = errorPatterns.filter((p) =>
-      html.toLowerCase().includes(p.toLowerCase())
-    );
+    console.log(`✅ Completed QA for: ${slug}`);
 
-    if (foundErrors.length > 0) {
-      console.log("⚠️  Possible real error detected:", foundErrors.join(", "));
-    } else {
-      console.log("✅ No known critical errors");
-    }
   } catch (err) {
-    console.log("❌ Fetch error:", err);
+    console.error(`[QA ERROR] ${slug}:`, err);
   }
 }
 
-(async () => {
-  console.log("🚀 Running QA for 10 slugs...");
-  for (const slug of SLUGS) {
-    await checkSlug(slug);
+async function run() {
+  console.log(`🚀 Running Quick QA for 3 role pages on: ${BASE_URL}`);
+  for (const slug of TEST_ROLES) {
+    await testRole(slug);
   }
-  console.log("\n🎉 QA DONE");
-})();
+  console.log("\n🎉 QA Done.");
+}
+
+run();

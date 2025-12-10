@@ -3,6 +3,7 @@
 import type { SeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
 import { FAQBlock } from "./FAQBlock";
 import { InsightsBlock } from "./InsightsBlock";
+import { SkillInsightsBlock } from "./SkillInsightsBlock";
 import { CareerPathwaysBlock } from "./CareerPathwaysBlock";
 import { SignalsBlock } from "./SignalsBlock";
 
@@ -21,18 +22,20 @@ export function SeoSection({ blocks }: SeoSectionProps) {
   if (!hasAny) return null;
 
   return (
-    <div className="w-full max-w-screen-xl mx-auto px-4 pb-16 pt-4 space-y-10">
-      <div className="h-px bg-wa-surface-3" />
-      <section className="space-y-6">
-        <h2 className="text-2xl font-semibold">Deep Dive for this Role</h2>
-        <p className="text-sm text-wa-text-secondary">
-          Additional insights, FAQs, and career pathways for this role, based on aggregated remote job data.
-        </p>
-      </section>
-      <FAQBlock faq={blocks.faq} />
-      <CareerPathwaysBlock items={blocks.careerPathways} />
-      <SignalsBlock text={blocks.marketSignals} />
-      <InsightsBlock insights={blocks.skillInsights} longForm={blocks.longForm} />
+    <div className="w-full py-12 border-t border-neutral-200/60 dark:border-neutral-800/60">
+      <div className="max-w-4xl mx-auto px-4 lg:px-0 space-y-8">
+        <div className="space-y-2">
+          <p className="text-xs uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400 font-semibold">
+            More Insights About This Role
+          </p>
+          <div className="h-px bg-neutral-200 dark:bg-neutral-700" />
+        </div>
+        <InsightsBlock longForm={blocks.longForm} />
+        <SkillInsightsBlock skills={blocks.skillInsights} />
+        <SignalsBlock text={blocks.marketSignals} />
+        <FAQBlock faq={blocks.faq} />
+        <CareerPathwaysBlock items={blocks.careerPathways} />
+      </div>
     </div>
   );
 }

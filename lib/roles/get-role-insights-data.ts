@@ -10,11 +10,15 @@ import { getRoleSemantic } from "@/lib/programmatic/semantic/role-semantic-store
 import { getSkillsForSlug } from "@/lib/programmatic/block-composer/role-skills";
 import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug";
 import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { buildQuickFacts, type QuickFactItem } from "./build-quick-facts";
 
 export type RoleInsightsData = {
   slug: string;
   title: string;
   overview: string;
+  hero?: string | null; // NEW: Enriched hero copy
+  summary?: string | null; // NEW: Enriched summary
   salary: {
     low: number | null;
     high: number | null;
@@ -26,6 +30,7 @@ export type RoleInsightsData = {
     activeRoles?: number | null;
     dominantTech?: string[];
   };
+  quickFactsList?: QuickFactItem[]; // NEW: Built Quick Facts list for UI
   keySkills: string[];
   responsibilities: string[];
   relatedRoles: Array<{
@@ -57,6 +62,18 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
     return null;
   }
 
+  console.log("[DEBUG_ROLE_INSIGHTS_SLUGS]", { rawSlug: slug, normalizedSlug });
+
+  // 1) Load enriched hero + summary + pathways (related roles) from Supabase
+  const { data: enriched, error } = await supabaseAdmin
+    .from("role_enriched")
+    .select("slug, hero, summary, pathways")
+    .eq("slug", normalizedSlug)
+    .maybeSingle();
+
+  console.log("[DEBUG_ROLE_INSIGHTS_ENRICHED]", { enriched, error });
+  console.log("[ROLE_INSIGHTS_DATA][ENRICHED_ROW]", enriched);
+
   const seo = resolveSeoForRole(roleConfig);
 
   // Get metrics (includes salary, active roles, trends)
@@ -74,18 +91,22 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
 
   // Get quick facts data
   const quickFactsData = getQuickFactsForRole(normalizedSlug);
-  
+
   // Extract remote status and seniority from quick facts or metrics
   let remoteStatus = "Fully Remote";
   let seniority = metrics.seniority ?? "Mid";
 
   // Try to extract from quick facts
-  const remoteFact = quickFactsData.find((f) => f.id === "remote" || f.label.toLowerCase().includes("remote"));
+  const remoteFact = quickFactsData.find(
+    (f) => f.id === "remote" || f.label.toLowerCase().includes("remote"),
+  );
   if (remoteFact) {
     remoteStatus = remoteFact.value;
   }
 
-  const seniorityFact = quickFactsData.find((f) => f.id === "seniority" || f.label.toLowerCase().includes("seniority"));
+  const seniorityFact = quickFactsData.find(
+    (f) => f.id === "seniority" || f.label.toLowerCase().includes("seniority"),
+  );
   if (seniorityFact) {
     const raw = String(seniorityFact.value).toLowerCase();
 
@@ -96,8 +117,7 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
     } else if (raw.includes("senior") || raw.includes("lead")) {
       seniority = "Senior";
     } else {
-      // kalau gak jelas, jangan ubah nilai seniority (tetap default)
-      // biarin value awalnya aja
+      // kalau gak jelas, biarkan nilai awalnya
     }
   }
 
@@ -105,28 +125,62 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
   const keySkills = getSkillsForSlug(normalizedSlug);
 
   // Get responsibilities - empty array for now (not used in insights page layout)
-  // Can be enhanced later if needed from slot engine or semantic data
   const responsibilities: string[] = [];
 
-  // Get related roles from knowledge graph
-  const graphRelated = getRelatedRoles(normalizedSlug as ProgrammaticRoleSlug, 6);
-  const relatedRoles = graphRelated.map((item) => {
-    const cfg = getRoleConfig(item.slug);
-    return {
+  // -------- RELATED ROLES (NEW PRIORITY: Supabase pathways, fallback ke graph) --------
+  let relatedRoles: RoleInsightsData["relatedRoles"] = [];
+
+  const pathways = (enriched as any)?.pathways as
+    | { slug: string; label?: string; score?: number | null }[]
+    | null
+    | undefined;
+
+  if (Array.isArray(pathways) && pathways.length > 0) {
+    console.log(
+      "[ROLE_INSIGHTS_DATA][RELATED_ROLES_FROM_PATHWAYS]",
+      normalizedSlug,
+      "count=",
+      pathways.length,
+    );
+
+    relatedRoles = pathways.map((item) => ({
       slug: item.slug,
-      title: cfg?.title ?? item.slug,
-      matchScore: Math.round(item.score * 100),
-      tags: [], // Can be enhanced later with shared skills
-    };
-  });
+      title: item.label ?? item.slug,
+      matchScore: item.score ?? null,
+      tags: [],
+    }));
+  } else {
+    const graphRelated = getRelatedRoles(normalizedSlug as ProgrammaticRoleSlug, 6);
+    relatedRoles = graphRelated.map((item) => {
+      const cfg = getRoleConfig(item.slug);
+      return {
+        slug: item.slug,
+        title: cfg?.title ?? item.slug,
+        matchScore: Math.round(item.score * 100),
+        tags: [],
+      };
+    });
+
+    console.log(
+      "[ROLE_INSIGHTS_DATA][RELATED_ROLES_FROM_GRAPH]",
+      normalizedSlug,
+      "count=",
+      relatedRoles.length,
+    );
+  }
+  // -------------------------------------------------------------------
 
   // Build overview from SEO description
-  const overview = seo.description || `Discover remote ${roleConfig.title} opportunities from verified companies worldwide.`;
+  const overview =
+    seo.description ||
+    `Discover remote ${roleConfig.title} opportunities from verified companies worldwide.`;
 
-  return {
+  const result = {
     slug: normalizedSlug,
     title: roleConfig.title,
     overview,
+    hero: enriched?.hero ?? null, // enriched hero or null
+    summary: enriched?.summary ?? null, // enriched summary or null
     salary,
     quickFacts: {
       remoteStatus,
@@ -142,5 +196,13 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
       jobsLast30d: metrics.jobsLast30d,
       trendLabel: metrics.trendLabel,
     },
+  };
+
+  // Build Quick Facts list
+  const quickFactsList = buildQuickFacts(result);
+
+  return {
+    ...result,
+    quickFactsList,
   };
 }

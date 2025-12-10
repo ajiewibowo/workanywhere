@@ -1,26 +1,27 @@
 // lib/programmatic/slots/load-seo-blocks.ts
 
 import { loadRoleSlotsFromDB } from "./persistence";
-import { normalizeSlots } from "./slot-normalizer";
-import type { RoleSlotPayload } from "./types";
+import { normalizeSlots } from "../loader/normalize-slots";
 
 export type SeoBlocks = {
   faq: Array<{ question: string; answer: string }>;
-  careerPathways: string[]; // Can be derived from relatedRoles or other sources
+  careerPathways: string[]; // (sementara kosong / not wired)
   skillInsights: string | null;
   marketSignals: string | null;
   longForm: string | null;
 };
 
 /**
- * Load SEO blocks from slot engine (prewarmed slots from DB)
- * NO LLM calls - pure data extraction from DB
+ * Load SEO blocks from pre-computed slots in DB.
+ * Sumber utama: kolom `slots` di table role_enriched.
+ * NO LLM calls – pure DB read.
+ * Uses normalizeSlots() for consistent shape and type safety.
  */
 export async function loadSeoBlocks(slug: string): Promise<SeoBlocks> {
   console.log("[SEO_BLOCKS]", slug);
 
   const raw = await loadRoleSlotsFromDB(slug);
-  
+
   if (!raw) {
     console.warn("[SEO_BLOCKS][MISSING]", slug);
     return {
@@ -32,68 +33,38 @@ export async function loadSeoBlocks(slug: string): Promise<SeoBlocks> {
     };
   }
 
-  const slots = normalizeSlots(raw);
+  // Use normalizeSlots() for consistent data shape
+  const normalized = normalizeSlots(raw);
 
-  // Extract FAQ
-  const faq = Array.isArray(slots.faq)
-    ? slots.faq
-        .map((item: any) => {
-          // Handle both {q, a} and {question, answer} formats
-          const question = item.q ?? item.question ?? "";
-          const answer = item.a ?? item.answer ?? "";
-          return {
-            question: String(question),
-            answer: String(answer),
-          };
-        })
-        .filter((f) => f.question && f.answer)
-    : [];
+  // Convert normalized FAQ format to SeoBlocks format
+  const faq = normalized.faq.map((item) => ({
+    question: item.q,
+    answer: item.a,
+  }));
 
-  // Extract skill insights (from skillInsights.summary or keySkills)
-  let skillInsights: string | null = null;
-  if (slots.skillInsights && typeof slots.skillInsights === "object") {
-    const si = slots.skillInsights as any;
-    if (si.summary && typeof si.summary === "string") {
-      skillInsights = si.summary;
-    }
-  }
+  // Pathways – sementara kita matikan dulu di UI
+  const careerPathways: string[] = [];
 
-  // Extract market signals
-  const marketSignals =
-    typeof slots.marketSignals === "string" && slots.marketSignals.length > 0
-      ? slots.marketSignals
-      : null;
-
-  // Extract long form content (can be from overview or marketInsights if long enough)
-  let longForm: string | null = null;
-  if (slots.overview && typeof slots.overview === "string" && slots.overview.length > 200) {
-    longForm = slots.overview;
-  } else if (
-    slots.marketInsights &&
-    typeof slots.marketInsights === "string" &&
-    slots.marketInsights.length > 200
-  ) {
-    longForm = slots.marketInsights;
-  }
-
-  // Extract career pathways from relatedRoles
-  const careerPathways = Array.isArray(slots.relatedRoles)
-    ? slots.relatedRoles.map((r) => String(r)).filter(Boolean)
-    : [];
+  // Logging buat debug
+  const faqCount = faq.length;
+  const hasMarketSignals = !!normalized.marketSignals;
+  const hasSkillInsights = !!normalized.skillInsights;
+  const hasLongForm = !!normalized.longForm;
+  const relatedRolesCount = normalized.relatedRoles.length;
 
   console.log("[SEO_BLOCKS][LOADED]", slug, {
-    faqCount: faq.length,
-    hasSkillInsights: !!skillInsights,
-    hasMarketSignals: !!marketSignals,
-    hasLongForm: !!longForm,
-    pathwaysCount: careerPathways.length,
+    faqCount,
+    hasSkillInsights,
+    hasMarketSignals,
+    hasLongForm,
+    relatedRolesCount,
   });
 
   return {
     faq,
     careerPathways,
-    skillInsights,
-    marketSignals,
-    longForm,
+    skillInsights: normalized.skillInsights,
+    marketSignals: normalized.marketSignals,
+    longForm: normalized.longForm,
   };
 }

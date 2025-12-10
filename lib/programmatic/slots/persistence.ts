@@ -59,11 +59,11 @@ export async function loadRoleSlotsFromDB(slug: string) {
     .from(TABLE) // MUST MATCH saveRoleSlotsToDB()
     .select(COLUMN)
     .eq("slug", slug)
-    .single();
+    .maybeSingle();   // ✅ Tidak error kalau 0 rows (return null)
 
   if (error) {
-    console.error("[DB_LOAD_ERROR]", slug, error);
-    return null;
+    console.warn("[loadRoleSlotsFromDB] load error:", error);
+    return null; // fallback clean
   }
 
   return data?.[COLUMN] ?? null;

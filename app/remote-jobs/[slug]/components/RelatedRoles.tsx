@@ -14,8 +14,8 @@ export default function RelatedRoles({ slots }: RelatedRolesProps) {
   if (!related.length) return null;
 
   return (
-    <section className="w-full">
-      <h2 className="text-xl font-semibold text-wa-text-primary mb-4">
+    <section className="w-full mt-10 mb-12">
+      <h2 className="text-xl font-semibold tracking-tight text-wa-text-primary mb-6">
         Related Roles
       </h2>
 
@@ -30,26 +30,22 @@ export default function RelatedRoles({ slots }: RelatedRolesProps) {
               className="
                 group
                 block
-                bg-wa-surface-2
-                border border-wa-border
-                rounded-xl
+                rounded-lg
+                border
+                bg-card
                 p-4
-                hover:border-wa-accent
-                hover:bg-wa-surface-3
+                hover:bg-accent
+                hover:text-accent-foreground
                 transition
-                shadow-sm
+                text-sm
               "
             >
-              <div className="flex flex-col gap-2">
-                <div className="text-sm font-medium text-wa-text-primary group-hover:text-wa-accent">
+              <div className="flex flex-col gap-1.5">
+                <div className="font-medium tracking-tight">
                   {title}
                 </div>
-                <div className="text-xs text-wa-text-secondary">
-                  Explore remote {title.toLowerCase()} roles.
-                </div>
-                <div className="mt-2 text-xs text-wa-accent flex items-center gap-1">
-                  <span>View role</span>
-                  <span aria-hidden>→</span>
+                <div className="text-xs text-muted-foreground group-hover:text-accent-foreground/80">
+                  Explore remote {title.toLowerCase()} roles
                 </div>
               </div>
             </Link>

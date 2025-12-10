@@ -6,6 +6,20 @@ interface RoleJobTrendBlockProps {
 }
 
 /**
+ * Maps trend direction to positive, user-friendly messaging
+ */
+function mapTrendToPositive(direction: "up" | "down" | "flat") {
+  if (direction === "up") {
+    return { text: "Growing demand", tag: "Rising" };
+  }
+  if (direction === "down") {
+    return { text: "Steady demand", tag: "Stable" };
+  }
+  // flat
+  return { text: "Consistent hiring", tag: "Stable" };
+}
+
+/**
  * Job Trends Block v1 - 30-day trend with sparkline chart
  * Shows total job count, trend direction, and minimalistic sparkline
  * Server component - no client-side logic
@@ -49,23 +63,13 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
     })
     .join(" ");
 
-  // Determine trend styling (keeping semantic colors)
-  const trendConfig = {
-    up: {
-      label: "Trending Up",
-      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
-    },
-    down: {
-      label: "Trending Down",
-      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300",
-    },
-    flat: {
-      label: "Stable",
-      chipClass: "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300",
-    },
-  };
+  // Map trend to positive messaging
+  const { text: trendText, tag: trendTag } = mapTrendToPositive(trendData.trendDirection);
 
-  const trend = trendConfig[trendData.trendDirection];
+  // Determine badge styling based on trend direction
+  const chipClass = trendData.trendDirection === "up"
+    ? "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+    : "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300";
 
   return (
     <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
@@ -73,7 +77,7 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         Job Trends (Last 30 Days)
       </h2>
       <p className="text-sm text-wa-muted mb-5">
-        Historical demand signals for this role.
+        {trendText}
       </p>
 
       {/* Stats Row */}
@@ -89,8 +93,8 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
         </div>
 
         {/* Trend Direction Badge */}
-        <div className={trend.chipClass}>
-          {trend.label}
+        <div className={chipClass}>
+          {trendTag}
         </div>
       </div>
 
