@@ -40,7 +40,9 @@
       "Bash(del /Q /F \".next\\dev\\lock\")",
       "Bash(git checkout:*)",
       "Bash(if not exist libprogrammaticrelated mkdir libprogrammaticrelated)",
-      "Bash(test:*)"
+      "Bash(test:*)",
+      "Bash(if not exist \"lib\\programmatic\\orchestrator\" mkdir \"lib\\programmatic\\orchestrator\")",
+      "Bash(if not exist \"cli\" mkdir \"cli\")"
     ],
     "deny": [],
     "ask": []
