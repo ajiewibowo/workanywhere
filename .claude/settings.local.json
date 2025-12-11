@@ -46,7 +46,9 @@
       "Bash(if not exist \"lib\\programmatic\\ui-mapper\" mkdir \"lib\\programmatic\\ui-mapper\")",
       "Bash(del /F libprogrammaticrolecheckRoleEnrichedSchema.ts libprogrammaticroleverifySeededRoles.ts)",
       "Bash(if not exist \"app\\sandbox\\programmatic\\inspect\\[slug]\" mkdir \"app\\sandbox\\programmatic\\inspect\\[slug]\")",
-      "Bash(if not exist \"lib\\programmatic\\data\\role-enriched\" mkdir \"lib\\programmatic\\data\\role-enriched\")"
+      "Bash(if not exist \"lib\\programmatic\\data\\role-enriched\" mkdir \"lib\\programmatic\\data\\role-enriched\")",
+      "Bash(if not exist \"lib\\programmatic\\metrics\" mkdir \"lib\\programmatic\\metrics\")",
+      "Bash(pnpm metrics:aggregate:*)"
     ],
     "deny": [],
     "ask": []

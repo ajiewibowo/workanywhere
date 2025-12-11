@@ -15,6 +15,7 @@ import {
 import { buildUIBlocksForRole, type UIBlocks } from "../ui-mapper/buildUIBlocksForRole";
 import { ensureRoleEnriched } from "../role/ensureRoleEnriched";
 import { validateRoleData } from "../role/validateRoleData";
+import { fetchRoleMetrics } from "../metrics/fetchRoleMetrics";
 
 export interface RoleInsightsData {
   title: string;
@@ -124,20 +125,33 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
         : [];
 
     // --- PHASE 31 BACKEND STABILIZATION ---
+    // --- PHASE 33 METRICS ENGINE V2 ---
     let uiBlocks = null;
     let enrichedRow = null;
 
     if (canonicalMeta) {
       try {
         enrichedRow = await ensureRoleEnriched(effectiveSlug);
-        // UI Mapper OFF until Phase 33
-        // uiBlocks = buildUIBlocksForRole({
-        //   canonical: canonicalMeta,
-        //   enriched: enrichedRow ?? null,
-        //   slug: effectiveSlug,
-        // });
+
+        // Phase 33: Load real-time metrics from Metrics Engine v2
+        const realtimeMetrics = await fetchRoleMetrics(effectiveSlug);
+
+        // Merge metrics into enriched row for UI Mapper
+        if (realtimeMetrics && enrichedRow) {
+          enrichedRow.activeJobsCount = realtimeMetrics.activeJobsCount;
+          enrichedRow.jobsLast30Days = realtimeMetrics.jobsLast30Days;
+          enrichedRow.dominantTech = realtimeMetrics.dominantTech;
+          enrichedRow.trendLabel = realtimeMetrics.trendLabel;
+        }
+
+        // UI Mapper ON for Phase 33
+        uiBlocks = buildUIBlocksForRole({
+          canonical: canonicalMeta,
+          enriched: enrichedRow ?? null,
+          slug: effectiveSlug,
+        });
       } catch (err) {
-        console.error("[PHASE31_ENRICHED_ERROR]", err);
+        console.error("[PHASE33_METRICS_ERROR]", err);
       }
     }
 

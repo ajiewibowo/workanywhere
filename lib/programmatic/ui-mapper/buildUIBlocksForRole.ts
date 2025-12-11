@@ -63,15 +63,17 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
     },
   });
 
-  // --- BLOCK 3: MARKET SIGNALS ---
+  // --- BLOCK 3: MARKET SIGNALS (Phase 33: Enhanced with Metrics Engine v2) ---
   blocks.push({
     type: "signals",
     data: {
       activity: asString(enriched?.market_activity) || asString(enriched?.activity_level) || null,
-      openings: asNumber(enriched?.openings_global) || asNumber(enriched?.active_roles) || null,
-      trend: asString(enriched?.trend_velocity) || asString(enriched?.trend) || null,
+      openings: asNumber(enriched?.activeJobsCount) || asNumber(enriched?.openings_global) || asNumber(enriched?.active_roles) || null,
+      trend: asString(enriched?.trendLabel) || asString(enriched?.trend_velocity) || asString(enriched?.trend) || null,
       velocity: asString(enriched?.velocity) || null,
       demandLevel: asString(enriched?.demand_level) || null,
+      dominantTech: asString(enriched?.dominantTech) || null,
+      jobsLast30Days: asNumber(enriched?.jobsLast30Days) || null,
     },
   });
 
