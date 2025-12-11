@@ -29,6 +29,7 @@ export type ProgrammaticRoleSlug =
   | "cloud-engineer"
   | "site-reliability-engineer"
   | "infrastructure-engineer"
+  | "data-analyst"
   | "data-engineer";
 
 export interface ProgrammaticRoleConfig {

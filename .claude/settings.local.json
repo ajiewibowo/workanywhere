@@ -42,7 +42,11 @@
       "Bash(if not exist libprogrammaticrelated mkdir libprogrammaticrelated)",
       "Bash(test:*)",
       "Bash(if not exist \"lib\\programmatic\\orchestrator\" mkdir \"lib\\programmatic\\orchestrator\")",
-      "Bash(if not exist \"cli\" mkdir \"cli\")"
+      "Bash(if not exist \"cli\" mkdir \"cli\")",
+      "Bash(if not exist \"lib\\programmatic\\ui-mapper\" mkdir \"lib\\programmatic\\ui-mapper\")",
+      "Bash(del /F libprogrammaticrolecheckRoleEnrichedSchema.ts libprogrammaticroleverifySeededRoles.ts)",
+      "Bash(if not exist \"app\\sandbox\\programmatic\\inspect\\[slug]\" mkdir \"app\\sandbox\\programmatic\\inspect\\[slug]\")",
+      "Bash(if not exist \"lib\\programmatic\\data\\role-enriched\" mkdir \"lib\\programmatic\\data\\role-enriched\")"
     ],
     "deny": [],
     "ask": []

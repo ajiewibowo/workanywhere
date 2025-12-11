@@ -8,6 +8,13 @@ import {
   NormalizedMarketInsights,
   NormalizedJobTrends,
 } from "./insights-normalizer";
+import {
+  getCanonicalRoleMetadata,
+  isCanonicalRoleSlug,
+} from "../role/canonicalRoleRegistry";
+import { buildUIBlocksForRole, type UIBlocks } from "../ui-mapper/buildUIBlocksForRole";
+import { ensureRoleEnriched } from "../role/ensureRoleEnriched";
+import { validateRoleData } from "../role/validateRoleData";
 
 export interface RoleInsightsData {
   title: string;
@@ -26,11 +33,33 @@ export interface RoleInsightsData {
   marketInsights: NormalizedMarketInsights;
   jobTrends: NormalizedJobTrends;
   responsibilities: string[];
+  // Phase 31: UI Mapper blocks for canonical roles
+  slug?: string;
+  canonical?: ReturnType<typeof getCanonicalRoleMetadata>;
+  uiBlocks?: UIBlocks | null;
+  validation?: ReturnType<typeof validateRoleData>;
+  overview?: string;
+  quickfacts?: any;
+  signals?: any[];
 }
 
 export async function getRoleInsightsData(slug: string): Promise<RoleInsightsData> {
   try {
-    const metrics: any = await getRoleMetrics(slug);
+    // Normalize slug
+    const normalizedSlug = slug.trim().toLowerCase().replace(/\s+/g, "-");
+
+    // 🔹 Coba resolve ke canonical role (jika ada)
+    const canonicalMeta = getCanonicalRoleMetadata(normalizedSlug);
+    const effectiveSlug = canonicalMeta?.slug ?? normalizedSlug;
+
+    console.log("[DEBUG_ROLE_INSIGHTS_SLUGS]", {
+      rawSlug: slug,
+      normalizedSlug,
+      canonicalSlug: canonicalMeta?.slug ?? null,
+      canonicalFamily: canonicalMeta?.family ?? null,
+    });
+
+    const metrics: any = await getRoleMetrics(effectiveSlug);
 
     const arr = (value: any) => (Array.isArray(value) ? value : []);
     const str = (value: any) => (typeof value === "string" ? value : "");
@@ -75,7 +104,9 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
 
     // -------- Title & summary fallback (tanpa role-base-info) --------
     const title =
-      str((metrics as any)?.title) || slug.replace(/-/g, " ");
+      str((metrics as any)?.title) ||
+      canonicalMeta?.label ||
+      effectiveSlug.replace(/-/g, " ");
 
     const summary = str((metrics as any)?.summary) || "";
 
@@ -92,17 +123,54 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
           }))
         : [];
 
+    // --- PHASE 31 BACKEND STABILIZATION ---
+    let uiBlocks = null;
+    let enrichedRow = null;
+
+    if (canonicalMeta) {
+      try {
+        enrichedRow = await ensureRoleEnriched(effectiveSlug);
+        // UI Mapper OFF until Phase 33
+        // uiBlocks = buildUIBlocksForRole({
+        //   canonical: canonicalMeta,
+        //   enriched: enrichedRow ?? null,
+        //   slug: effectiveSlug,
+        // });
+      } catch (err) {
+        console.error("[PHASE31_ENRICHED_ERROR]", err);
+      }
+    }
+
+    // Validation + autofill
+    const validation = validateRoleData(enrichedRow, null);
+
+    function pick<T>(val: T | null | undefined, fallback: T): T {
+      return val ?? fallback;
+    }
+
+    const overview = pick(enrichedRow?.overview, "");
+    const skills = pick(enrichedRow?.skills, arr(metrics?.topSkills));
+    const salary = {
+      min: pick(enrichedRow?.salary?.min, salaryMin),
+      max: pick(enrichedRow?.salary?.max, salaryMax),
+    };
+    const signals = pick(enrichedRow?.signals, []);
+    const quickfacts = pick(enrichedRow?.quickfacts, {});
+
+    console.log("[PHASE31_VALIDATION]", {
+      slug: effectiveSlug,
+      status: validation.status,
+      missing: validation.missing,
+    });
+
     return {
       title,
       summary,
 
-      salary: {
-        min: salaryMin,
-        max: salaryMax,
-      },
+      salary,
 
       techStack: arr(metrics?.techStack),
-      skills: arr(metrics?.topSkills),
+      skills,
 
       relatedRoles,
 
@@ -110,9 +178,22 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
       jobTrends,
 
       responsibilities,
+
+      // Phase 31 additions
+      slug: effectiveSlug,
+      canonical: canonicalMeta ?? undefined,
+      uiBlocks,
+      validation,
+      overview,
+      quickfacts,
+      signals,
     };
   } catch (err) {
     console.warn("[getRoleInsightsData] fallback triggered:", err);
+
+    // Try to get canonical metadata for fallback
+    const normalizedSlug = slug.trim().toLowerCase().replace(/\s+/g, "-");
+    const canonicalMeta = getCanonicalRoleMetadata(normalizedSlug);
 
     const fallbackMarketInsights: NormalizedMarketInsights = {
       trend: "stable",
@@ -129,7 +210,7 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
     };
 
     return {
-      title: slug.replace(/-/g, " "),
+      title: canonicalMeta?.label || slug.replace(/-/g, " "),
       summary: "",
       salary: { min: null, max: null },
       techStack: [],

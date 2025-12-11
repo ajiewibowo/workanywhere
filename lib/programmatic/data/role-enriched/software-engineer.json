@@ -1,0 +1,32 @@
+{
+  "overview": "Software Engineers are core contributors in remote-first tech teams, responsible for building, maintaining, and improving software products. They collaborate across engineering, design, and product to deliver scalable and reliable systems. Remote software engineers rely heavily on async communication and modern development workflows.",
+  "quickfacts": [
+    "Highly in-demand across global remote teams",
+    "Commonly works with cross-functional squads",
+    "Strong problem-solving and debugging skills required"
+  ],
+  "market_signals": [
+    "Consistent hiring volume across all seniority levels",
+    "Shift toward full-stack and AI-assisted development workflows",
+    "High demand for engineers with cloud-native and DevOps familiarity"
+  ],
+  "salary_baseline": {
+    "usd_min": 65000,
+    "usd_max": 140000,
+    "note": "Range varies based on region and tech stack"
+  },
+  "skills_cluster": {
+    "hard_skills": [
+      "JavaScript/TypeScript",
+      "React or similar frontend frameworks",
+      "Node.js or backend runtimes",
+      "APIs & REST/GraphQL",
+      "SQL & database fundamentals"
+    ],
+    "soft_skills": [
+      "Communication in async environments",
+      "Problem decomposition",
+      "Collaboration & code review"
+    ]
+  }
+}

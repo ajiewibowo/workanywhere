@@ -187,6 +187,20 @@ export const ROLES: ProgrammaticRoleConfig[] = [
   }),
 
   createRoleConfig({
+    slug: "data-analyst",
+    title: "Data Analyst",
+    seoDescription:
+      "Remote Data Analyst jobs interpreting data, building dashboards, generating insights, and supporting decision-making for product, business, and operations teams.",
+    category: "data",
+    defaultFilters: {
+      seniority: "mid",
+      remoteLevel: "remote-only",
+      keywords: ["sql", "analytics", "dashboard", "reporting", "tableau"],
+    },
+    flags: { priority: "high" },
+  }),
+  
+  createRoleConfig({
     slug: "machine-learning-engineer",
     title: "Machine Learning Engineer",
     seoDescription:
@@ -486,6 +500,57 @@ export const rolesConfig: Record<string, ExtendedRoleConfig> = {
       "Data scientists help teams move from opinions to evidence-based decisions.",
       "SQL, experimentation, and communication are often more critical than complex modeling.",
       "Portfolios with real analyses and clear narratives stand out in a crowded field.",
+    ],
+  },
+
+  "data-analyst": {
+    title: "Data Analyst",
+    description:
+      "Transforms raw data into clear, actionable insights for product, business, and operations teams through dashboards, reports, and ad-hoc analyses.",
+    salary_range: {
+      min: 55000,
+      max: 110000,
+      currency: "USD",
+    },
+    tags: [
+      "data",
+      "analytics",
+      "sql",
+      "dashboards",
+      "reporting",
+      "business-intelligence",
+    ],
+    skill_clusters: [
+      "SQL & relational databases",
+      "BI & dashboard tools (Tableau, Looker, Power BI)",
+      "Data cleaning & transformation",
+      "Experimentation & A/B testing fundamentals",
+      "Stakeholder communication & data storytelling",
+    ],
+    related_roles: [
+      "data-scientist",
+      "data-engineer",
+      "analytics-engineer",
+      "business-analyst",
+    ],
+    market_insights: {
+      demand_level: "medium",
+      hiring_countries: [
+        "US",
+        "UK",
+        "Germany",
+        "Singapore",
+        "Remote Global",
+      ],
+      trend:
+        "Steady demand across SaaS, fintech, and e-commerce as teams invest in self-serve analytics and instrumentation.",
+      ai_impact:
+        "AI accelerates query generation and charting, but analysts who understand the business context, design good metrics, and communicate trade-offs remain highly valuable.",
+    },
+    quick_facts: [
+      "Data Analysts sit closest to the business questions, turning scattered metrics into clear recommendations.",
+      "Strong SQL and a solid grasp of the product funnel often matter more than knowing many BI tools.",
+      "Remote teams rely heavily on analysts who can document their work and make insights reusable for others.",
     ],
   },
 

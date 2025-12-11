@@ -163,6 +163,13 @@ export const ROLE_SALARY_MAP: Record<ProgrammaticRoleSlug, RoleSalaryRange> = {
   },
 
   // Data roles
+  "data-analyst": {
+    min: 55000,
+    max: 110000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
   "data-engineer": {
     min: 90000,
     max: 180000,

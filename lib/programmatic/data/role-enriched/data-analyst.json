@@ -1,0 +1,32 @@
+{
+  "overview": "Data Analysts interpret and transform raw data into actionable insights for product, business, and operations teams. In remote environments, analysts support asynchronous decision-making through dashboards, reports, and data-driven recommendations.",
+  "quickfacts": [
+    "Strong demand across SaaS, fintech, and e-commerce",
+    "Collaborates with PMs, engineers, and business teams",
+    "Requires precision and structured thinking"
+  ],
+  "market_signals": [
+    "Growing need for analysts skilled in SQL + BI tools",
+    "Shift toward self-serve analytics inside remote teams",
+    "AI-assisted analytics accelerating workflow expectations"
+  ],
+  "salary_baseline": {
+    "usd_min": 55000,
+    "usd_max": 110000,
+    "note": "Depends on industry, tooling, and experience level"
+  },
+  "skills_cluster": {
+    "hard_skills": [
+      "SQL & relational databases",
+      "Data visualization (Tableau, Looker, PowerBI)",
+      "Python (pandas) or R basics",
+      "A/B testing fundamentals",
+      "Dashboard building & metrics design"
+    ],
+    "soft_skills": [
+      "Analytical reasoning",
+      "Data storytelling",
+      "Attention to detail"
+    ]
+  }
+}
