@@ -26,7 +26,7 @@ export async function RoleMarketInsightsBlock({
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
         <h2 className="text-base font-semibold mb-4 text-wa-primary">
-          Market Insights
+          Hiring Market Signals
         </h2>
 
         {/* Demand Level Badge */}
@@ -67,17 +67,9 @@ export async function RoleMarketInsightsBlock({
   }
 
   // Empty state - no market data available (and no editorial fallback)
+  // Phase 39: Don't render empty section - better UX
   if (noMetrics) {
-    return (
-      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
-        <h2 className="text-base font-semibold mb-4 text-wa-primary">
-          Market Insights
-        </h2>
-        <p className="text-sm text-wa-muted">
-          No active job market data for this role right now.
-        </p>
-      </section>
-    );
+    return null;
   }
 
   return (

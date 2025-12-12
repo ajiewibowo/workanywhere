@@ -51,7 +51,17 @@
       "Bash(pnpm metrics:aggregate:*)",
       "Bash(python -m json.tool:*)",
       "Bash(if not exist \"lib\\programmatic\\helpers\" mkdir \"lib\\programmatic\\helpers\")",
-      "Bash(del /F libprogrammatichelperssalary-utils.test.ts)"
+      "Bash(del /F libprogrammatichelperssalary-utils.test.ts)",
+      "Bash(if not exist \"lib\\programmatic\\block-composer\\seo\" mkdir \"lib\\programmatic\\block-composer\\seo\")",
+      "Bash(if exist \".next\\dev\\lock\" del /Q /F \".next\\dev\\lock\")",
+      "Bash(npx next build:*)",
+      "Bash(del test-keyword-switch.js)",
+      "Bash(grep -o rel=\"\"canonical\"\"[^)",
+      "Bash(]*)",
+      "Bash(temp-page2.html)",
+      "Bash(grep:*)",
+      "Bash(temp-page3.html)",
+      "Bash(del temp-page1.html temp-page2.html temp-page3.html)"
     ],
     "deny": [],
     "ask": []

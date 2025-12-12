@@ -8,6 +8,11 @@ import type { Metadata } from "next";
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
 
+// 🔹 Phase 40: Keyword Page Activation
+import { KEYWORDS_WAVE_1 } from "@/lib/programmatic/data/keywords-wave1";
+import KeywordRoleTemplate from "@/lib/programmatic/templates/KeywordRoleTemplate";
+import type { RoleContent } from "@/lib/programmatic/ui-mapper/schema";
+
 // 🔹 RoleFactory + RoleTemplate (Phase 6 layout canggih)
 import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
 import { buildRoleMetadata } from "@/lib/programmatic/seo/role-metadata";
@@ -158,6 +163,11 @@ function resolveSlug(raw: string): string {
   return raw;
 }
 
+// 🔑 Phase 40: Helper to find keyword by slug
+function findKeyword(slug: string) {
+  return KEYWORDS_WAVE_1.find((k) => k.slug === slug) ?? null;
+}
+
 // --------------------------------------------------
 // METADATA GENERATOR (HYBRID)
 // --------------------------------------------------
@@ -215,6 +225,57 @@ export const revalidate = 1800; // 30 minutes
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
   const resolvedSlug = resolveSlug(slug);
+
+  // 🔑 Phase 40 switch: keyword pages
+  const keyword = findKeyword(slug);
+  if (keyword) {
+    // Load enriched data for the canonical role
+    const enriched = await ensureRoleEnriched(keyword.canonicalRole);
+
+    // Safety: if canonical role not found, show fallback
+    if (!enriched || !enriched.overview) {
+      return (
+        <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
+          <div className="text-center py-12">
+            <h1 className="text-2xl font-semibold text-wa-text-primary mb-2">
+              Content is being prepared
+            </h1>
+            <p className="text-wa-text-secondary">
+              Please check back shortly.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // Map enriched data to RoleContent schema
+    const roleContent: RoleContent = {
+      overview: enriched.overview || "",
+      responsibilities: [], // Keyword pages don't show responsibilities
+      skills: enriched.skills || [],
+      marketFacts: enriched.salary
+        ? {
+            salaryMin: enriched.salary.min,
+            salaryMax: enriched.salary.max,
+            region: "Global remote",
+            tags: [],
+            trendLabel: "Stable",
+            activeRoles: null,
+            velocity: null,
+            topCompanies: [],
+          }
+        : undefined,
+      marketSignals: Array.isArray(enriched.signals)
+        ? enriched.signals.join(" ")
+        : enriched.signals || undefined,
+      relatedRoles: [],
+      salary: enriched.salary,
+    };
+
+    return (
+      <KeywordRoleTemplate keyword={keyword} roleContent={roleContent} />
+    );
+  }
 
   // 🔹 Load insights data (reuses logic from /insights page)
   const insightsData = await getRoleInsightsData(resolvedSlug);

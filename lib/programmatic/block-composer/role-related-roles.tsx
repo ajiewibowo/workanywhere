@@ -79,10 +79,10 @@ export function RoleRelatedRolesBlock({
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-5 sm:p-6 transition-all duration-200">
         <h2 className="text-xl font-semibold mb-3 text-wa-primary">
-          Related Roles
+          Career Paths Related to This Role
         </h2>
         <p className="text-sm text-wa-muted">
-          No related roles to show yet.
+          Career paths for this role vary widely depending on company needs and individual skill focus.
         </p>
       </section>
     );
@@ -90,7 +90,7 @@ export function RoleRelatedRolesBlock({
 
   return (
     <section>
-      <SectionHeading>Related Roles</SectionHeading>
+      <SectionHeading>Career Paths Related to This Role</SectionHeading>
       <div className="grid gap-4 md:gap-5 md:grid-cols-2">
         {relatedRoles.map((r) => (
           <div

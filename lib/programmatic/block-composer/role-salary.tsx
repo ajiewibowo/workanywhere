@@ -108,7 +108,7 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
 
   return (
     <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
-      <h2 className="text-xl font-semibold mb-4 text-wa-primary">Salary Snapshot</h2>
+      <h2 className="text-xl font-semibold mb-4 text-wa-primary">Salary Overview</h2>
 
       {/* Salary range display */}
       <div className="mb-4">
