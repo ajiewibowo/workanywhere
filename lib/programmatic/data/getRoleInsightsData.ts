@@ -16,6 +16,7 @@ import { buildUIBlocksForRole, type UIBlocks } from "../ui-mapper/buildUIBlocksF
 import { ensureRoleEnriched } from "../role/ensureRoleEnriched";
 import { validateRoleData } from "../role/validateRoleData";
 import { fetchRoleMetrics } from "../metrics/fetchRoleMetrics";
+import { computeMarketSignals } from "../metrics/marketSignals";
 
 export interface RoleInsightsData {
   title: string;
@@ -23,6 +24,9 @@ export interface RoleInsightsData {
   salary: {
     min: number | null;
     max: number | null;
+    // Phase 36: Add low/high aliases for RoleSalaryBlock compatibility
+    low?: number | null;
+    high?: number | null;
   };
   techStack: string[];
   skills: string[];
@@ -42,6 +46,7 @@ export interface RoleInsightsData {
   overview?: string;
   quickfacts?: any;
   signals?: any[];
+  quickFactsList?: Array<{ id: string; value?: string }>;
 }
 
 export async function getRoleInsightsData(slug: string): Promise<RoleInsightsData> {
@@ -144,6 +149,22 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
           enrichedRow.trendLabel = realtimeMetrics.trendLabel;
         }
 
+        // Phase 34 – Market Signals v1
+        let marketSignals = null;
+
+        if (enrichedRow && enrichedRow.activeJobsCount != null) {
+          marketSignals = computeMarketSignals({
+            activeRoles: (enrichedRow.activeJobsCount as number) ?? 0,
+            jobsLast30d: (enrichedRow.jobsLast30Days as number) ?? 0,
+            trendLabel: (enrichedRow.trendLabel as string) ?? undefined,
+            dominantTech: (enrichedRow.dominantTech as string[] | string) ?? undefined,
+          });
+        }
+
+        if (enrichedRow) {
+          enrichedRow.marketSignals = marketSignals;
+        }
+
         // UI Mapper ON for Phase 33
         uiBlocks = buildUIBlocksForRole({
           canonical: canonicalMeta,
@@ -164,12 +185,34 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
 
     const overview = pick(enrichedRow?.overview, "");
     const skills = pick(enrichedRow?.skills, arr(metrics?.topSkills));
-    const salary = {
-      min: pick(enrichedRow?.salary?.min, salaryMin),
-      max: pick(enrichedRow?.salary?.max, salaryMax),
-    };
-    const signals = pick(enrichedRow?.signals, []);
     const quickfacts = pick(enrichedRow?.quickfacts, {});
+    const quickfactsSalary = (quickfacts as { salary?: { min?: number; low?: number; max?: number; high?: number } })?.salary ?? null;
+    const enrichedSalary = (enrichedRow as { salary?: { min?: number; low?: number; max?: number; high?: number } })?.salary ?? null;
+
+    // Phase 36: Normalize salary with both min/max and low/high for compatibility
+    const salaryMinValue = pick(
+      (enrichedSalary?.min ??
+        enrichedSalary?.low ??
+        quickfactsSalary?.min ??
+        quickfactsSalary?.low) as number | null | undefined,
+      salaryMin
+    );
+    const salaryMaxValue = pick(
+      (enrichedSalary?.max ??
+        enrichedSalary?.high ??
+        quickfactsSalary?.max ??
+        quickfactsSalary?.high) as number | null | undefined,
+      salaryMax
+    );
+
+    const salary = {
+      min: salaryMinValue,
+      max: salaryMaxValue,
+      low: salaryMinValue,  // Alias for RoleSalaryBlock compatibility
+      high: salaryMaxValue, // Alias for RoleSalaryBlock compatibility
+    };
+
+    const signals = pick(enrichedRow?.signals, []);
 
     console.log("[PHASE31_VALIDATION]", {
       slug: effectiveSlug,

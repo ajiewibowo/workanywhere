@@ -64,9 +64,12 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   });
 
   // --- BLOCK 3: MARKET SIGNALS (Phase 33: Enhanced with Metrics Engine v2) ---
+  const marketSignals = enriched?.marketSignals as Record<string, unknown> | null | undefined;
+
   blocks.push({
     type: "signals",
     data: {
+      // Existing Phase 33 metrics
       activity: asString(enriched?.market_activity) || asString(enriched?.activity_level) || null,
       openings: asNumber(enriched?.activeJobsCount) || asNumber(enriched?.openings_global) || asNumber(enriched?.active_roles) || null,
       trend: asString(enriched?.trendLabel) || asString(enriched?.trend_velocity) || asString(enriched?.trend) || null,
@@ -74,6 +77,16 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
       demandLevel: asString(enriched?.demand_level) || null,
       dominantTech: asString(enriched?.dominantTech) || null,
       jobsLast30Days: asNumber(enriched?.jobsLast30Days) || null,
+
+      // Phase 34 – Market Signals v1
+      demandTag: asString(marketSignals?.demandTag) || null,
+      demandLabel: asString(marketSignals?.demandLabel) || null,
+      hiringActivity: asString(marketSignals?.velocity) || null,
+      outlook: asString(marketSignals?.trendLabel) || null,
+      outlookDescription: asString(marketSignals?.trendDescription) || null,
+      techSummary: asString(marketSignals?.dominantTechSummary) || null,
+      activeRolesLabel: asString(marketSignals?.activeRolesLabel) || null,
+      jobsLast30DaysLabel: asString(marketSignals?.jobsLast30DaysLabel) || null,
     },
   });
 

@@ -144,6 +144,57 @@ function formatOpenPositions(count: number | null | undefined): string {
   return `${n} open positions`;
 }
 
+// KISS: normalize location for display (fix ATS "state dump" like Datadog)
+function normalizeLocationLabel(raw: string | null | undefined): string {
+  if (!raw) return "Anywhere";
+
+  const s = raw.replace(/\s+/g, " ").trim();
+  if (!s) return "Anywhere";
+
+  const parts = s
+    .split(/;|\||•|\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return "Anywhere";
+
+  const lower = parts.join(" | ").toLowerCase();
+  const hasRemoteToken =
+    lower.includes("remote") || lower.includes("work from home") || lower.includes("anywhere");
+
+  const usStateNames = new Set([
+    "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia",
+    "Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland",
+    "Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
+    "New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina",
+    "South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming",
+    "District of Columbia"
+  ]);
+
+  const isUSStateLine = (p: string) => {
+    const first = (p.split(",")[0] || "").trim();
+    return usStateNames.has(first);
+  };
+
+  const mentionsUSA = (p: string) => {
+    const t = p.toLowerCase();
+    return t.includes("usa") || t.includes("united states") || t.includes("u.s.");
+  };
+
+  const usLikeCount = parts.filter((p) => isUSStateLine(p) || mentionsUSA(p)).length;
+
+  if (parts.length >= 6 && usLikeCount >= 4) return "Remote (US)";
+
+  if (hasRemoteToken) {
+    if (usLikeCount >= 2) return "Remote (US)";
+    return "Remote";
+  }
+
+  const uniq = Array.from(new Set(parts));
+  if (uniq.length <= 2) return uniq.join(" · ");
+  return `${uniq.slice(0, 2).join(" · ")} · +${uniq.length - 2}`;
+}
+
 // Helper functions for insights mapping
 function getRemoteLevelLabel(level: CompanyInsights['remoteLevel']): string | null {
   const map: Record<CompanyInsights['remoteLevel'], string> = {
@@ -717,7 +768,7 @@ export default async function CompanyDetailPage({
                     </h3>
                   )}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{job.location || 'Anywhere'}</span>
+                    <span>{normalizeLocationLabel(job.location)}</span>
                     {(() => {
                       const displayDate =
                         formatJobDate(job.source_posted_at) ??
