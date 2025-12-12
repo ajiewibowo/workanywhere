@@ -272,6 +272,78 @@ export function getAllRoles(): ProgrammaticRoleConfig[] {
   return ROLES;
 }
 
+// =========================================================
+// CANONICAL ROLE ALLOWLIST (Phase 40 — Strict Routing Guard)
+// =========================================================
+
+export type CanonicalRole = {
+  slug: string;
+  title: string;
+};
+
+export const CANONICAL_ROLES: CanonicalRole[] = [
+  { slug: "software-engineer", title: "Software Engineer" },
+  { slug: "frontend-developer", title: "Frontend Developer" },
+  { slug: "backend-developer", title: "Backend Developer" },
+  { slug: "full-stack-developer", title: "Full Stack Developer" },
+  { slug: "mobile-developer", title: "Mobile Developer" },
+  { slug: "ios-developer", title: "iOS Developer" },
+  { slug: "android-developer", title: "Android Developer" },
+  { slug: "devops-engineer", title: "DevOps Engineer" },
+  { slug: "site-reliability-engineer", title: "Site Reliability Engineer" },
+  { slug: "cloud-engineer", title: "Cloud Engineer" },
+  { slug: "data-engineer", title: "Data Engineer" },
+  { slug: "machine-learning-engineer", title: "Machine Learning Engineer" },
+  { slug: "ai-engineer", title: "AI Engineer" },
+  { slug: "qa-engineer", title: "QA Engineer" },
+  { slug: "test-automation-engineer", title: "Test Automation Engineer" },
+  { slug: "security-engineer", title: "Security Engineer" },
+
+  { slug: "data-analyst", title: "Data Analyst" },
+  { slug: "business-analyst", title: "Business Analyst" },
+  { slug: "data-scientist", title: "Data Scientist" },
+  { slug: "analytics-engineer", title: "Analytics Engineer" },
+  { slug: "business-intelligence-analyst", title: "Business Intelligence Analyst" },
+
+  { slug: "product-manager", title: "Product Manager" },
+  { slug: "technical-product-manager", title: "Technical Product Manager" },
+  { slug: "project-manager", title: "Project Manager" },
+  { slug: "program-manager", title: "Program Manager" },
+  { slug: "ui-ux-designer", title: "UI/UX Designer" },
+  { slug: "product-designer", title: "Product Designer" },
+  { slug: "ux-researcher", title: "UX Researcher" },
+
+  { slug: "digital-marketer", title: "Digital Marketer" },
+  { slug: "growth-marketer", title: "Growth Marketer" },
+  { slug: "performance-marketer", title: "Performance Marketer" },
+  { slug: "seo-specialist", title: "SEO Specialist" },
+  { slug: "content-marketer", title: "Content Marketer" },
+  { slug: "social-media-manager", title: "Social Media Manager" },
+  { slug: "email-marketer", title: "Email Marketer" },
+
+  { slug: "operations-manager", title: "Operations Manager" },
+  { slug: "customer-success-manager", title: "Customer Success Manager" },
+  { slug: "account-manager", title: "Account Manager" },
+  { slug: "sales-manager", title: "Sales Manager" },
+  { slug: "business-development-manager", title: "Business Development Manager" },
+  { slug: "revenue-operations-manager", title: "Revenue Operations Manager" },
+  { slug: "partnerships-manager", title: "Partnerships Manager" },
+  { slug: "sales-operations-manager", title: "Sales Operations Manager" },
+
+  { slug: "customer-support-specialist", title: "Customer Support Specialist" },
+  { slug: "technical-support-engineer", title: "Technical Support Engineer" },
+  { slug: "virtual-assistant", title: "Virtual Assistant" },
+  { slug: "executive-assistant", title: "Executive Assistant" },
+
+  { slug: "financial-analyst", title: "Financial Analyst" },
+  { slug: "accountant", title: "Accountant" },
+  { slug: "technical-recruiter", title: "Technical Recruiter" },
+];
+
+export const CANONICAL_ROLE_SLUG_SET = new Set(
+  CANONICAL_ROLES.map(r => r.slug)
+);
+
 /**
  * Extended Role Config for Sandbox (Phase 15B)
  *

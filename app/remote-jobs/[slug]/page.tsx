@@ -3,6 +3,13 @@
 import "../role-tokens.css";
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+// 🔹 Phase 40: Canonical Role Guard
+import { CANONICAL_ROLE_SLUG_SET } from "@/lib/programmatic/data/roles.config";
+
+// 🔹 Phase 40: Skill & Category Allowlist
+import { SKILL_CATEGORY_SLUG_SET } from "@/lib/remoteJobsConfig";
 
 // 🔹 Keyword Engine (Phase 10–12)
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
@@ -12,6 +19,9 @@ import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMeta
 import { KEYWORDS_WAVE_1 } from "@/lib/programmatic/data/keywords-wave1";
 import KeywordRoleTemplate from "@/lib/programmatic/templates/KeywordRoleTemplate";
 import type { RoleContent } from "@/lib/programmatic/ui-mapper/schema";
+
+// 🔹 Phase 40: Skill & Category Pages (Aggregation Layout)
+import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 
 // 🔹 RoleFactory + RoleTemplate (Phase 6 layout canggih)
 import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
@@ -224,6 +234,21 @@ export const revalidate = 1800; // 30 minutes
 
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
+
+  // ⛔ PHASE 40: STRICT ROUTING GUARD
+  // 1️⃣ ROLE PAGE (STRICT)
+  if (CANONICAL_ROLE_SLUG_SET.has(slug)) {
+    // Continue with role page rendering below
+  }
+  // 2️⃣ SKILL / CATEGORY PAGE (AGGREGATION)
+  else if (SKILL_CATEGORY_SLUG_SET.has(slug)) {
+    return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
+  }
+  // 3️⃣ INVALID
+  else {
+    notFound();
+  }
+
   const resolvedSlug = resolveSlug(slug);
 
   // 🔑 Phase 40 switch: keyword pages
@@ -232,20 +257,9 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     // Load enriched data for the canonical role
     const enriched = await ensureRoleEnriched(keyword.canonicalRole);
 
-    // Safety: if canonical role not found, show fallback
+    // PHASE 40: No fallback - if no content, return 404
     if (!enriched || !enriched.overview) {
-      return (
-        <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
-          <div className="text-center py-12">
-            <h1 className="text-2xl font-semibold text-wa-text-primary mb-2">
-              Content is being prepared
-            </h1>
-            <p className="text-wa-text-secondary">
-              Please check back shortly.
-            </p>
-          </div>
-        </div>
-      );
+      notFound();
     }
 
     // Map enriched data to RoleContent schema
@@ -318,20 +332,9 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   // 🔹 PHASE 32: SAFE BRIDGE – Check if enriched content is ready
   const hasEnrichedContent = enriched?.overview || enriched?.skills?.length > 0;
 
-  // 🔹 Fallback: Only show placeholder if truly no content at all
+  // 🔹 PHASE 40: No fallback - if truly no content, return 404
   if (!insightsData && !hasSeoContent && !hasEnrichedContent) {
-    return (
-      <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
-        <div className="text-center py-12">
-          <h1 className="text-2xl font-semibold text-wa-text-primary mb-2">
-            Content is being prepared
-          </h1>
-          <p className="text-wa-text-secondary">
-            Please check back shortly.
-          </p>
-        </div>
-      </div>
-    );
+    notFound();
   }
 
   // Universal hybrid layout:

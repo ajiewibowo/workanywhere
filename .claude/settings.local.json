@@ -61,7 +61,10 @@
       "Bash(temp-page2.html)",
       "Bash(grep:*)",
       "Bash(temp-page3.html)",
-      "Bash(del temp-page1.html temp-page2.html temp-page3.html)"
+      "Bash(del temp-page1.html temp-page2.html temp-page3.html)",
+      "Bash(del:*)",
+      "Bash(npm run build:*)",
+      "Bash(timeout 30 npm run dev)"
     ],
     "deny": [],
     "ask": []

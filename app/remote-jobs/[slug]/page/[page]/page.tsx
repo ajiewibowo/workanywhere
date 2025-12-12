@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import { RemoteJobsCategoryRootPage } from "../../_components/remote-jobs-category-root-page";
 import { buildCanonical } from "@/lib/seo";
-import { getRemoteJobsConfigOrFallback } from "@/lib/remoteJobsConfig";
+import { getRemoteJobsConfigOrFallback, SKILL_CATEGORY_SLUG_SET } from "@/lib/remoteJobsConfig";
 
 export async function generateMetadata({
   params,
@@ -10,6 +10,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string; page: string }>;
 }): Promise<Metadata> {
   const { slug, page } = await params;
+
+  // ⛔ PHASE 40: STRICT GUARD - Only allow skill/category pagination
+  if (!SKILL_CATEGORY_SLUG_SET.has(slug)) {
+    return {}; // Return empty metadata for invalid slugs
+  }
+
   const pageNumber = parseInt(page, 10);
   const config = getRemoteJobsConfigOrFallback(slug);
   
@@ -54,14 +60,20 @@ export default async function PaginatedRemoteJobsCategoryPage({
   params: Promise<{ slug: string; page: string }>;
 }) {
   const { slug, page } = await params;
-  
+
+  // ⛔ PHASE 40: STRICT GUARD - Only allow skill/category pagination
+  // Role pages do not support pagination
+  if (!SKILL_CATEGORY_SLUG_SET.has(slug)) {
+    notFound();
+  }
+
   const pageNumber = parseInt(page, 10);
-  
+
   // Validate page number
   if (isNaN(pageNumber) || pageNumber < 1) {
     notFound();
   }
-  
+
   // Redirect page 1 to /remote-jobs/[slug]
   if (pageNumber === 1) {
     redirect(`/remote-jobs/${slug}`);
