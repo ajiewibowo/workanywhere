@@ -18,23 +18,33 @@ type PageProps = {
   }>;
 };
 
+/**
+ * Phase 37: Canonical slug resolver
+ * Strips "-remote" suffix from sandbox URLs
+ * Example: "software-engineer-remote" → "software-engineer"
+ */
+function toCanonicalRoleSlug(raw: string): string {
+  return raw.replace(/-remote$/, "");
+}
+
 // 🚀 SANDBOX ROLE PAGE
 // Route: /sandbox/programmatic/roles/[slug]
 export default async function SandboxRolePage({ params }: PageProps) {
   const { slug } = await params;
   const rawSlug = slug;
-  const normalizedSlug = normalizeRoleSlug(rawSlug);
+  const canonicalSlug = toCanonicalRoleSlug(rawSlug);
+  const normalizedSlug = normalizeRoleSlug(canonicalSlug);
 
-  const roleConfig = getRoleConfig(normalizedSlug);
+  // Phase 37: Try canonical first, then raw slug
+  const roleConfig =
+    getRoleConfig(normalizedSlug) ||
+    getRoleConfig(normalizeRoleSlug(rawSlug));
 
-  // Logging kecil untuk debug (aman, cuma di server)
-  if (process.env.NODE_ENV === "development" && rawSlug !== normalizedSlug) {
-    console.log("[RoleSandbox] slug normalized:", { rawSlug, normalizedSlug, found: !!roleConfig });
-  } else {
-    console.log("[RoleSandbox] slug=", normalizedSlug, "found=", !!roleConfig);
-  }
+  const found = !!roleConfig;
 
-  if (!roleConfig) {
+  console.log("[RoleSandbox] slug=", rawSlug, "canonical=", canonicalSlug, "normalized=", normalizedSlug, "found=", found);
+
+  if (!found) {
     // 404 sandbox aja, nggak ngaruh ke publik
     notFound();
   }

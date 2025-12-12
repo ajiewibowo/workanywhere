@@ -12,6 +12,9 @@ import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug"
 import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { buildQuickFacts, type QuickFactItem } from "./build-quick-facts";
+import { getCanonicalRoleMetadata } from "@/lib/programmatic/role/canonicalRoleRegistry";
+import { buildUIBlocksForRole, type UIBlocks } from "@/lib/programmatic/ui-mapper/buildUIBlocksForRole";
+import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
 
 export type RoleInsightsData = {
   slug: string;
@@ -44,6 +47,9 @@ export type RoleInsightsData = {
     jobsLast30d?: number | null;
     trendLabel?: string | null;
   };
+  // Phase 31: UI Mapper blocks for canonical roles
+  canonical?: ReturnType<typeof getCanonicalRoleMetadata>;
+  uiBlocks?: UIBlocks | null;
 };
 
 /**
@@ -201,8 +207,28 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
   // Build Quick Facts list
   const quickFactsList = buildQuickFacts(result);
 
+  // --- PHASE 31 UI MAPPER ---
+  let uiBlocks = null;
+  const canonicalMeta = getCanonicalRoleMetadata(normalizedSlug);
+
+  if (canonicalMeta) {
+    try {
+      const enrichedRow = await ensureRoleEnriched(normalizedSlug);
+      uiBlocks = buildUIBlocksForRole({
+        canonical: canonicalMeta,
+        enriched: enrichedRow ?? null,
+        slug: normalizedSlug,
+      });
+      console.log("[PHASE31_UI_MAPPER_ACTIVATED]", { slug: normalizedSlug, blocks: uiBlocks.length });
+    } catch (err) {
+      console.error("[PHASE31_UI_MAPPER_ERROR]", err);
+    }
+  }
+
   return {
     ...result,
     quickFactsList,
+    canonical: canonicalMeta ?? undefined,
+    uiBlocks,
   };
 }

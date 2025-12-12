@@ -10,6 +10,64 @@ import { CompanyLogo } from './company-logo';
 import { getWorkStyleBadges, type WorkStyleBadgeId } from '@/lib/work-style-badges';
 import { calculateTrustScore } from '@/lib/trust-score';
 
+// KISS: normalize location for display (fix ATS "state dump" like Datadog)
+function normalizeLocationLabel(raw: string | null | undefined): string {
+  if (!raw) return "Anywhere";
+
+  const s = raw.replace(/\s+/g, " ").trim();
+  if (!s) return "Anywhere";
+
+  // split common separators used by ATS dumps
+  const parts = s
+    .split(/;|\||•|\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return "Anywhere";
+
+  const lower = parts.join(" | ").toLowerCase();
+  const hasRemoteToken =
+    lower.includes("remote") || lower.includes("work from home") || lower.includes("anywhere");
+
+  // Detect "many US states" dump → Remote (US)
+  const usStateNames = new Set([
+    "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia",
+    "Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland",
+    "Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
+    "New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina",
+    "South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming",
+    "District of Columbia"
+  ]);
+
+  const isUSStateLine = (p: string) => {
+    const first = (p.split(",")[0] || "").trim();
+    return usStateNames.has(first);
+  };
+
+  const mentionsUSA = (p: string) => {
+    const t = p.toLowerCase();
+    return t.includes("usa") || t.includes("united states") || t.includes("u.s.");
+  };
+
+  const usLikeCount = parts.filter((p) => isUSStateLine(p) || mentionsUSA(p)).length;
+
+  // Heuristic: lots of parts + many US-like entries => treat as Remote (US)
+  if (parts.length >= 6 && usLikeCount >= 4) {
+    return "Remote (US)";
+  }
+
+  // If explicitly remote, still prefer Remote (US) when it looks US-heavy
+  if (hasRemoteToken) {
+    if (usLikeCount >= 2) return "Remote (US)";
+    return "Remote";
+  }
+
+  // Normal case: shorten long multi-location strings
+  const uniq = Array.from(new Set(parts));
+  if (uniq.length <= 2) return uniq.join(" · ");
+  return `${uniq.slice(0, 2).join(" · ")} · +${uniq.length - 2}`;
+}
+
 interface Company {
   id: string;
   name: string;
@@ -217,6 +275,7 @@ export function JobList({ jobs }: JobListProps) {
     <ul className="mt-6 space-y-4">
       {filteredJobs.map((job, index) => {
         const snippet = buildJobCardSummary(job);
+        const displayLocation = normalizeLocationLabel(job.location);
 
         // Extract company data - support both old format (string) and new format (object)
         const companyData = typeof job.company === 'object' && job.company !== null
@@ -453,7 +512,7 @@ export function JobList({ jobs }: JobListProps) {
                         </span>
                       )}
                       {" • "}
-                      {job.location || "Anywhere"}
+                      {displayLocation}
                       {formattedPostedAt && ` • ${formattedPostedAt}`}
                       {(() => {
                         const createdAt = job.created_at ? new Date(job.created_at) : null;

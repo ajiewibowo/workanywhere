@@ -1,0 +1,32 @@
+{
+  "overview": "Product Managers oversee planning, defining, and delivering product features across distributed teams. They work closely with engineering, design, and business stakeholders to align product direction with customer needs. In remote environments, PMs rely on documentation clarity and async decision-making.",
+  "quickfacts": [
+    "Drives product roadmap and prioritization",
+    "Acts as bridge between technical and non-technical teams",
+    "Requires strong communication and analytical capabilities"
+  ],
+  "market_signals": [
+    "Increasing demand for PMs skilled in AI and automation tools",
+    "Companies prefer PMs experienced in remote collaboration",
+    "Trend toward data-informed product decisions"
+  ],
+  "salary_baseline": {
+    "usd_min": 70000,
+    "usd_max": 150000,
+    "note": "Wide range based on domain expertise and product stage"
+  },
+  "skills_cluster": {
+    "hard_skills": [
+      "Product strategy & roadmap planning",
+      "User research & feedback synthesis",
+      "Feature prioritization frameworks",
+      "Basic technical understanding (APIs, systems)",
+      "Data analysis & KPI modeling"
+    ],
+    "soft_skills": [
+      "Cross-functional communication",
+      "Stakeholder management",
+      "Decision-making under ambiguity"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import { getRoleTrend } from "../utils/get-role-trend";
 import { ProgrammaticRoleSlug } from "../types";
+import { rolesConfig } from "../data/roles.config";
 
 interface RoleJobTrendBlockProps {
   roleSlug: ProgrammaticRoleSlug;
@@ -27,8 +28,25 @@ function mapTrendToPositive(direction: "up" | "down" | "flat") {
 export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
   const trendData = await getRoleTrend(roleSlug);
 
-  // Fallback if not enough historical data
-  if (trendData.points.length < 5) {
+  // PHASE 32: Editorial fallback when no metrics
+  const extended = rolesConfig[roleSlug];
+  const noMetrics = trendData.points.length < 5;
+
+  if (noMetrics && extended?.market_insights?.trend) {
+    return (
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+        <h2 className="text-base font-semibold mb-3 text-wa-primary">
+          Job Trends
+        </h2>
+        <p className="text-sm text-wa-secondary leading-relaxed">
+          {extended.market_insights.trend}
+        </p>
+      </section>
+    );
+  }
+
+  // Fallback if not enough historical data (and no editorial fallback)
+  if (noMetrics) {
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
         <h2 className="text-base font-semibold mb-3 text-wa-primary">

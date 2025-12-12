@@ -17,12 +17,25 @@ import { CareerClusterNavigation } from "@/lib/programmatic/block-composer/caree
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 
+// Phase 36: Support both RoleInsightsData types (lib/roles and lib/programmatic/data)
+type FlexibleRoleInsights = {
+  slug?: string;
+  relatedRoles?: Array<{ title: string; slug: string; match?: number; matchScore?: number }>;
+  salary?: {
+    low?: number | null;
+    high?: number | null;
+    min?: number | null;
+    max?: number | null;
+  };
+  quickFactsList?: Array<{ id: string; value?: string }>;
+};
+
 interface RoleInsightsSectionProps {
-  data: RoleInsightsData;
+  data: RoleInsightsData | FlexibleRoleInsights;
 }
 
 export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
-  const normalizedSlug = normalizeRoleSlug(data.slug);
+  const normalizedSlug = normalizeRoleSlug(data.slug ?? "");
   const roleConfig = getRoleConfig(normalizedSlug);
 
   if (!roleConfig) {
@@ -52,9 +65,9 @@ export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
         {/* LEFT COLUMN – STICKY */}
         <div className="flex-1 lg:sticky lg:top-28 self-start space-y-10">
           <HeroInsights config={templateConfig} />
-          <SalarySnapshotInsights insights={data} />
+          <SalarySnapshotInsights insights={data as any} />
           <div className="h-px border-wa-subtle my-12" />
-          <RelatedRolesInsights relatedRoles={data.relatedRoles} />
+          <RelatedRolesInsights relatedRoles={data.relatedRoles ?? []} />
         </div>
 
         {/* RIGHT SIDEBAR – NORMAL SCROLL */}

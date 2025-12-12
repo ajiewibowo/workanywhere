@@ -3,10 +3,25 @@
 import "../role-tokens.css";
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+// 🔹 Phase 40: Canonical Role Guard
+import { CANONICAL_ROLE_SLUG_SET } from "@/lib/programmatic/data/roles.config";
+
+// 🔹 Phase 40: Skill & Category Allowlist
+import { SKILL_CATEGORY_SLUG_SET } from "@/lib/remoteJobsConfig";
 
 // 🔹 Keyword Engine (Phase 10–12)
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
+
+// 🔹 Phase 40: Keyword Page Activation
+import { KEYWORDS_WAVE_1 } from "@/lib/programmatic/data/keywords-wave1";
+import KeywordRoleTemplate from "@/lib/programmatic/templates/KeywordRoleTemplate";
+import type { RoleContent } from "@/lib/programmatic/ui-mapper/schema";
+
+// 🔹 Phase 40: Skill & Category Pages (Aggregation Layout)
+import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 
 // 🔹 RoleFactory + RoleTemplate (Phase 6 layout canggih)
 import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
@@ -17,6 +32,13 @@ import { getRoleInsightsData } from "@/lib/roles/get-role-insights-data";
 import { loadSeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
 import { RoleInsightsSection } from "./components/insights-ui/RoleInsightsSection";
 import { SeoSection } from "./components/seo-blocks/SeoSection";
+
+// 🔹 UI Mapper v1 (Phase 31) - DISABLED, back to stable layout
+import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
+import RoleOverviewBlock from "@/app/sandbox/programmatic/components/role/RoleOverviewBlock";
+import SkillsBlock from "@/app/sandbox/programmatic/components/role/SkillsBlock";
+import MarketSignalsBlock from "@/app/sandbox/programmatic/components/role/MarketSignalsBlock";
+import QuickFactsBlock from "@/app/sandbox/programmatic/components/role/QuickFactsBlock";
 
 // 🔹 JSON-LD Schema (Phase 12)
 import { buildRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
@@ -151,6 +173,11 @@ function resolveSlug(raw: string): string {
   return raw;
 }
 
+// 🔑 Phase 40: Helper to find keyword by slug
+function findKeyword(slug: string) {
+  return KEYWORDS_WAVE_1.find((k) => k.slug === slug) ?? null;
+}
+
 // --------------------------------------------------
 // METADATA GENERATOR (HYBRID)
 // --------------------------------------------------
@@ -207,7 +234,62 @@ export const revalidate = 1800; // 30 minutes
 
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
+
+  // ⛔ PHASE 40: STRICT ROUTING GUARD
+  // 1️⃣ ROLE PAGE (STRICT)
+  if (CANONICAL_ROLE_SLUG_SET.has(slug)) {
+    // Continue with role page rendering below
+  }
+  // 2️⃣ SKILL / CATEGORY PAGE (AGGREGATION)
+  else if (SKILL_CATEGORY_SLUG_SET.has(slug)) {
+    return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
+  }
+  // 3️⃣ INVALID
+  else {
+    notFound();
+  }
+
   const resolvedSlug = resolveSlug(slug);
+
+  // 🔑 Phase 40 switch: keyword pages
+  const keyword = findKeyword(slug);
+  if (keyword) {
+    // Load enriched data for the canonical role
+    const enriched = await ensureRoleEnriched(keyword.canonicalRole);
+
+    // PHASE 40: No fallback - if no content, return 404
+    if (!enriched || !enriched.overview) {
+      notFound();
+    }
+
+    // Map enriched data to RoleContent schema
+    const roleContent: RoleContent = {
+      overview: enriched.overview || "",
+      responsibilities: [], // Keyword pages don't show responsibilities
+      skills: enriched.skills || [],
+      marketFacts: enriched.salary
+        ? {
+            salaryMin: enriched.salary.min,
+            salaryMax: enriched.salary.max,
+            region: "Global remote",
+            tags: [],
+            trendLabel: "Stable",
+            activeRoles: null,
+            velocity: null,
+            topCompanies: [],
+          }
+        : undefined,
+      marketSignals: Array.isArray(enriched.signals)
+        ? enriched.signals.join(" ")
+        : enriched.signals || undefined,
+      relatedRoles: [],
+      salary: enriched.salary,
+    };
+
+    return (
+      <KeywordRoleTemplate keyword={keyword} roleContent={roleContent} />
+    );
+  }
 
   // 🔹 Load insights data (reuses logic from /insights page)
   const insightsData = await getRoleInsightsData(resolvedSlug);
@@ -215,7 +297,7 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   // 🔹 Load SEO blocks from slot engine (prewarmed slots from DB)
   const seoBlocks = await loadSeoBlocks(resolvedSlug);
 
-  // 🔹 Cek apakah kita punya konten SEO yang beneran
+  // 🔹 Helper: Check if SEO blocks have actual content
   const hasSeoContent =
     !!seoBlocks &&
     (
@@ -225,60 +307,89 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       !!seoBlocks.longForm
     );
 
-  // 1) Bener-bener nggak ada apa-apa → fallback full
-  if (!insightsData && !hasSeoContent) {
-    return (
-      <div className="max-w-screen-xl mx-auto px-4 py-8 lg:py-12">
-        <div className="text-center py-12">
-          <h1 className="text-2xl font-semibold text-wa-text-primary mb-2">
-            Content is being prepared
-          </h1>
-          <p className="text-wa-text-secondary">Please check back shortly.</p>
-        </div>
-      </div>
-    );
+  // 🔹 Load role_enriched data for UI Mapper v1
+  const enriched = await ensureRoleEnriched(resolvedSlug);
+
+  // PHASE 32: ensureRoleEnriched already returns mapped data (overview, skills, signals, etc.)
+  // No need to call mapRoleEnriched again - it expects raw DB rows
+  const mappedRole = enriched
+    ? {
+        overview: {
+          title: null,
+          summary: enriched.overview || enriched.summary || null,
+        },
+        skills: enriched.skills || enriched.skill_insights || null,
+        signals: null,
+        quickfacts: null,
+      }
+    : {
+        overview: null,
+        skills: null,
+        signals: null,
+        quickfacts: null,
+      };
+
+  // 🔹 PHASE 32: SAFE BRIDGE – Check if enriched content is ready
+  const hasEnrichedContent = enriched?.overview || enriched?.skills?.length > 0;
+
+  // 🔹 PHASE 40: No fallback - if truly no content, return 404
+  if (!insightsData && !hasSeoContent && !hasEnrichedContent) {
+    notFound();
   }
 
-  // 2) Gak ada insights tapi SEO blocks ada → render SEO section saja
-  if (!insightsData && hasSeoContent) {
-    return (
-      <>
-        <SeoSection blocks={seoBlocks} />
-      </>
+  // Universal hybrid layout:
+  // - Jika ada insights → pakai RoleInsightsSection + JSON-LD
+  // - Jika tidak ada → skip, tapi tetap render UI Mapper + SEO blocks (jika ada)
+
+  let jsonLd: string | null = null;
+
+  if (insightsData) {
+    const jobs = await loadProgrammaticJobsForRole(
+      resolvedSlug as ProgrammaticRoleSlug,
     );
+
+    jsonLd = buildRoleJsonLd({
+      slug: resolvedSlug,
+      roleName: insightsData.title,
+      summary: insightsData.overview,
+      metrics: {
+        salaryLow: insightsData.salary.low,
+        salaryHigh: insightsData.salary.high,
+        salaryMedian: insightsData.salary.median,
+        activeRoles: insightsData.metrics.activeRoles,
+        jobsLast30d: insightsData.metrics.jobsLast30d,
+        remoteStatus: insightsData.quickFacts.remoteStatus,
+        trendLabel: insightsData.metrics.trendLabel,
+      },
+      skills: insightsData.keySkills,
+      jobs,
+    });
   }
 
-  // 3) Insights ada → full hybrid layout seperti biasa
-  const jobs = await loadProgrammaticJobsForRole(
-    resolvedSlug as ProgrammaticRoleSlug,
-  );
-
-  const jsonLd = buildRoleJsonLd({
-    slug: resolvedSlug,
-    roleName: insightsData!.title,
-    summary: insightsData!.overview,
-    metrics: {
-      salaryLow: insightsData!.salary.low,
-      salaryHigh: insightsData!.salary.high,
-      salaryMedian: insightsData!.salary.median,
-      activeRoles: insightsData!.metrics.activeRoles,
-      jobsLast30d: insightsData!.metrics.jobsLast30d,
-      remoteStatus: insightsData!.quickFacts.remoteStatus,
-      trendLabel: insightsData!.metrics.trendLabel,
-    },
-    skills: insightsData!.keySkills,
-    jobs,
-  });
-
-  // 🔹 Render Hybrid Role Page: Insights UI + SEO Blocks
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
-      />
-      <RoleInsightsSection data={insightsData!} />
-      <SeoSection blocks={seoBlocks} />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+      )}
+
+      {/* Role insights */}
+      {insightsData && <RoleInsightsSection data={insightsData} />}
+
+      {/* Phase 32: Enriched content blocks (independent from insightsData) */}
+      <div className="max-w-screen-xl mx-auto px-4 py-8">
+        <div className="space-y-10">
+          <RoleOverviewBlock data={mappedRole.overview} />
+          <SkillsBlock data={mappedRole.skills} />
+          <MarketSignalsBlock data={mappedRole.signals} />
+          <QuickFactsBlock data={mappedRole.quickfacts} />
+        </div>
+      </div>
+
+      {/* SEO blocks (lama) tetap dirender kalau ada */}
+      {hasSeoContent && seoBlocks && <SeoSection blocks={seoBlocks} />}
     </>
   );
 }

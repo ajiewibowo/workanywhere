@@ -1,0 +1,31 @@
+// Phase 36 – Role Dictionary v1 (KISS Edition)
+// Berisi daftar canonical role slug untuk matching keyword → role.
+
+export const canonicalRoles = [
+  "software-engineer",
+  "product-manager",
+  "data-analyst",
+  "project-manager",
+  "ui-ux-designer",
+  "frontend-developer",
+  "backend-developer",
+  "fullstack-developer",
+  "react-developer",
+  "nodejs-developer",
+  "python-developer",
+  "golang-developer",
+  "mobile-developer",
+  "devops-engineer",
+  "cloud-engineer",
+  "site-reliability-engineer",
+  "infrastructure-engineer",
+  "data-engineer",
+  "customer-support",
+  "customer-success-manager",
+  "sales-representative",
+  "marketing-specialist",
+  "copywriter",
+  "virtual-assistant",
+  "data-entry",
+  "social-media-manager",
+];

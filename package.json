@@ -73,7 +73,8 @@
     "qa:enrichment:llm": "tsx lib/sandbox/programmatic/enrichment-llm-qa.ts",
     "cron:ai-draft-all": "tsx cron/ai-draft-all.ts",
     "orchestrator:batch": "tsx scripts/run-orchestrator-batch.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "metrics:aggregate": "node lib/programmatic/metrics/run.js"
   },
   "dependencies": {
     "@next/env": "^16.0.7",

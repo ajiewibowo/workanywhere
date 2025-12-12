@@ -351,3 +351,11 @@ export function getRemoteJobsConfigOrFallback(
   return createFallbackRemoteJobsConfigFromSlug(slug);
 }
 
+/**
+ * PHASE 40: SKILL & CATEGORY ALLOWLIST
+ * Set of all valid skill and category slugs from curated config
+ */
+export const SKILL_CATEGORY_SLUG_SET = new Set(
+  remoteJobsConfig.map((item) => item.slug)
+);
+

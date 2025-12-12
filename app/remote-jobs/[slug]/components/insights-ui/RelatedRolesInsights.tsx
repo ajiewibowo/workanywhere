@@ -19,7 +19,7 @@ export function RelatedRolesInsights({ relatedRoles }: RelatedRolesInsightsProps
     <section aria-label="Related roles">
       <div className="rounded-2xl border border-wa-border-subtle bg-wa-surface-elevated px-6 py-5 space-y-4">
         <h3 className="text-xs font-semibold tracking-wide text-wa-text-secondary uppercase">
-          Related Roles
+          Career Paths Related to This Role
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
