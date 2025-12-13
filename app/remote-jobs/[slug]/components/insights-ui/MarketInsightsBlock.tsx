@@ -5,8 +5,17 @@ import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 
 interface MarketInsightsBlockProps {
   roleSlug: ProgrammaticRoleSlug;
+  /**
+   * Optional metrics from ROLE_INSIGHTS_DATA (normalized)
+   */
+  metrics?: {
+    activeRoles?: number | null;
+    jobsLast30d?: number | null;
+    trendLabel?: string | null;
+    dominantTech?: string[];
+  } | null;
 }
 
-export function MarketInsightsBlock({ roleSlug }: MarketInsightsBlockProps) {
-  return <RoleMarketInsightsBlock roleSlug={roleSlug} />;
+export function MarketInsightsBlock({ roleSlug, metrics }: MarketInsightsBlockProps) {
+  return <RoleMarketInsightsBlock roleSlug={roleSlug} metrics={metrics} />;
 }

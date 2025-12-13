@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { keywordClusters } from "../keyword-clusters";
 import { ProgrammaticRoleSlug } from "../types";
+import { getCanonicalRoleJobAliases } from "../data/canonical-role-job-aliases";
 
 export interface RoleTrendData {
   points: { date: string; count: number }[];
@@ -17,9 +18,16 @@ export async function getRoleTrend(
   roleSlug: ProgrammaticRoleSlug
 ): Promise<RoleTrendData> {
   try {
-    const keywords = keywordClusters[roleSlug];
+    let keywords = keywordClusters[roleSlug];
+    
+    // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
     if (!keywords || keywords.length === 0) {
-      return { points: [], total30d: 0, trendDirection: "flat" };
+      const aliases = getCanonicalRoleJobAliases(roleSlug);
+      if (aliases.length > 0) {
+        keywords = aliases;
+      } else {
+        return { points: [], total30d: 0, trendDirection: "flat" };
+      }
     }
 
     const supabase = createServerClient();

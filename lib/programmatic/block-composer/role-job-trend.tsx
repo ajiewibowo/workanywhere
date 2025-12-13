@@ -1,9 +1,19 @@
 import { getRoleTrend } from "../utils/get-role-trend";
 import { ProgrammaticRoleSlug } from "../types";
 import { rolesConfig } from "../data/roles.config";
+import { CANONICAL_ROLE_SLUG_SET } from "../data/roles.config";
 
 interface RoleJobTrendBlockProps {
   roleSlug: ProgrammaticRoleSlug;
+  /**
+   * Optional metrics from ROLE_INSIGHTS_DATA (normalized)
+   * Used as primary data source when available
+   */
+  metrics?: {
+    activeRoles?: number | null;
+    jobsLast30d?: number | null;
+    trendLabel?: string | null;
+  } | null;
 }
 
 /**
@@ -25,18 +35,26 @@ function mapTrendToPositive(direction: "up" | "down" | "flat") {
  * Shows total job count, trend direction, and minimalistic sparkline
  * Server component - no client-side logic
  */
-export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
+export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlockProps) {
   const trendData = await getRoleTrend(roleSlug);
+
+  // STEP 4A: Canonical guard - always render for canonical roles
+  const isCanonical = CANONICAL_ROLE_SLUG_SET.has(roleSlug);
+
+  // STEP 5: Use ROLE_INSIGHTS_DATA.metrics as primary source if available
+  const jobsLast30d = metrics?.jobsLast30d ?? trendData.total30d;
+  const trendLabel = metrics?.trendLabel ?? null;
+  const hasMetricsData = jobsLast30d !== null && jobsLast30d > 0;
 
   // PHASE 32: Editorial fallback when no metrics
   const extended = rolesConfig[roleSlug];
-  const noMetrics = trendData.points.length < 5;
+  const noMetrics = trendData.points.length < 5 && !hasMetricsData;
 
   if (noMetrics && extended?.market_insights?.trend) {
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
         <h2 className="text-base font-semibold mb-3 text-wa-primary">
-          Job Trends
+          Job Trends (Last 30 Days)
         </h2>
         <p className="text-sm text-wa-secondary leading-relaxed">
           {extended.market_insights.trend}
@@ -45,7 +63,73 @@ export async function RoleJobTrendBlock({ roleSlug }: RoleJobTrendBlockProps) {
     );
   }
 
-  // Fallback if not enough historical data (and no editorial fallback)
+  // STEP 5: Use metrics data if available (even if trendData is empty)
+  if (hasMetricsData && isCanonical) {
+    // Map trendLabel to trend direction for display
+    let trendDirection: "up" | "down" | "flat" = "flat";
+    if (trendLabel) {
+      const labelLower = trendLabel.toLowerCase();
+      if (labelLower.includes("growing") || labelLower.includes("trending up") || labelLower.includes("rising")) {
+        trendDirection = "up";
+      } else if (labelLower.includes("declining") || labelLower.includes("down")) {
+        trendDirection = "down";
+      }
+    }
+
+    const { text: trendText, tag: trendTag } = mapTrendToPositive(trendDirection);
+    const chipClass = trendDirection === "up"
+      ? "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+      : "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300";
+
+    return (
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+        <h2 className="text-base font-semibold mb-3 text-wa-primary">
+          Job Trends (Last 30 Days)
+        </h2>
+        <p className="text-sm text-wa-muted mb-5">
+          {trendText}
+        </p>
+
+        {/* Stats Row */}
+        <div className="flex items-center gap-4">
+          {/* Total Jobs */}
+          <div>
+            <div className="text-3xl font-bold text-wa-primary">
+              {jobsLast30d.toLocaleString()}
+            </div>
+            <div className="text-sm text-wa-muted">
+              roles added
+            </div>
+          </div>
+
+          {/* Trend Direction Badge */}
+          <div className={chipClass}>
+            {trendTag}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // STEP 4B: Safe empty state for canonical roles
+  // Always render for canonical roles, even when no metrics
+  if (noMetrics && isCanonical) {
+    return (
+      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
+        <h2 className="text-base font-semibold mb-3 text-wa-primary">
+          Job Trends (Last 30 Days)
+        </h2>
+        <p className="text-sm text-wa-muted mb-2">
+          Hiring activity fluctuates
+        </p>
+        <p className="text-sm text-wa-secondary leading-relaxed">
+          Roles updated daily. Historical trend data is being collected.
+        </p>
+      </section>
+    );
+  }
+
+  // Non-canonical roles: show fallback message (legacy behavior)
   if (noMetrics) {
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">

@@ -5,8 +5,16 @@ import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 
 interface JobTrendsBlockProps {
   roleSlug: ProgrammaticRoleSlug;
+  /**
+   * Optional metrics from ROLE_INSIGHTS_DATA (normalized)
+   */
+  metrics?: {
+    activeRoles?: number | null;
+    jobsLast30d?: number | null;
+    trendLabel?: string | null;
+  } | null;
 }
 
-export function JobTrendsBlock({ roleSlug }: JobTrendsBlockProps) {
-  return <RoleJobTrendBlock roleSlug={roleSlug} />;
+export function JobTrendsBlock({ roleSlug, metrics }: JobTrendsBlockProps) {
+  return <RoleJobTrendBlock roleSlug={roleSlug} metrics={metrics} />;
 }

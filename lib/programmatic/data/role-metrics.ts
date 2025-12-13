@@ -5,6 +5,7 @@ import { keywordClusters } from "../keyword-clusters";
 import { getRoleSalary } from "./salary-static";
 import { getRoleTrend } from "../utils/get-role-trend";
 import { getMarketInsights } from "../utils/get-market-insights";
+import { getCanonicalRoleJobAliases } from "./canonical-role-job-aliases";
 import { ProgrammaticRoleSlug } from "../types";
 import { subDays } from "date-fns";
 
@@ -147,22 +148,29 @@ function deriveTrendLabel(
  */
 export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
   try {
-    const keywords = keywordClusters[slug as ProgrammaticRoleSlug];
+    let keywords = keywordClusters[slug as ProgrammaticRoleSlug];
+    
+    // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
     if (!keywords || keywords.length === 0) {
-      // Fallback to static salary if available
-      const staticSalary = getRoleSalary(slug);
-      return {
-        salaryLow: staticSalary?.min ?? null,
-        salaryMedian: null,
-        salaryHigh: staticSalary?.max ?? null,
-        activeRoles: 0,
-        jobsLast30d: 0,
-        dominantTech: [],
-        topSkills: [],
-        seniority: inferSeniority(staticSalary?.min ?? null),
-        remoteStatus: "Fully Remote",
-        trendLabel: "Stable",
-      };
+      const aliases = getCanonicalRoleJobAliases(slug);
+      if (aliases.length > 0) {
+        keywords = aliases;
+      } else {
+        // Fallback to static salary if available
+        const staticSalary = getRoleSalary(slug);
+        return {
+          salaryLow: staticSalary?.min ?? null,
+          salaryMedian: null,
+          salaryHigh: staticSalary?.max ?? null,
+          activeRoles: 0,
+          jobsLast30d: 0,
+          dominantTech: [],
+          topSkills: [],
+          seniority: inferSeniority(staticSalary?.min ?? null),
+          remoteStatus: "Fully Remote",
+          trendLabel: "Stable",
+        };
+      }
     }
 
     const supabase = createServerClient();

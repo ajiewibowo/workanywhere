@@ -74,8 +74,15 @@ export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
         <aside className="w-full lg:w-[340px] space-y-8">
           <QuickFactsInsights roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
           <KeySkillsInsights config={templateConfig} />
-          <MarketInsightsBlock roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
-          <JobTrendsBlock roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
+          {/* STEP 5: Pass metrics from ROLE_INSIGHTS_DATA to blocks */}
+          <MarketInsightsBlock 
+            roleSlug={normalizedSlug as ProgrammaticRoleSlug} 
+            metrics={(data as any).metrics}
+          />
+          <JobTrendsBlock 
+            roleSlug={normalizedSlug as ProgrammaticRoleSlug} 
+            metrics={(data as any).metrics}
+          />
           <RoleKeywordsBlock roleSlug={normalizedSlug as ProgrammaticRoleSlug} />
         </aside>
       </div>

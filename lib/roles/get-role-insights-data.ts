@@ -15,6 +15,7 @@ import { buildQuickFacts, type QuickFactItem } from "./build-quick-facts";
 import { getCanonicalRoleMetadata } from "@/lib/programmatic/role/canonicalRoleRegistry";
 import { buildUIBlocksForRole, type UIBlocks } from "@/lib/programmatic/ui-mapper/buildUIBlocksForRole";
 import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
+import { normalizeRoleInsights } from "@/lib/programmatic/data/normalize-role-insights";
 
 export type RoleInsightsData = {
   slug: string;
@@ -204,8 +205,21 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
     },
   };
 
-  // Build Quick Facts list
-  const quickFactsList = buildQuickFacts(result);
+  // --- STEP 3B: NORMALIZE DATA WITH CATEGORY-BASED FALLBACKS ---
+  // Ensure all required fields are present using category fallbacks
+  const { normalized: normalizedResult, logs } = normalizeRoleInsights(result, roleConfig.category);
+  
+  if (logs.length > 0) {
+    console.log(
+      `[ROLE_INSIGHTS_DATA][NORMALIZATION_COMPLETE]`,
+      normalizedSlug,
+      `applied ${logs.length} fallback(s):`,
+      logs.map(l => l.field).join(", "),
+    );
+  }
+
+  // Build Quick Facts list from normalized data
+  const quickFactsList = buildQuickFacts(normalizedResult);
 
   // --- PHASE 31 UI MAPPER ---
   let uiBlocks = null;
@@ -226,7 +240,7 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
   }
 
   return {
-    ...result,
+    ...normalizedResult,
     quickFactsList,
     canonical: canonicalMeta ?? undefined,
     uiBlocks,
