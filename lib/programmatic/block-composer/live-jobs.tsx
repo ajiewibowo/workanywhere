@@ -124,11 +124,6 @@ export async function LiveJobsBlock({ role, jobs }: LiveJobsBlockProps) {
           </Card>
         </>
       )}
-
-      {/* --- CLOSING LABEL - Always render --- */}
-      <p className="text-muted-foreground/70 text-sm pt-4">
-        Showing remote jobs relevant to <span className="text-foreground font-medium">{role.label}</span>.
-      </p>
     </section>
   );
 }

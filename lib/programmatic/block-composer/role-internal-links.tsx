@@ -27,10 +27,8 @@ export function RoleInternalLinksBlock({
     return null;
   }
 
-  // Determine heading based on category
-  const heading = categoryLabel
-    ? `More in ${categoryLabel}`
-    : "Explore more remote roles";
+  // Static heading for all canonical role pages
+  const heading = "Related roles you may want to explore";
 
   return (
     <section className="space-y-4 md:space-y-6">
