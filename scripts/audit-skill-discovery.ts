@@ -1,28 +1,42 @@
 import * as dotenv from "dotenv";
+import { SKILL_REGISTRY, type SkillMeta } from "@/lib/seo/skill-registry";
+import { writeFileSync } from "fs";
+import { join } from "path";
 
-// ✅ IMPORTANT: do NOT override env from shell / cron
+/**
+ * Load env safely:
+ * - Local dev: load .env.local
+ * - VPS / prod: do NOT override system env
+ */
 dotenv.config({
   path: ".env.local",
   override: false,
 });
 
-import { SKILL_REGISTRY, type SkillMeta } from "@/lib/seo/skill-registry";
-import { writeFileSync } from "fs";
-import { join } from "path";
+/**
+ * Resolve runtime target WITHOUT shell exports
+ * - If explicitly provided → use it
+ * - Production (cron / VPS) → prod domain
+ * - Otherwise (local) → localhost
+ */
+function resolveBaseUrl(): string {
+  if (process.env.AUDIT_BASE_URL) {
+    return process.env.AUDIT_BASE_URL;
+  }
 
-const BASE_URL = process.env.AUDIT_BASE_URL || "http://localhost:3000";
+  if (process.env.NODE_ENV === "production") {
+    return "https://workanywhere.pro";
+  }
+
+  return "http://localhost:3000";
+}
+
+const BASE_URL = resolveBaseUrl();
 
 const FETCH_HEADERS = {
   "User-Agent": "WAProQA",
   Accept: "text/html",
 };
-
-async function safeFetch(url: string): Promise<Response> {
-  return fetch(url, {
-    method: "GET",
-    headers: FETCH_HEADERS,
-  });
-}
 
 type PageStatus = "OK_WITH_JOBS" | "OK_EMPTY" | "MISSING" | "ERROR";
 
@@ -35,7 +49,10 @@ async function checkSkillPage(slug: string): Promise<CheckResult> {
   const url = `${BASE_URL}/remote-jobs/${slug}`;
 
   try {
-    const res = await safeFetch(url);
+    const res = await fetch(url, {
+      method: "GET",
+      headers: FETCH_HEADERS,
+    });
 
     if (!res.ok) {
       if (res.status === 404) {
@@ -57,12 +74,48 @@ async function checkSkillPage(slug: string): Promise<CheckResult> {
   }
 }
 
-(async () => {
-  const promoted: SkillMeta[] = Object.values(SKILL_REGISTRY).filter(
-    (skill: SkillMeta) => skill.status === "PROMOTED"
-  );
+async function sendDiscordReport(summary: {
+  okWithJobs: number;
+  okEmpty: number;
+  missing: number;
+  errors: number;
+}) {
+  const webhook = process.env.DISCORD_WEBHOOK_URL;
 
-  console.log("\n=== SKILL DISCOVERY AUDIT ===\n");
+  if (!webhook) {
+    console.warn("⚠️ DISCORD_WEBHOOK_URL not set — skipping Discord report");
+    return;
+  }
+
+  const message = [
+    "📊 **Skill Discovery Audit**",
+    "",
+    `✅ OK_WITH_JOBS: ${summary.okWithJobs}`,
+    `⚠️ OK_EMPTY: ${summary.okEmpty}`,
+    `❌ MISSING: ${summary.missing}`,
+    `🔥 ERRORS: ${summary.errors}`,
+  ].join("\n");
+
+  try {
+    await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: message }),
+    });
+
+    console.log("✅ Discord report sent");
+  } catch (err) {
+    console.error("❌ Failed to send Discord report:", err);
+  }
+}
+
+(async () => {
+  console.log("=== SKILL DISCOVERY AUDIT ===");
+  console.log("Runtime target:", BASE_URL);
+
+  const promoted: SkillMeta[] = Object.values(SKILL_REGISTRY).filter(
+    (skill) => skill.status === "PROMOTED"
+  );
 
   const okWithJobs: string[] = [];
   const okEmpty: string[] = [];
@@ -72,26 +125,20 @@ async function checkSkillPage(slug: string): Promise<CheckResult> {
   for (const skill of promoted) {
     const result = await checkSkillPage(skill.slug);
 
-    switch (result.status) {
-      case "OK_WITH_JOBS":
-        okWithJobs.push(skill.slug);
-        break;
-      case "OK_EMPTY":
-        okEmpty.push(skill.slug);
-        break;
-      case "MISSING":
-        missing.push(skill.slug);
-        break;
-      case "ERROR":
-        errors.push(skill.slug);
-        break;
-    }
+    if (result.status === "OK_WITH_JOBS") okWithJobs.push(skill.slug);
+    if (result.status === "OK_EMPTY") okEmpty.push(skill.slug);
+    if (result.status === "MISSING") missing.push(skill.slug);
+    if (result.status === "ERROR") errors.push(skill.slug);
   }
 
-  console.log(`✅ OK_WITH_JOBS (${okWithJobs.length})`);
-  console.log(`⚠️ OK_EMPTY (${okEmpty.length})`);
-  console.log(`❌ MISSING (${missing.length})`);
-  console.log(`🔥 ERRORS (${errors.length})\n`);
+  // Console summary (always visible in local & cron logs)
+  console.log("Summary:", {
+    total: promoted.length,
+    okWithJobs: okWithJobs.length,
+    okEmpty: okEmpty.length,
+    missing: missing.length,
+    errors: errors.length,
+  });
 
   const outputPath = join(
     process.cwd(),
@@ -115,7 +162,7 @@ async function checkSkillPage(slug: string): Promise<CheckResult> {
     "utf-8"
   );
 
-  console.log(`✅ Results persisted to: ${outputPath}\n`);
+  console.log(`✅ Results persisted to: ${outputPath}`);
 
   await sendDiscordReport({
     okWithJobs: okWithJobs.length,
@@ -124,36 +171,3 @@ async function checkSkillPage(slug: string): Promise<CheckResult> {
     errors: errors.length,
   });
 })();
-
-async function sendDiscordReport(summary: {
-  okWithJobs: number;
-  okEmpty: number;
-  missing: number;
-  errors: number;
-}) {
-  const webhook = process.env.DISCORD_WEBHOOK_URL;
-
-  if (!webhook) {
-    console.error("❌ DISCORD_WEBHOOK_URL not set");
-    return;
-  }
-
-  try {
-    const message = [
-      "📊 **Skill Discovery Audit**",
-      "",
-      `✅ OK_WITH_JOBS: ${summary.okWithJobs}`,
-      `⚠️ OK_EMPTY: ${summary.okEmpty}`,
-      `❌ MISSING: ${summary.missing}`,
-      `🔥 ERRORS: ${summary.errors}`,
-    ].join("\n");
-
-    await fetch(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: message }),
-    });
-  } catch (error) {
-    console.error("Failed to send Discord report:", error);
-  }
-}
