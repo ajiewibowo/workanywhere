@@ -283,9 +283,9 @@ export type CanonicalRole = {
 
 export const CANONICAL_ROLES: CanonicalRole[] = [
   { slug: "software-engineer", title: "Software Engineer" },
-  { slug: "frontend-developer", title: "Frontend Developer" },
-  { slug: "backend-developer", title: "Backend Developer" },
-  { slug: "full-stack-developer", title: "Full Stack Developer" },
+  { slug: "frontend-engineer", title: "Frontend Engineer" },
+  { slug: "backend-engineer", title: "Backend Engineer" },
+  { slug: "full-stack-engineer", title: "Full Stack Engineer" },
   { slug: "mobile-developer", title: "Mobile Developer" },
   { slug: "ios-developer", title: "iOS Developer" },
   { slug: "android-developer", title: "Android Developer" },

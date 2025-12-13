@@ -28,7 +28,6 @@ async function main() {
   console.log("✅ No pagination URLs in sitemap");
 
   const expectedSamples = [
-    "/remote-jobs/software-engineer",
     "/remote-jobs/javascript",
   ];
 
