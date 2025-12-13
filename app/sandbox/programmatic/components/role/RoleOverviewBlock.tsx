@@ -10,8 +10,9 @@ export default function RoleOverviewBlock({ data }: { data: OverviewData }) {
 
   return (
     <section className="space-y-2 mb-6">
+      <h2 className="text-xl font-semibold text-gray-900">Role Overview</h2>
       {data.title && (
-        <h2 className="text-xl font-semibold text-gray-900">{data.title}</h2>
+        <h3 className="text-lg font-medium text-gray-800">{data.title}</h3>
       )}
       {data.summary && (
         <p className="text-gray-700 leading-relaxed">{data.summary}</p>

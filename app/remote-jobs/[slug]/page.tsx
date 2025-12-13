@@ -257,20 +257,24 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     // Load enriched data for the canonical role
     const enriched = await ensureRoleEnriched(keyword.canonicalRole);
 
-    // PHASE 40: No fallback - if no content, return 404
-    if (!enriched || !enriched.overview) {
+    // PHASE 40: Canonical roles MUST always render (ensureRoleEnriched auto-seeds)
+    // Only return 404 if truly no data AND not a canonical role
+    if (!enriched && !CANONICAL_ROLE_SLUG_SET.has(slug)) {
       notFound();
     }
 
     // Map enriched data to RoleContent schema
+    // For canonical roles, ensure we always have at least minimal overview
+    const safeEnriched = enriched || { overview: "", skills: [], signals: [], salary: null };
+    const overview = safeEnriched.overview || (CANONICAL_ROLE_SLUG_SET.has(slug) ? `Overview for ${slug} is being prepared.` : "");
     const roleContent: RoleContent = {
-      overview: enriched.overview || "",
+      overview,
       responsibilities: [], // Keyword pages don't show responsibilities
-      skills: enriched.skills || [],
-      marketFacts: enriched.salary
+      skills: safeEnriched.skills || [],
+      marketFacts: safeEnriched.salary
         ? {
-            salaryMin: enriched.salary.min,
-            salaryMax: enriched.salary.max,
+            salaryMin: safeEnriched.salary.min,
+            salaryMax: safeEnriched.salary.max,
             region: "Global remote",
             tags: [],
             trendLabel: "Stable",
@@ -279,11 +283,11 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
             topCompanies: [],
           }
         : undefined,
-      marketSignals: Array.isArray(enriched.signals)
-        ? enriched.signals.join(" ")
-        : enriched.signals || undefined,
+      marketSignals: Array.isArray(safeEnriched.signals)
+        ? safeEnriched.signals.join(" ")
+        : safeEnriched.signals || undefined,
       relatedRoles: [],
-      salary: enriched.salary,
+      salary: safeEnriched.salary,
     };
 
     return (
@@ -312,13 +316,27 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
 
   // PHASE 32: ensureRoleEnriched already returns mapped data (overview, skills, signals, etc.)
   // No need to call mapRoleEnriched again - it expects raw DB rows
+  // PHASE 40: For canonical roles, ensure we always have at least minimal content
+  const isCanonical = CANONICAL_ROLE_SLUG_SET.has(slug);
+  const minimalOverview = isCanonical ? `Overview for ${slug} is being prepared.` : null;
+  
   const mappedRole = enriched
     ? {
         overview: {
           title: null,
-          summary: enriched.overview || enriched.summary || null,
+          summary: enriched.overview || enriched.summary || minimalOverview,
         },
         skills: enriched.skills || enriched.skill_insights || null,
+        signals: null,
+        quickfacts: null,
+      }
+    : isCanonical
+    ? {
+        overview: {
+          title: null,
+          summary: minimalOverview,
+        },
+        skills: null,
         signals: null,
         quickfacts: null,
       }
@@ -332,8 +350,10 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
   // 🔹 PHASE 32: SAFE BRIDGE – Check if enriched content is ready
   const hasEnrichedContent = enriched?.overview || enriched?.skills?.length > 0;
 
-  // 🔹 PHASE 40: No fallback - if truly no content, return 404
-  if (!insightsData && !hasSeoContent && !hasEnrichedContent) {
+  // 🔹 PHASE 40: Canonical roles MUST always render (even with minimal content)
+  // ensureRoleEnriched always returns data (auto-seeds if missing), so canonical roles never 404
+  // Only non-canonical roles that somehow pass the guard would hit this (shouldn't happen)
+  if (!CANONICAL_ROLE_SLUG_SET.has(slug) && !insightsData && !hasSeoContent && !hasEnrichedContent) {
     notFound();
   }
 

@@ -57,5 +57,10 @@ export async function ensureRoleEnriched(slug: string) {
     .select()
     .single();
 
+  // 3. If insert failed, return minimal structure anyway (for canonical roles)
+  if (!inserted) {
+    return mapDBRowToEnriched(seedPayload);
+  }
+
   return mapDBRowToEnriched(inserted);
 }
