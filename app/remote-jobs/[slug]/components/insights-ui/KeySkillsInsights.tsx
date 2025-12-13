@@ -8,5 +8,5 @@ interface KeySkillsInsightsProps {
 }
 
 export function KeySkillsInsights({ config }: KeySkillsInsightsProps) {
-  return <RoleSkillsBlock config={config} />;
+  return <RoleSkillsBlock roleSlug={config.slug} />;
 }

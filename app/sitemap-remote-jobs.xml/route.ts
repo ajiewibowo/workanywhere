@@ -6,12 +6,30 @@ import {
   MAX_URLS_PER_SITEMAP,
   getChunkingInfo,
 } from "@/lib/sitemap-chunking";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 export const runtime = "nodejs";
 
+function getFilteredRemoteJobsConfig() {
+  try {
+    const auditPath = join(process.cwd(), "data", "skill-discovery-status.json");
+    const auditData = JSON.parse(readFileSync(auditPath, "utf-8"));
+    const allowedSlugs = new Set(auditData.ok_with_jobs || []);
+    
+    // Only include slugs that are in ok_with_jobs
+    return remoteJobsConfig.filter((config) => allowedSlugs.has(config.slug));
+  } catch (error) {
+    // Fail safe: if audit file is missing, include nothing
+    console.warn("[sitemap-remote-jobs] Audit file not found, excluding all skill pages");
+    return [];
+  }
+}
+
 // Enterprise chunking support - prepares for future scalability
+const filteredConfig = getFilteredRemoteJobsConfig();
 const { needsChunking } = getChunkingInfo(
-  remoteJobsConfig.length,
+  filteredConfig.length,
   MAX_URLS_PER_SITEMAP,
 );
 
@@ -20,8 +38,8 @@ export async function GET() {
   const lastmod = new Date().toISOString();
 
   const slugsToProcess = needsChunking
-    ? chunkArray(remoteJobsConfig, MAX_URLS_PER_SITEMAP)[0] // First chunk only for now
-    : remoteJobsConfig;
+    ? chunkArray(filteredConfig, MAX_URLS_PER_SITEMAP)[0] // First chunk only for now
+    : filteredConfig;
 
   // Build XML entries (root pages only, no pagination)
   const xmlEntries: string[] = [];

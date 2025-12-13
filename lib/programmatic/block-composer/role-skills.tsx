@@ -1,7 +1,12 @@
-import { ProgrammaticRoleConfig } from "../types";
+import { ProgrammaticRoleSlug } from "../types";
+import { getRoleMetrics } from "../data/role-metrics";
+import { getSkillMeta } from "@/lib/seo/skill-registry";
+import Link from "next/link";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 interface RoleSkillsBlockProps {
-  config: ProgrammaticRoleConfig;
+  roleSlug: ProgrammaticRoleSlug;
 }
 
 /**
@@ -320,17 +325,47 @@ export function getSkillsForSlug(slug: string): string[] {
 }
 
 /**
+ * Get allowed skill slugs from audit result
+ * Returns Set of slugs that have jobs (ok_with_jobs)
+ */
+function getAllowedSkillSlugs(): Set<string> {
+  try {
+    const auditPath = join(process.cwd(), "data", "skill-discovery-status.json");
+    const auditData = JSON.parse(readFileSync(auditPath, "utf-8"));
+    return new Set(auditData.ok_with_jobs || []);
+  } catch (error) {
+    // Fail safe: if audit file is missing, allow nothing
+    return new Set();
+  }
+}
+
+/**
  * RoleSkillsBlock component
  * Displays key skills for a role as chips/badges
- * Part of Phase 4 Experience Layer v1 - Step 5
+ * Now wired to ROLE_METRICS (dominantTech/topSkills) + skill registry
+ * Promoted skills are clickable and link to /remote-jobs/{skill-slug}
+ * Only skills with jobs (ok_with_jobs) are clickable
  */
-export function RoleSkillsBlock({ config }: RoleSkillsBlockProps) {
-  const skills = getSkillsForSlug(config.slug);
+export async function RoleSkillsBlock({ roleSlug }: RoleSkillsBlockProps) {
+  // Fetch role metrics to get real skill data
+  const metrics = await getRoleMetrics(roleSlug);
 
-  // Don't render if no skills (shouldn't happen with fallback, but safe check)
-  if (skills.length === 0) {
+  // Priority: dominantTech, fallback to topSkills
+  const skills =
+    metrics.dominantTech?.length > 0
+      ? metrics.dominantTech
+      : metrics.topSkills ?? [];
+
+  // Fallback to static skills if no metrics available
+  const finalSkills = skills.length > 0 ? skills : getSkillsForSlug(roleSlug);
+
+  // Don't render if no skills
+  if (finalSkills.length === 0) {
     return null;
   }
+
+  // Get allowed skill slugs from audit
+  const allowedSlugs = getAllowedSkillSlugs();
 
   return (
     <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
@@ -338,14 +373,38 @@ export function RoleSkillsBlock({ config }: RoleSkillsBlockProps) {
         Core Skills & Technologies
       </h2>
       <div className="flex flex-wrap gap-2">
-        {skills.map((skill, index) => (
-          <span
-            key={index}
-            className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle"
-          >
-            {skill}
-          </span>
-        ))}
+        {finalSkills.map((skill, index) => {
+          // Check skill registry for promoted status
+          const meta = getSkillMeta(skill);
+          const isPromoted = meta?.status === "PROMOTED";
+          const hasJobs = meta?.slug ? allowedSlugs.has(meta.slug) : false;
+          
+          // Only clickable if promoted AND has jobs
+          const isClickable = isPromoted && hasJobs;
+          const href = isClickable ? `/remote-jobs/${meta!.slug}` : null;
+
+          // Render as Link if clickable, otherwise as span
+          if (href) {
+            return (
+              <Link
+                key={index}
+                href={href}
+                className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle hover:border-wa-primary hover:bg-wa-surface-3 transition-colors"
+              >
+                {skill}
+              </Link>
+            );
+          }
+
+          return (
+            <span
+              key={index}
+              className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-wa-surface-2 text-wa-secondary border border-wa-subtle"
+            >
+              {skill}
+            </span>
+          );
+        })}
       </div>
     </section>
   );

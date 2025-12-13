@@ -7,8 +7,25 @@ import { getAllGuides } from "@/lib/guides/getAllGuides";
 import { getJobs, PAGE_SIZE } from "@/lib/jobs";
 import { getCompanies } from "@/app/companies/_components/companies-root-page";
 import { PAGE_SIZE as COMPANIES_PAGE_SIZE } from "@/lib/companies/getRemoteCompanies";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 export const runtime = "nodejs";
+
+function getFilteredRemoteJobsConfig() {
+  try {
+    const auditPath = join(process.cwd(), "data", "skill-discovery-status.json");
+    const auditData = JSON.parse(readFileSync(auditPath, "utf-8"));
+    const allowedSlugs = new Set(auditData.ok_with_jobs || []);
+    
+    // Only include slugs that are in ok_with_jobs
+    return remoteJobsConfig.filter((config) => allowedSlugs.has(config.slug));
+  } catch (error) {
+    // Fail safe: if audit file is missing, include nothing
+    console.warn("[sitemap] Audit file not found, excluding all skill pages");
+    return [];
+  }
+}
 
 function calculateJobPriority(postedAt: string | null, createdAt: string | null): number {
   const now = new Date();
@@ -338,7 +355,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Fetch category pages with dynamic priorities
   try {
-    const categoryPromises = remoteJobsConfig.map(async (config) => {
+    const filteredConfig = getFilteredRemoteJobsConfig();
+    const categoryPromises = filteredConfig.map(async (config) => {
       const { count, newestJobDate } = await getCategoryJobCount(supabase, config);
       const priority = calculateCategoryPriority(count);
       const lastModified = newestJobDate ?? now;
