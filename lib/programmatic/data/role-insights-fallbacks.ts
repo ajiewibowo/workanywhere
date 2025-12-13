@@ -14,6 +14,7 @@
 import type { RoleCategory } from "@/lib/programmatic/role-factory/ProgrammaticRoleConfig";
 import { CANONICAL_ROLE_SLUG_SET } from "./roles.config";
 import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
+import { getCanonicalRoleMetadata } from "@/lib/programmatic/role/canonicalRoleRegistry";
 
 /**
  * Category-based salary ranges (USD/year)
@@ -341,35 +342,87 @@ export const CATEGORY_MARKET_TRENDS: Record<RoleCategory, {
 };
 
 /**
+ * Compute matchScore between a current role and a related role based on canonical metadata
+ * Returns a deterministic score (70-85 range) based on family/group similarity
+ *
+ * Scoring logic:
+ * - Same family + same group: 85
+ * - Same family + different group: 78
+ * - Different family but category-related: 72
+ * - Generic fallback: 70
+ */
+function computeCategoryMatchScore(
+  currentSlug: string,
+  relatedSlug: string,
+  category: RoleCategory,
+): number {
+  const currentMeta = getCanonicalRoleMetadata(currentSlug);
+  const relatedMeta = getCanonicalRoleMetadata(relatedSlug);
+
+  // If either role is not canonical, use lowest score
+  if (!currentMeta || !relatedMeta) {
+    return 70;
+  }
+
+  // Same family, same group → highest match
+  if (currentMeta.family === relatedMeta.family && currentMeta.group === relatedMeta.group) {
+    return 85;
+  }
+
+  // Same family, different group → high match
+  if (currentMeta.family === relatedMeta.family) {
+    return 78;
+  }
+
+  // Different family but in the same category → moderate match
+  const categoryRelated = CATEGORY_RELATED_ROLES[category] || [];
+  if (categoryRelated.includes(relatedSlug)) {
+    return 72;
+  }
+
+  // Generic fallback → lowest match
+  return 70;
+}
+
+/**
  * Get category-based related roles (canonical only)
  * Filters to ensure all returned slugs are in CANONICAL_ROLE_SLUG_SET
  * Falls back to other categories if needed to meet minimum count
+ *
+ * IMPORTANT: All returned roles MUST have a computed matchScore (never null)
  */
-export function getCategoryRelatedRoles(category: RoleCategory, minCount: number = 3): Array<{
+export function getCategoryRelatedRoles(
+  category: RoleCategory,
+  minCount: number = 3,
+  currentSlug?: string,
+): Array<{
   slug: string;
   title: string;
-  matchScore: number | null;
+  matchScore: number;
 }> {
   const relatedSlugs = CATEGORY_RELATED_ROLES[category] || [];
-  
-  // Filter to canonical roles only and get configs
+
+  // Filter to canonical roles only and compute match scores
   let canonicalRelated = relatedSlugs
     .filter(slug => CANONICAL_ROLE_SLUG_SET.has(slug))
     .slice(0, Math.max(minCount, relatedSlugs.length))
     .map(slug => {
       const config = getRoleConfig(slug);
+      const matchScore = currentSlug
+        ? computeCategoryMatchScore(currentSlug, slug, category)
+        : 72; // Default category-related score when no current slug
+
       return {
         slug,
         title: config?.title ?? slug,
-        matchScore: null, // Category-based, no score
+        matchScore,
       };
     });
 
   // If we don't have enough, add some generic canonical roles as fallback
   if (canonicalRelated.length < minCount) {
-    const allCanonicalSlugs = Array.from(CANONICAL_ROLE_SLUG_SET);
     const existingSlugs = new Set(canonicalRelated.map(r => r.slug));
-    
+
     // Add generic popular roles that aren't already included
     const genericFallbacks = ["software-engineer", "product-manager", "data-engineer", "devops-engineer"];
     for (const slug of genericFallbacks) {
@@ -377,16 +430,23 @@ export function getCategoryRelatedRoles(category: RoleCategory, minCount: number
       if (!existingSlugs.has(slug) && CANONICAL_ROLE_SLUG_SET.has(slug)) {
         const config = getRoleConfig(slug);
         if (config) {
+          const matchScore = currentSlug
+            ? computeCategoryMatchScore(currentSlug, slug, category)
+            : 70; // Generic fallback score
+
           canonicalRelated.push({
             slug,
             title: config.title,
-            matchScore: null,
+            matchScore,
           });
           existingSlugs.add(slug);
         }
       }
     }
   }
+
+  // Sort by matchScore descending
+  canonicalRelated.sort((a, b) => b.matchScore - a.matchScore);
 
   return canonicalRelated;
 }

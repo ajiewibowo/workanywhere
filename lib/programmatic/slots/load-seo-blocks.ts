@@ -2,6 +2,8 @@
 
 import { loadRoleSlotsFromDB } from "./persistence";
 import { normalizeSlots } from "../loader/normalize-slots";
+import { CANONICAL_ROLE_SLUG_SET } from "../data/roles.config";
+import { generateFallbackSeoBlocks } from "./fallback-seo-blocks";
 
 export type SeoBlocks = {
   faq: Array<{ question: string; answer: string }>;
@@ -23,7 +25,13 @@ export async function loadSeoBlocks(slug: string): Promise<SeoBlocks> {
   const raw = await loadRoleSlotsFromDB(slug);
 
   if (!raw) {
-    console.warn("[SEO_BLOCKS][MISSING]", slug);
+    // ✅ NEW: Canonical roles get fallback content instead of empty blocks
+    if (CANONICAL_ROLE_SLUG_SET.has(slug)) {
+      console.log("[SEO_BLOCKS][FALLBACK]", slug, "Using canonical fallback (not yet enriched)");
+      return generateFallbackSeoBlocks(slug);
+    }
+
+    console.warn("[SEO_BLOCKS][MISSING]", slug, "(non-canonical role without enrichment)");
     return {
       faq: [],
       careerPathways: [],

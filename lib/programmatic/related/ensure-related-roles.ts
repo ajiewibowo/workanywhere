@@ -1,5 +1,23 @@
 // lib/programmatic/related/ensure-related-roles.ts
 
+/**
+ * IMPORTANT:
+ * relatedRoles is a CANONICAL ROLE GRAPH.
+ * - NO AI generation
+ * - NO narrative pathways
+ * - NO inferred titles
+ * - slug MUST exist in canonicalRoleRegistry
+ * - matchScore REQUIRED
+ *
+ * Source must be deterministic (mapping / similarity score).
+ * This module generates related roles based on metadata similarity ONLY.
+ *
+ * NEVER assign relatedRoles from:
+ * - pathways (unless they are canonical role slugs)
+ * - generatePathways
+ * - Any AI output
+ */
+
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAllRoleMetas, getRoleMeta } from "@/lib/programmatic/data/roles-meta";
 import { buildRelatedRolesFromMeta } from "./build-related-roles";

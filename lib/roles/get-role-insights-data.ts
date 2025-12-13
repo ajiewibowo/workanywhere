@@ -12,7 +12,7 @@ import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug"
 import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { buildQuickFacts, type QuickFactItem } from "./build-quick-facts";
-import { getCanonicalRoleMetadata } from "@/lib/programmatic/role/canonicalRoleRegistry";
+import { getCanonicalRoleMetadata, isCanonicalRoleSlug } from "@/lib/programmatic/role/canonicalRoleRegistry";
 import { buildUIBlocksForRole, type UIBlocks } from "@/lib/programmatic/ui-mapper/buildUIBlocksForRole";
 import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
 import { normalizeRoleInsights } from "@/lib/programmatic/data/normalize-role-insights";
@@ -43,6 +43,11 @@ export type RoleInsightsData = {
     matchScore?: number | null;
     tags?: string[];
   }>;
+  pathways?: Array<{
+    title: string;
+    description?: string;
+    slug?: string;
+  }>; // Raw pathways data from database for Career Paths section
   metrics: {
     activeRoles?: number | null;
     jobsLast30d?: number | null;
@@ -135,28 +140,70 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
   const responsibilities: string[] = [];
 
   // -------- RELATED ROLES (NEW PRIORITY: Supabase pathways, fallback ke graph) --------
+  // IMPORTANT:
+  // relatedRoles is a structural relationship graph.
+  // DO NOT accept AI-generated narrative text or career descriptions.
+  // Source must be deterministic (mapping / similarity score).
+  // Only accept data with valid slug + title structure.
   let relatedRoles: RoleInsightsData["relatedRoles"] = [];
 
   const pathways = (enriched as any)?.pathways as
-    | { slug: string; label?: string; score?: number | null }[]
+    | { slug: string; title?: string; label?: string; description?: string; score?: number | null }[]
     | null
     | undefined;
 
   if (Array.isArray(pathways) && pathways.length > 0) {
     console.log(
-      "[ROLE_INSIGHTS_DATA][RELATED_ROLES_FROM_PATHWAYS]",
+      "[ROLE_INSIGHTS_DATA][RELATED_ROLES_FROM_PATHWAYS_RAW]",
       normalizedSlug,
       "count=",
       pathways.length,
     );
 
-    relatedRoles = pathways.map((item) => ({
-      slug: item.slug,
-      title: item.label ?? item.slug,
-      matchScore: item.score ?? null,
-      tags: [],
-    }));
-  } else {
+    // HARD GUARD: Filter out invalid entries (AI-generated or malformed)
+    // Must have slug AND (title OR label)
+    const validPathways = pathways
+      .filter((item) => {
+        const hasSlug = typeof item.slug === "string" && item.slug.trim().length > 0;
+        const hasTitle = (item.title && item.title.trim().length > 0) ||
+                        (item.label && item.label.trim().length > 0);
+        const hasValidScore = item.score === null || item.score === undefined || typeof item.score === "number";
+
+        // Reject entries with description but no slug (likely AI-generated career paths)
+        if (item.description && !hasSlug) {
+          console.warn("[ROLE_INSIGHTS_DATA][REJECTED_AI_PATHWAY]", item);
+          return false;
+        }
+
+        return hasSlug && hasTitle && hasValidScore;
+      })
+      .slice(0, 6);
+
+    if (validPathways.length === 0) {
+      console.warn(
+        "[ROLE_INSIGHTS_DATA][ALL_PATHWAYS_INVALID]",
+        normalizedSlug,
+        "falling back to graph",
+      );
+    } else {
+      relatedRoles = validPathways.map((item) => ({
+        slug: item.slug,
+        title: item.title ?? item.label ?? item.slug,
+        matchScore: typeof item.score === "number" ? item.score : null,
+        tags: [],
+      }));
+
+      console.log(
+        "[ROLE_INSIGHTS_DATA][RELATED_ROLES_FROM_PATHWAYS]",
+        normalizedSlug,
+        "valid=",
+        relatedRoles.length,
+      );
+    }
+  }
+
+  // Fallback to graph if no valid pathways
+  if (relatedRoles.length === 0) {
     const graphRelated = getRelatedRoles(normalizedSlug as ProgrammaticRoleSlug, 6);
     relatedRoles = graphRelated.map((item) => {
       const cfg = getRoleConfig(item.slug);
@@ -175,6 +222,37 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
       relatedRoles.length,
     );
   }
+
+  // -------------------------------------------------------------------
+  // HARD FILTER: Only allow canonical roles with valid matchScore
+  // This ensures no 404s and no cards without match percentages
+  // -------------------------------------------------------------------
+  const normalizedRelatedRoles = relatedRoles
+    .filter((r) => {
+      if (!r?.slug) return false;
+      if (typeof r.matchScore !== "number") return false;
+      if (!isCanonicalRoleSlug(r.slug)) {
+        console.warn("[RELATED_ROLE_DROPPED_NON_CANONICAL]", r.slug);
+        return false;
+      }
+      return true;
+    })
+    .map((r) => {
+      const canonicalMeta = getCanonicalRoleMetadata(r.slug);
+      return {
+        slug: r.slug,
+        title: canonicalMeta?.label ?? r.title,
+        matchScore: Math.round(r.matchScore!),
+        tags: r.tags ?? [],
+      };
+    })
+    .slice(0, 6);
+
+  console.log(
+    "[RELATED_ROLES_CANONICAL_FILTER]",
+    normalizedSlug,
+    `filtered ${relatedRoles.length} -> ${normalizedRelatedRoles.length}`,
+  );
   // -------------------------------------------------------------------
 
   // Build overview from SEO description
@@ -197,7 +275,8 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
     },
     keySkills,
     responsibilities,
-    relatedRoles,
+    relatedRoles: normalizedRelatedRoles, // Canonical roles only with required matchScore
+    pathways: pathways as Array<{ title: string; description?: string; slug?: string }> | undefined, // Raw pathways for Career Paths UI
     metrics: {
       activeRoles: metrics.activeRoles,
       jobsLast30d: metrics.jobsLast30d,
@@ -207,8 +286,13 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
 
   // --- STEP 3B: NORMALIZE DATA WITH CATEGORY-BASED FALLBACKS ---
   // Ensure all required fields are present using category fallbacks
-  const { normalized: normalizedResult, logs } = normalizeRoleInsights(result, roleConfig.category);
-  
+  // Pass normalizedSlug to compute accurate matchScore for fallback related roles
+  const { normalized: normalizedResult, logs } = normalizeRoleInsights(
+    result,
+    roleConfig.category,
+    normalizedSlug,
+  );
+
   if (logs.length > 0) {
     console.log(
       `[ROLE_INSIGHTS_DATA][NORMALIZATION_COMPLETE]`,
@@ -217,6 +301,38 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
       logs.map(l => l.field).join(", "),
     );
   }
+
+  // --- STEP 3C: FINAL VALIDATION OF RELATED ROLES ---
+  // Re-validate relatedRoles after normalization to ensure all have matchScore
+  // This catches any edge cases where normalization added roles
+  const finalRelatedRoles = normalizedResult.relatedRoles
+    .filter((r) => {
+      if (!r?.slug) return false;
+      if (typeof r.matchScore !== "number") {
+        console.warn("[FINAL_VALIDATION_DROPPED_NO_SCORE]", r.slug);
+        return false;
+      }
+      if (!isCanonicalRoleSlug(r.slug)) {
+        console.warn("[FINAL_VALIDATION_DROPPED_NON_CANONICAL]", r.slug);
+        return false;
+      }
+      return true;
+    })
+    .map((r) => ({
+      slug: r.slug,
+      title: r.title,
+      matchScore: Math.round(r.matchScore!),
+      tags: r.tags ?? [],
+    }))
+    .slice(0, 6);
+
+  normalizedResult.relatedRoles = finalRelatedRoles;
+
+  console.log(
+    `[FINAL_RELATED_ROLES_COUNT]`,
+    normalizedSlug,
+    `count=${finalRelatedRoles.length}`,
+  );
 
   // Build Quick Facts list from normalized data
   const quickFactsList = buildQuickFacts(normalizedResult);

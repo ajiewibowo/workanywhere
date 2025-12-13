@@ -23,14 +23,16 @@ export interface NormalizationLog {
 
 /**
  * Normalize role insights data with category-based fallbacks
- * 
+ *
  * @param data - The role insights data to normalize
  * @param category - The role category for fallback selection
+ * @param currentSlug - Optional current role slug for computing matchScore
  * @returns Normalized data and log of applied fallbacks
  */
 export function normalizeRoleInsights(
   data: RoleInsightsData,
   category: RoleCategory,
+  currentSlug?: string,
 ): {
   normalized: RoleInsightsData;
   logs: NormalizationLog[];
@@ -81,25 +83,27 @@ export function normalizeRoleInsights(
   }
 
   // 3) Normalize Related Roles (minimum 3)
+  // CRITICAL: All fallback roles MUST have computed matchScore (never null)
   if (!normalized.relatedRoles || normalized.relatedRoles.length < 3) {
-    const fallbackRelated = getCategoryRelatedRoles(category, 3);
+    const fallbackRelated = getCategoryRelatedRoles(category, 3, currentSlug);
     if (fallbackRelated.length > 0) {
       // Merge existing with fallback, avoiding duplicates
       const existingSlugs = new Set((normalized.relatedRoles || []).map(r => r.slug));
       const additionalRelated = fallbackRelated
         .filter(role => !existingSlugs.has(role.slug))
         .slice(0, Math.max(0, 3 - (normalized.relatedRoles?.length || 0)));
-      
+
       normalized.relatedRoles = [
         ...(normalized.relatedRoles || []),
         ...additionalRelated,
       ];
-      
+
       if (additionalRelated.length > 0) {
         logs.push({ field: "relatedRoles", category, applied: true });
         console.log(
           `[ROLE_INSIGHTS_DATA][NORMALIZED][relatedRoles][${category}]`,
-          `added ${additionalRelated.length} roles, total=${normalized.relatedRoles.length}`,
+          `added ${additionalRelated.length} roles with matchScores, total=${normalized.relatedRoles.length}`,
+          `scores=${additionalRelated.map(r => `${r.slug}:${r.matchScore}`).join(", ")}`,
         );
       }
     }

@@ -33,12 +33,10 @@ import { loadSeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
 import { RoleInsightsSection } from "./components/insights-ui/RoleInsightsSection";
 import { SeoSection } from "./components/seo-blocks/SeoSection";
 
-// 🔹 UI Mapper v1 (Phase 31) - DISABLED, back to stable layout
+// 🔹 UI Mapper v1 (Phase 31) - Role enrichment for keyword pages
 import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
-import RoleOverviewBlock from "@/app/sandbox/programmatic/components/role/RoleOverviewBlock";
-import SkillsBlock from "@/app/sandbox/programmatic/components/role/SkillsBlock";
-import MarketSignalsBlock from "@/app/sandbox/programmatic/components/role/MarketSignalsBlock";
-import QuickFactsBlock from "@/app/sandbox/programmatic/components/role/QuickFactsBlock";
+// REMOVED: Legacy UI Mapper blocks (RoleOverviewBlock, SkillsBlock, MarketSignalsBlock, QuickFactsBlock)
+// These have been replaced by SEO Blocks system to prevent duplicate rendering
 
 // 🔹 JSON-LD Schema (Phase 12)
 import { buildRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
@@ -311,43 +309,11 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       !!seoBlocks.longForm
     );
 
-  // 🔹 Load role_enriched data for UI Mapper v1
+  // 🔹 Load role_enriched data for SEO content validation
+  // (ensureRoleEnriched is still used for checking if we have any enriched content)
   const enriched = await ensureRoleEnriched(resolvedSlug);
 
-  // PHASE 32: ensureRoleEnriched already returns mapped data (overview, skills, signals, etc.)
-  // No need to call mapRoleEnriched again - it expects raw DB rows
-  // PHASE 40: For canonical roles, ensure we always have at least minimal content
-  const isCanonical = CANONICAL_ROLE_SLUG_SET.has(slug);
-  const minimalOverview = isCanonical ? `Overview for ${slug} is being prepared.` : null;
-  
-  const mappedRole = enriched
-    ? {
-        overview: {
-          title: null,
-          summary: enriched.overview || enriched.summary || minimalOverview,
-        },
-        skills: enriched.skills || enriched.skill_insights || null,
-        signals: null,
-        quickfacts: null,
-      }
-    : isCanonical
-    ? {
-        overview: {
-          title: null,
-          summary: minimalOverview,
-        },
-        skills: null,
-        signals: null,
-        quickfacts: null,
-      }
-    : {
-        overview: null,
-        skills: null,
-        signals: null,
-        quickfacts: null,
-      };
-
-  // 🔹 PHASE 32: SAFE BRIDGE – Check if enriched content is ready
+  // 🔹 PHASE 32: Check if enriched content is ready for rendering via SEO Blocks
   const hasEnrichedContent = enriched?.overview || enriched?.skills?.length > 0;
 
   // 🔹 PHASE 40: Canonical roles MUST always render (even with minimal content)
@@ -398,17 +364,14 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
       {/* Role insights */}
       {insightsData && <RoleInsightsSection data={insightsData} />}
 
-      {/* Phase 32: Enriched content blocks (independent from insightsData) */}
-      <div className="max-w-screen-xl mx-auto px-4 py-8">
-        <div className="space-y-10">
-          <RoleOverviewBlock data={mappedRole.overview} />
-          <SkillsBlock data={mappedRole.skills} />
-          <MarketSignalsBlock data={mappedRole.signals} />
-          <QuickFactsBlock data={mappedRole.quickfacts} />
-        </div>
-      </div>
+      {/*
+        REMOVED: Phase 32 UI Mapper blocks (RoleOverviewBlock, SkillsBlock, MarketSignalsBlock, QuickFactsBlock)
+        REASON: These created duplicate/faint SEO content rendering above the SEO Blocks section.
+        Phase 31 UI Mapper now handles all SEO content via SeoSection below.
+        This ensures SEO content renders ONLY ONCE via SEO Blocks.
+      */}
 
-      {/* SEO blocks (lama) tetap dirender kalau ada */}
+      {/* SEO blocks - Phase 31 UI Mapper renders all SEO content here */}
       {hasSeoContent && seoBlocks && <SeoSection blocks={seoBlocks} />}
     </>
   );

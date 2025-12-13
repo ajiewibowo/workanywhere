@@ -21,6 +21,7 @@ import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/program
 type FlexibleRoleInsights = {
   slug?: string;
   relatedRoles?: Array<{ title: string; slug: string; match?: number; matchScore?: number }>;
+  pathways?: Array<{ title: string; description?: string; slug?: string }>;
   salary?: {
     low?: number | null;
     high?: number | null;
@@ -67,7 +68,9 @@ export async function RoleInsightsSection({ data }: RoleInsightsSectionProps) {
           <HeroInsights config={templateConfig} />
           <SalarySnapshotInsights insights={data as any} />
           <div className="h-px border-wa-subtle my-12" />
-          <RelatedRolesInsights relatedRoles={data.relatedRoles ?? []} />
+          <RelatedRolesInsights
+            relatedRoles={data.relatedRoles ?? []}
+          />
         </div>
 
         {/* RIGHT SIDEBAR – NORMAL SCROLL */}
