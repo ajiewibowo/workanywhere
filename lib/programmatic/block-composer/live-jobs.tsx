@@ -82,11 +82,6 @@ export async function LiveJobsBlock({ role, jobs }: LiveJobsBlockProps) {
               <JobCard key={job.id || i} job={job as unknown as LiveJob} />
             ))}
           </div>
-
-          {/* --- CLOSING LABEL --- */}
-          <p className="text-muted-foreground/70 text-sm pt-4">
-            Showing remote jobs relevant to <span className="text-foreground font-medium">{role.label}</span>.
-          </p>
         </>
       ) : (
         <>

@@ -1,6 +1,7 @@
 import { ProgrammaticJobItem, ProgrammaticRoleSlug } from "./types";
 import { keywordClusters } from "./keyword-clusters";
 import { createServerClient } from "@/lib/supabase/server";
+import { getCanonicalRoleJobAliases } from "./data/canonical-role-job-aliases";
 // SUGGESTION: Ranking is now handled by ranking-adapter.ts which routes to V4 or V5 based on PROGRAMMATIC_RANKING_VERSION env var
 // Legacy import kept for reference but not used directly:
 // import { rerankJobsByEmbedding } from "./embedding-reranker";
@@ -16,9 +17,17 @@ export async function loadProgrammaticJobsForRole(
   slug: ProgrammaticRoleSlug
 ): Promise<ProgrammaticJobItem[]> {
   try {
-    const keywords = keywordClusters[slug];
+    let keywords = keywordClusters[slug];
+    
+    // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
     if (!keywords || keywords.length === 0) {
-      return [];
+      const aliases = getCanonicalRoleJobAliases(slug);
+      if (aliases.length > 0) {
+        keywords = aliases;
+        console.log(`[loadProgrammaticJobsForRole] Using aliases for ${slug}:`, aliases.slice(0, 3));
+      } else {
+        return [];
+      }
     }
 
     const supabase = createServerClient();

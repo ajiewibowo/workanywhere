@@ -65,7 +65,13 @@
       "Bash(del:*)",
       "Bash(npm run build:*)",
       "Bash(timeout 30 npm run dev)",
-      "Bash(dir /s /b c:Projectsworkanywhereappremote-jobs)"
+      "Bash(dir /s /b c:Projectsworkanywhereappremote-jobs)",
+      "Bash(pnpm run build:*)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
     ],
     "deny": [],
     "ask": []

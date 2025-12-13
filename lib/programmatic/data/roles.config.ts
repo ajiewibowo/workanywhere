@@ -262,6 +262,419 @@ export const ROLES: ProgrammaticRoleConfig[] = [
       "Remote UI Designer roles focused on interface design, visual systems, and product aesthetics.",
     category: "design",
   }),
+
+  // --------------------------
+  // ENGINEERING (Canonical variants)
+  // --------------------------
+  createRoleConfig({
+    slug: "frontend-engineer",
+    title: "Frontend Engineer",
+    seoDescription:
+      "Find remote Frontend Engineer jobs worldwide. Build user interfaces with React, TypeScript, Next.js, and modern frontend technologies.",
+    category: "software-engineering",
+    defaultFilters: {
+      seniority: "mid",
+      remoteLevel: "remote-only",
+      keywords: ["react", "typescript", "next.js"],
+    },
+    flags: { priority: "high", featured: true },
+  }),
+
+  createRoleConfig({
+    slug: "backend-engineer",
+    title: "Backend Engineer",
+    seoDescription:
+      "Remote Backend Engineer jobs building scalable APIs, microservices, and server-side systems using Node.js, Go, Python, and modern backend technologies.",
+    category: "software-engineering",
+    defaultFilters: {
+      seniority: "mid",
+      remoteLevel: "remote-only",
+      keywords: ["node", "api", "microservices"],
+    },
+    flags: { priority: "high" },
+  }),
+
+  createRoleConfig({
+    slug: "full-stack-engineer",
+    title: "Full Stack Engineer",
+    seoDescription:
+      "Remote Full Stack Engineer opportunities working across frontend and backend systems, building end-to-end features for global teams.",
+    category: "software-engineering",
+    defaultFilters: {
+      keywords: ["react", "node", "typescript"],
+    },
+    flags: { priority: "high" },
+  }),
+
+  createRoleConfig({
+    slug: "site-reliability-engineer",
+    title: "Site Reliability Engineer",
+    seoDescription:
+      "Remote Site Reliability Engineer jobs ensuring system reliability, performance, and scalability through monitoring, automation, and incident response.",
+    category: "infra",
+    defaultFilters: {
+      keywords: ["sre", "reliability", "monitoring", "automation"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "analytics-engineer",
+    title: "Analytics Engineer",
+    seoDescription:
+      "Remote Analytics Engineer jobs building data pipelines, transforming raw data into analytics-ready datasets, and maintaining data quality for business intelligence.",
+    category: "data",
+    defaultFilters: {
+      keywords: ["analytics", "data-pipelines", "etl", "sql"],
+    },
+  }),
+
+  // --------------------------
+  // DATA & ANALYTICS (Additional)
+  // --------------------------
+  createRoleConfig({
+    slug: "business-analyst",
+    title: "Business Analyst",
+    seoDescription:
+      "Remote Business Analyst jobs analyzing business processes, requirements, and data to drive strategic decisions and improve operational efficiency.",
+    category: "data",
+    defaultFilters: {
+      keywords: ["business-analysis", "requirements", "process-improvement"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "business-intelligence-analyst",
+    title: "Business Intelligence Analyst",
+    seoDescription:
+      "Remote Business Intelligence Analyst jobs creating dashboards, reports, and data visualizations to help organizations make data-driven decisions.",
+    category: "data",
+    defaultFilters: {
+      keywords: ["bi", "business-intelligence", "dashboards", "reporting"],
+    },
+  }),
+
+  // --------------------------
+  // PRODUCT & DESIGN (Additional)
+  // --------------------------
+  createRoleConfig({
+    slug: "technical-product-manager",
+    title: "Technical Product Manager",
+    seoDescription:
+      "Remote Technical Product Manager jobs bridging engineering and product, defining technical roadmaps and driving product strategy for technical products.",
+    category: "product",
+    defaultFilters: {
+      keywords: ["technical", "product", "engineering", "roadmap"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "project-manager",
+    title: "Project Manager",
+    seoDescription:
+      "Remote Project Manager jobs planning, executing, and delivering projects on time and within budget across cross-functional teams.",
+    category: "product",
+    defaultFilters: {
+      keywords: ["project-management", "planning", "delivery"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "program-manager",
+    title: "Program Manager",
+    seoDescription:
+      "Remote Program Manager jobs overseeing multiple related projects, coordinating resources, and ensuring strategic alignment across programs.",
+    category: "product",
+    defaultFilters: {
+      keywords: ["program-management", "strategy", "coordination"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "ui-ux-designer",
+    title: "UI/UX Designer",
+    seoDescription:
+      "Remote UI/UX Designer jobs combining user experience research and interface design to create intuitive, beautiful digital products.",
+    category: "design",
+    defaultFilters: {
+      keywords: ["ui", "ux", "design", "user-experience"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "product-designer",
+    title: "Product Designer",
+    seoDescription:
+      "Remote Product Designer jobs designing end-to-end product experiences, from user research to visual design and prototyping.",
+    category: "design",
+    defaultFilters: {
+      keywords: ["product-design", "design", "prototyping"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "ux-researcher",
+    title: "UX Researcher",
+    seoDescription:
+      "Remote UX Researcher jobs conducting user research, interviews, and usability testing to inform product design and strategy decisions.",
+    category: "design",
+    defaultFilters: {
+      keywords: ["ux-research", "user-research", "usability", "interviews"],
+    },
+  }),
+
+  // --------------------------
+  // MARKETING & GROWTH
+  // --------------------------
+  createRoleConfig({
+    slug: "digital-marketer",
+    title: "Digital Marketer",
+    seoDescription:
+      "Remote Digital Marketer jobs executing digital marketing campaigns across channels including social media, email, content, and paid advertising.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["digital-marketing", "campaigns", "social-media"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "growth-marketer",
+    title: "Growth Marketer",
+    seoDescription:
+      "Remote Growth Marketer jobs driving user acquisition, retention, and revenue growth through data-driven experiments and marketing strategies.",
+    category: "growth",
+    defaultFilters: {
+      keywords: ["growth", "acquisition", "retention", "experiments"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "performance-marketer",
+    title: "Performance Marketer",
+    seoDescription:
+      "Remote Performance Marketer jobs optimizing paid advertising campaigns, tracking ROI, and scaling profitable marketing channels.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["performance-marketing", "paid-ads", "roi", "optimization"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "seo-specialist",
+    title: "SEO Specialist",
+    seoDescription:
+      "Remote SEO Specialist jobs optimizing websites for search engines, improving organic visibility, and driving qualified traffic through SEO strategies.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["seo", "search-engine-optimization", "organic-traffic"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "content-marketer",
+    title: "Content Marketer",
+    seoDescription:
+      "Remote Content Marketer jobs creating and distributing valuable content to attract, engage, and convert target audiences.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["content-marketing", "content-creation", "blogging"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "social-media-manager",
+    title: "Social Media Manager",
+    seoDescription:
+      "Remote Social Media Manager jobs managing brand presence across social platforms, creating content, and engaging with communities.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["social-media", "community-management", "content"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "email-marketer",
+    title: "Email Marketer",
+    seoDescription:
+      "Remote Email Marketer jobs designing, executing, and optimizing email campaigns to nurture leads and drive conversions.",
+    category: "marketing",
+    defaultFilters: {
+      keywords: ["email-marketing", "campaigns", "automation"],
+    },
+  }),
+
+  // --------------------------
+  // BUSINESS & SALES
+  // --------------------------
+  createRoleConfig({
+    slug: "operations-manager",
+    title: "Operations Manager",
+    seoDescription:
+      "Remote Operations Manager jobs optimizing business processes, managing day-to-day operations, and ensuring operational efficiency.",
+    category: "operations",
+    defaultFilters: {
+      keywords: ["operations", "process-optimization", "efficiency"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "customer-success-manager",
+    title: "Customer Success Manager",
+    seoDescription:
+      "Remote Customer Success Manager jobs ensuring customer satisfaction, driving product adoption, and reducing churn through proactive relationship management.",
+    category: "customer-success",
+    defaultFilters: {
+      keywords: ["customer-success", "retention", "satisfaction"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "account-manager",
+    title: "Account Manager",
+    seoDescription:
+      "Remote Account Manager jobs managing client relationships, ensuring satisfaction, and identifying opportunities for account growth.",
+    category: "sales",
+    defaultFilters: {
+      keywords: ["account-management", "client-relations", "retention"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "sales-manager",
+    title: "Sales Manager",
+    seoDescription:
+      "Remote Sales Manager jobs leading sales teams, setting targets, coaching reps, and driving revenue growth through strategic sales management.",
+    category: "sales",
+    defaultFilters: {
+      keywords: ["sales-management", "team-leadership", "revenue"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "business-development-manager",
+    title: "Business Development Manager",
+    seoDescription:
+      "Remote Business Development Manager jobs identifying new business opportunities, building partnerships, and expanding market reach.",
+    category: "sales",
+    defaultFilters: {
+      keywords: ["business-development", "partnerships", "expansion"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "revenue-operations-manager",
+    title: "Revenue Operations Manager",
+    seoDescription:
+      "Remote Revenue Operations Manager jobs optimizing revenue processes, managing sales tech stack, and enabling sales and marketing alignment.",
+    category: "bizops",
+    defaultFilters: {
+      keywords: ["revenue-ops", "sales-ops", "revenue-operations"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "partnerships-manager",
+    title: "Partnerships Manager",
+    seoDescription:
+      "Remote Partnerships Manager jobs building and managing strategic partnerships, alliances, and channel relationships to drive growth.",
+    category: "sales",
+    defaultFilters: {
+      keywords: ["partnerships", "alliances", "channel"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "sales-operations-manager",
+    title: "Sales Operations Manager",
+    seoDescription:
+      "Remote Sales Operations Manager jobs optimizing sales processes, managing CRM systems, and providing data-driven insights to sales teams.",
+    category: "bizops",
+    defaultFilters: {
+      keywords: ["sales-ops", "crm", "sales-process"],
+    },
+  }),
+
+  // --------------------------
+  // SUPPORT & ADMIN
+  // --------------------------
+  createRoleConfig({
+    slug: "customer-support-specialist",
+    title: "Customer Support Specialist",
+    seoDescription:
+      "Remote Customer Support Specialist jobs helping customers resolve issues, answering questions, and ensuring positive customer experiences.",
+    category: "support",
+    defaultFilters: {
+      keywords: ["customer-support", "help-desk", "customer-service"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "technical-support-engineer",
+    title: "Technical Support Engineer",
+    seoDescription:
+      "Remote Technical Support Engineer jobs providing technical assistance, troubleshooting complex issues, and helping customers with product technical problems.",
+    category: "support",
+    defaultFilters: {
+      keywords: ["technical-support", "troubleshooting", "technical-assistance"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "virtual-assistant",
+    title: "Virtual Assistant",
+    seoDescription:
+      "Remote Virtual Assistant jobs providing administrative support, managing schedules, handling communications, and assisting with various business tasks.",
+    category: "other",
+    defaultFilters: {
+      keywords: ["virtual-assistant", "administrative", "scheduling"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "executive-assistant",
+    title: "Executive Assistant",
+    seoDescription:
+      "Remote Executive Assistant jobs providing high-level administrative support to executives, managing calendars, coordinating meetings, and handling confidential matters.",
+    category: "other",
+    defaultFilters: {
+      keywords: ["executive-assistant", "executive-support", "administrative"],
+    },
+  }),
+
+  // --------------------------
+  // FINANCE & PEOPLE
+  // --------------------------
+  createRoleConfig({
+    slug: "financial-analyst",
+    title: "Financial Analyst",
+    seoDescription:
+      "Remote Financial Analyst jobs analyzing financial data, creating forecasts, and providing insights to support business decision-making.",
+    category: "finance",
+    defaultFilters: {
+      keywords: ["financial-analysis", "forecasting", "financial-modeling"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "accountant",
+    title: "Accountant",
+    seoDescription:
+      "Remote Accountant jobs managing financial records, preparing tax returns, ensuring compliance, and providing accounting services for businesses.",
+    category: "finance",
+    defaultFilters: {
+      keywords: ["accounting", "bookkeeping", "tax", "compliance"],
+    },
+  }),
+
+  createRoleConfig({
+    slug: "technical-recruiter",
+    title: "Technical Recruiter",
+    seoDescription:
+      "Remote Technical Recruiter jobs sourcing, screening, and hiring technical talent, building relationships with candidates, and supporting engineering teams.",
+    category: "people-hr",
+    defaultFilters: {
+      keywords: ["recruiting", "talent-acquisition", "hiring", "technical-recruiting"],
+    },
+  }),
 ];
 
 /**

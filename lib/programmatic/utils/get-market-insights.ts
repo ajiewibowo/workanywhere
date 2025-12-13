@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { keywordClusters } from "../keyword-clusters";
 import { ProgrammaticRoleSlug } from "../types";
+import { getCanonicalRoleJobAliases } from "../data/canonical-role-job-aliases";
 
 export interface MarketInsights {
   count: number;
@@ -17,9 +18,16 @@ export async function getMarketInsights(
   roleSlug: ProgrammaticRoleSlug
 ): Promise<MarketInsights> {
   try {
-    const keywords = keywordClusters[roleSlug];
+    let keywords = keywordClusters[roleSlug];
+    
+    // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
     if (!keywords || keywords.length === 0) {
-      return { count: 0, topCompanies: [], topTech: [] };
+      const aliases = getCanonicalRoleJobAliases(roleSlug);
+      if (aliases.length > 0) {
+        keywords = aliases;
+      } else {
+        return { count: 0, topCompanies: [], topTech: [] };
+      }
     }
 
     const supabase = createServerClient();

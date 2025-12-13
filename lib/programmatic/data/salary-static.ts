@@ -223,6 +223,304 @@ export const ROLE_SALARY_MAP: Record<ProgrammaticRoleSlug, RoleSalaryRange> = {
     period: "year",
     region: "Global remote",
   },
+
+  // Additional Engineering roles (canonical variants)
+  "frontend-engineer": {
+    min: 70000,
+    max: 160000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "backend-engineer": {
+    min: 80000,
+    max: 170000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "full-stack-developer": {
+    min: 85000,
+    max: 175000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "full-stack-engineer": {
+    min: 85000,
+    max: 175000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // QA & Testing
+  "qa-engineer": {
+    min: 55000,
+    max: 100000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "test-automation-engineer": {
+    min: 65000,
+    max: 115000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Data & AI roles
+  "data-scientist": {
+    min: 90000,
+    max: 170000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "machine-learning-engineer": {
+    min: 100000,
+    max: 175000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "ai-engineer": {
+    min: 105000,
+    max: 180000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "analytics-engineer": {
+    min: 70000,
+    max: 130000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "business-analyst": {
+    min: 60000,
+    max: 110000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "business-intelligence-analyst": {
+    min: 65000,
+    max: 115000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Security
+  "security-engineer": {
+    min: 95000,
+    max: 170000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Product & Design
+  "technical-product-manager": {
+    min: 95000,
+    max: 185000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "project-manager": {
+    min: 70000,
+    max: 130000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "program-manager": {
+    min: 80000,
+    max: 145000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "ui-ux-designer": {
+    min: 65000,
+    max: 120000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "ux-designer": {
+    min: 65000,
+    max: 115000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "ui-designer": {
+    min: 60000,
+    max: 105000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "product-designer": {
+    min: 70000,
+    max: 125000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "ux-researcher": {
+    min: 70000,
+    max: 120000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Marketing
+  "digital-marketer": {
+    min: 50000,
+    max: 95000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "growth-marketer": {
+    min: 60000,
+    max: 110000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "performance-marketer": {
+    min: 55000,
+    max: 105000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "seo-specialist": {
+    min: 45000,
+    max: 90000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "content-marketer": {
+    min: 45000,
+    max: 85000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "email-marketer": {
+    min: 45000,
+    max: 85000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Business & Sales
+  "operations-manager": {
+    min: 70000,
+    max: 125000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "account-manager": {
+    min: 55000,
+    max: 105000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "sales-manager": {
+    min: 65000,
+    max: 130000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "business-development-manager": {
+    min: 60000,
+    max: 120000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "revenue-operations-manager": {
+    min: 75000,
+    max: 140000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "partnerships-manager": {
+    min: 65000,
+    max: 125000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "sales-operations-manager": {
+    min: 70000,
+    max: 130000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Support & Admin
+  "customer-support-specialist": {
+    min: 35000,
+    max: 65000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "technical-support-engineer": {
+    min: 50000,
+    max: 90000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "executive-assistant": {
+    min: 45000,
+    max: 80000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+
+  // Finance & People
+  "financial-analyst": {
+    min: 60000,
+    max: 115000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "accountant": {
+    min: 50000,
+    max: 95000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
+  "technical-recruiter": {
+    min: 55000,
+    max: 105000,
+    currency: "USD",
+    period: "year",
+    region: "Global remote",
+  },
 };
 
 /**
