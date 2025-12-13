@@ -1,3 +1,5 @@
+import { CANONICAL_ROLE_SLUG_SET } from "./roles.config";
+
 export type InternalLinkItem = {
   slug: string; // "/remote-jobs/backend-developer"
   label: string; // "Backend Developer"
@@ -76,6 +78,71 @@ export const roleInternalLinksConfig: Record<
       {
         slug: "/remote-jobs/engineering-manager",
         label: "Engineering Manager",
+      },
+    ],
+  },
+
+  // Canonical engineer roles - explicit support for engineer-based slugs
+  // Fix: Added frontend-engineer and backend-engineer to resolve missing "More in [Role]" blocks
+  // on canonical role pages (/remote-jobs/frontend-engineer, /remote-jobs/backend-engineer)
+  "frontend-engineer": {
+    moreInRole: [
+      { slug: "/remote-jobs/react-developer", label: "React Developer" },
+      { slug: "/remote-jobs/vue-developer", label: "Vue.js Developer" },
+      { slug: "/remote-jobs/angular-developer", label: "Angular Developer" },
+      {
+        slug: "/remote-jobs/javascript-developer",
+        label: "JavaScript Developer",
+      },
+      {
+        slug: "/remote-jobs/typescript-developer",
+        label: "TypeScript Developer",
+      },
+      {
+        slug: "/remote-jobs/frontend-developer",
+        label: "Frontend Developer",
+      },
+      {
+        slug: "/remote-jobs/fullstack-developer",
+        label: "Fullstack Developer",
+      },
+      { slug: "/remote-jobs/software-engineer", label: "Software Engineer" },
+    ],
+    peopleAlsoSearchFor: [
+      { slug: "/remote-jobs/ui-developer", label: "UI Developer" },
+      { slug: "/remote-jobs/web-developer", label: "Web Developer" },
+      { slug: "/remote-jobs/ui-ux-designer", label: "UI/UX Designer" },
+      {
+        slug: "/remote-jobs/accessibility-specialist",
+        label: "Accessibility Specialist",
+      },
+    ],
+  },
+
+  "backend-engineer": {
+    moreInRole: [
+      { slug: "/remote-jobs/golang-developer", label: "Golang Developer" },
+      { slug: "/remote-jobs/nodejs-developer", label: "Node.js Developer" },
+      { slug: "/remote-jobs/python-developer", label: "Python Developer" },
+      {
+        slug: "/remote-jobs/backend-developer",
+        label: "Backend Developer",
+      },
+      {
+        slug: "/remote-jobs/fullstack-developer",
+        label: "Fullstack Developer",
+      },
+      { slug: "/remote-jobs/data-engineer", label: "Data Engineer" },
+      { slug: "/remote-jobs/java-developer", label: "Java Developer" },
+      { slug: "/remote-jobs/software-engineer", label: "Software Engineer" },
+    ],
+    peopleAlsoSearchFor: [
+      { slug: "/remote-jobs/devops-engineer", label: "DevOps Engineer" },
+      { slug: "/remote-jobs/ruby-developer", label: "Ruby Developer" },
+      { slug: "/remote-jobs/php-developer", label: "PHP Developer" },
+      {
+        slug: "/remote-jobs/database-administrator",
+        label: "Database Administrator",
       },
     ],
   },
@@ -394,16 +461,39 @@ export const roleInternalLinksConfig: Record<
   },
 };
 
+/**
+ * Extract role slug from path format "/remote-jobs/{slug}"
+ */
+function extractRoleSlugFromPath(path: string): string {
+  return path.replace(/^\/remote-jobs\//, "");
+}
+
+/**
+ * Filter links to only include canonical roles
+ */
+function filterCanonicalLinks(links: InternalLinkItem[]): InternalLinkItem[] {
+  return links.filter((link) => {
+    const roleSlug = extractRoleSlugFromPath(link.slug);
+    return CANONICAL_ROLE_SLUG_SET.has(roleSlug);
+  });
+}
+
 export function getInternalLinksForRole(
   slug: string
 ): RoleInternalLinksConfig {
   const config = roleInternalLinksConfig[slug];
 
-  if (config) return config;
+  if (!config) {
+    // Fallback sangat simple:
+    return {
+      moreInRole: [],
+      peopleAlsoSearchFor: [],
+    };
+  }
 
-  // Fallback sangat simple:
+  // Filter both arrays to only include canonical roles
   return {
-    moreInRole: [],
-    peopleAlsoSearchFor: [],
+    moreInRole: filterCanonicalLinks(config.moreInRole),
+    peopleAlsoSearchFor: filterCanonicalLinks(config.peopleAlsoSearchFor),
   };
 }

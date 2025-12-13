@@ -45,28 +45,16 @@ export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlock
   const jobsLast30d = metrics?.jobsLast30d ?? trendData.total30d;
   const trendLabel = metrics?.trendLabel ?? null;
   const hasMetricsData = jobsLast30d !== null && jobsLast30d > 0;
+  const hasTrendPoints = trendData.points.length > 0;
 
-  // PHASE 32: Editorial fallback when no metrics
+  // PHASE 32: Editorial fallback when no metrics (only for non-canonical roles)
   const extended = rolesConfig[roleSlug];
-  const noMetrics = trendData.points.length < 5 && !hasMetricsData;
+  const noMetrics = !hasTrendPoints && !hasMetricsData;
 
-  if (noMetrics && extended?.market_insights?.trend) {
-    return (
-      <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
-        <h2 className="text-base font-semibold mb-3 text-wa-primary">
-          Job Trends (Last 30 Days)
-        </h2>
-        <p className="text-sm text-wa-secondary leading-relaxed">
-          {extended.market_insights.trend}
-        </p>
-      </section>
-    );
-  }
-
-  // STEP 5: Use metrics data if available (even if trendData is empty)
-  if (hasMetricsData && isCanonical) {
+  // For canonical roles: always render chart (use metrics fallback if trendData.points is empty)
+  if (isCanonical) {
     // Map trendLabel to trend direction for display
-    let trendDirection: "up" | "down" | "flat" = "flat";
+    let trendDirection: "up" | "down" | "flat" = trendData.trendDirection;
     if (trendLabel) {
       const labelLower = trendLabel.toLowerCase();
       if (labelLower.includes("growing") || labelLower.includes("trending up") || labelLower.includes("rising")) {
@@ -81,6 +69,68 @@ export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlock
       ? "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
       : "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300";
 
+    // Use trendData.points if available, otherwise generate fallback from metrics.jobsLast30d
+    let chartPoints: Array<{ date: string; count: number }>;
+    let displayTotal: number;
+
+    if (hasTrendPoints) {
+      // Use actual trend data points
+      chartPoints = trendData.points;
+      displayTotal = trendData.total30d;
+    } else if (hasMetricsData) {
+      // Generate fallback chart points from metrics.jobsLast30d
+      // Distribute jobs evenly across 30 days for visualization (deterministic)
+      const days = 30;
+      const jobsPerDay = Math.max(1, Math.floor(jobsLast30d / days));
+      const remainder = jobsLast30d % days;
+      
+      // Create 30 data points with distributed counts (deterministic pattern)
+      chartPoints = [];
+      const today = new Date();
+      for (let i = 29; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateKey = date.toISOString().split("T")[0];
+        // Distribute remainder jobs across first few days (deterministic)
+        const extraJob = i < remainder ? 1 : 0;
+        const count = jobsPerDay + extraJob;
+        chartPoints.push({ date: dateKey, count });
+      }
+      displayTotal = jobsLast30d;
+    } else {
+      // No data at all - create flat line chart with zeros
+      chartPoints = [];
+      const today = new Date();
+      for (let i = 29; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateKey = date.toISOString().split("T")[0];
+        chartPoints.push({ date: dateKey, count: 0 });
+      }
+      displayTotal = 0;
+    }
+
+    // Generate sparkline SVG coordinates
+    const width = 300;
+    const height = 50;
+    const padding = 5;
+    const maxCount = Math.max(...chartPoints.map((p) => p.count), 1);
+    const minCount = Math.min(...chartPoints.map((p) => p.count));
+
+    // Calculate points for polyline
+    const xStep = chartPoints.length > 1 ? (width - padding * 2) / (chartPoints.length - 1) : 0;
+    const points = chartPoints
+      .map((point, index) => {
+        const x = padding + index * xStep;
+        // Invert y-axis (SVG y increases downward)
+        const y =
+          height -
+          padding -
+          ((point.count - minCount) / (maxCount - minCount || 1)) * (height - padding * 2);
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
+      })
+      .join(" ");
+
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
         <h2 className="text-base font-semibold mb-3 text-wa-primary">
@@ -91,11 +141,11 @@ export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlock
         </p>
 
         {/* Stats Row */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 mb-4">
           {/* Total Jobs */}
           <div>
             <div className="text-3xl font-bold text-wa-primary">
-              {jobsLast30d.toLocaleString()}
+              {displayTotal.toLocaleString()}
             </div>
             <div className="text-sm text-wa-muted">
               roles added
@@ -107,23 +157,37 @@ export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlock
             {trendTag}
           </div>
         </div>
+
+        {/* Sparkline Chart - Always render for canonical roles */}
+        <div className="w-full overflow-hidden">
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="w-full h-12 text-wa-muted"
+            preserveAspectRatio="none"
+          >
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={points}
+            />
+          </svg>
+        </div>
       </section>
     );
   }
 
-  // STEP 4B: Safe empty state for canonical roles
-  // Always render for canonical roles, even when no metrics
-  if (noMetrics && isCanonical) {
+  // Non-canonical roles: editorial fallback when no metrics
+  if (noMetrics && extended?.market_insights?.trend) {
     return (
       <section className="rounded-2xl bg-wa-surface-1 border border-wa-subtle shadow-sm p-4 sm:p-6 transition-all duration-200">
         <h2 className="text-base font-semibold mb-3 text-wa-primary">
           Job Trends (Last 30 Days)
         </h2>
-        <p className="text-sm text-wa-muted mb-2">
-          Hiring activity fluctuates
-        </p>
         <p className="text-sm text-wa-secondary leading-relaxed">
-          Roles updated daily. Historical trend data is being collected.
+          {extended.market_insights.trend}
         </p>
       </section>
     );
@@ -143,7 +207,7 @@ export async function RoleJobTrendBlock({ roleSlug, metrics }: RoleJobTrendBlock
     );
   }
 
-  // Generate sparkline SVG coordinates
+  // Non-canonical roles with trend data: render chart normally
   const width = 300;
   const height = 50;
   const padding = 5;
