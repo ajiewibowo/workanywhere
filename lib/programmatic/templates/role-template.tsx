@@ -158,7 +158,7 @@ export function RoleTemplate({ config, jobs }: RoleTemplateProps) {
           {/* RIGHT COLUMN - Normal Scrolling Sidebar */}
           <aside className="space-y-6 md:space-y-8">
             <RoleQuickFactsBlock roleSlug={normalizedSlug} />
-            <RoleSkillsBlock config={config} />
+            <RoleSkillsBlock roleSlug={normalizedSlug} />
             <RoleMarketInsightsBlock roleSlug={normalizedSlug} />
             <RoleJobTrendBlock roleSlug={normalizedSlug} />
             <RoleKeywordsBlock roleSlug={normalizedSlug} />
