@@ -105,17 +105,22 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   // --- BLOCK 5: SALARY (if available) ---
   const salaryMin = asNumber(enriched?.salary_min) || asNumber(enriched?.salaryMin);
   const salaryMax = asNumber(enriched?.salary_max) || asNumber(enriched?.salaryMax);
+  const salaryMedian = asNumber(enriched?.salary_median) || asNumber(enriched?.salaryMedian);
 
-  if (salaryMin || salaryMax) {
+  const hasAnySalary = salaryMin != null || salaryMax != null || salaryMedian != null;
+
+  if (hasAnySalary) {
     blocks.push({
       type: "salary",
       data: {
         min: salaryMin,
         max: salaryMax,
-        median: asNumber(enriched?.salary_median) || asNumber(enriched?.salaryMedian) || null,
+        median: salaryMedian || null,
         region: asString(enriched?.salary_region) || "Global",
       },
     });
+  } else {
+    console.warn('[SALARY_OVERVIEW_SKIPPED]', slug, { salaryMin, salaryMax, salaryMedian });
   }
 
   // --- BLOCK 6: RESPONSIBILITIES (if available) ---

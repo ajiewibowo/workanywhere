@@ -80,8 +80,11 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
     debugSlug = normalizedSlug;
   }
 
-  // Phase 37: No salary data available - return null (no empty state)
-  if (!rangeLow || !rangeHigh) {
+  // Phase 37: Guard - require at least ONE salary field
+  const hasAnySalary = rangeLow != null || rangeHigh != null || insights?.salary?.median != null;
+
+  if (!hasAnySalary) {
+    console.warn('[SALARY_OVERVIEW_SKIPPED]', debugSlug, insights?.salary);
     return null;
   }
 
@@ -90,20 +93,39 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
     return amount.toLocaleString("en-US");
   };
 
-  const isSinglePoint = rangeLow === rangeHigh;
+  // Determine display value based on available data
+  let displayValue: string | null = null;
+  let subLabel = "Based on market estimates for remote positions";
 
-  const displayValue = isSinglePoint
-    ? `$${formatSalary(rangeLow)}`
-    : `$${formatSalary(rangeLow)} – $${formatSalary(rangeHigh)}`;
+  if (rangeLow != null && rangeHigh != null) {
+    const isSinglePoint = rangeLow === rangeHigh;
+    displayValue = isSinglePoint
+      ? `$${formatSalary(rangeLow)}`
+      : `$${formatSalary(rangeLow)} – $${formatSalary(rangeHigh)}`;
+    subLabel = isSinglePoint
+      ? "Typical salary for remote roles"
+      : "Based on market estimates for remote positions";
+  } else if (insights?.salary?.median != null) {
+    displayValue = `$${formatSalary(insights.salary.median)}`;
+    subLabel = "Median salary for remote roles";
+  } else if (rangeHigh != null) {
+    displayValue = `Up to $${formatSalary(rangeHigh)}`;
+    subLabel = "Maximum salary estimate";
+  } else if (rangeLow != null) {
+    displayValue = `From $${formatSalary(rangeLow)}`;
+    subLabel = "Minimum salary estimate";
+  }
 
-  const subLabel = isSinglePoint
-    ? "Typical salary for remote roles"
-    : "Based on market estimates for remote positions";
+  if (!displayValue) {
+    console.warn('[SALARY_OVERVIEW_SKIPPED]', debugSlug, insights?.salary);
+    return null;
+  }
 
   console.log("[DEBUG_SNAPSHOT_SALARY]", debugSlug, {
     low: rangeLow,
     high: rangeHigh,
-    isSinglePoint,
+    median: insights?.salary?.median,
+    displayValue,
   });
 
   return (
