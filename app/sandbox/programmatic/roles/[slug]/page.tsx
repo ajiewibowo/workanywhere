@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 
 import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
-import { RoleTemplate } from "@/lib/programmatic/templates/role-template";
+import { RoleTemplate } from "@/lib/programmatic/templates/__locked__/role-template";
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug";

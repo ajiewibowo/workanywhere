@@ -1,6 +1,14 @@
 /**
  * Auto-generate enriched SEO content for all roles.
  * Phase 30 – Programmatic SEO Content Engine
+ * 
+ * ⚠️ NOTE: This script GENERATES GPT-enriched content (source of truth).
+ * This is NOT the slot/template engine that we lock out from role pages.
+ * 
+ * For canonical role pages:
+ * - This script writes GPT content to role_enriched table
+ * - Slot/template engine is DISABLED for canonical roles (see load-seo-blocks.ts)
+ * - Role pages MUST use GPT content from role_enriched, never template fallback
  */
 
 import dotenv from "dotenv";

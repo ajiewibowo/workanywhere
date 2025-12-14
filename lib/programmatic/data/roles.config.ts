@@ -753,6 +753,11 @@ export const CANONICAL_ROLES: CanonicalRole[] = [
   { slug: "technical-recruiter", title: "Technical Recruiter" },
 ];
 
+/**
+ * Legacy: Set of canonical role slugs (for backward compatibility)
+ * NOTE: This only includes the 50 LOCKED roles from roles.config.ts
+ * For enabled check including staged roles, use getEnabledCanonicalRoleSlugSet() from canonical-roles
+ */
 export const CANONICAL_ROLE_SLUG_SET = new Set(
   CANONICAL_ROLES.map(r => r.slug)
 );

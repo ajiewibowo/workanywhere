@@ -1,4 +1,14 @@
 // app/remote-jobs/[slug]/page.tsx
+/**
+ * ROLE PAGE — STRUCTURE LOCKED
+ * Contract:
+ * docs/contracts/role-page.contract.md
+ *
+ * DO NOT:
+ * - change layout
+ * - remove sections
+ * - add conditional render
+ */
 
 import "../role-tokens.css";
 
@@ -6,352 +16,399 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 // 🔹 Phase 40: Canonical Role Guard
-import { CANONICAL_ROLE_SLUG_SET } from "@/lib/programmatic/data/roles.config";
+import {
+  findCanonicalRole,
+  isCanonicalRoleEnabled,
+} from "@/lib/programmatic/data/canonical-roles";
 
 // 🔹 Phase 40: Skill & Category Allowlist
 import { SKILL_CATEGORY_SLUG_SET } from "@/lib/remoteJobsConfig";
 
-// 🔹 Keyword Engine (Phase 10–12)
+// 🔹 Keyword Engine
 import { getKeywordData } from "@/lib/programmatic/data/keywords";
 import { generateKeywordMetadata } from "@/lib/programmatic/metadata/keywordMetadata";
 
-// 🔹 Phase 40: Keyword Page Activation
+// 🔹 Phase 40: Keyword Page
 import { KEYWORDS_WAVE_1 } from "@/lib/programmatic/data/keywords-wave1";
 import KeywordRoleTemplate from "@/lib/programmatic/templates/KeywordRoleTemplate";
 import type { RoleContent } from "@/lib/programmatic/ui-mapper/schema";
 
-// 🔹 Phase 40: Skill & Category Pages (Aggregation Layout)
+// 🔹 Category Pages
 import { RemoteJobsCategoryRootPage } from "./_components/remote-jobs-category-root-page";
 
-// 🔹 RoleFactory + RoleTemplate (Phase 6 layout canggih)
-import { getRoleConfig } from "@/lib/programmatic/role-factory/RoleFactory";
+// 🔹 RoleFactory
+import { getRoleConfig, resolveSeoForRole } from "@/lib/programmatic/role-factory/RoleFactory";
+import type { ProgrammaticRoleConfig as RoleFactoryConfig } from "@/lib/programmatic/role-factory/ProgrammaticRoleConfig";
 import { buildRoleMetadata } from "@/lib/programmatic/seo/role-metadata";
+import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug";
 
-// 🔹 Hybrid Role Page - Insights UI + SEO Blocks
-import { getRoleInsightsData } from "@/lib/roles/get-role-insights-data";
-import { loadSeoBlocks } from "@/lib/programmatic/slots/load-seo-blocks";
-import { RoleInsightsSection } from "./components/insights-ui/RoleInsightsSection";
-import { SeoSection } from "./components/seo-blocks/SeoSection";
+// 🔹 Canonical Role Template
+import { RoleTemplate } from "@/lib/programmatic/templates/__locked__/role-template";
 
-// 🔹 UI Mapper v1 (Phase 31) - Role enrichment for keyword pages
-import { ensureRoleEnriched } from "@/lib/programmatic/role/ensureRoleEnriched";
-// REMOVED: Legacy UI Mapper blocks (RoleOverviewBlock, SkillsBlock, MarketSignalsBlock, QuickFactsBlock)
-// These have been replaced by SEO Blocks system to prevent duplicate rendering
-
-// 🔹 JSON-LD Schema (Phase 12)
+// 🔹 JSON-LD
 import { buildRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
-import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
-import type { ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 
-// --------------------------------------------------
-// TYPES
+// 🔹 JOB LOADER
+import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
+import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/programmatic/types";
+
 // --------------------------------------------------
 
 type PageParams = {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 };
 
 // --------------------------------------------------
-// CLEAN OVERVIEW + STRIP HEADERS HELPERS (LEGACY – masih dipakai di keyword fallback)
-// --------------------------------------------------
 
-const HEADER_LABELS = [
-  "Software Engineer",
-  "Remote Software Engineer",
-  "Product Manager",
-  "Remote Product Manager",
-  "Role Overview",
-  "Key Responsibilities",
-  "Required Skills",
-  "Required Skills & Qualifications",
-  "Benefits of Remote Work",
-  "Market Facts",
-  "Market Signals",
-  "Related Roles",
-  "FAQ",
-];
-
-function makeCleanOverview(md: string) {
-  if (!md) return "";
-
-  const lines = md
-    .split("\n")
-    .map((l) => l.trim())
-    // drop header labels or empty lines
-    .filter((l) => l.length > 0 && !HEADER_LABELS.includes(l));
-
-  const joined = lines.join(" ");
-  const sentences = joined.split(/(?<=[.!?])\s+/);
-
-  const picked = sentences.slice(0, 2).join(" ");
-
-  return picked.trim();
-}
-
-function stripHeaderLines(md: string) {
-  const headerSet = new Set(HEADER_LABELS.map((h) => h.toLowerCase()));
-
-  return md
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !headerSet.has(l.toLowerCase()))
-    .join("\n")
-    .trim();
-}
-
-// NEW Universal Section Extractor (masih dipakai di fallback keyword)
-function extractSection(md: string, header: string) {
-  if (!md) return "";
-
-  const headers = [
-    "Role Overview",
-    "Key Responsibilities",
-    "Required Skills",
-    "Benefits of Remote Work",
-    "Market Facts",
-    "Market Signals",
-    "Related Roles",
-    "FAQ",
-  ];
-
-  // Normalize markdown into lines
-  const lines = md.split("\n").map((l) => l.trim());
-
-  // Find index of the requested header
-  const startIndex = lines.findIndex((l) =>
-    l.toLowerCase().startsWith(header.toLowerCase()),
-  );
-
-  if (startIndex === -1) return "";
-
-  // Find the next header to know where this section ends
-  let endIndex = lines.length;
-  for (let i = startIndex + 1; i < lines.length; i++) {
-    if (headers.some((h) => lines[i].toLowerCase().startsWith(h.toLowerCase()))) {
-      endIndex = i;
-      break;
-    }
-  }
-
-  const section = lines.slice(startIndex + 1, endIndex).join("\n").trim();
-  return section;
-}
-
-// --------------------------------------------------
-// FIXED SLUG MAP (NEW REMOTE SLUG → OLD CANONICAL ROLEFACTORY SLUG)
-// --------------------------------------------------
 const LEGACY_SLUG_MAP: Record<string, string> = {
   "remote-software-engineer": "software-engineer",
   "remote-product-manager": "product-manager",
-  "remote-project-manager": "project-manager",
-  "remote-customer-support": "customer-support",
-  "remote-content-writer": "content-writer",
-
-  "remote-frontend-developer": "frontend-engineer",
-  "remote-backend-developer": "backend-developer",
-  "remote-fullstack-developer": "fullstack-developer",
-
-  "remote-ux-ui-designer": "ux-designer",
-  "remote-product-designer": "graphic-designer",
 };
 
-// Reverse mapping for keyword → role insights
-const KEYWORD_TO_ROLE_SLUG: Record<string, string> = {};
-Object.entries(LEGACY_SLUG_MAP).forEach(([newSlug, oldSlug]) => {
-  KEYWORD_TO_ROLE_SLUG[oldSlug] = newSlug;
-});
-
-// Map incoming slugs to old canonical slugs used in RoleFactory
 function resolveSlug(raw: string): string {
-  if (LEGACY_SLUG_MAP[raw]) {
-    return LEGACY_SLUG_MAP[raw];
-  }
-  return raw;
+  return LEGACY_SLUG_MAP[raw] ?? raw;
 }
 
-// 🔑 Phase 40: Helper to find keyword by slug
 function findKeyword(slug: string) {
   return KEYWORDS_WAVE_1.find((k) => k.slug === slug) ?? null;
 }
 
+/**
+ * Classification gate: Determine page type from slug
+ * Role check comes FIRST - skill/category cannot override role
+ */
+function classifyRemoteJobsSlug(slug: string): "role" | "skill" | "unknown" {
+  // Canonical role slugs = ROLE PAGE
+  if (isCanonicalRoleEnabled(slug)) {
+    return "role";
+  }
+
+  // Skill / category aggregators
+  if (SKILL_CATEGORY_SLUG_SET.has(slug)) {
+    return "skill";
+  }
+
+  return "unknown";
+}
+
+/**
+ * Map RoleFamilyId to RoleCategory for fallback roleConfig
+ */
+function mapFamilyToCategory(family: string): RoleFactoryConfig["category"] {
+  const familyToCategoryMap: Record<string, RoleFactoryConfig["category"]> = {
+    "software-engineering": "software-engineering",
+    "data-analytics": "data",
+    "machine-learning": "ai-ml",
+    "product": "product",
+    "design": "design",
+    "marketing": "marketing",
+    "business-operations": "operations",
+    "customer-success": "customer-success",
+    "sales": "sales",
+    "infrastructure-it": "infra",
+  };
+  return familyToCategoryMap[family] ?? "other";
+}
+
 // --------------------------------------------------
-// METADATA GENERATOR (HYBRID)
+// METADATA
 // --------------------------------------------------
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
   const { slug } = await params;
   const resolvedSlug = resolveSlug(slug);
 
-  // 1) RoleFactory branch (layout canggih)
   const roleConfig = getRoleConfig(resolvedSlug);
   if (roleConfig) {
     const meta = buildRoleMetadata(resolvedSlug);
-
     return {
       title: meta.title,
       description: meta.description,
-      openGraph: {
-        ...meta.openGraph,
-        url: `https://www.workanywhere.pro/remote-jobs/${resolvedSlug}`,
-        type: "website",
-      },
-      twitter: {
-        ...meta.twitter,
-        card: "summary",
-      },
       alternates: {
         canonical: `/remote-jobs/${roleConfig.slug}`,
       },
     };
   }
 
-  // 2) Keyword metadata (Phase 10–12)
   const keyword = getKeywordData(resolvedSlug);
   if (keyword) {
     return generateKeywordMetadata(keyword);
   }
 
-  // 3) Generic fallback (unknown slug)
   return {
     title: "Remote Jobs | WorkAnywhere.pro",
-    description:
-      "Find curated remote jobs from verified companies worldwide. Updated daily.",
+    description: "Find curated remote jobs worldwide.",
   };
 }
 
 // --------------------------------------------------
-// PAGE COMPONENT (HYBRID LAYOUT)
+// PAGE
 // --------------------------------------------------
-// 1) Kalau slug ada di RoleFactory → pakai RoleTemplatePremium (layout role canggih).
-// 2) Kalau tidak ada → pakai layout keyword Phase 12 (role-tokens).
 
-// ISR: Revalidate setiap 30 menit (optimized for freshness + cache hit)
-export const revalidate = 1800; // 30 minutes
+export const revalidate = 1800;
 
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
 
-  // ⛔ PHASE 40: STRICT ROUTING GUARD
-  // 1️⃣ ROLE PAGE (STRICT)
-  if (CANONICAL_ROLE_SLUG_SET.has(slug)) {
-    // Continue with role page rendering below
-  }
-  // 2️⃣ SKILL / CATEGORY PAGE (AGGREGATION)
-  else if (SKILL_CATEGORY_SLUG_SET.has(slug)) {
+  // Classification gate: Determine page type
+  const pageType = classifyRemoteJobsSlug(slug);
+
+  if (pageType === "skill") {
     return <RemoteJobsCategoryRootPage slug={slug} page={1} />;
   }
-  // 3️⃣ INVALID
-  else {
+
+  if (pageType === "unknown") {
     notFound();
   }
+
+  // ↓↓↓ ONLY ROLE PAGE PASSES THIS LINE ↓↓↓
 
   const resolvedSlug = resolveSlug(slug);
+  const normalizedSlug = normalizeRoleSlug(resolvedSlug);
 
-  // 🔑 Phase 40 switch: keyword pages
-  const keyword = findKeyword(slug);
-  if (keyword) {
-    // Load enriched data for the canonical role
-    const enriched = await ensureRoleEnriched(keyword.canonicalRole);
+  // Get role config - try from roles.config.ts first
+  let roleConfig: RoleFactoryConfig | null = getRoleConfig(normalizedSlug);
 
-    // PHASE 40: Canonical roles MUST always render (ensureRoleEnriched auto-seeds)
-    // Only return 404 if truly no data AND not a canonical role
-    if (!enriched && !CANONICAL_ROLE_SLUG_SET.has(slug)) {
+  // Fallback: If no roleConfig but slug is canonical, create from canonical role data
+  if (!roleConfig) {
+    const canonicalRole = findCanonicalRole(normalizedSlug);
+    if (canonicalRole) {
+      // Create fallback roleConfig from canonical role data (RoleFactory format)
+      roleConfig = {
+        slug: canonicalRole.slug,
+        title: canonicalRole.label,
+        category: mapFamilyToCategory(canonicalRole.family),
+        seoTitle: `${canonicalRole.label} Remote Jobs`,
+        seoDescription: `Find remote ${canonicalRole.label} opportunities from global companies.`,
+        canonicalUrl: `/remote-jobs/${canonicalRole.slug}`,
+      };
+    } else {
+      // Should not happen if guard is correct, but defensive check
       notFound();
     }
+  }
 
-    // Map enriched data to RoleContent schema
-    // For canonical roles, ensure we always have at least minimal overview
-    const safeEnriched = enriched || { overview: "", skills: [], signals: [], salary: null };
-    const overview = safeEnriched.overview || (CANONICAL_ROLE_SLUG_SET.has(slug) ? `Overview for ${slug} is being prepared.` : "");
-    const roleContent: RoleContent = {
-      overview,
-      responsibilities: [], // Keyword pages don't show responsibilities
-      skills: safeEnriched.skills || [],
-      marketFacts: safeEnriched.salary
-        ? {
-            salaryMin: safeEnriched.salary.min,
-            salaryMax: safeEnriched.salary.max,
-            region: "Global remote",
-            tags: [],
-            trendLabel: "Stable",
-            activeRoles: null,
-            velocity: null,
-            topCompanies: [],
-          }
-        : undefined,
-      marketSignals: Array.isArray(safeEnriched.signals)
-        ? safeEnriched.signals.join(" ")
-        : safeEnriched.signals || undefined,
-      relatedRoles: [],
-      salary: safeEnriched.salary,
+  // Skip keyword check for canonical roles - they should always render RoleTemplate
+  // Keyword pages are separate routes with different slug patterns
+
+  // Build template config - use roleConfig data, with SEO fallbacks
+  const seo = resolveSeoForRole(roleConfig);
+  const templateConfig: ProgrammaticRoleConfig = {
+    slug: roleConfig.slug as ProgrammaticRoleSlug,
+    label: roleConfig.title,
+    h1: roleConfig.title,
+    seoTitle: seo.title,
+    seoDescription: seo.description,
+    path: `/remote-jobs/${roleConfig.slug}`,
+    canonicalUrl: `https://www.workanywhere.pro/remote-jobs/${roleConfig.slug}`,
+  };
+
+  // Load jobs - always required
+  const jobs = await loadProgrammaticJobsForRole(
+    roleConfig.slug as ProgrammaticRoleSlug,
+  );
+
+  // Import normalizeRolePageData and data helpers
+  const { normalizeRolePageData } = await import("@/lib/role-page/normalizeRolePageData");
+  const { getQuickFactsForRole } = await import("@/lib/programmatic/data/role-quick-facts");
+  const { getInternalLinksForRole } = await import("@/lib/programmatic/data/role-internal-links");
+  const { getRoleSalary } = await import("@/lib/programmatic/data/salary-static");
+  const { getRoleMetrics } = await import("@/lib/programmatic/data/role-metrics");
+  const { loadRoleSlotsFromDB } = await import("@/lib/programmatic/slots/persistence");
+  const { normalizeSlots } = await import("@/lib/programmatic/loader/normalize-slots");
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+
+  // Gather data for normalization (DO NOT use getRoleInsightsData - it calls buildUIBlocksForRole)
+  const quickFactsData = getQuickFactsForRole(normalizedSlug);
+  const internalLinksData = getInternalLinksForRole(normalizedSlug);
+  const salaryData = getRoleSalary(normalizedSlug);
+  const metrics = await getRoleMetrics(normalizedSlug);
+
+  // Load enriched role data from role_enriched table (GPT-4o-mini enrichment output)
+  const { data: enrichedRow } = await supabaseAdmin
+    .from("role_enriched")
+    .select("hero, summary, long_form, market_signals, skill_insights, faq, slots")
+    .eq("slug", normalizedSlug)
+    .maybeSingle();
+
+  // Normalize slots data if available (handles camelCase/snake_case variations)
+  const slotsData = enrichedRow?.slots ? normalizeSlots(enrichedRow.slots) : null;
+
+  // Dev-only sanity log: SEO source tracking for canonical roles
+  if (process.env.NODE_ENV === "development") {
+    const hasGptData = !!(
+      enrichedRow?.long_form ||
+      enrichedRow?.skill_insights ||
+      enrichedRow?.market_signals ||
+      (enrichedRow?.faq && Array.isArray(enrichedRow.faq) && enrichedRow.faq.length > 0) ||
+      slotsData?.longForm ||
+      slotsData?.skillInsights ||
+      slotsData?.marketSignals ||
+      (slotsData?.faq && slotsData.faq.length > 0)
+    );
+    console.log(`[ROLE_PAGE_SEO_SOURCE] ${normalizedSlug} = ${hasGptData ? "GPT" : "EMPTY"}`);
+  }
+
+  // Extract GPT enrichment data with proper priority:
+  // 1) GPT enrichment output (real role-specific content)
+  // 2) Legacy SEO template (fallback only)
+  
+  // Helper: Convert array or string to string
+  const toString = (value: unknown): string | null => {
+    if (!value) return null;
+    if (typeof value === "string" && value.trim().length > 0) return value.trim();
+    if (Array.isArray(value) && value.length > 0) {
+      const parts = value
+        .filter((s: unknown) => typeof s === "string" && s.trim().length > 0)
+        .map((s: string) => s.trim());
+      return parts.length > 0 ? parts.join("\n\n") : null;
+    }
+    return null;
+  };
+
+  // Build seoContent from GPT enrichment
+  // Priority: GPT enrichment > legacy SEO template fallback
+  const enrichedSeoContent = (() => {
+    // Extract GPT enrichment fields from role_enriched table
+    // Priority: slots column > direct columns (slots is normalized format)
+    const longForm = toString(slotsData?.longForm ?? enrichedRow?.long_form);
+    const summary = toString(enrichedRow?.summary);
+    const hero = toString(enrichedRow?.hero);
+    const marketSignals = toString(slotsData?.marketSignals ?? enrichedRow?.market_signals);
+    const skillInsights = toString(slotsData?.skillInsights ?? enrichedRow?.skill_insights);
+    
+    // Check if we have ANY GPT enrichment data
+    const hasGptEnrichment = !!(longForm || summary || hero || marketSignals || skillInsights);
+    
+    // If no GPT enrichment exists, return null to trigger legacy fallback in normalizeRolePageData
+    if (!hasGptEnrichment) {
+      return null;
+    }
+    
+    // Build intro from GPT enrichment (priority: long_form > summary > hero)
+    const intro = longForm || summary || hero || null;
+    
+    // Build sections from GPT enrichment data
+    // These will be extracted by RoleTemplate into separate SeoBlocks fields
+    const sections: Array<{ heading: string; content: string }> = [];
+    
+    // Add long form as section if available and not already used as intro
+    // (If longForm is used as intro, it's already in the intro field)
+    if (longForm && intro !== longForm) {
+      sections.push({
+        heading: "About This Role",
+        content: longForm,
+      });
+    }
+    
+    // Add skill insights section (extracted as seoContent.skillInsights)
+    if (skillInsights) {
+      sections.push({
+        heading: "Key Skills",
+        content: skillInsights,
+      });
+    }
+    
+    // Add market signals section (extracted as seoContent.marketSignals)
+    if (marketSignals) {
+      sections.push({
+        heading: "Market Insights",
+        content: marketSignals,
+      });
+    }
+    
+    return {
+      intro: intro || null,
+      sections: sections.length > 0 ? sections : undefined,
     };
+  })();
 
-    return (
-      <KeywordRoleTemplate keyword={keyword} roleContent={roleContent} />
-    );
-  }
+  // Map enriched FAQ data from GPT enrichment (PRIORITY: GPT enrichment > legacy template)
+  const enrichedFaq = (() => {
+    // Try slots FAQ first (normalized format from GPT enrichment)
+    if (slotsData?.faq && Array.isArray(slotsData.faq) && slotsData.faq.length > 0) {
+      return slotsData.faq
+        .filter((item) => item.q && item.a && item.q.trim() && item.a.trim())
+        .map((item) => ({
+          q: item.q.trim(),
+          a: item.a.trim(),
+        }));
+    }
+    
+    // Try direct column FAQ from GPT enrichment
+    if (enrichedRow?.faq && Array.isArray(enrichedRow.faq)) {
+      return enrichedRow.faq
+        .map((item: any) => ({
+          q: item.q || item.question || "",
+          a: item.a || item.answer || "",
+        }))
+        .filter((item: any) => item.q && item.a && item.q.trim() && item.a.trim())
+        .map((item: any) => ({
+          q: item.q.trim(),
+          a: item.a.trim(),
+        }));
+    }
+    
+    // Return null to trigger legacy fallback in normalizeRolePageData
+    return null;
+  })();
 
-  // 🔹 Load insights data (reuses logic from /insights page)
-  const insightsData = await getRoleInsightsData(resolvedSlug);
+  const rawRolePageData = {
+    hero: {
+      title: roleConfig.title,
+      description: enrichedRow?.hero || enrichedRow?.summary || null,
+    },
+    jobs,
+    quickFacts: quickFactsData.length > 0 ? quickFactsData.map(fact => ({
+      id: fact.id,
+      label: fact.label,
+      value: fact.value,
+      tag: fact.tag,
+    })) : null,
+    salary: salaryData ? {
+      low: salaryData.min,
+      high: salaryData.max,
+      median: null,
+    } : null,
+    seoContent: enrichedSeoContent,
+    marketInsights: {
+      demand_level: "",
+      trend: metrics.trendLabel || "",
+      hiring_countries: [],
+      ai_impact: "",
+      activeRoles: metrics.activeRoles,
+      jobsLast30d: metrics.jobsLast30d,
+      trendLabel: metrics.trendLabel || "",
+      dominantTech: metrics.dominantTech || [],
+    },
+    faq: enrichedFaq,
+    internalLinks: internalLinksData.moreInRole.length > 0 ? internalLinksData.moreInRole.map(link => ({
+      slug: link.slug.replace(/^\/remote-jobs\//, ""),
+      label: link.label,
+    })) : null,
+    roleTitle: roleConfig.title,
+    roleSlug: normalizedSlug, // Pass slug for canonical role detection
+  };
 
-  // 🔹 Load SEO blocks from slot engine (prewarmed slots from DB)
-  const seoBlocks = await loadSeoBlocks(resolvedSlug);
+  // Normalize data using schema-driven normalizer
+  const normalizedData = normalizeRolePageData(rawRolePageData);
 
-  // 🔹 Helper: Check if SEO blocks have actual content
-  const hasSeoContent =
-    !!seoBlocks &&
-    (
-      (seoBlocks.faq && seoBlocks.faq.length > 0) ||
-      !!seoBlocks.marketSignals ||
-      !!seoBlocks.skillInsights ||
-      !!seoBlocks.longForm
-    );
-
-  // 🔹 Load role_enriched data for SEO content validation
-  // (ensureRoleEnriched is still used for checking if we have any enriched content)
-  const enriched = await ensureRoleEnriched(resolvedSlug);
-
-  // 🔹 PHASE 32: Check if enriched content is ready for rendering via SEO Blocks
-  const hasEnrichedContent = enriched?.overview || enriched?.skills?.length > 0;
-
-  // 🔹 PHASE 40: Canonical roles MUST always render (even with minimal content)
-  // ensureRoleEnriched always returns data (auto-seeds if missing), so canonical roles never 404
-  // Only non-canonical roles that somehow pass the guard would hit this (shouldn't happen)
-  if (!CANONICAL_ROLE_SLUG_SET.has(slug) && !insightsData && !hasSeoContent && !hasEnrichedContent) {
-    notFound();
-  }
-
-  // Universal hybrid layout:
-  // - Jika ada insights → pakai RoleInsightsSection + JSON-LD
-  // - Jika tidak ada → skip, tapi tetap render UI Mapper + SEO blocks (jika ada)
-
+  // Build JSON-LD schema using normalized data
   let jsonLd: string | null = null;
+  jsonLd = buildRoleJsonLd({
+    slug: normalizedSlug,
+    roleName: normalizedData.hero.title,
+    summary: normalizedData.hero.description,
+    metrics: {
+      activeRoles: normalizedData.marketInsights.activeRoles,
+      jobsLast30d: normalizedData.marketInsights.jobsLast30d,
+      trendLabel: normalizedData.marketInsights.trendLabel,
+    },
+    skills: normalizedData.marketInsights.dominantTech,
+    jobs,
+  });
 
-  if (insightsData) {
-    const jobs = await loadProgrammaticJobsForRole(
-      resolvedSlug as ProgrammaticRoleSlug,
-    );
-
-    jsonLd = buildRoleJsonLd({
-      slug: resolvedSlug,
-      roleName: insightsData.title,
-      summary: insightsData.overview,
-      metrics: {
-        salaryLow: insightsData.salary.low,
-        salaryHigh: insightsData.salary.high,
-        salaryMedian: insightsData.salary.median,
-        activeRoles: insightsData.metrics.activeRoles,
-        jobsLast30d: insightsData.metrics.jobsLast30d,
-        remoteStatus: insightsData.quickFacts.remoteStatus,
-        trendLabel: insightsData.metrics.trendLabel,
-      },
-      skills: insightsData.keySkills,
-      jobs,
-    });
-  }
-
+  // Always render the same RoleTemplate layout for all roles
   return (
     <>
       {jsonLd && (
@@ -360,19 +417,7 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       )}
-
-      {/* Role insights */}
-      {insightsData && <RoleInsightsSection data={insightsData} />}
-
-      {/*
-        REMOVED: Phase 32 UI Mapper blocks (RoleOverviewBlock, SkillsBlock, MarketSignalsBlock, QuickFactsBlock)
-        REASON: These created duplicate/faint SEO content rendering above the SEO Blocks section.
-        Phase 31 UI Mapper now handles all SEO content via SeoSection below.
-        This ensures SEO content renders ONLY ONCE via SEO Blocks.
-      */}
-
-      {/* SEO blocks - Phase 31 UI Mapper renders all SEO content here */}
-      {hasSeoContent && seoBlocks && <SeoSection blocks={seoBlocks} />}
+      <RoleTemplate config={templateConfig} data={normalizedData} />
     </>
   );
 }

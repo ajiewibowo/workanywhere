@@ -37,36 +37,42 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
   if (insights) {
     debugSlug = insights.slug ?? "";
 
-    // Phase 37: Extract snapshot salary
-    const snapshotSalary = {
-      min: insights.salary?.low ?? insights.salary?.min ?? undefined,
-      max: insights.salary?.high ?? insights.salary?.max ?? undefined,
-    };
+    // PATCH 2: Get snapshot salary from static data as fallback
+    const normalizedSlug = normalizeRoleSlug(debugSlug || roleSlug || "");
+    const staticSalaryData = getRoleSalary(normalizedSlug);
+    const config = rolesConfig[normalizedSlug];
+    const snapshotSalary = staticSalaryData || config?.salary_range ? {
+      low: staticSalaryData?.min ?? config?.salary_range?.min ?? undefined,
+      high: staticSalaryData?.max ?? config?.salary_range?.max ?? undefined,
+    } : null;
 
-    // Phase 37: Extract Quick Facts salary
-    let quickFactsSalary = { min: undefined as number | undefined, max: undefined as number | undefined };
-    if (insights?.quickFactsList) {
-      const salaryFact = insights.quickFactsList.find(f => f.id === "salaryRange");
-      if (salaryFact?.value) {
-        const match = salaryFact.value.match(/\$?([\d,]+)\s?[–-]\s?\$?([\d,]+)/);
-        if (match) {
-          quickFactsSalary = {
-            min: parseInt(match[1].replace(/,/g, ""), 10),
-            max: parseInt(match[2].replace(/,/g, ""), 10),
-          };
+    // PATCH 2: Fallback chain - roleInsights?.salary ?? snapshotSalary ?? null
+    const salary = insights.salary ?? snapshotSalary ?? null;
+
+    if (!salary?.low || !salary?.high) {
+      // If still no salary, try Quick Facts as last resort
+      let quickFactsSalary = { min: undefined as number | undefined, max: undefined as number | undefined };
+      if (insights?.quickFactsList) {
+        const salaryFact = insights.quickFactsList.find(f => f.id === "salaryRange");
+        if (salaryFact?.value) {
+          const match = salaryFact.value.match(/\$?([\d,]+)\s?[–-]\s?\$?([\d,]+)/);
+          if (match) {
+            quickFactsSalary = {
+              min: parseInt(match[1].replace(/,/g, ""), 10),
+              max: parseInt(match[2].replace(/,/g, ""), 10),
+            };
+          }
         }
       }
-    }
 
-    // 🔒 Phase 37 precedence lock: snapshot → quick facts → null
-    const resolvedSalary = resolveSalaryRange({
-      snapshot: snapshotSalary,
-      quickFacts: quickFactsSalary,
-    });
-
-    if (resolvedSalary) {
-      rangeLow = resolvedSalary.min ?? null;
-      rangeHigh = resolvedSalary.max ?? null;
+      if (quickFactsSalary.min && quickFactsSalary.max) {
+        rangeLow = quickFactsSalary.min;
+        rangeHigh = quickFactsSalary.max;
+      }
+    } else {
+      const { low, high } = salary;
+      rangeLow = low ?? null;
+      rangeHigh = high ?? null;
     }
   }
   // LEGACY MODE: Fallback to static data (for old templates)
@@ -80,8 +86,8 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
     debugSlug = normalizedSlug;
   }
 
-  // Phase 37: Guard - require at least ONE salary field
-  const hasAnySalary = rangeLow != null || rangeHigh != null || insights?.salary?.median != null;
+  // Phase 37: Guard - require BOTH low and high salary fields
+  const hasAnySalary = rangeLow != null && rangeHigh != null;
 
   if (!hasAnySalary) {
     console.warn('[SALARY_OVERVIEW_SKIPPED]', debugSlug, insights?.salary);
@@ -93,38 +99,19 @@ export function RoleSalaryBlock({ insights, roleSlug }: RoleSalaryBlockProps) {
     return amount.toLocaleString("en-US");
   };
 
-  // Determine display value based on available data
-  let displayValue: string | null = null;
-  let subLabel = "Based on market estimates for remote positions";
-
-  if (rangeLow != null && rangeHigh != null) {
-    const isSinglePoint = rangeLow === rangeHigh;
-    displayValue = isSinglePoint
-      ? `$${formatSalary(rangeLow)}`
-      : `$${formatSalary(rangeLow)} – $${formatSalary(rangeHigh)}`;
-    subLabel = isSinglePoint
-      ? "Typical salary for remote roles"
-      : "Based on market estimates for remote positions";
-  } else if (insights?.salary?.median != null) {
-    displayValue = `$${formatSalary(insights.salary.median)}`;
-    subLabel = "Median salary for remote roles";
-  } else if (rangeHigh != null) {
-    displayValue = `Up to $${formatSalary(rangeHigh)}`;
-    subLabel = "Maximum salary estimate";
-  } else if (rangeLow != null) {
-    displayValue = `From $${formatSalary(rangeLow)}`;
-    subLabel = "Minimum salary estimate";
-  }
-
-  if (!displayValue) {
-    console.warn('[SALARY_OVERVIEW_SKIPPED]', debugSlug, insights?.salary);
-    return null;
-  }
+  // Determine display value - requires both low and high
+  // At this point, we know both rangeLow and rangeHigh are not null (guarded above)
+  const isSinglePoint = rangeLow === rangeHigh;
+  const displayValue = isSinglePoint
+    ? `$${formatSalary(rangeLow!)}`
+    : `$${formatSalary(rangeLow!)} – $${formatSalary(rangeHigh!)}`;
+  const subLabel = isSinglePoint
+    ? "Typical salary for remote roles"
+    : "Based on market estimates for remote positions";
 
   console.log("[DEBUG_SNAPSHOT_SALARY]", debugSlug, {
     low: rangeLow,
     high: rangeHigh,
-    median: insights?.salary?.median,
     displayValue,
   });
 

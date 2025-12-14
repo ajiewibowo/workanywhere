@@ -17,6 +17,7 @@ import { createClient } from "@supabase/supabase-js";
 
 dotenv.config({ path: ".env.local" });
 
+const FORCE = process.argv.includes("--force");
 const roleSlug = process.argv[2];
 
 if (!roleSlug) {
@@ -99,6 +100,28 @@ async function generate(roleSlug: string) {
   console.log(`🚀 Generating SEO-lite enrichment for: ${roleTitle}`);
   console.log("────────────────────────────────────────────");
 
+  // --------------------------------------------------
+  // IDEMPOTENCY GUARD
+  // --------------------------------------------------
+  const { data: existing, error: existingError } = await supabase
+    .from("role_enriched")
+    .select("long_form")
+    .eq("slug", roleSlug)
+    .single();
+
+  if (existingError && existingError.code !== "PGRST116") {
+    throw existingError;
+  }
+
+  if (
+    !FORCE &&
+    existing?.long_form &&
+    existing.long_form.length > 500
+  ) {
+    console.log(`⏭️  Skipping ${roleSlug} (already enriched)`);
+    return;
+  }
+
   try {
     const prompt = buildPrompt(roleTitle, roleSlug);
 
@@ -112,7 +135,12 @@ async function generate(roleSlug: string) {
       ],
     });
 
-    const data = JSON.parse(res.choices[0].message.content);
+const content = res.choices[0].message.content;
+if (!content) {
+  throw new Error("OpenAI returned empty content");
+}
+
+const data = JSON.parse(content);
 
     /* ---- Minimal validation ---- */
     if (!data.overview || typeof data.overview !== "string") {
@@ -156,6 +184,7 @@ async function generate(roleSlug: string) {
       process.exit(1);
     }
 
+    console.log(`✓ Updated: ${roleSlug}`);
     console.log(`✅ SEO-lite enrichment saved for: ${roleSlug}`);
   } catch (err: any) {
     console.error("❌ Failed:", err.message ?? err);

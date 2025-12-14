@@ -4,8 +4,9 @@
 import type { CanonicalRole } from "../data/canonical-roles";
 
 export type UIBlock = {
-  type: "overview" | "skills" | "signals" | "quickfacts" | "salary" | "responsibilities";
+  type: "overview" | "skills" | "signals" | "salary" | "responsibilities";
   data: Record<string, unknown>;
+  zone?: "below-hero" | "above-hero"; // PATCH 3: Zone for filtering blocks
 };
 
 export type UIBlocks = UIBlock[];
@@ -44,6 +45,7 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   // --- BLOCK 1: OVERVIEW ---
   blocks.push({
     type: "overview",
+    zone: "below-hero", // PATCH 3: All Phase31 blocks are below-hero
     data: {
       title: asString(enriched?.title) || asString(enriched?.label) || canonical.label,
       summary: asString(enriched?.summary) || asString(enriched?.hero) || null,
@@ -57,6 +59,7 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   const skills = asArray(enriched?.skills);
   blocks.push({
     type: "skills",
+    zone: "below-hero", // PATCH 3: All Phase31 blocks are below-hero
     data: {
       skills: skills.length > 0 ? skills : null,
       topSkills: asArray(enriched?.top_skills || enriched?.topSkills),
@@ -68,6 +71,7 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
 
   blocks.push({
     type: "signals",
+    zone: "below-hero", // PATCH 3: All Phase31 blocks are below-hero
     data: {
       // Existing Phase 33 metrics
       activity: asString(enriched?.market_activity) || asString(enriched?.activity_level) || null,
@@ -91,16 +95,8 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   });
 
   // --- BLOCK 4: QUICK FACTS ---
-  blocks.push({
-    type: "quickfacts",
-    data: {
-      family: canonical.label,
-      familyId: canonical.family,
-      seniority: asString(enriched?.seniority) || asString(enriched?.seniority_level) || null,
-      remoteLevel: asString(enriched?.remote_level) || asString(enriched?.remote_status) || null,
-      category: asString(enriched?.canonical_category) || asString(enriched?.category) || canonical.group,
-    },
-  });
+  // REMOVED: QuickFacts bypassed from UI mapper - using legacy component instead
+  // Legacy QuickFacts is rendered via RoleQuickFactsBlock in RoleTemplate
 
   // --- BLOCK 5: SALARY (if available) ---
   const salaryMin = asNumber(enriched?.salary_min) || asNumber(enriched?.salaryMin);
@@ -112,6 +108,7 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   if (hasAnySalary) {
     blocks.push({
       type: "salary",
+      zone: "below-hero", // PATCH 3: All Phase31 blocks are below-hero
       data: {
         min: salaryMin,
         max: salaryMax,
@@ -128,6 +125,7 @@ export function buildUIBlocksForRole(input: BuildUIBlocksInput): UIBlocks {
   if (responsibilities.length > 0) {
     blocks.push({
       type: "responsibilities",
+      zone: "below-hero", // PATCH 3: All Phase31 blocks are below-hero
       data: {
         responsibilities,
       },
