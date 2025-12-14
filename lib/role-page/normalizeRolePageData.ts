@@ -99,6 +99,10 @@ export interface NormalizedRolePageData {
   marketInsights: NormalizedMarketInsights;
   faq: NormalizedFAQ[];
   internalLinks: NormalizedInternalLink[];
+  slots: {
+    salary: NormalizedSalary | null;
+    quickFacts: NormalizedQuickFact[] | null;
+  };
 }
 
 // ============================================================================
@@ -172,6 +176,21 @@ export interface RawRolePageData {
   
   // Helper: role slug for canonical role detection (optional)
   roleSlug?: string | null;
+  
+  // Slots data (normalized slots from DB)
+  slots?: {
+    salary?: {
+      low?: number | null;
+      high?: number | null;
+      median?: number | null;
+    } | null;
+    quickFacts?: Array<{
+      id?: string;
+      label?: string;
+      value?: string;
+      tag?: string;
+    }> | null;
+  } | null;
 }
 
 // ============================================================================
@@ -460,6 +479,30 @@ export function normalizeRolePageData(
       : DEFAULT_INTERNAL_LINKS;
 
   // ========================================================================
+  // 9. SLOTS (for SalaryOverview and QuickFacts components)
+  // ========================================================================
+  const rawSlots = rawData.slots;
+  const slots = {
+    salary: rawSlots?.salary
+      ? {
+          low: rawSlots.salary.low ?? null,
+          high: rawSlots.salary.high ?? null,
+          median: rawSlots.salary.median ?? null,
+        }
+      : null,
+    quickFacts: Array.isArray(rawSlots?.quickFacts) && rawSlots.quickFacts.length > 0
+      ? rawSlots.quickFacts
+          .filter((fact) => fact && fact.id && fact.value)
+          .map((fact) => ({
+            id: fact.id!,
+            label: fact.label || "",
+            value: fact.value!,
+            tag: fact.tag || "",
+          }))
+      : null,
+  };
+
+  // ========================================================================
   // RETURN COMPLETE NORMALIZED OBJECT
   // ========================================================================
   return {
@@ -471,6 +514,7 @@ export function normalizeRolePageData(
     marketInsights,
     faq,
     internalLinks,
+    slots,
   };
 }
 

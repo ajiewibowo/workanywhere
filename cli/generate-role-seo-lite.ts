@@ -101,11 +101,11 @@ async function generate(roleSlug: string) {
   console.log("────────────────────────────────────────────");
 
   // --------------------------------------------------
-  // IDEMPOTENCY GUARD
+  // IDEMPOTENCY GUARD (EXPLICIT FLAG)
   // --------------------------------------------------
   const { data: existing, error: existingError } = await supabase
     .from("role_enriched")
-    .select("long_form")
+    .select("seo_enriched_at")
     .eq("slug", roleSlug)
     .single();
 
@@ -113,12 +113,8 @@ async function generate(roleSlug: string) {
     throw existingError;
   }
 
-  if (
-    !FORCE &&
-    existing?.long_form &&
-    existing.long_form.length > 500
-  ) {
-    console.log(`⏭️  Skipping ${roleSlug} (already enriched)`);
+  if (!FORCE && existing?.seo_enriched_at) {
+    console.log(`⏭️  Skipping ${roleSlug} (already SEO-enriched)`);
     return;
   }
 
@@ -177,6 +173,7 @@ const data = JSON.parse(content);
       long_form: data.longForm ?? "",
       slots,
       updated_at: new Date().toISOString(),
+      seo_enriched_at: new Date().toISOString(),
     });
 
     if (error) {

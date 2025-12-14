@@ -31,6 +31,7 @@ import {
 import { extractSlotsFromMarkdown } from "./extract-slots";
 import { tryCatchPhase } from "./safety";
 import { getRoleMetrics } from "../data/role-metrics";
+import { ROLE_ALIAS_MAP } from "../roles/role-alias-map";
 
 /**
  * Phase 31 – Slot JSON Engine Migration
@@ -89,7 +90,8 @@ export async function generateRoleSlots(
   }
 
   // --- METRICS INJECTION (STEP 3.5) ---
-  const metrics = await getRoleMetrics(roleSlug);
+  const metricsRole = ROLE_ALIAS_MAP[roleSlug] ?? roleSlug;
+  const metrics = await getRoleMetrics(metricsRole);
   
   // Inject metrics into rawSlots
   rawSlots.salary = {

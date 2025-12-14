@@ -41,6 +41,7 @@ import type { NormalizedRolePageData } from "@/lib/role-page/normalizeRolePageDa
 import { SeoSection } from "@/app/remote-jobs/[slug]/components/seo-blocks/SeoSection";
 import { loadSeoBlocks } from "../../slots/load-seo-blocks";
 import type { SeoBlocks } from "../../slots/load-seo-blocks";
+import { QuickFacts } from "@/components/role/QuickFacts";
 
 interface RoleTemplateProps {
   config: ProgrammaticRoleConfig;
@@ -132,8 +133,8 @@ export async function RoleTemplate({ config, data }: RoleTemplateProps) {
     // Priority 1: GPT longForm, Priority 2: Legacy longForm
     longForm: normalizedSeoBlocks.longForm ?? legacySeoBlocks.longForm ?? null,
     // Priority 1: GPT FAQ, Priority 2: Legacy FAQ
-    faq: normalizedSeoBlocks.faq && normalizedSeoBlocks.faq.length > 0 
-      ? normalizedSeoBlocks.faq 
+    faq: normalizedSeoBlocks.faq && normalizedSeoBlocks.faq.length > 0
+      ? normalizedSeoBlocks.faq
       : legacySeoBlocks.faq,
     // Priority 1: GPT skillInsights, Priority 2: Legacy skillInsights
     skillInsights: normalizedSeoBlocks.skillInsights ?? legacySeoBlocks.skillInsights ?? null,
@@ -142,6 +143,34 @@ export async function RoleTemplate({ config, data }: RoleTemplateProps) {
     // Legacy pathways only (not in GPT enrichment)
     careerPathways: legacySeoBlocks.careerPathways,
   };
+
+  // ⚠️ SALARY RESOLUTION - Single source of truth
+  // Priority: static snapshot → slot-based data (fallback)
+  // Transform slot data (low/high) to match RoleSalaryBlock format (min/max)
+  const staticSalaryData = getRoleSalary(normalizedSlug);
+  const slotSalary = data.slots?.salary ?? data.salary ?? null;
+
+  const resolvedSalary =
+    staticSalaryData ??
+    (slotSalary?.low && slotSalary?.high
+      ? {
+          min: slotSalary.low,
+          max: slotSalary.high,
+          currency: "USD" as const,
+          period: "year" as const,
+          region: "Global remote",
+        }
+      : null);
+
+  // ⚠️ QUICK FACTS GUARD - Prevent duplicate blocks
+  const staticQuickFacts = data.quickFacts ?? [];
+  const hasPremiumQuickFacts = Boolean(staticQuickFacts.length > 0);
+
+  const slotQuickFacts = data.slots?.quickFacts ?? (data.quickFacts.length > 0 ? data.quickFacts : null);
+
+  const shouldRenderSlotQuickFacts = !hasPremiumQuickFacts && Boolean(
+    slotQuickFacts && Array.isArray(slotQuickFacts) && slotQuickFacts.length > 0
+  );
 
   return (
     <>
@@ -164,7 +193,9 @@ export async function RoleTemplate({ config, data }: RoleTemplateProps) {
           {/* LEFT COLUMN - Sticky Main Content */}
           <div className="space-y-8 md:space-y-10 lg:sticky lg:top-28 lg:self-start">
             <RoleOverviewBlock config={config} />
-            <RoleSalaryBlock roleSlug={normalizedSlug} />
+            {resolvedSalary && (
+              <RoleSalaryBlock salary={resolvedSalary} />
+            )}
             <div className="border-t border-wa-subtle pt-8 md:pt-10 mt-10 md:mt-12">
               <RoleRelatedRolesBlock roleSlug={normalizedSlug} />
             </div>
@@ -179,6 +210,20 @@ export async function RoleTemplate({ config, data }: RoleTemplateProps) {
             <RoleKeywordsBlock roleSlug={normalizedSlug} />
           </aside>
         </div>
+
+        {/* === Role Insights (Conditional) === */}
+        {shouldRenderSlotQuickFacts && (
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-1">
+              <QuickFacts role={{
+                slots: {
+                  quickFacts: slotQuickFacts,
+                },
+                quick_facts: data.quickFacts.length > 0 ? data.quickFacts : null,
+              }} />
+            </div>
+          </div>
+        )}
 
         {/* Full Width - Live Jobs */}
         <div className="border-t border-wa-subtle pt-10 md:pt-12">

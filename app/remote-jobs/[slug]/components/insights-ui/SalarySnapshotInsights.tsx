@@ -8,5 +8,18 @@ interface SalarySnapshotInsightsProps {
 }
 
 export function SalarySnapshotInsights({ insights }: SalarySnapshotInsightsProps) {
-  return <RoleSalaryBlock insights={insights} />;
+  // Transform RoleInsightsData salary to RoleSalaryRange format
+  if (!insights.salary.low || !insights.salary.high) {
+    return null;
+  }
+
+  const salaryData = {
+    min: insights.salary.low,
+    max: insights.salary.high,
+    currency: "USD" as const,
+    period: "year" as const,
+    region: "Global remote",
+  };
+
+  return <RoleSalaryBlock salary={salaryData} />;
 }

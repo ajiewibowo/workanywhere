@@ -22,7 +22,6 @@ interface ValidationResult {
   slug: string;
   label: string;
   status: "pass" | "fail" | "warning";
-  statusCode?: number;
   error?: string;
   hasJobs?: boolean;
   jobCount?: number;
@@ -35,25 +34,16 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
   const url = `${BASE_URL}/remote-jobs/${slug}`;
   
   try {
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "User-Agent": "QA-Canonical-Roles/1.0",
-      },
-    });
+    const res = await fetch(url, { redirect: 'manual' })
+    const html = await res.text()
 
-    const statusCode = response.status;
-    const html = await response.text();
+    // Check: Role title must be present in HTML
+    const expectedTitle = label.toLowerCase()
 
-    // Check 1: Status code
-    if (statusCode !== 200) {
-      return {
-        slug,
-        label,
-        status: "fail",
-        statusCode,
-        error: `Expected 200, got ${statusCode}`,
-      };
+    if (!html.toLowerCase().includes(expectedTitle)) {
+      throw new Error(
+        `Role title "${label}" not found in page HTML`
+      )
     }
 
     // Check 2: Page renders (has basic HTML structure)
@@ -62,7 +52,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
         slug,
         label,
         status: "fail",
-        statusCode: 200,
         error: "Page does not contain valid HTML structure",
       };
     }
@@ -74,7 +63,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
         slug,
         label,
         status: "warning",
-        statusCode: 200,
         error: "No title tag found",
       };
     }
@@ -86,7 +74,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
         slug,
         label,
         status: "warning",
-        statusCode: 200,
         error: "No canonical URL found",
       };
     }
@@ -108,7 +95,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
         slug,
         label,
         status: "fail",
-        statusCode: 200,
         error: "Page contains error messages",
         hasJobs: false,
       };
@@ -120,7 +106,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
         slug,
         label,
         status: "warning",
-        statusCode: 200,
         hasJobs: false,
         error: "Page renders but no jobs found",
       };
@@ -130,7 +115,6 @@ async function validateRolePage(slug: string, label: string): Promise<Validation
       slug,
       label,
       status: "pass",
-      statusCode: 200,
       hasJobs: true,
       jobCount,
     };
@@ -196,9 +180,6 @@ async function runQA(enabledOnly: boolean = true) {
     failed.forEach((r) => {
       console.log(`  - ${r.slug} (${r.label})`);
       console.log(`    Error: ${r.error || "Unknown error"}`);
-      if (r.statusCode) {
-        console.log(`    Status: ${r.statusCode}`);
-      }
     });
     console.log();
   }

@@ -13,13 +13,16 @@
 import "../role-tokens.css";
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 // 🔹 Phase 40: Canonical Role Guard
 import {
   findCanonicalRole,
   isCanonicalRoleEnabled,
 } from "@/lib/programmatic/data/canonical-roles";
+
+// 🔹 Role Aliases → Canonical Redirect
+import { ROLE_ALIASES } from "@/lib/programmatic/data/canonical-roles/role-aliases";
 
 // 🔹 Phase 40: Skill & Category Allowlist
 import { SKILL_CATEGORY_SLUG_SET } from "@/lib/remoteJobsConfig";
@@ -116,6 +119,20 @@ function mapFamilyToCategory(family: string): RoleFactoryConfig["category"] {
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
   const { slug } = await params;
+  
+  // Handle alias redirect in metadata (redirect happens in page component)
+  // Return canonical page metadata for better SEO
+  if (ROLE_ALIASES[slug]) {
+    const canonicalSlug = ROLE_ALIASES[slug];
+    const meta = buildRoleMetadata(canonicalSlug);
+    return {
+      ...meta,
+      alternates: {
+        canonical: `/remote-jobs/${canonicalSlug}`,
+      },
+    };
+  }
+  
   const resolvedSlug = resolveSlug(slug);
 
   const roleConfig = getRoleConfig(resolvedSlug);
@@ -147,8 +164,19 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
 
 export const revalidate = 1800;
 
+/**
+ * ROUTING CONTRACT (LOCKED):
+ * - Canonical role slugs are defined in canonical-roles/roles.ts and canonical-roles/staged-roles.ts
+ * - Non-canonical role slugs MUST redirect via ROLE_ALIASES
+ * - Non-canonical & non-alias slugs MUST 404
+ */
 export default async function RemoteJobsHybridPage({ params }: PageParams) {
   const { slug } = await params;
+
+  // 1) Alias redirect (SEO-correct) - MUST be before canonical check
+  if (ROLE_ALIASES[slug]) {
+    redirect(`/remote-jobs/${ROLE_ALIASES[slug]}`);
+  }
 
   // Classification gate: Determine page type
   const pageType = classifyRemoteJobsSlug(slug);
@@ -353,6 +381,29 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     return null;
   })();
 
+  // Extract slots data for SalaryOverview and QuickFacts components
+  // Use raw slots from DB (enrichedRow.slots) as it has the full structure
+  const rawSlots = enrichedRow?.slots as any;
+  const slotsForNormalization = rawSlots
+    ? {
+        salary: rawSlots.salary
+          ? {
+              low: rawSlots.salary.low ?? rawSlots.salary.usd_min ?? null,
+              high: rawSlots.salary.high ?? rawSlots.salary.usd_max ?? null,
+              median: rawSlots.salary.median ?? null,
+            }
+          : null,
+        quickFacts: rawSlots.quickFacts && Array.isArray(rawSlots.quickFacts) && rawSlots.quickFacts.length > 0
+          ? rawSlots.quickFacts.map((fact: any) => ({
+              id: fact.id || fact.label || "",
+              label: fact.label || "",
+              value: fact.value || "",
+              tag: fact.tag || "",
+            }))
+          : null,
+      }
+    : null;
+
   const rawRolePageData = {
     hero: {
       title: roleConfig.title,
@@ -388,6 +439,7 @@ export default async function RemoteJobsHybridPage({ params }: PageParams) {
     })) : null,
     roleTitle: roleConfig.title,
     roleSlug: normalizedSlug, // Pass slug for canonical role detection
+    slots: slotsForNormalization,
   };
 
   // Normalize data using schema-driven normalizer
