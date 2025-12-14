@@ -12,6 +12,7 @@ import {
   getCanonicalRoleMetadata,
   isCanonicalRoleSlug,
 } from "../role/canonicalRoleRegistry";
+import { ROLE_ALIAS_MAP } from "../roles/role-alias-map";
 import { buildUIBlocksForRole, type UIBlocks } from "../ui-mapper/buildUIBlocksForRole";
 import { ensureRoleEnriched } from "../role/ensureRoleEnriched";
 import { validateRoleData } from "../role/validateRoleData";
@@ -65,7 +66,9 @@ export async function getRoleInsightsData(slug: string): Promise<RoleInsightsDat
       canonicalFamily: canonicalMeta?.family ?? null,
     });
 
-    const metrics: any = await getRoleMetrics(effectiveSlug);
+    // Use alias map for metrics (e.g., sre-engineer -> site-reliability-engineer)
+    const metricsRole = ROLE_ALIAS_MAP[effectiveSlug] ?? effectiveSlug;
+    const metrics: any = await getRoleMetrics(metricsRole);
 
     const arr = (value: any) => (Array.isArray(value) ? value : []);
     const str = (value: any) => (typeof value === "string" ? value : "");

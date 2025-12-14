@@ -7,6 +7,7 @@ export type CanonicalRole = {
   label: string; // e.g. "Software Engineer"
   family: RoleFamilyId;
   group: string; // lightweight cluster within family, e.g. "backend-development"
+  enabled?: boolean; // Default: true for existing roles, false for staged roles
 };
 
 export const CANONICAL_ROLES: CanonicalRole[] = [
@@ -108,6 +109,12 @@ export const CANONICAL_ROLES: CanonicalRole[] = [
     label: "Infrastructure Engineer",
     family: "software-engineering",
     group: "infrastructure",
+  },
+  {
+    slug: "engineering-manager",
+    label: "Engineering Manager",
+    family: "software-engineering",
+    group: "engineering-management",
   },
 
   // ─────────────────────────────────────────────

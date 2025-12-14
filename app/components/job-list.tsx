@@ -113,8 +113,35 @@ interface Job {
   companies: Company | null;
 }
 
+// Flexible job type that accepts both Job and ProgrammaticJobItem (with enriched fields)
+// Note: Enriched ProgrammaticJobItem from loadProgrammaticJobsForRole includes slug and other fields
+type JobListItem = Job | (Partial<Job> & {
+  id: string;
+  title: string;
+  company: string | {
+    id: string;
+    name: string;
+    slug: string;
+    domain?: string | null;
+    logo_url: string | null;
+    open_positions_count?: number | null;
+    created_at?: string | null;
+  } | null;
+  location: string;
+  slug?: string | null; // Optional for ProgrammaticJobItem (but enriched jobs have it)
+  posted_at?: string;
+  created_at?: string;
+  remote_type?: string | null;
+  salary?: string | null;
+  is_ats?: boolean;
+  companies?: Company | null;
+  isRemote?: boolean;
+  [key: string]: any; // Allow extra fields from enrichment
+});
+
 interface JobListProps {
-  jobs: Job[];
+  jobs: JobListItem[];
+  disableRemoteFilter?: boolean;
 }
 
 function buildJobCardSummary(job: Job): string {
@@ -268,13 +295,30 @@ const POPULAR_COMPANY_THRESHOLD = 10;
 // Threshold for "High salary" badge (annualized, simple heuristic)
 const HIGH_SALARY_THRESHOLD = 80000;
 
-export function JobList({ jobs }: JobListProps) {
-  const filteredJobs = jobs.filter((job) => job.slug);
+export function JobList({ jobs, disableRemoteFilter = false }: JobListProps) {
+  // Filter by slug (always required)
+  let filteredJobs = jobs.filter((job) => job.slug);
+  
+  // Filter by isRemote only if disableRemoteFilter is false
+  // Note: This handles cases where jobs have isRemote property (ProgrammaticJobItem)
+  if (!disableRemoteFilter) {
+    filteredJobs = filteredJobs.filter((job: any) => {
+      // If job has isRemote property, filter by it
+      if ('isRemote' in job) {
+        return job.isRemote === true;
+      }
+      // Otherwise, include all jobs (for regular Job interface)
+      return true;
+    });
+  }
+  
+  // Quick validation log (can be removed after testing)
+  console.log("[JOBLIST_RENDER_COUNT]", filteredJobs.length, "disableRemoteFilter:", disableRemoteFilter);
 
   return (
     <ul className="mt-6 space-y-4">
       {filteredJobs.map((job, index) => {
-        const snippet = buildJobCardSummary(job);
+        const snippet = buildJobCardSummary(job as Job);
         const displayLocation = normalizeLocationLabel(job.location);
 
         // Extract company data - support both old format (string) and new format (object)
@@ -350,9 +394,9 @@ export function JobList({ jobs }: JobListProps) {
         // Get work style badges for trust score calculation
         const workStyleBadges = getWorkStyleBadges({
           location: job.location,
-          remote_type: job.remote_type,
-          is_ats: job.is_ats,
-          salary: job.salary,
+          remote_type: job.remote_type ?? null,
+          is_ats: job.is_ats ?? false,
+          salary: job.salary ?? null,
         });
 
         // -----------------------------

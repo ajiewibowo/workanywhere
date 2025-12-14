@@ -17,94 +17,168 @@ export async function loadProgrammaticJobsForRole(
   slug: ProgrammaticRoleSlug
 ): Promise<ProgrammaticJobItem[]> {
   try {
-    let keywords = keywordClusters[slug];
-    
-    // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
-    if (!keywords || keywords.length === 0) {
-      const aliases = getCanonicalRoleJobAliases(slug);
-      if (aliases.length > 0) {
-        keywords = aliases;
-        console.log(`[loadProgrammaticJobsForRole] Using aliases for ${slug}:`, aliases.slice(0, 3));
-      } else {
-        return [];
-      }
-    }
+    // 🔥 URL slug is source of truth - use directly, no resolver
+    const roleSlug = slug;
 
     const supabase = createServerClient();
 
-    // Build OR query for keyword matching: title.ilike.%keyword1%,title.ilike.%keyword2%,...
-    const keywordConditions = keywords
-      .map((keyword) => `title.ilike.%${keyword}%`)
-      .join(",");
+    // Query job_role_map directly with URL slug
+    const { data: roleMappings, error: mappingError } = await supabase
+      .from("job_role_map")
+      .select("job_id")
+      .eq("role_slug", roleSlug);
 
-    // Fetch up to 50 jobs matching any keyword
-    const { data: jobRows, error } = await supabase
-      .from("jobs")
-      .select(
-        `
-        id,
-        title,
-        company,
-        company_id,
-        location,
-        remote_type,
-        salary,
-        slug,
-        posted_at,
-        created_at,
-        updated_at,
-        companies (
-          id,
-          name,
-          slug,
-          logo_url
-        )
-      `
-      )
-      .not("slug", "is", null)
-      .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false")
-      .or(keywordConditions)
-      .order("posted_at", { ascending: false, nullsFirst: false })
-      .limit(50); // Fetch up to 50 jobs for scoring and filtering
-
-    if (error) {
+    if (mappingError) {
       console.error(
-        `[loadProgrammaticJobsForRole] Supabase error for ${slug}:`,
-        error
+        `[loadProgrammaticJobsForRole] Error fetching job_role_map for ${slug}:`,
+        mappingError
       );
-      // Fallback: return empty array on error
       return [];
+    }
+
+    let jobRows: any[] | null = null;
+
+    // === PATH A: job_role_map exists ===
+    if (roleMappings && roleMappings.length > 0) {
+      const jobIds = roleMappings.map((m: any) => m.job_id).filter(Boolean);
+
+      if (jobIds.length > 0) {
+        const { data, error } = await supabase
+          .from("jobs")
+          .select(
+            `
+            id,
+            title,
+            company,
+            company_id,
+            location,
+            remote_type,
+            salary,
+            slug,
+            posted_at,
+            created_at,
+            updated_at,
+            is_closed,
+            companies (
+              id,
+              name,
+              slug,
+              logo_url
+            )
+          `
+          )
+          .in("id", jobIds)
+          .not("slug", "is", null)
+          .or("is_closed.is.null,is_closed.eq.false")
+          .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false")
+          .order("posted_at", { ascending: false })
+          .limit(50);
+
+        if (!error && data && data.length > 0) {
+          jobRows = data;
+        }
+      }
+    }
+
+    // === PATH B: FALLBACK title-based search (IMPORTANT) ===
+    if (!jobRows || jobRows.length === 0) {
+      let keywords = keywordClusters[slug] || [];
+      if (keywords.length === 0) {
+        keywords = getCanonicalRoleJobAliases(slug);
+      }
+
+      // FINAL fallback: humanized slug
+      if (keywords.length === 0) {
+        keywords = [
+          slug.replace(/-/g, " "),
+          slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        ];
+      }
+
+      const titleFilters = keywords
+        .map((k) => `title.ilike.%${k}%`)
+        .join(",");
+
+      const { data, error } = await supabase
+        .from("jobs")
+        .select(
+          `
+          id,
+          title,
+          company,
+          company_id,
+          location,
+          remote_type,
+          salary,
+          slug,
+          posted_at,
+          created_at,
+          updated_at,
+          is_closed,
+          companies (
+            id,
+            name,
+            slug,
+            logo_url
+          )
+        `
+        )
+        .not("slug", "is", null)
+        .or("is_closed.is.null,is_closed.eq.false")
+        .or("is_duplicate_of_ats.is.null,is_duplicate_of_ats.eq.false")
+        .or(titleFilters)
+        .order("posted_at", { ascending: false })
+        .limit(50);
+
+      if (!error && data) {
+        jobRows = data;
+      }
     }
 
     if (!jobRows || jobRows.length === 0) {
       return [];
     }
 
-    // Score jobs based on keyword matches
-    // Higher weight for keywords appearing earlier in cluster array
+    // Optional keywords for scoring (not required - URL slug is source of truth)
+    let keywords = keywordClusters[slug] || [];
+    if (keywords.length === 0) {
+      keywords = getCanonicalRoleJobAliases(slug);
+    }
+
+    // Score jobs based on keyword matches (if keywords exist)
+    // If no keywords, all jobs get default score of 1
+    // All jobs from job_role_map are included regardless of keyword matches
     const jobsWithScores = jobRows
       .filter((job: any) => job.slug !== null && job.slug !== undefined)
       .map((job: any) => {
-        const titleLower = (job.title || "").toLowerCase();
-        let score = 0;
+        let score = 1; // Default score if no keywords
 
-        // Calculate relevance score
-        // Earlier keywords in array get higher weight
-        keywords.forEach((keyword, index) => {
-          const keywordLower = keyword.toLowerCase();
-          if (titleLower.includes(keywordLower)) {
-            // Weight decreases as index increases (earlier = higher weight)
-            const weight = keywords.length - index;
-            score += weight;
+        if (keywords.length > 0) {
+          const titleLower = (job.title || "").toLowerCase();
+          score = 0; // Start at 0, will be at least 1 if no matches
+
+          // Calculate relevance score
+          // Earlier keywords in array get higher weight
+          keywords.forEach((keyword, index) => {
+            const keywordLower = keyword.toLowerCase();
+            if (titleLower.includes(keywordLower)) {
+              // Weight decreases as index increases (earlier = higher weight)
+              const weight = keywords.length - index;
+              score += weight;
+            }
+          });
+
+          // If no keyword matches, give minimum score of 1 to keep job
+          if (score === 0) {
+            score = 1;
           }
-        });
+        }
 
         return {
           job,
           score,
         };
-      })
-      .filter((item) => item.score > 0); // Only keep jobs with at least one keyword match
+      });
 
     // Deduplicate by job ID (keep highest scored version)
     const jobMap = new Map<string, typeof jobsWithScores[0]>();

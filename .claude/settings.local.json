@@ -71,7 +71,17 @@
       "Bash(ls:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git show:*)"
+      "Bash(git show:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nUnify salary rendering with single UI source of truth\n\nCONTEXT:\n- Role pages (FE/BE/SE) use static salary data → RoleSalaryBlock ($X - $Y)\n- New roles (SRE) use slot salary data → SalaryOverview (Low/Median/High)\n- This creates inconsistent UI across role pages\n\nCHANGES:\n✅ role-template.tsx:\n  - Added salary resolution logic (static → slot fallback)\n  - Transform slot data (low/high) to RoleSalaryRange format (min/max)\n  - Render ONLY RoleSalaryBlock with resolved salary\n  - Removed SalaryOverview from role template (kept QuickFacts only)\n\n✅ role-salary.tsx:\n  - Simplified to accept RoleSalaryRange directly\n  - Removed insights/roleSlug prop modes\n  - Single source of UI truth for all roles\n\n✅ SalarySnapshotInsights.tsx:\n  - Transform RoleInsightsData to RoleSalaryRange format\n  - Use unified RoleSalaryBlock component\n\n✅ SalaryOverview.tsx:\n  - Fixed TypeScript errors for undefined checks\n  - Component still exists but not used in role pages\n\nRESULT:\n- ALL role pages (FE/BE/SE/SRE) now show identical salary UI\n- Consistent $X - $Y range format across all roles\n- No more Low/Median/High grid layout on role pages\n- Median from slots is intentionally ignored (only min/max rendered)\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(cat:*)",
+      "Bash(while read dir)",
+      "Bash(do if [ -d \"app/$dir\" ])",
+      "Bash(then echo \"DIR: $dir\")",
+      "Bash(else echo \"FILE: $dir\")",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(npm run dev)",
+      "Bash(curl -s http://localhost:3001/sitemap-index.xml)"
     ],
     "deny": [],
     "ask": []

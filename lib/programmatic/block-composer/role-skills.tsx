@@ -1,6 +1,7 @@
 import { ProgrammaticRoleSlug } from "../types";
 import { getRoleMetrics } from "../data/role-metrics";
 import { getSkillMeta } from "@/lib/seo/skill-registry";
+import { ROLE_ALIAS_MAP } from "../roles/role-alias-map";
 import Link from "next/link";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -348,7 +349,8 @@ function getAllowedSkillSlugs(): Set<string> {
  */
 export async function RoleSkillsBlock({ roleSlug }: RoleSkillsBlockProps) {
   // Fetch role metrics to get real skill data
-  const metrics = await getRoleMetrics(roleSlug);
+  const metricsRole = ROLE_ALIAS_MAP[roleSlug] ?? roleSlug;
+  const metrics = await getRoleMetrics(metricsRole);
 
   // Priority: dominantTech, fallback to topSkills
   const skills =
