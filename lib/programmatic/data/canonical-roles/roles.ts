@@ -110,6 +110,12 @@ export const CANONICAL_ROLES: CanonicalRole[] = [
     family: "software-engineering",
     group: "infrastructure",
   },
+  {
+    slug: "engineering-manager",
+    label: "Engineering Manager",
+    family: "software-engineering",
+    group: "engineering-management",
+  },
 
   // ─────────────────────────────────────────────
   // Data & Analytics

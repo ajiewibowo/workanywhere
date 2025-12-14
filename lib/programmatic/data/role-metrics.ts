@@ -8,6 +8,7 @@ import { getMarketInsights } from "../utils/get-market-insights";
 import { getCanonicalRoleJobAliases } from "./canonical-role-job-aliases";
 import { ProgrammaticRoleSlug } from "../types";
 import { subDays } from "date-fns";
+import { getRoleMetricsFromRegistry } from "./role-metrics-registry";
 
 export type RoleMetrics = {
   salaryLow: number | null;
@@ -145,29 +146,34 @@ function deriveTrendLabel(
 /**
  * Get role metrics for a given role slug
  * Aggregates salary, active roles, job trends, tech stack, and metadata
+ *
+ * PHASE 12 UPDATE: Uses static registry as baseline to ensure Quick Facts rendering
  */
 export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
   try {
+    // STEP 0: Load static registry data as baseline (ensures ≥3 fields for Quick Facts)
+    const registryData = getRoleMetricsFromRegistry(slug);
+
     let keywords = keywordClusters[slug as ProgrammaticRoleSlug];
-    
+
     // STEP 5: Fallback to canonical role aliases if keywordClusters is empty
     if (!keywords || keywords.length === 0) {
       const aliases = getCanonicalRoleJobAliases(slug);
       if (aliases.length > 0) {
         keywords = aliases;
       } else {
-        // Fallback to static salary if available
+        // Fallback to static data (registry + salary)
         const staticSalary = getRoleSalary(slug);
         return {
           salaryLow: staticSalary?.min ?? null,
           salaryMedian: null,
           salaryHigh: staticSalary?.max ?? null,
-          activeRoles: 0,
-          jobsLast30d: 0,
-          dominantTech: [],
-          topSkills: [],
-          seniority: inferSeniority(staticSalary?.min ?? null),
-          remoteStatus: "Fully Remote",
+          activeRoles: registryData?.activeRoles ?? 0,
+          jobsLast30d: registryData?.jobsLast30d ?? 0,
+          dominantTech: registryData?.dominantTech ?? [],
+          topSkills: registryData?.dominantTech?.slice(0, 3) ?? [],
+          seniority: registryData?.seniority ?? inferSeniority(staticSalary?.min ?? null),
+          remoteStatus: registryData?.remoteStatus ?? "Fully Remote",
           trendLabel: "Stable",
         };
       }
@@ -201,18 +207,18 @@ export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
 
     if (error) {
       console.error(`[getRoleMetrics] Error for ${slug}:`, error);
-      // Fallback to static data
+      // Fallback to static data (registry + salary)
       const staticSalary = getRoleSalary(slug);
       return {
         salaryLow: staticSalary?.min ?? null,
         salaryMedian: null,
         salaryHigh: staticSalary?.max ?? null,
-        activeRoles: 0,
-        jobsLast30d: 0,
-        dominantTech: [],
-        topSkills: [],
-        seniority: inferSeniority(staticSalary?.min ?? null),
-        remoteStatus: "Fully Remote",
+        activeRoles: registryData?.activeRoles ?? 0,
+        jobsLast30d: registryData?.jobsLast30d ?? 0,
+        dominantTech: registryData?.dominantTech ?? [],
+        topSkills: registryData?.dominantTech?.slice(0, 3) ?? [],
+        seniority: registryData?.seniority ?? inferSeniority(staticSalary?.min ?? null),
+        remoteStatus: registryData?.remoteStatus ?? "Fully Remote",
         trendLabel: "Stable",
       };
     }
@@ -272,11 +278,11 @@ export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
 
     const topSkills = dominantTech.slice(0, 3);
 
-    // 5. Infer seniority from salary
-    const seniority = inferSeniority(salaryLow);
+    // 5. Infer seniority from salary (or use registry fallback)
+    const seniority = inferSeniority(salaryLow) || registryData?.seniority || "Mid";
 
     // 6. Determine remote status (most jobs are remote)
-    const remoteStatus = "Fully Remote";
+    const remoteStatus = registryData?.remoteStatus || "Fully Remote";
 
     // 7. Get trend direction and derive trend label
     const trendData = await getRoleTrend(slug as ProgrammaticRoleSlug);
@@ -288,14 +294,15 @@ export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
     salaryMedian = sanitized.median;
     salaryHigh = sanitized.high;
 
+    // 9. Merge with registry data (prefer live data, fallback to registry)
     const metrics: RoleMetrics = {
       salaryLow,
       salaryMedian,
       salaryHigh,
-      activeRoles,
-      jobsLast30d,
-      dominantTech,
-      topSkills,
+      activeRoles: activeRoles > 0 ? activeRoles : (registryData?.activeRoles ?? 0),
+      jobsLast30d: jobsLast30d > 0 ? jobsLast30d : (registryData?.jobsLast30d ?? 0),
+      dominantTech: dominantTech.length >= 3 ? dominantTech : (registryData?.dominantTech ?? []),
+      topSkills: topSkills.length >= 3 ? topSkills : (registryData?.dominantTech?.slice(0, 3) ?? []),
       seniority,
       remoteStatus,
       trendLabel,
@@ -306,25 +313,26 @@ export async function getRoleMetrics(slug: string): Promise<RoleMetrics> {
     return metrics;
   } catch (error) {
     console.error(`[getRoleMetrics] Error for ${slug}:`, error);
-    // Fallback to static data
+    // Fallback to static data (registry + salary)
+    const registryData = getRoleMetricsFromRegistry(slug);
     const staticSalary = getRoleSalary(slug);
     const fallbackLow = staticSalary?.min ?? null;
     const fallbackHigh = staticSalary?.max ?? null;
     const fallbackMedian = null;
-    
+
     // Sanitize fallback salary too
     const sanitized = sanitizeSalary(fallbackLow, fallbackMedian, fallbackHigh);
-    
+
     return {
       salaryLow: sanitized.low,
       salaryMedian: sanitized.median,
       salaryHigh: sanitized.high,
-      activeRoles: 0,
-      jobsLast30d: 0,
-      dominantTech: [],
-      topSkills: [],
-      seniority: inferSeniority(sanitized.low),
-      remoteStatus: "Fully Remote",
+      activeRoles: registryData?.activeRoles ?? 0,
+      jobsLast30d: registryData?.jobsLast30d ?? 0,
+      dominantTech: registryData?.dominantTech ?? [],
+      topSkills: registryData?.dominantTech?.slice(0, 3) ?? [],
+      seniority: registryData?.seniority ?? inferSeniority(sanitized.low),
+      remoteStatus: registryData?.remoteStatus ?? "Fully Remote",
       trendLabel: "Stable",
     };
   }

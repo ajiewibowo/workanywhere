@@ -10,11 +10,14 @@ const URLS_PER_SITEMAP = 5000; // Chunk size for jobs and companies
 
 /**
  * Sitemap Index - Links all segmented sitemaps
- * 
+ *
  * Structure:
  * - /sitemap-index.xml (this file)
+ * - /sitemap.xml (main sitemap: homepage, static pages)
  * - /sitemap-jobs-[page].xml (chunked, 5000 URLs per page)
  * - /sitemap-companies-[page].xml (chunked, 5000 URLs per page)
+ * - /sitemap-remote-jobs.xml (skill pages)
+ * - /sitemap-roles.xml (canonical role pages, ~50-60 URLs)
  * - /sitemap-guides.xml
  * - /sitemap-definitions.xml
  */
@@ -43,6 +46,14 @@ export async function GET() {
   // Build sitemap index XML
   const sitemaps: string[] = [];
 
+  // Add main sitemap (homepage, static pages, role pages, etc.)
+  sitemaps.push(
+    `  <sitemap>
+    <loc>${baseUrl}/sitemap.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>`
+  );
+
   // Add job sitemaps
   for (let i = 1; i <= jobSitemapCount; i++) {
     const filename = i === 1 ? "sitemap-jobs.xml" : `sitemap-jobs-${i}.xml`;
@@ -64,6 +75,22 @@ export async function GET() {
   </sitemap>`
     );
   }
+
+  // Add remote jobs (skills/roles) sitemap
+  sitemaps.push(
+    `  <sitemap>
+    <loc>${baseUrl}/sitemap-remote-jobs.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>`
+  );
+
+  // Add roles sitemap
+  sitemaps.push(
+    `  <sitemap>
+    <loc>${baseUrl}/sitemap-roles.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>`
+  );
 
   // Add guides sitemap
   sitemaps.push(
