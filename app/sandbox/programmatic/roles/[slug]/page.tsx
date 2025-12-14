@@ -7,6 +7,7 @@ import { RoleTemplate } from "@/lib/programmatic/templates/__locked__/role-templ
 import { loadProgrammaticJobsForRole } from "@/lib/programmatic/data-loader";
 import type { ProgrammaticRoleConfig, ProgrammaticRoleSlug } from "@/lib/programmatic/types";
 import { normalizeRoleSlug } from "@/lib/programmatic/utils/normalize-role-slug";
+import { normalizeRolePageData } from "@/lib/role-page/normalizeRolePageData";
 
 // 🔹 JSON-LD Schema (Phase 12)
 import { buildRoleJsonLd } from "@/lib/programmatic/seo/role-jsonld";
@@ -90,6 +91,17 @@ export default async function SandboxRolePage({ params }: PageProps) {
     });
   }
 
+  // 🧩 Build normalized data object for RoleTemplate
+  const normalizedData = normalizeRolePageData({
+    hero: {
+      title: roleConfig.title,
+      description: seo.description,
+    },
+    jobs,
+    roleTitle: roleConfig.title,
+    roleSlug: normalizedSlug,
+  });
+
   return (
     <>
       {jsonLd && (
@@ -98,7 +110,7 @@ export default async function SandboxRolePage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       )}
-      <RoleTemplate config={templateConfig} jobs={jobs} />
+      <RoleTemplate config={templateConfig} data={normalizedData} />
     </>
   );
 }
