@@ -32,7 +32,7 @@ export async function SiteFooter() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 <li>
                   <Link
-                    href="/jobs?q=engineering"
+                    href="/remote-jobs/engineering"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Engineering Jobs
@@ -56,7 +56,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs?q=sales"
+                    href="/remote-jobs/sales"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Sales Jobs
@@ -64,7 +64,7 @@ export async function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/jobs?q=marketing"
+                    href="/remote-jobs/marketing"
                     className="hover:text-foreground transition-colors duration-150"
                   >
                     Remote Marketing Jobs
@@ -259,7 +259,7 @@ export async function SiteFooter() {
             {/* Discord Invite */}
             <div className="mt-4">
               <Link
-                href="https://discord.gg/7sV85qGg"
+                href="https://discord.gg/g6S2DtA2KK"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center text-sm hover:text-foreground transition-colors duration-150"
