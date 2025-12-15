@@ -11,14 +11,12 @@
  */
 export const SKILL_MAP = {
   // Tech skills
-  communication: "communication",
   python: "python",
   aws: "aws",
   sql: "sql",
   kubernetes: "kubernetes",
   typescript: "typescript",
   react: "react",
-  "problem-solving": "problem-solving",
   postgresql: "postgresql",
   javascript: "javascript",
   go: "go",
@@ -27,29 +25,28 @@ export const SKILL_MAP = {
   seo: "seo",
   ruby: "ruby",
   php: "php",
-  nodejs: "node.js",
-  "node-js": "node.js",
-  "node.js": "node.js",
-  nextjs: "next.js",
-  "next-js": "next.js",
-  "next.js": "next.js",
+  nodejs: "nodejs",
+  "node-js": "nodejs",
+  "node.js": "nodejs",
+  nextjs: "nextjs",
+  "next-js": "nextjs",
+  "next.js": "nextjs",
 
   // Non-tech skills
-  "project-management": "project-management",
   "data-analysis": "data-analysis",
 } as const;
 
 /**
  * Get canonical path for a skill
- * Now returns /jobs?q={slug} for normalized search pipeline
+ * Returns /remote-jobs/{slug} for canonical skill pages
  *
  * @param skill - Skill identifier (e.g., "python", "react", "node-js")
- * @returns Canonical skill search URL (e.g., "/jobs?q=python")
+ * @returns Canonical skill page URL (e.g., "/remote-jobs/python")
  */
 export function getSkillPath(skill: string): string {
   const normalized = skill.toLowerCase().trim();
   const mappedSkill = SKILL_MAP[normalized as keyof typeof SKILL_MAP] || normalized;
-  return `/jobs?q=${encodeURIComponent(mappedSkill)}`;
+  return `/remote-jobs/${mappedSkill}`;
 }
 
 /**

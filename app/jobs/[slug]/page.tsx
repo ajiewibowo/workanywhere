@@ -24,7 +24,7 @@ import { getCompanyWebsite } from "@/lib/companies/domain-utils";
 import { getCanonical } from "@/lib/seo/canonical";
 import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
 import { jobPostingJsonLd } from "@/lib/seo/jsonld";
-import { getSkillPath } from "@/lib/programmatic/data/skill-map";
+import { getSkillPath, isKnownSkill } from "@/lib/programmatic/data/skill-map";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -1147,18 +1147,31 @@ export default async function JobDetailPage({
                       <div className="flex flex-wrap gap-2">
                         {displaySkills.map((skill: string, idx: number) => {
                           const skillSlug = getSlugForSkillLabel(skill);
+                          const hasCanonicalPage = isKnownSkill(skillSlug);
+
+                          if (hasCanonicalPage) {
+                            return (
+                              <Tooltip key={idx} side="top">
+                                <TooltipTrigger asChild>
+                                  <Link
+                                    href={getSkillPath(skillSlug)}
+                                    className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
+                                  >
+                                    {skill}
+                                  </Link>
+                                </TooltipTrigger>
+                                <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
+                              </Tooltip>
+                            );
+                          }
+
                           return (
-                            <Tooltip key={idx} side="top">
-                              <TooltipTrigger asChild>
-                                <Link
-                                  href={getSkillPath(skillSlug)}
-                                  className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
-                                >
-                                  {skill}
-                                </Link>
-                              </TooltipTrigger>
-                              <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
-                            </Tooltip>
+                            <span
+                              key={idx}
+                              className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                            >
+                              {skill}
+                            </span>
                           );
                         })}
                       </div>

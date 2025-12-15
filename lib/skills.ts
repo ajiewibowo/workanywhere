@@ -8,7 +8,7 @@ export async function getTopSkillsForFooter(
   const supabase = createServerClient();
 
   // Blacklist slug yang tidak boleh muncul di footer (page masih kosong/belum matang)
-  const blacklist = new Set(["mongodb", "docker", "css"]);
+  const blacklist = new Set(["mongodb", "docker", "css", "problem-solving"]);
 
   // Ambil list slug dari config yang ISINYA valid di site, exclude blacklist
   const slugs = allSkillConfig

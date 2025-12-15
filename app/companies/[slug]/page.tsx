@@ -23,7 +23,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '../../components/ui/too
 import { getSlugForSkillLabel } from '@/lib/remoteJobsConfig';
 import { Breadcrumbs } from '@/lib/seo/breadcrumbs';
 import { getCanonical } from '@/lib/seo/canonical';
-import { getSkillPath } from '@/lib/programmatic/data/skill-map';
+import { getSkillPath, isKnownSkill } from '@/lib/programmatic/data/skill-map';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 interface Job {
@@ -699,18 +699,31 @@ export default async function CompanyDetailPage({
             <div className="flex flex-wrap gap-2">
               {insights.skillsSnapshot.map((skill) => {
                 const skillSlug = getSlugForSkillLabel(skill);
+                const hasCanonicalPage = isKnownSkill(skillSlug);
+
+                if (hasCanonicalPage) {
+                  return (
+                    <Tooltip key={skill} side="top">
+                      <TooltipTrigger asChild>
+                        <Link
+                          href={getSkillPath(skillSlug)}
+                          className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
+                        >
+                          {skill}
+                        </Link>
+                      </TooltipTrigger>
+                      <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
+                    </Tooltip>
+                  );
+                }
+
                 return (
-                  <Tooltip key={skill} side="top">
-                    <TooltipTrigger asChild>
-                      <Link
-                        href={getSkillPath(skillSlug)}
-                        className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80 hover:underline cursor-pointer"
-                      >
-                        {skill}
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent>{`Browse ${skill} jobs`}</TooltipContent>
-                  </Tooltip>
+                  <span
+                    key={skill}
+                    className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                  >
+                    {skill}
+                  </span>
                 );
               })}
             </div>
