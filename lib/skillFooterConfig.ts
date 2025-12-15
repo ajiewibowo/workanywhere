@@ -29,10 +29,7 @@ export const FOOTER_SKILL_CONFIG: FooterSkillConfig[] = [
   { slug: "seo", label: "SEO" },
 
   // NON-DEV / GENERIC SKILLS (yang SUDAH punya page & relevan)
-  { slug: "communication", label: "Communication" },
-  { slug: "project-management", label: "Project Management" },
   { slug: "data-analysis", label: "Data Analysis" },
-  { slug: "problem-solving", label: "Problem Solving" },
 ];
 
 /**

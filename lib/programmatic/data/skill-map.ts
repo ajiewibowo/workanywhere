@@ -11,14 +11,12 @@
  */
 export const SKILL_MAP = {
   // Tech skills
-  communication: "communication",
   python: "python",
   aws: "aws",
   sql: "sql",
   kubernetes: "kubernetes",
   typescript: "typescript",
   react: "react",
-  "problem-solving": "problem-solving",
   postgresql: "postgresql",
   javascript: "javascript",
   go: "go",
@@ -35,7 +33,6 @@ export const SKILL_MAP = {
   "next.js": "nextjs",
 
   // Non-tech skills
-  "project-management": "project-management",
   "data-analysis": "data-analysis",
 } as const;
 
