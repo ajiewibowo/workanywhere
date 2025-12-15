@@ -32,14 +32,6 @@ export async function SiteFooter() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 <li>
                   <Link
-                    href="/remote-jobs/engineering"
-                    className="hover:text-foreground transition-colors duration-150"
-                  >
-                    Remote Engineering Jobs
-                  </Link>
-                </li>
-                <li>
-                  <Link
                     href="/remote-jobs/product-manager"
                     className="hover:text-foreground transition-colors duration-150"
                   >
