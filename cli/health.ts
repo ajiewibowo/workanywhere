@@ -110,7 +110,7 @@ async function checkSupabase(): Promise<void> {
 
 async function checkSitemap(): Promise<void> {
   const siteUrl = getSiteUrl();
-  const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap.xml`;
+  const sitemapUrl = `${siteUrl.replace(/\/$/, "")}/sitemap-index.xml`;
 
   const res = await fetchWithRetry(sitemapUrl);
 
