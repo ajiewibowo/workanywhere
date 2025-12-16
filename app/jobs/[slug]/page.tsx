@@ -25,6 +25,7 @@ import { getCanonical } from "@/lib/seo/canonical";
 import { Breadcrumbs } from "@/lib/seo/breadcrumbs";
 import { jobPostingJsonLd } from "@/lib/seo/jsonld";
 import { getSkillPath, isKnownSkill } from "@/lib/programmatic/data/skill-map";
+import { isCanonicalRoleEnabled } from "@/lib/programmatic/data/canonical-roles";
 
 function buildJobTitle(jobTitle: string, companyName: string | null, location: string | null): string {
   const brand = "WorkAnywhere.pro";
@@ -971,26 +972,50 @@ export default async function JobDetailPage({
             )}
 
             {/* Related Categories Section */}
-            {job.categories && Array.isArray(job.categories) && job.categories.length > 0 && (
-              <section className="mt-12 space-y-4">
-                <h2 className="text-lg font-semibold">Browse more jobs in:</h2>
-                <ul className="flex flex-col gap-2">
-                  {job.categories.map((categorySlug: string) => {
-                    const displayName = `${humanizeCategorySlug(categorySlug)} Jobs`;
-                    return (
-                      <li key={categorySlug}>
-                        <Link
-                          href={`/remote-jobs/${categorySlug}`}
-                          className="text-blue-400 hover:text-blue-300 underline"
-                        >
-                          {displayName}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
+            {(() => {
+              if (!job.categories || !Array.isArray(job.categories) || job.categories.length === 0) {
+                return null;
+              }
+
+              // Filter to only show categories that have valid canonical pages (role OR skill)
+              const validCategories = job.categories.filter((categorySlug: string) => {
+                const normalized = categorySlug.toLowerCase().trim();
+                // Check if it's a canonical role page OR a known skill page
+                return isCanonicalRoleEnabled(normalized) || isKnownSkill(normalized);
+              });
+
+              if (validCategories.length === 0) {
+                return null;
+              }
+
+              return (
+                <section className="mt-12 space-y-4">
+                  <h2 className="text-lg font-semibold">Browse more jobs in:</h2>
+                  <ul className="flex flex-col gap-2">
+                    {validCategories.map((categorySlug: string) => {
+                      const normalized = categorySlug.toLowerCase().trim();
+                      const displayName = `${humanizeCategorySlug(categorySlug)} Jobs`;
+
+                      // Use skill path if it's a skill, otherwise use role path
+                      const href = isKnownSkill(normalized)
+                        ? getSkillPath(normalized)
+                        : `/remote-jobs/${normalized}`;
+
+                      return (
+                        <li key={categorySlug}>
+                          <Link
+                            href={href}
+                            className="text-blue-400 hover:text-blue-300 underline"
+                          >
+                            {displayName}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })()}
           </div>
 
           {/* Right: Sidebar */}
