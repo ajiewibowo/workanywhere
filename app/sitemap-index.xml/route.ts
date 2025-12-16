@@ -56,7 +56,7 @@ export async function GET() {
 
   // Add job sitemaps
   for (let i = 1; i <= jobSitemapCount; i++) {
-    const filename = i === 1 ? "sitemap-jobs.xml" : `sitemap-jobs-${i}.xml`;
+    const filename = i === 1 ? "sitemap-jobs.xml" : `sitemap-jobs/${i}`;
     sitemaps.push(
       `  <sitemap>
     <loc>${baseUrl}/${filename}</loc>
@@ -67,7 +67,7 @@ export async function GET() {
 
   // Add company sitemaps
   for (let i = 1; i <= companySitemapCount; i++) {
-    const filename = i === 1 ? "sitemap-companies.xml" : `sitemap-companies-${i}.xml`;
+    const filename = i === 1 ? "sitemap-companies.xml" : `sitemap-companies/${i}`;
     sitemaps.push(
       `  <sitemap>
     <loc>${baseUrl}/${filename}</loc>
