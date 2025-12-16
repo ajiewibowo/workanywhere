@@ -82,7 +82,9 @@
       "Bash(done)",
       "Bash(npm run dev)",
       "Bash(curl -s http://localhost:3001/sitemap-index.xml)",
-      "Bash(timeout 20 npm run dev:*)"
+      "Bash(timeout 20 npm run dev:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(netstat:*)"
     ],
     "deny": [],
     "ask": []
