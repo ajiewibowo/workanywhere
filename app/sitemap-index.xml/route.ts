@@ -11,9 +11,10 @@ const URLS_PER_SITEMAP = 5000; // Chunk size for jobs and companies
 /**
  * Sitemap Index - Links all segmented sitemaps
  *
+ * NOTE: sitemap.xml is intentionally disabled. sitemap-index.xml is the canonical entry point.
+ *
  * Structure:
- * - /sitemap-index.xml (this file)
- * - /sitemap.xml (main sitemap: homepage, static pages)
+ * - /sitemap-index.xml (this file - canonical entry point)
  * - /sitemap-jobs-[page].xml (chunked, 5000 URLs per page)
  * - /sitemap-companies-[page].xml (chunked, 5000 URLs per page)
  * - /sitemap-remote-jobs.xml (skill pages)
@@ -45,14 +46,6 @@ export async function GET() {
 
   // Build sitemap index XML
   const sitemaps: string[] = [];
-
-  // Add main sitemap (homepage, static pages, role pages, etc.)
-  sitemaps.push(
-    `  <sitemap>
-    <loc>${baseUrl}/sitemap.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>`
-  );
 
   // Add job sitemaps
   for (let i = 1; i <= jobSitemapCount; i++) {
@@ -104,6 +97,14 @@ export async function GET() {
   sitemaps.push(
     `  <sitemap>
     <loc>${baseUrl}/sitemap-definitions.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>`
+  );
+
+  // Add tools sitemap
+  sitemaps.push(
+    `  <sitemap>
+    <loc>${baseUrl}/sitemap-tools.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>`
   );
