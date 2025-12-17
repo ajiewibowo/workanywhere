@@ -16,7 +16,7 @@ async function runEnrichPipeline(): Promise<StepResult[]> {
     ["enrich-company-domains", runEnrichCompanyDomains],
     ["sync-company-logos", runSyncCompanyLogos],
     ["recalc-open-positions", runRecalcOpenPositions],
-    ["ping-sitemap", runPingSitemap],
+//    ["ping-sitemap", runPingSitemap],
   ] as const;
 
   const results: StepResult[] = [];
