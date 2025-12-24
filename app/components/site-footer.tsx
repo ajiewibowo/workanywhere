@@ -337,7 +337,12 @@ export async function SiteFooter() {
           </p>
           {/* Middle: keep existing tagline text */}
           <p className="text-center md:text-left">
-            🌍 Remote-first • Indie-built • Made with ❤️ in Indonesia.
+            <a
+              href="mailto:ajie@ajiewibowo.com"
+              className="hover:text-foreground hover:underline transition-colors duration-150"
+            >
+              Need help debugging a Next.js or Supabase app?
+            </a>
           </p>
           {/* Right: Twitter icon only */}
           <div className="flex justify-center md:justify-end">
