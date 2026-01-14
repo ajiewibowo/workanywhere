@@ -83,6 +83,14 @@ const remoteCalculators = [
     icon: "⏱️",
     categoryLabel: "Salary calculator",
   },
+  {
+    slug: "remote-salary-to-hourly-calculator",
+    title: "Remote Salary to Hourly Calculator",
+    description:
+      "Convert annual salary into an equivalent hourly rate for remote work.",
+    icon: "💲",
+    categoryLabel: "Salary calculator",
+  },
 ];
 
 function ToolsFaqJsonLd() {

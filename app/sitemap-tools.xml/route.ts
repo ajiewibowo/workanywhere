@@ -26,6 +26,7 @@ export async function GET() {
     `${baseUrl}/tools/remote-after-tax-income-calculator`,
     `${baseUrl}/tools/remote-job-offer-comparison`,
     `${baseUrl}/tools/remote-hourly-to-salary-calculator`,
+    `${baseUrl}/tools/remote-salary-to-hourly-calculator`,
   ];
 
   const urls = toolUrls.map((url) => {

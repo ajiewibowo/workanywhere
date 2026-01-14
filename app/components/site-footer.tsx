@@ -159,6 +159,11 @@ export async function SiteFooter() {
                       Remote Hourly to Salary Calculator
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/tools/remote-salary-to-hourly-calculator" className="hover:text-foreground transition-colors duration-150">
+                      Remote Salary to Hourly Calculator
+                    </Link>
+                  </li>
                   <li className="pt-1">
                     <Link href="/tools" className="hover:text-foreground transition-colors duration-150 text-xs">
                       All tools →
