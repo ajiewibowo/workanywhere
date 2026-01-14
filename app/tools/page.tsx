@@ -59,6 +59,14 @@ const remoteCalculators = [
     icon: "🌍",
     categoryLabel: "Time zone planner",
   },
+  {
+    slug: "remote-after-tax-income-calculator",
+    title: "Remote After-Tax Income Calculator",
+    description:
+      "Estimate your take-home pay from remote jobs after taxes across countries and employment types.",
+    icon: "💵",
+    categoryLabel: "Income calculator",
+  },
 ];
 
 function ToolsFaqJsonLd() {

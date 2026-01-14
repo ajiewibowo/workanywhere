@@ -144,6 +144,11 @@ export async function SiteFooter() {
                       Time Zone Overlap Calculator
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/tools/remote-after-tax-income-calculator" className="hover:text-foreground transition-colors duration-150">
+                      Remote After-Tax Income Calculator
+                    </Link>
+                  </li>
                   <li className="pt-1">
                     <Link href="/tools" className="hover:text-foreground transition-colors duration-150 text-xs">
                       All tools →

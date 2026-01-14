@@ -6,12 +6,13 @@ export const runtime = "nodejs";
 /**
  * Sitemap for /tools pages
  *
- * Contains all static tool pages (5 total):
+ * Contains all static tool pages (6 total):
  * - /tools (index)
  * - /tools/job-title-normalizer
  * - /tools/resume-keyword-extractor
  * - /tools/remote-savings-calculator
  * - /tools/time-zone-overlap
+ * - /tools/remote-after-tax-income-calculator
  */
 export async function GET() {
   const baseUrl = getSiteUrl();
@@ -22,6 +23,7 @@ export async function GET() {
     `${baseUrl}/tools/resume-keyword-extractor`,
     `${baseUrl}/tools/remote-savings-calculator`,
     `${baseUrl}/tools/time-zone-overlap`,
+    `${baseUrl}/tools/remote-after-tax-income-calculator`,
   ];
 
   const urls = toolUrls.map((url) => {

@@ -9,6 +9,14 @@ const featuredCategories = [
   { name: "Customer Support Jobs", slug: "customer-support" },
 ];
 
+const tools = [
+  { label: "Remote Job Title Normalizer", href: "/tools/job-title-normalizer" },
+  { label: "AI Resume Keyword Extractor", href: "/tools/resume-keyword-extractor" },
+  { label: "Remote Savings Calculator", href: "/tools/remote-savings-calculator" },
+  { label: "Time Zone Overlap Calculator", href: "/tools/time-zone-overlap" },
+  { label: "Remote After-Tax Income Calculator", href: "/tools/remote-after-tax-income-calculator" },
+];
+
 export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
@@ -27,6 +35,20 @@ export function Footer() {
                   className="hover:text-foreground transition-colors"
                 >
                   {cat.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 w-full max-w-2xl">
+            <h3 className="font-medium mb-2 text-center">Tools</h3>
+            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground justify-center">
+              {tools.map((tool) => (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {tool.label}
                 </Link>
               ))}
             </div>

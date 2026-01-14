@@ -85,7 +85,8 @@
       "Bash(timeout 20 npm run dev:*)",
       "Bash(pnpm dev:*)",
       "Bash(netstat:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(npx next lint:*)"
     ],
     "deny": [],
     "ask": []
