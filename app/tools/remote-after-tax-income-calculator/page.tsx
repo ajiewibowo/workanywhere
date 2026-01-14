@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { ArrowRight, Globe2, Sparkles, Clock } from "lucide-react";
 import { estimateAfterTaxIncome } from "@/lib/sandbox/programmatic/remote-tax-calculator";
 
@@ -342,12 +343,113 @@ export default async function RemoteAfterTaxIncomeCalculatorPage({
         </p>
       </section>
 
+      {/* FAQ Section */}
+      <section className="mt-12 space-y-6">
+        <h2 className="text-lg font-semibold tracking-tight md:text-xl">
+          After-Tax Income Calculator – Frequently Asked Questions
+        </h2>
+
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              How do I calculate my after-tax income from a remote job?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Enter your gross annual salary, select your country of tax residence, and choose your employment type (employee or contractor). The calculator estimates your net income by applying typical tax rates for your location and work arrangement.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              Why is after-tax income different for employees and contractors?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Employees typically have taxes withheld by their employer, including social security contributions. Contractors pay self-employment taxes and are responsible for their own contributions, which often results in a higher overall tax burden but may allow for more deductions.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              Are these after-tax estimates accurate for my situation?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              This calculator uses simplified flat tax rates for estimation purposes. Your actual tax liability depends on deductions, credits, filing status, and local regulations. Always consult a qualified tax professional for accurate calculations.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              Can I use this calculator to compare remote job offers?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Yes. Run the calculator multiple times with different salary and country combinations to compare estimated take-home pay across offers. This helps you evaluate opportunities based on net income rather than headline salary figures.
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:opacity-90"
+          >
+            Browse remote jobs worldwide
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* Disclaimer */}
       <p className="mt-8 text-xs text-muted-foreground text-center">
         This tool provides simplified estimates using flat tax rates for
         educational and comparison purposes only. It is not tax advice. Consult a
         qualified tax professional for accurate calculations.
       </p>
+
+      {/* FAQ Schema for SEO */}
+      <Script
+        id="faq-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I calculate my after-tax income from a remote job?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Enter your gross annual salary, select your country of tax residence, and choose your employment type (employee or contractor). The calculator estimates your net income by applying typical tax rates for your location and work arrangement."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is after-tax income different for employees and contractors?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Employees typically have taxes withheld by their employer, including social security contributions. Contractors pay self-employment taxes and are responsible for their own contributions, which often results in a higher overall tax burden but may allow for more deductions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are these after-tax estimates accurate for my situation?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "This calculator uses simplified flat tax rates for estimation purposes. Your actual tax liability depends on deductions, credits, filing status, and local regulations. Always consult a qualified tax professional for accurate calculations."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use this calculator to compare remote job offers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Run the calculator multiple times with different salary and country combinations to compare estimated take-home pay across offers. This helps you evaluate opportunities based on net income rather than headline salary figures."
+                }
+              }
+            ]
+          })
+        }}
+      />
     </div>
   );
 }

@@ -25,6 +25,7 @@ export async function GET() {
     `${baseUrl}/tools/time-zone-overlap`,
     `${baseUrl}/tools/remote-after-tax-income-calculator`,
     `${baseUrl}/tools/remote-job-offer-comparison`,
+    `${baseUrl}/tools/remote-hourly-to-salary-calculator`,
   ];
 
   const urls = toolUrls.map((url) => {

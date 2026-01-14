@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { compareJobOffers, type JobOffer, type ComparedOffer } from "@/lib/sandbox/programmatic/offer-comparison";
@@ -287,9 +288,125 @@ export default async function RemoteJobOfferComparisonPage({ searchParams }: Pag
         </p>
       </section>
 
+      <section className="mt-12 space-y-6">
+        <h2 className="text-lg font-semibold tracking-tight md:text-xl">
+          Remote Job Offer Comparison – Frequently Asked Questions
+        </h2>
+
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              How do I compare remote job offers fairly?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Focus on after-tax income rather than gross salary. Consider the country where you will be taxed, your employment type (employee vs contractor), and any additional benefits or deductions that apply to each offer.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              Why does after-tax income matter more than salary?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your gross salary is what you earn on paper, but after-tax income is what you actually take home. Two offers with the same salary can result in vastly different net pay depending on tax rates and employment structure.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              Is a contractor remote job always worse after tax?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Not necessarily. Contractors often pay higher self-employment taxes, but they may also deduct business expenses. The best option depends on your specific country, tax bracket, and available deductions.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              How do I compare remote job offers across countries?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Use a standardized currency (like USD) and compare estimated net income after local taxes. Each country has different tax rates and rules for employees and contractors, so direct salary comparison can be misleading.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground">
+              What is the best remote job offer after tax?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The best offer is the one that gives you the highest after-tax income while meeting your lifestyle and career goals. Use this tool to estimate net pay, but consult a tax professional for personalized advice.
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:opacity-90"
+          >
+            Browse remote jobs worldwide
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       <p className="mt-8 text-xs text-muted-foreground text-center">
         This tool provides simplified estimates using flat tax rates for educational and comparison purposes only. It is not tax advice.
       </p>
+
+      <Script
+        id="faq-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I compare remote job offers fairly?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Focus on after-tax income rather than gross salary. Consider the country where you will be taxed, your employment type (employee vs contractor), and any additional benefits or deductions that apply to each offer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does after-tax income matter more than salary?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Your gross salary is what you earn on paper, but after-tax income is what you actually take home. Two offers with the same salary can result in vastly different net pay depending on tax rates and employment structure."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is a contractor remote job always worse after tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Not necessarily. Contractors often pay higher self-employment taxes, but they may also deduct business expenses. The best option depends on your specific country, tax bracket, and available deductions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I compare remote job offers across countries?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Use a standardized currency (like USD) and compare estimated net income after local taxes. Each country has different tax rates and rules for employees and contractors, so direct salary comparison can be misleading."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the best remote job offer after tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The best offer is the one that gives you the highest after-tax income while meeting your lifestyle and career goals. Use this tool to estimate net pay, but consult a tax professional for personalized advice."
+                }
+              }
+            ]
+          })
+        }}
+      />
     </div>
   );
 }
