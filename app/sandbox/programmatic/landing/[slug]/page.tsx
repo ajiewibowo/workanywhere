@@ -9,6 +9,9 @@ import { getIndexationDecisionForSlug } from "@/lib/sandbox/programmatic/landing
 import { fetchLandingContentRow } from "@/lib/programmatic/landing/content-repo";
 import { AdminActions } from "./admin-actions";
 
+// Force dynamic rendering to avoid build-time database calls
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{
     slug: string;

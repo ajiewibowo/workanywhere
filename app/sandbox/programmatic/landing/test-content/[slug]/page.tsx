@@ -3,6 +3,9 @@ import { listLandingPages } from "@/lib/sandbox/programmatic/landing/loader";
 import { getOrGenerateLandingContent } from "@/lib/programmatic/landing/content-service";
 import { fetchLandingContentRow } from "@/lib/programmatic/landing/content-repo";
 
+// Force dynamic rendering to avoid build-time database calls
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }

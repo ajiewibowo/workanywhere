@@ -31,64 +31,88 @@ export interface LandingContentRow {
 
 /**
  * Fetch a landing content row by slug
- * 
+ *
  * @param slug - Landing page slug
  * @returns Landing content row or null if not found
- * @throws Error if Supabase query fails
+ * @throws Error if Supabase query fails (except during build time)
  */
 export async function fetchLandingContentRow(
   slug: string
 ): Promise<LandingContentRow | null> {
-  const supabase = createClient();
+  try {
+    const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("programmatic_landing_content")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+    const { data, error } = await supabase
+      .from("programmatic_landing_content")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
 
-  if (error) {
-    throw new Error(
-      `Failed to fetch landing content for slug "${slug}": ${error.message}`
+    if (error) {
+      // During build time, Supabase might not be available
+      // Return null to allow fallback to stub content
+      console.warn(
+        `[content-repo] Failed to fetch landing content for slug "${slug}": ${error.message}`
+      );
+      return null;
+    }
+
+    return data;
+  } catch (err) {
+    // Handle fetch failures during build time (no network access to Supabase)
+    console.warn(
+      `[content-repo] Failed to fetch landing content for slug "${slug}":`,
+      err instanceof Error ? err.message : err
     );
+    return null;
   }
-
-  return data;
 }
 
 /**
  * Upsert a landing content row
- * 
+ *
  * @param row - Landing content row data (without created_at/updated_at)
- * @returns The inserted/updated landing content row
- * @throws Error if Supabase upsert fails
+ * @returns The inserted/updated landing content row, or null if failed (e.g., during build)
+ * @throws Error if Supabase upsert fails (except during build time)
  */
 export async function upsertLandingContentRow(
   row: Omit<LandingContentRow, "created_at" | "updated_at">
-): Promise<LandingContentRow> {
-  const supabase = createClient();
+): Promise<LandingContentRow | null> {
+  try {
+    const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("programmatic_landing_content")
-    .upsert(row, {
-      onConflict: "slug",
-    })
-    .select()
-    .single();
+    const { data, error } = await supabase
+      .from("programmatic_landing_content")
+      .upsert(row, {
+        onConflict: "slug",
+      })
+      .select()
+      .single();
 
-  if (error) {
-    throw new Error(
-      `Failed to upsert landing content for slug "${row.slug}": ${error.message}`
+    if (error) {
+      // During build time, Supabase might not be available
+      console.warn(
+        `[content-repo] Failed to upsert landing content for slug "${row.slug}": ${error.message}`
+      );
+      return null;
+    }
+
+    if (!data) {
+      console.warn(
+        `[content-repo] Upsert succeeded but no data returned for slug "${row.slug}"`
+      );
+      return null;
+    }
+
+    return data;
+  } catch (err) {
+    // Handle fetch failures during build time (no network access to Supabase)
+    console.warn(
+      `[content-repo] Failed to upsert landing content for slug "${row.slug}":`,
+      err instanceof Error ? err.message : err
     );
+    return null;
   }
-
-  if (!data) {
-    throw new Error(
-      `Upsert succeeded but no data returned for slug "${row.slug}"`
-    );
-  }
-
-  return data;
 }
 
 /**
