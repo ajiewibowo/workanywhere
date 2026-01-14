@@ -297,3 +297,34 @@ body {
 .dark .wa-seo-heading {
   color: rgb(244 244 245) !important;           /* neutral-50 - almost white for max readability */
 }
+
+/* =========================================================
+   PRINT STYLES - 1099 Generator
+   ========================================================= */
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #print-area,
+  #print-area * {
+    visibility: visible;
+  }
+
+  #print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    page-break-before: avoid;
+    page-break-after: avoid;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+}

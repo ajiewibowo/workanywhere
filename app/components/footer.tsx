@@ -15,6 +15,7 @@ const tools = [
   { label: "Remote Savings Calculator", href: "/tools/remote-savings-calculator" },
   { label: "Time Zone Overlap Calculator", href: "/tools/time-zone-overlap" },
   { label: "Remote After-Tax Income Calculator", href: "/tools/remote-after-tax-income-calculator" },
+  { label: "1099 Generator", href: "/tools/1099-generator" },
 ];
 
 export function Footer() {

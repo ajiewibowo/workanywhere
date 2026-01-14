@@ -91,6 +91,14 @@ const remoteCalculators = [
     icon: "💲",
     categoryLabel: "Salary calculator",
   },
+  {
+    slug: "1099-generator",
+    title: "1099 Generator",
+    description:
+      "Generate a printable 1099-NEC form preview for remote contractors and freelancers.",
+    icon: "📄",
+    categoryLabel: "Tax form",
+  },
 ];
 
 function ToolsFaqJsonLd() {

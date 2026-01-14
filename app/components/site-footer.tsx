@@ -164,6 +164,11 @@ export async function SiteFooter() {
                       Remote Salary to Hourly Calculator
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/tools/1099-generator" className="hover:text-foreground transition-colors duration-150">
+                      1099 Generator
+                    </Link>
+                  </li>
                   <li className="pt-1">
                     <Link href="/tools" className="hover:text-foreground transition-colors duration-150 text-xs">
                       All tools →
