@@ -67,6 +67,14 @@ const remoteCalculators = [
     icon: "💵",
     categoryLabel: "Income calculator",
   },
+  {
+    slug: "remote-job-offer-comparison",
+    title: "Remote Job Offer Comparison Tool",
+    description:
+      "Compare 2–3 remote job offers side by side and see which one gives you the highest take-home pay after taxes.",
+    icon: "⚖️",
+    categoryLabel: "Income comparison",
+  },
 ];
 
 function ToolsFaqJsonLd() {

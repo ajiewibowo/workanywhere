@@ -149,6 +149,11 @@ export async function SiteFooter() {
                       Remote After-Tax Income Calculator
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/tools/remote-job-offer-comparison" className="hover:text-foreground transition-colors duration-150">
+                      Remote Job Offer Comparison Tool
+                    </Link>
+                  </li>
                   <li className="pt-1">
                     <Link href="/tools" className="hover:text-foreground transition-colors duration-150 text-xs">
                       All tools →
